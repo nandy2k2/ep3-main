@@ -1,0 +1,13 @@
+import React,{useEffect,useState} from 'react';
+import {useNavigate,useSearchParams} from 'react-router-dom';
+import {Alert,Autocomplete,Box,Button,LinearProgress,Stack,TextField,Typography} from '@mui/material';
+import ep1 from '../api/ep1';
+import {continueAfterPrimaryLogin} from '../utils/twoFactorLogin';
+export default function InstitutionLoginPage(){
+ const [params]=useSearchParams(),navigate=useNavigate(),colid=params.get('colid');
+ const [institutions,setInstitutions]=useState([]),[institution,setInstitution]=useState(null),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const valid=Number.isSafeInteger(Number(colid))&&Number(colid)>0;
+ useEffect(()=>{const c=new AbortController();setInstitutions([]);setInstitution(null);setError('');if(valid){setBusy(true);ep1.get('/api/v2/institution-login/institutions',{params:{colid},signal:c.signal}).then(({data})=>setInstitutions(data)).catch(e=>{if(!c.signal.aborted)setError(e.response?.data?.message||e.message);}).finally(()=>{if(!c.signal.aborted)setBusy(false);});}return()=>c.abort();},[colid,valid]);
+ const login=async event=>{event.preventDefault();setBusy(true);setError('');try{const {data}=await ep1.post('/api/v2/institution-login/login',{colid,institutionid:institution._id,email,password});if(data.status!=='Success')throw Error(data.message||'Unable to log in');await continueAfterPrimaryLogin(data,navigate,{isOrthintelDomain:window.location.hostname.toLowerCase().includes('orthintel')});}catch(e){setError(e.response?.data?.message||e.message);}finally{setBusy(false);}};
+ return <Box sx={{maxWidth:460,mx:'auto',px:3,py:8}}><Stack spacing={3} component="form" onSubmit={login}><Typography variant="h4">Institution login</Typography>{busy&&<LinearProgress/>}{!valid&&<Alert severity="error">A valid colid is required in the login link.</Alert>}{error&&<Alert severity="error">{error}</Alert>}<Autocomplete options={institutions} value={institution} disabled={!valid||busy} isOptionEqualToValue={(a,b)=>a._id===b._id} getOptionLabel={row=>row.institution} onChange={(_,row)=>setInstitution(row)} renderInput={p=><TextField {...p} label="Institution" required/>}/><TextField label="Username" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)} disabled={busy}/><TextField label="Password" type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} disabled={busy}/><Button type="submit" variant="contained" disabled={!valid||!institution||busy}>Log in</Button></Stack></Box>;
+}

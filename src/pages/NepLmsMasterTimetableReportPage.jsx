@@ -1,3 +1,8 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 import {
@@ -316,7 +321,7 @@ export default function NepLmsMasterTimetableReportPage() {
         <Typography variant="caption" fontWeight={900} display="block" sx={{ lineHeight: 1.15 }}>{classLabel(row)}</Typography>
         <Typography variant="caption" display="block" sx={{ lineHeight: 1.15 }}>{row.faculty || "Not assigned"}</Typography>
         <Typography variant="caption" display="block" sx={{ lineHeight: 1.15, color: "#334155" }}>
-          {row.programcode || row.program} Sem {row.semester}
+          {row.programcode || row.program}<UiText text=" Sem "/>{row.semester}
         </Typography>
       </Box>
     );
@@ -338,47 +343,47 @@ export default function NepLmsMasterTimetableReportPage() {
         <Paper className="screen-only" elevation={0} sx={{ p: 2.5, mb: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2}>
             <Box>
-              <Typography variant="h5" fontWeight={900}>Master timetable</Typography>
-              <Typography color="text.secondary">Faculty summary grid with weekly or monthly color-coded class calendar.</Typography>
+              <Typography variant="h5" fontWeight={900}><UiText text="Master timetable"/></Typography>
+              <Typography color="text.secondary"><UiText text="Faculty summary grid with weekly or monthly color-coded class calendar."/></Typography>
             </Box>
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-              <Button variant="outlined" startIcon={<Refresh />} onClick={loadRows} disabled={loading}>Refresh</Button>
-              <Button variant="outlined" startIcon={<FileDownload />} onClick={exportReport}>Export</Button>
-              <Button variant="contained" startIcon={<Print />} onClick={() => window.print()}>Print</Button>
+              <Button variant="outlined" startIcon={<Refresh />} onClick={loadRows} disabled={loading}><UiText text="Refresh"/></Button>
+              <Button variant="outlined" startIcon={<FileDownload />} onClick={exportReport}><UiText text="Export"/></Button>
+              <Button variant="contained" startIcon={<Print />} onClick={() => window.print()}><UiText text="Print"/></Button>
             </Stack>
           </Stack>
           {loading && <LinearProgress sx={{ mt: 2 }} />}
         </Paper>
 
-        {error && <Alert className="screen-only" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {error && <Alert className="screen-only" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Paper className="screen-only" sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={2}>
             <Grid item xs={12} md={3}>
-              <TextField fullWidth type="date" label="From date" value={fromdate} onChange={(e) => setFromdate(e.target.value)} InputLabelProps={{ shrink: true }} />
+              <Localized  fields={["label"]} element={<TextField fullWidth type="date" label={<UiText text="From date"/>}  value={fromdate} onChange={(e) => setFromdate(e.target.value)} InputLabelProps={{ shrink: true }} />}/>
             </Grid>
             <Grid item xs={12} md={3}>
-              <TextField fullWidth type="date" label="To date" value={todate} onChange={(e) => setTodate(e.target.value)} InputLabelProps={{ shrink: true }} />
+              <Localized  fields={["label"]} element={<TextField fullWidth type="date" label={<UiText text="To date"/>}  value={todate} onChange={(e) => setTodate(e.target.value)} InputLabelProps={{ shrink: true }} />}/>
             </Grid>
             <Grid item xs={12} md={3}>
               <FormControl fullWidth>
-                <InputLabel>Calendar view</InputLabel>
+                <InputLabel><UiText text="Calendar view"/></InputLabel>
                 <Select label="Calendar view" value={viewMode} onChange={(e) => setViewMode(e.target.value)}>
-                  <MenuItem value="Weekly">Weekly</MenuItem>
-                  <MenuItem value="Monthly">Monthly</MenuItem>
+                  <MenuItem value="Weekly"><UiText text="Weekly"/></MenuItem>
+                  <MenuItem value="Monthly"><UiText text="Monthly"/></MenuItem>
                 </Select>
               </FormControl>
             </Grid>
             <Grid item xs={12} md={3}>
-              <Button fullWidth variant="outlined" sx={{ height: 56 }} onClick={() => setSelectedFacultyEmail("")} disabled={!selectedFacultyEmail}>Show all faculties</Button>
+              <Button fullWidth variant="outlined" sx={{ height: 56 }} onClick={() => setSelectedFacultyEmail("")} disabled={!selectedFacultyEmail}><UiText text="Show all faculties"/></Button>
             </Grid>
             <Grid item xs={12}>
               <Paper variant="outlined" sx={{ p: 1.5, bgcolor: "#f8fafc" }}>
                 <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" spacing={1} sx={{ mb: 1 }}>
-                  <Typography variant="subtitle2" fontWeight={900}>Dynamic filters</Typography>
+                  <Typography variant="subtitle2" fontWeight={900}><UiText text="Dynamic filters"/></Typography>
                   <Stack direction="row" spacing={1}>
-                    <Button size="small" startIcon={<Add />} onClick={addFilter}>Add Filter</Button>
-                    <Button size="small" onClick={clearFilters}>Clear</Button>
+                    <Button size="small" startIcon={<Add />} onClick={addFilter}><UiText text="Add Filter"/></Button>
+                    <Button size="small" onClick={clearFilters}><UiText text="Clear"/></Button>
                   </Stack>
                 </Stack>
                 <Grid container spacing={1.5}>
@@ -389,11 +394,11 @@ export default function NepLmsMasterTimetableReportPage() {
                           select
                           fullWidth
                           size="small"
-                          label="Field"
+                          label={<UiText text="Field"/>} 
                           value={filter.field}
                           onChange={(event) => updateFilter(index, { field: event.target.value })}
                         >
-                          {filterFields.map((item) => <MenuItem key={item.field} value={item.field}>{item.label}</MenuItem>)}
+                          {filterFields.map((item) => <MenuItem key={item.field} value={item.field}><UiText text={item.label}/></MenuItem>)}
                         </TextField>
                       </Grid>
                       <Grid item xs={12} md={7}>
@@ -404,11 +409,11 @@ export default function NepLmsMasterTimetableReportPage() {
                           onInputChange={(_, value) => updateFilter(index, { value })}
                           onChange={(_, value) => updateFilter(index, { value: value || "" })}
                           renderInput={(params) => (
-                            <TextField
+                            <Localized  fields={["label"]} element={<TextField
                               {...params}
                               size="small"
                               label={filterFields.find((item) => item.field === filter.field)?.label || "Value"}
-                            />
+                            />}/>
                           )}
                         />
                       </Grid>
@@ -424,10 +429,10 @@ export default function NepLmsMasterTimetableReportPage() {
             </Grid>
             <Grid item xs={12}>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                <Chip label={`Faculties: ${facultySummary.length}`} />
-                <Chip label={`Classes: ${filteredRows.length}`} color="primary" />
-                <Chip label={`Courses: ${uniqueSorted(filteredRows.map((row) => row.coursecode)).length}`} />
-                {selectedFaculty && <Chip label={`Selected: ${selectedFaculty.faculty}`} sx={{ bgcolor: selectedFaculty.color, color: "#fff" }} />}
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Faculties: __ARG_0__" values={[facultySummary.length]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Classes: __ARG_0__" values={[filteredRows.length]}/>}  color="primary" />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Courses: __ARG_0__" values={[uniqueSorted(filteredRows.map((row) => row.coursecode)).length]}/>}  />}/>
+                {selectedFaculty && <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Selected: __ARG_0__" values={[selectedFaculty.faculty]}/>}  sx={{ bgcolor: selectedFaculty.color, color: "#fff" }} />}/>}
               </Stack>
             </Grid>
           </Grid>
@@ -436,9 +441,9 @@ export default function NepLmsMasterTimetableReportPage() {
         <Grid container spacing={2} className="screen-only" sx={{ mb: 2 }}>
           <Grid item xs={12} lg={5}>
             <Paper sx={{ p: 1 }}>
-              <Typography variant="subtitle1" fontWeight={900} sx={{ px: 1, pb: 1 }}>All faculties</Typography>
+              <Typography variant="subtitle1" fontWeight={900} sx={{ px: 1, pb: 1 }}><UiText text="All faculties"/></Typography>
               <Box sx={{ height: 430 }}>
-                <DataGrid
+                <Localized  fields={["columns"]} element={<DataGrid
                   rows={facultySummary}
                   columns={facultyColumns}
                   loading={loading}
@@ -446,22 +451,22 @@ export default function NepLmsMasterTimetableReportPage() {
                   slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "master_timetable_faculties" } } }}
                   pageSizeOptions={[10, 25, 50, 100]}
                   onRowClick={(params) => setSelectedFacultyEmail(params.row.id)}
-                />
+                />}/>
               </Box>
             </Paper>
           </Grid>
           <Grid item xs={12} lg={7}>
             <Paper sx={{ p: 1 }}>
-              <Typography variant="subtitle1" fontWeight={900} sx={{ px: 1, pb: 1 }}>Class details</Typography>
+              <Typography variant="subtitle1" fontWeight={900} sx={{ px: 1, pb: 1 }}><UiText text="Class details"/></Typography>
               <Box sx={{ height: 430 }}>
-                <DataGrid
+                <Localized  fields={["columns"]} element={<DataGrid
                   rows={filteredRows.map((row) => ({ ...row, id: row._id }))}
                   columns={classColumns}
                   loading={loading}
                   slots={{ toolbar: GridToolbar }}
                   slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "master_timetable_classes" } } }}
                   pageSizeOptions={[10, 25, 50, 100]}
-                />
+                />}/>
               </Box>
             </Paper>
           </Grid>
@@ -473,20 +478,20 @@ export default function NepLmsMasterTimetableReportPage() {
               {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ height: 68, maxWidth: 150, objectFit: "contain" }} />}
               <Typography variant="h6" fontWeight={900}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
               <Typography variant="body2">{institution?.address || ""}</Typography>
-              <Typography variant="h6" fontWeight={900} sx={{ mt: 1 }}>NEP LMS Master Timetable</Typography>
-              <Typography variant="body2">{fromdate || "-"} to {todate || "-"} | {viewMode} view</Typography>
+              <Typography variant="h6" fontWeight={900} sx={{ mt: 1 }}><UiText text="NEP LMS Master Timetable"/></Typography>
+              <Typography variant="body2">{fromdate || "-"}<UiText text=" to "/>{todate || "-"} | {viewMode}<UiText text=" view"/></Typography>
             </Stack>
 
             <Grid container spacing={1} sx={{ mb: 2 }}>
-              <Grid item xs={3}><Chip label={`Faculties: ${facultySummary.length}`} sx={{ width: "100%" }} /></Grid>
-              <Grid item xs={3}><Chip label={`Classes: ${filteredRows.length}`} sx={{ width: "100%" }} color="primary" /></Grid>
-              <Grid item xs={3}><Chip label={`Courses: ${uniqueSorted(filteredRows.map((row) => row.coursecode)).length}`} sx={{ width: "100%" }} /></Grid>
-              <Grid item xs={3}><Chip label={`Printed: ${new Date().toLocaleDateString()}`} sx={{ width: "100%" }} /></Grid>
+              <Grid item xs={3}><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Faculties: __ARG_0__" values={[facultySummary.length]}/>}  sx={{ width: "100%" }} />}/></Grid>
+              <Grid item xs={3}><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Classes: __ARG_0__" values={[filteredRows.length]}/>}  sx={{ width: "100%" }} color="primary" />}/></Grid>
+              <Grid item xs={3}><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Courses: __ARG_0__" values={[uniqueSorted(filteredRows.map((row) => row.coursecode)).length]}/>}  sx={{ width: "100%" }} />}/></Grid>
+              <Grid item xs={3}><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Printed: __ARG_0__" values={[new Date().toLocaleDateString()]}/>}  sx={{ width: "100%" }} />}/></Grid>
             </Grid>
 
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
               {facultySummary.map((faculty) => (
-                <Chip key={faculty.id} size="small" label={`${faculty.faculty} (${faculty.classes})`} sx={{ bgcolor: faculty.color, color: "#fff" }} />
+                <Localized key={faculty.id} fields={["label"]} element={<Chip key={faculty.id} size="small" label={<UiTemplate template="__ARG_0__ (__ARG_1__)" values={[faculty.faculty,faculty.classes]}/>}  sx={{ bgcolor: faculty.color, color: "#fff" }} />}/>
               ))}
             </Stack>
 
@@ -502,7 +507,7 @@ export default function NepLmsMasterTimetableReportPage() {
                         <Box key={day.dateValue} sx={{ minHeight: 180, p: 0.75, bgcolor: day.outside ? "#f8fafc" : "#fff", borderRight: "1px solid #e2e8f0", borderBottom: "1px solid #e2e8f0" }}>
                           <Typography variant="caption" fontWeight={900} display="block" sx={{ mb: 0.7 }}>{day.label}, {shortDate(day.date)}</Typography>
                           <Stack spacing={0.5}>
-                            {!day.outside && day.items.length === 0 && <Typography variant="caption" color="text.secondary">No class</Typography>}
+                            {!day.outside && day.items.length === 0 && <Typography variant="caption" color="text.secondary"><UiText text="No class"/></Typography>}
                             {!day.outside && day.items.map((row) => <CalendarItem key={row._id} row={row} />)}
                           </Stack>
                         </Box>
@@ -523,7 +528,7 @@ export default function NepLmsMasterTimetableReportPage() {
                     <Box sx={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(120px, 1fr))" }}>
                       {weekdayLabels.map((label) => (
                         <Box key={label} sx={{ bgcolor: "#e2e8f0", borderRight: "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", p: 0.6, textAlign: "center" }}>
-                          <Typography variant="caption" fontWeight={900}>{label}</Typography>
+                          <Typography variant="caption" fontWeight={900}><UiText text={label}/></Typography>
                         </Box>
                       ))}
                       {month.cells.map((cell) => (

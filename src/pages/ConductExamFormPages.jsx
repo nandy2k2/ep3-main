@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState, useRef } from "react";
+import ProgramwiseForm2aStatus, {programwiseForm2aState} from './ProgramwiseForm2aStatus';
 import StudentFormReportFilters from './StudentFormReportFilters';
 import { customFieldsPrintHtml } from "./examFormCustomFieldsPrint";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
@@ -1266,7 +1267,7 @@ function DynamicField({ field, value, onChange }) {
   return <TextField fullWidth size="small" type={field.fieldtype === "Date" ? "date" : field.fieldtype === "Number" ? "number" : "text"} label={field.label} value={value || ""} onChange={(e) => onChange(e.target.value)} InputLabelProps={field.fieldtype === "Date" ? { shrink: true } : undefined} required={/^yes$/i.test(field.required)} />;
 }
 
-export function StudentExamDynamicFormPage({ atktMode = false, preapprovedMode = false, programwiseMode = false, formActiveOnly = false, puPrintMode = false, mastercodeMode = false, examForm3 = false } = {}) {
+export function StudentExamDynamicFormPage({ atktMode = false, preapprovedMode = false, programwiseMode = false, formActiveOnly = false, puPrintMode = false, mastercodeMode = false, examForm3 = false, singleSubmissionMode = false } = {}) {
   const navigate = useNavigate();
   const [filters, setFilters] = useState({ academicyear: "2026-27", examcode: "", examtype: atktMode ? "ATKT" : "Regular" });
   const [exams, setExams] = useState([]);
@@ -1287,6 +1288,8 @@ export function StudentExamDynamicFormPage({ atktMode = false, preapprovedMode =
   const [printingForm, setPrintingForm] = useState(false);
   const [lifecycle, setLifecycle] = useState(null);
   const form3Locked = examForm3 && !!lifecycle && lifecycle.status !== 'Draft';
+  const singleSubmissionState=programwiseForm2aState(context);
+  const paidFormLocked = !!context?.paidSubmissionLocked || !!context?.fillupDeadline?.locked || (singleSubmissionMode && singleSubmissionState.submitted);
 
   useEffect(() => {
     loadExams();
@@ -1365,7 +1368,7 @@ export function StudentExamDynamicFormPage({ atktMode = false, preapprovedMode =
       setLifecycle(null);
       setData({}); setDocuments([]);
       const res = await ep1.get("/api/v2/conductexam/student-exam-form-context", {
-        params: { colid: global1.colid, regno: global1.regno, academicyear: filters.academicyear, examcode: filters.examcode, examtype: atktMode ? "ATKT" : filters.examtype, mode: atktMode ? "ATKT" : undefined, overview: puPrintMode ? "Yes" : undefined, examFine: formActiveOnly && !mastercodeMode && !examForm3 ? 'Yes' : undefined }
+        params: { colid: global1.colid, regno: global1.regno, academicyear: filters.academicyear, examcode: filters.examcode, examtype: atktMode ? "ATKT" : filters.examtype, mode: atktMode ? "ATKT" : undefined, overview: puPrintMode ? "Yes" : undefined, examFine: formActiveOnly && !mastercodeMode && !examForm3 ? 'Yes' : undefined, singleSubmission:singleSubmissionMode?'Yes':undefined }
       });
       const nextContext = res.data?.data || null;
       if (examForm3) {
@@ -1376,6 +1379,12 @@ export function StudentExamDynamicFormPage({ atktMode = false, preapprovedMode =
       }
       setContext(nextContext);
       if (nextContext?.forms?.length) setSelectedFormId(nextContext.forms[0].formid);
+      if(singleSubmissionMode && nextContext?.singleSubmission) {
+        setSelectedFormId(nextContext.singleSubmission.formid);
+        setData(nextContext.singleSubmission.data || {});
+        setDocuments(nextContext.singleSubmission.documents || []);
+      }
+      if(singleSubmissionMode && programwiseForm2aState(nextContext).message) setMessage(programwiseForm2aState(nextContext).message);
     } catch (err) {
       setError(err.response?.data?.message || "Unable to load exam form");
     } finally {
@@ -1387,8 +1396,8 @@ export function StudentExamDynamicFormPage({ atktMode = false, preapprovedMode =
   const selectedForm = useMemo(() => (context?.forms || []).find((form) => form.formid === selectedFormId), [context, selectedFormId]);
   const formTabs = useMemo(() => [...(selectedForm?.tabs || [])].sort((a, b) => Number(a.order || 0) - Number(b.order || 0)), [selectedForm]);
   const courses = useMemo(
-    () => (atktMode ? context?.atktCourses || context?.supplementaryCourses || [] : filters.examtype === "Supplementary" ? context?.supplementaryCourses || [] : context?.regularCourses || []),
-    [atktMode, context, filters.examtype]
+    () => (singleSubmissionMode && context?.singleSubmission?.courses ? context.singleSubmission.courses : atktMode ? context?.atktCourses || context?.supplementaryCourses || [] : filters.examtype === "Supplementary" ? context?.supplementaryCourses || [] : context?.regularCourses || []),
+    [atktMode, context, filters.examtype, singleSubmissionMode]
   );
   const courseRows = useMemo(() => courses.map((row, index) => ({ ...row, id: courseKey(row) || `course-${index}` })), [courses]);
   const persistedFeeLedgerRows = useMemo(() => (context?.examFeeLedger || []).map((row, index) => ({ ...row, id: row._id || `fee-${index}` })), [context]);
@@ -1431,9 +1440,11 @@ export function StudentExamDynamicFormPage({ atktMode = false, preapprovedMode =
   const examFeePayableRows = useMemo(() => feeLedgerRows.filter((row) => /^exam fee$/i.test(String(row.feecategory || row.feegroup || "")) && Number(row.balance || 0) > 0), [feeLedgerRows]);
   const examFeePayableTotal = useMemo(() => examFeePayableRows.reduce((sum, row) => sum + Number(row.balance || 0), 0), [examFeePayableRows]);
   const toggleCourse = (key) => {
+    if (paidFormLocked) return;
     setSelectedCourses((prev) => prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key]);
   };
   const toggleAllCourses = () => {
+    if (paidFormLocked) return;
     setSelectedCourses(allCoursesSelected ? [] : allCourseIds);
   };
   const verifyExamForm2PrintEligibility = async () => {
@@ -1506,6 +1517,7 @@ export function StudentExamDynamicFormPage({ atktMode = false, preapprovedMode =
     });
   };
   const uploadDocument = async (doc, file) => {
+    if (paidFormLocked) return;
     if (!file) return;
     try {
       setUploadingDoc(doc.documenttype);
@@ -1540,12 +1552,13 @@ export function StudentExamDynamicFormPage({ atktMode = false, preapprovedMode =
   };
   const submit = async () => {
     if (examForm3) { await saveForm3(false); return; }
+    if (paidFormLocked) return;
     try {
       setSubmitting(true);
       setError("");
       setMessage("");
       const selectedCourseRows = selectedCourses.map((key) => courseRows.find((row) => row.id === key)).filter(Boolean);
-      const res = await ep1.post(formActiveOnly && !mastercodeMode ? '/api/v2/conductexam/student-programwise-exam-form-2-submit' : "/api/v2/conductexam/student-exam-form-submit", {
+      const res = await ep1.post(singleSubmissionMode ? '/api/v2/conductexam/student-programwise-exam-form-2a-submit' : formActiveOnly && !mastercodeMode ? '/api/v2/conductexam/student-programwise-exam-form-2-submit' : "/api/v2/conductexam/student-exam-form-submit", {
         colid: global1.colid,
         regno: global1.regno,
         formid: selectedFormId,
@@ -1563,14 +1576,18 @@ export function StudentExamDynamicFormPage({ atktMode = false, preapprovedMode =
       if (Array.isArray(res.data?.examFeeLedger)) {
         setContext((prev) => prev ? { ...prev, examFeeLedger: res.data.examFeeLedger } : prev);
       }
+      if(singleSubmissionMode && res.data?.data) setContext(prev=>({...prev,singleSubmission:res.data.data}));
       setSubmittedFeeReady(atktMode && Number(res.data?.totalfee || 0) > 0);
       const barred = Array.isArray(res.data?.barred) ? res.data.barred : [];
       const barredNames = barred.map((row) => `${row.course || row.coursecode || "Course"}${row.note ? ` - ${row.note}` : ""}`).join("; ");
       const barredMessage = barred.length ? ` Student is barred for: ${barredNames}. These course(s) were not added to examroll.` : "";
       const scholarshipMessage = res.data?.scholarshipApplied ? " Exam scholarship applied. Exam fee is zero and no ledger row was created." : "";
-      setMessage(`Exam form submitted. Ledger rows: ${res.data?.ledgerCreated || 0}, examroll rows: ${res.data?.examRollCreated || 0}.${scholarshipMessage}${barredMessage}`);
+      setMessage(`Exam form submitted. Ledger rows: ${res.data?.ledgerCreated || 0}, examroll rows: ${res.data?.examRollCreated || 0}.${scholarshipMessage}${barredMessage}${singleSubmissionMode?' Submit is now disabled. Pay fees if an amount remains payable.':''}`);
     } catch (err) {
       const errors = err.response?.data?.errors;
+      if(singleSubmissionMode && (err.response?.data?.singleSubmission || err.response?.data?.singleSubmissionLocked)) setContext(prev=>({...prev,singleSubmission:err.response.data.singleSubmission || prev?.singleSubmission,singleSubmissionLocked:true}));
+      if(err.response?.data?.paidSubmissionLocked)setContext(prev=>prev?{...prev,paidSubmissionLocked:true}:prev);
+      if(err.response?.data?.fillupDeadline)setContext(prev=>prev?{...prev,fillupDeadline:err.response.data.fillupDeadline}:prev);
       setError(errors?.length ? errors.join("\n") : err.response?.data?.message || "Unable to submit exam form");
     } finally {
       setSubmitting(false);
@@ -1578,10 +1595,10 @@ export function StudentExamDynamicFormPage({ atktMode = false, preapprovedMode =
   };
 
   return (
-    <MenuPageShell title={mastercodeMode ? "Programwise mastercode" : formActiveOnly ? "Programwise Form 2" : programwiseMode ? "Programwise Form" : preapprovedMode ? (atktMode ? "Preapproved ATKT Form" : "Preapproved Regular Form") : atktMode ? "ATKT Form" : "Student Exam Form"} menuType="student">
+    <MenuPageShell title={singleSubmissionMode ? 'Programwise Form 2' : mastercodeMode ? "Programwise mastercode" : formActiveOnly ? "Programwise Form 1a" : programwiseMode ? "Programwise Form" : preapprovedMode ? (atktMode ? "Preapproved ATKT Form" : "Preapproved Regular Form") : atktMode ? "ATKT Form" : "Student Exam Form"} menuType="student">
       <Box sx={pageBox}>
         <BackButton student />
-        <Typography variant="h5" sx={{ fontWeight: 800, mb: 2 }}>{mastercodeMode ? "Programwise mastercode" : puPrintMode ? (examForm3 ? "Exam form 3" : "Exam form 2") : formActiveOnly ? "Programwise form 2" : programwiseMode ? "Programwise form" : preapprovedMode ? (atktMode ? "Preapproved ATKT form" : "Preapproved regular form") : atktMode ? "ATKT form" : "Exam form"}</Typography>
+        <Typography variant="h5" sx={{ fontWeight: 800, mb: 2 }}>{singleSubmissionMode ? 'Programwise form 2' : mastercodeMode ? "Programwise mastercode" : puPrintMode ? (examForm3 ? "Exam form 3" : "Exam form 2") : formActiveOnly ? "Programwise form 1a" : programwiseMode ? "Programwise form" : preapprovedMode ? (atktMode ? "Preapproved ATKT form" : "Preapproved regular form") : atktMode ? "ATKT form" : "Exam form"}</Typography>
         <Snackbar
           open={Boolean(error || message)}
           autoHideDuration={9000}
@@ -1613,6 +1630,7 @@ export function StudentExamDynamicFormPage({ atktMode = false, preapprovedMode =
 
         {context && (
           <fieldset disabled={form3Locked} style={{border:0,padding:0,margin:0,minWidth:0,pointerEvents:form3Locked?'none':undefined}}>
+            {context.fillupDeadline && <Alert severity={context.fillupDeadline.locked ? 'warning' : 'info'} sx={{ mt: 2 }}>{context.fillupDeadline.message || `Last date to fill the exam form: ${context.fillupDeadline.deadline}`}</Alert>}
             {puPrintMode && <ExamForm2Overview overview={context.formOverview} student={context.student || {}} />}
             <Paper sx={{ ...paperSx, mt: 2 }}>
               <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 1 }}>
@@ -1651,7 +1669,9 @@ export function StudentExamDynamicFormPage({ atktMode = false, preapprovedMode =
             <Paper sx={{ ...paperSx, mt: 2 }}>
               <Grid container spacing={2}>
                 <Grid item xs={12} md={4}>
-                  <SelectText label="Form" value={selectedFormId} options={(context.forms || []).map((form) => form.formid)} onChange={(value) => { setSelectedFormId(value); setActiveTabIndex(0); }} />
+                  <Box component="fieldset" disabled={paidFormLocked} sx={{ border: 0, p: 0, m: 0, minWidth: 0 }}>
+                    <SelectText label="Form" value={selectedFormId} options={(context.forms || []).map((form) => form.formid)} onChange={(value) => { if (paidFormLocked) return; setSelectedFormId(value); setActiveTabIndex(0); }} />
+                  </Box>
                 </Grid>
                 <Grid item xs={12} md={8}>
                   <Typography color="text.secondary">{selectedForm?.instructions || "Select the correct form and complete the tabs below."}</Typography>
@@ -1662,10 +1682,10 @@ export function StudentExamDynamicFormPage({ atktMode = false, preapprovedMode =
                   <Tabs value={Math.min(activeTabIndex, Math.max(formTabs.length - 1, 0))} onChange={(_, value) => setActiveTabIndex(value)} sx={{ mt: 2 }}>
                     {formTabs.map((tab) => <Tab key={tab.title} label={tab.title} />)}
                   </Tabs>
-                  <Grid container spacing={2} sx={{ mt: 1 }}>
+                  <Grid component="fieldset" disabled={paidFormLocked} container spacing={2} sx={{ mt: 1, border: 0, p: 0, minWidth: 0 }}>
                     {((formTabs[activeTabIndex] || {}).fields || []).sort((a, b) => Number(a.order || 0) - Number(b.order || 0)).map((field) => (
                       <Grid item xs={12} md={field.fieldtype === "Textarea" ? 12 : 4} key={field.fieldname}>
-                        <DynamicField field={field} value={data[field.fieldname]} onChange={(value) => setData((prev) => ({ ...prev, [field.fieldname]: value }))} />
+                        <DynamicField field={field} value={data[field.fieldname]} onChange={(value) => { if (!paidFormLocked) setData((prev) => ({ ...prev, [field.fieldname]: value })); }} />
                       </Grid>
                     ))}
                   </Grid>
@@ -1684,9 +1704,9 @@ export function StudentExamDynamicFormPage({ atktMode = false, preapprovedMode =
                         <Paper variant="outlined" sx={{ p: 1.5, borderRadius: 2 }}>
                           <Typography sx={{ fontWeight: 700 }}>{doc.documenttype} {doc.required === "Yes" ? "*" : ""}</Typography>
                           {uploaded?.url && <Typography component="a" href={uploaded.url} target="_blank" rel="noreferrer" sx={{ display: "block", mt: 0.5, fontSize: 13 }}>View uploaded document</Typography>}
-                          <Button component="label" size="small" sx={{ mt: 1 }} startIcon={uploadingDoc === doc.documenttype ? <CircularProgress size={14} /> : <UploadFile />} disabled={uploadingDoc === doc.documenttype}>
+                          <Button component="label" size="small" sx={{ mt: 1 }} startIcon={uploadingDoc === doc.documenttype ? <CircularProgress size={14} /> : <UploadFile />} disabled={paidFormLocked || uploadingDoc === doc.documenttype}>
                             Upload
-                            <input hidden type="file" onChange={(event) => uploadDocument(doc, event.target.files?.[0])} />
+                            <input hidden type="file" disabled={paidFormLocked} onChange={(event) => uploadDocument(doc, event.target.files?.[0])} />
                           </Button>
                         </Paper>
                       </Grid>
@@ -1730,12 +1750,12 @@ export function StudentExamDynamicFormPage({ atktMode = false, preapprovedMode =
                         <Checkbox
                           checked={allCoursesSelected}
                           indeterminate={someCoursesSelected && !allCoursesSelected}
-                          disabled={!allCourseIds.length}
+                          disabled={paidFormLocked || !allCourseIds.length}
                           onChange={toggleAllCourses}
                           inputProps={{ "aria-label": "Select all courses" }}
                         />
                       ),
-                      renderCell: (params) => <Checkbox checked={selectedCourses.includes(params.row.id)} onChange={() => toggleCourse(params.row.id)} />
+                      renderCell: (params) => <Checkbox disabled={paidFormLocked} checked={selectedCourses.includes(params.row.id)} onChange={() => toggleCourse(params.row.id)} />
                     },
                     { field: "course", headerName: "Course", width: 260 },
                     { field: mastercodeMode ? "coursemastercode" : "coursecode", headerName: mastercodeMode ? "Course master code" : "Course code", width: 170 },
@@ -1749,7 +1769,7 @@ export function StudentExamDynamicFormPage({ atktMode = false, preapprovedMode =
                   disableRowSelectionOnClick
                 />
               </Box>
-              <Stack direction={{ xs: "column", sm: "row" }} justifyContent="flex-end" spacing={1.5} sx={{ mt: 2, display: examForm3 ? 'none' : undefined }}>
+              <Stack direction={{ xs: "column", sm: "row" }} justifyContent="flex-end" spacing={1.5} useFlexGap={singleSubmissionMode} sx={{ mt: 2, display: examForm3 ? 'none' : undefined, flexWrap:singleSubmissionMode?'wrap':undefined }}>
                 {!programwiseMode && <Button variant="outlined" size="large" disabled={printingForm} startIcon={printingForm ? <CircularProgress size={16} /> : <Print />} onClick={printExamForm}>
                   {printingForm ? "Loading preview..." : "Print preview"}
                 </Button>}
@@ -1757,7 +1777,9 @@ export function StudentExamDynamicFormPage({ atktMode = false, preapprovedMode =
                   Print preview 2
                 </Button>}
                 <Button variant="outlined" size="large" disabled={printingForm} startIcon={<Print />} onClick={printExamFormCustomFields}>Print preview with custom fields</Button>
-                <Button variant="contained" size="large" disabled={submitting || !selectedForm || !selectedCourses.length} startIcon={submitting ? <CircularProgress size={16} color="inherit" /> : <Save />} onClick={submit}>
+                {singleSubmissionMode && <ProgramwiseForm2aStatus context={context} busy={submitting} onPay={()=>navigate('/studentonlinefeepayment2')}/>}
+                {!singleSubmissionMode && context?.paidSubmissionLocked && <Alert severity="success">Exam form already submitted and paid. Editing, resubmission and repeat payment are not allowed.</Alert>}
+                <Button variant="contained" size="large" disabled={submitting || paidFormLocked || !selectedForm || !selectedCourses.length} startIcon={submitting ? <CircularProgress size={16} color="inherit" /> : <Save />} onClick={submit}>
                   Submit exam form
                 </Button>
               </Stack>
@@ -1830,6 +1852,10 @@ export function StudentProgramwiseExamFormPage() {
 
 export function StudentProgramwiseExamForm2Page() {
   return <StudentExamDynamicFormPage programwiseMode formActiveOnly />;
+}
+
+export function StudentProgramwiseExamForm2aPage() {
+  return <StudentExamDynamicFormPage programwiseMode formActiveOnly singleSubmissionMode />;
 }
 
 export function StudentProgramwiseMastercodePage() {
@@ -1947,6 +1973,7 @@ export function ConductExamStudentFormPage({ atktMode = false } = {}) {
 
   const studentRows = students.map((row) => ({
     id: row.student?.regno || row.id,
+    submissionIds:(row.submissionIds||[]).join(", "),
     regno: row.student?.regno,
     name: row.student?.name,
     fathername: row.student?.fathername,
@@ -2027,6 +2054,7 @@ export function ConductExamStudentFormPage({ atktMode = false } = {}) {
                   renderCell: (params) => <Checkbox checked={selectedRegno === params.row.regno} onChange={() => setSelectedRegno(params.row.regno)} />
                 },
                 { field: "regno", headerName: "Reg no", width: 140 },
+                { field: "submissionIds", headerName: "Submission ID(s)", width: 320 },
                 { field: "name", headerName: "Student", width: 220 },
                 { field: "fathername", headerName: "Father's name", width: 180 },
                 { field: "mothername", headerName: "Mother's name", width: 180 },

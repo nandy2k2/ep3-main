@@ -1,0 +1,25 @@
+import React from 'react';
+import {render,screen,fireEvent,waitFor} from '@testing-library/react';
+import Page from './Mbuser';
+import ep1 from '../api/ep1';
+import MenuPageShell from './MenuPageShell';
+import {DataGrid} from '@mui/x-data-grid';
+jest.mock('../api/ep1',()=>({get:jest.fn(),post:jest.fn()}));
+jest.mock('./global1',()=>({token:'test',colid:42,user:'admin@example.com'}));
+jest.mock('./MenuPageShell',()=>({__esModule:true,default:jest.fn()}));
+jest.mock('react-router-dom',()=>({useNavigate:()=>jest.fn()}));
+jest.mock('@mui/x-data-grid',()=>({DataGrid:jest.fn(),GridToolbar:()=>null}));
+const gridView=({rows,columns})=><div>{rows.map(row=><div key={row._id}>{columns.find(column=>column.field==='actions').renderCell({row})}{row.name}</div>)}</div>;
+test('extended user fields save latest values without rerendering navigation or grid; role master opens as embedded popup',async()=>{
+ MenuPageShell.mockImplementation(({children})=><div>{children}</div>);DataGrid.mockImplementation(gridView);
+ ep1.get.mockImplementation(async url=>({data:url.startsWith('/mbusers')?[{_id:'u1',name:'User',email:'u@example.com',password:'old',role:'Faculty',address:'Old address',city:'City',state:'State',pincode:'123456',country:'India'}]:url.endsWith('/roles')?[{name:'Faculty'}]:url.includes('academic-designations')?{designations:[]}:{institutions:[],departments:[]}}));
+ ep1.post.mockResolvedValue({data:{}});
+ render(<Page extended/>);await screen.findByText('User');fireEvent.click(screen.getByRole('button',{name:'Edit'}));
+ const renders=DataGrid.mock.calls.length,shells=MenuPageShell.mock.calls.length,requests=ep1.get.mock.calls.length;
+ fireEvent.change(screen.getByLabelText('Address'),{target:{value:'Latest address'}});fireEvent.change(screen.getByLabelText('Country'),{target:{value:'New country'}});fireEvent.change(screen.getByLabelText('Pin'),{target:{value:'654321'}});
+ expect(DataGrid.mock.calls.length).toBe(renders);expect(MenuPageShell.mock.calls.length).toBe(shells);expect(ep1.get.mock.calls.length).toBe(requests);
+ fireEvent.click(screen.getByRole('button',{name:'Update'}));await waitFor(()=>expect(ep1.post).toHaveBeenCalledWith('/mbusers-update',expect.objectContaining({id:'u1',address:'Latest address',country:'New country',pincode:'654321',role:'Faculty'})));
+ fireEvent.click(await screen.findByRole('button',{name:'Add User'}));expect(screen.getByLabelText('Address')).toHaveValue('');
+ fireEvent.mouseDown(screen.getByLabelText('Role'));fireEvent.click(await screen.findByText('+ Add new role'));
+ expect(screen.getByTitle('Add master data')).toHaveAttribute('src','/role-master?embedded=1');
+});

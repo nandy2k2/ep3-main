@@ -1,3 +1,6 @@
+import {UiText} from '../localization/Localized';
+/* localized dynamic props */
+import Localized from '../localization/Localized';
 import React, { useState, useEffect } from "react";
 import {
   Container, Typography, Card, CardContent, Box, IconButton
@@ -59,13 +62,11 @@ export default function FeedbackResponses() {
             <IconButton color="inherit" onClick={() => navigate('/feedbackmanagement')}>
               <ArrowBack />
             </IconButton>
-            <Typography variant="h5" fontWeight={600}>
-              👥 Feedback Responses
-            </Typography>
+            <Typography variant="h5" fontWeight={600}><UiText text="👥 Feedback Responses"/></Typography>
           </Box>
           
           <Box sx={{ p: 3 }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={responses}
               columns={columns}
               getRowId={(row) => row._id}
@@ -79,7 +80,7 @@ export default function FeedbackResponses() {
                   fontWeight: 700,
                 }
               }}
-            />
+            />}/>
           </Box>
         </CardContent>
       </Card>

@@ -1,3 +1,11 @@
+/* localized enum labels */
+/* localized dynamic presentation */
+/* localized report labels */
+import {printUi} from '../localization/printUi';
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -102,8 +110,8 @@ function MultiAutocomplete({ label, options, value, onChange, disabled }) {
           <span style={{ whiteSpace: "normal" }}>{option}</span>
         </li>
       )}
-      renderTags={(selected, getTagProps) => selected.slice(0, 2).map((option, index) => <Chip size="small" label={option} {...getTagProps({ index })} />)}
-      renderInput={(params) => <TextField {...params} label={label} />}
+      renderTags={(selected, getTagProps) => selected.slice(0, 2).map((option, index) => <Localized  fields={["label"]} element={<Chip size="small" label={option} {...getTagProps({ index })} />}/>)}
+      renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={label} />}/>}
     />
   );
 }
@@ -117,7 +125,7 @@ function SearchableSelect({ label, options, value, onChange, getLabel = (item) =
       disabled={disabled}
       getOptionLabel={(option) => typeof option === "string" ? option : getLabel(option)}
       onChange={(_, next) => onChange(next)}
-      renderInput={(params) => <TextField {...params} label={label} />}
+      renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={label} />}/>}
     />
   );
 }
@@ -129,15 +137,15 @@ function DynamicFilters({ options, filters, setFilters, onApply }) {
   return (
     <Paper elevation={0} sx={{ p: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
-        <Typography fontWeight={900}>Dynamic filters</Typography>
-        <Button size="small" variant="outlined" onClick={addFilter}>Add filter</Button>
+        <Typography fontWeight={900}><UiText text="Dynamic filters"/></Typography>
+        <Button size="small" variant="outlined" onClick={addFilter}><UiText text="Add filter"/></Button>
       </Stack>
       <Grid container spacing={1}>
         {filters.map((filter, index) => (
           <React.Fragment key={index}>
             <Grid item xs={12} md={4}>
-              <TextField select fullWidth size="small" label="Field" value={filter.field} onChange={(e) => update(index, { field: e.target.value, value: "" })}>
-                {fields.map((field) => <MenuItem key={field} value={field}>{labels[field]}</MenuItem>)}
+              <TextField select fullWidth size="small" label={<UiText text="Field"/>}  value={filter.field} onChange={(e) => update(index, { field: e.target.value, value: "" })}>
+                {fields.map((field) => <MenuItem key={field} value={field}><UiText text={labels[field]}/></MenuItem>)}
               </TextField>
             </Grid>
             <Grid item xs={12} md={6}>
@@ -146,16 +154,16 @@ function DynamicFilters({ options, filters, setFilters, onApply }) {
                 options={options[filter.field] || []}
                 value={filter.value || ""}
                 onInputChange={(_, value) => update(index, { value })}
-                renderInput={(params) => <TextField {...params} size="small" label="Value" />}
+                renderInput={(params) => <TextField {...params} size="small" label={<UiText text="Value"/>}  />}
               />
             </Grid>
             <Grid item xs={12} md={2}>
-              <Button fullWidth color="error" variant="outlined" onClick={() => remove(index)}>Remove</Button>
+              <Button fullWidth color="error" variant="outlined" onClick={() => remove(index)}><UiText text="Remove"/></Button>
             </Grid>
           </React.Fragment>
         ))}
         <Grid item xs={12}>
-          <Button variant="contained" onClick={onApply}>Apply filters</Button>
+          <Button variant="contained" onClick={onApply}><UiText text="Apply filters"/></Button>
         </Grid>
       </Grid>
     </Paper>
@@ -184,7 +192,7 @@ function printHtml({ title, institution, content }) {
         </style>
       </head>
       <body>
-        <div class="toolbar"><button onclick="window.print()">Print</button> <button onclick="window.close()">Close</button></div>
+        <div class="toolbar"><button onclick="window.print()">${printUi("Print")}</button> <button onclick="window.close()">${printUi("Close")}</button></div>
         <div class="header">${logo}<div><h2>${institution?.institutionname || "Institution"}</h2><div>${institution?.address || ""}</div><div>${institution?.contactusdetails || ""}</div></div></div>
         <h3 style="text-align:center;">${title}</h3>
         ${content}
@@ -195,7 +203,7 @@ function printHtml({ title, institution, content }) {
   win.document.close();
 }
 
-export function NepLmsLessonPlan2ReportPage() {
+export function NepLmsLessonPlan2ReportPage() {useUiLocale();
   const [rows, setRows] = useState([]);
   const [summary, setSummary] = useState(null);
   const [filters, setFilters] = useState([{ field: "academicyear", value: "" }]);
@@ -250,7 +258,7 @@ export function NepLmsLessonPlan2ReportPage() {
   useEffect(() => { loadOptions(); loadReport(); }, []);
 
   const printReport = () => {
-    const cardHtml = `<div class="cards"><div class="card"><b>Total</b><br/>${summary?.total || 0}</div><div class="card"><b>Completed</b><br/>${summary?.completed || 0}</div><div class="card"><b>Pending</b><br/>${summary?.pending || 0}</div></div>`;
+    const cardHtml = `<div class="cards"><div class="card"><b>${printUi("Total")}</b><br/>${summary?.total || 0}</div><div class="card"><b>${printUi("Completed")}</b><br/>${summary?.completed || 0}</div><div class="card"><b>${printUi("Pending")}</b><br/>${summary?.pending || 0}</div></div>`;
     const table = `<table><thead><tr>${fields.map((field) => `<th>${labels[field]}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${fields.map((field) => `<td>${row[field] ?? ""}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
     printHtml({ title: "Lesson Plans 2 Report", institution, content: `${cardHtml}${table}` });
   };
@@ -261,7 +269,7 @@ export function NepLmsLessonPlan2ReportPage() {
     <MenuPageShell title="Lesson Plans 2 Report">
       <Box sx={{ p: 2, bgcolor: "#f6f7fb", minHeight: "100vh" }}>
         <Stack spacing={2}>
-          {error && <Alert severity="error">{error}</Alert>}
+          {error && <Alert severity="error"><UiText text={error}/></Alert>}
           <DynamicFilters options={options} filters={filters} setFilters={setFilters} onApply={loadReport} />
           <Grid container spacing={2}>
             {[["Total", summary?.total || 0], ["Completed", summary?.completed || 0], ["Pending", summary?.pending || 0]].map(([label, value]) => (
@@ -270,8 +278,8 @@ export function NepLmsLessonPlan2ReportPage() {
           </Grid>
           <Paper elevation={0} sx={{ p: 2, borderRadius: 2 }}>
             <Stack direction="row" justifyContent="space-between" sx={{ mb: 1 }}>
-              <Typography variant="h6" fontWeight={900}>Coursewise progress</Typography>
-              <Button startIcon={<PrintIcon />} variant="outlined" onClick={printReport}>Print preview</Button>
+              <Typography variant="h6" fontWeight={900}><UiText text="Coursewise progress"/></Typography>
+              <Button startIcon={<PrintIcon />} variant="outlined" onClick={printReport}><UiText text="Print preview"/></Button>
             </Stack>
             <Box sx={{ height: 320 }}>
               <ResponsiveContainer width="100%" height="100%">
@@ -281,22 +289,22 @@ export function NepLmsLessonPlan2ReportPage() {
                   <YAxis />
                   <Tooltip />
                   <Legend />
-                  <Bar dataKey="planned" fill="#2563eb" />
-                  <Bar dataKey="actual" fill="#16a34a" />
-                  <Bar dataKey="pending" fill="#f97316" />
+                  <Bar name={translateUi("planned")} dataKey="planned" fill="#2563eb" />
+                  <Bar name={translateUi("actual")} dataKey="actual" fill="#16a34a" />
+                  <Bar name={translateUi("pending")} dataKey="pending" fill="#f97316" />
                 </BarChart>
               </ResponsiveContainer>
             </Box>
           </Paper>
           <Paper elevation={0} sx={{ p: 2, borderRadius: 2 }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={rows.map((row) => ({ id: row._id, ...row }))}
               columns={fields.map((field) => ({ field, headerName: labels[field], minWidth: 150, flex: field === "topic" ? 1.6 : 1 }))}
               autoHeight
               slots={{ toolbar: GridToolbar }}
               pageSizeOptions={[10, 25, 50, 100]}
               sx={{ "& .MuiDataGrid-cell": { whiteSpace: "normal", lineHeight: 1.3, alignItems: "flex-start" } }}
-            />
+            />}/>
           </Paper>
         </Stack>
       </Box>
@@ -396,7 +404,7 @@ export default function NepLmsLessonPlan2Page() {
   };
 
   const remove = async (row) => {
-    if (!window.confirm("Delete this lesson plan?")) return;
+    if (!window.confirm(translateUi("Delete this lesson plan?"))) return;
     await ep1.post("/api/v2/neplms/lesson-plan-2/delete", { id: row._id, colid: global1.colid });
     loadRows();
   };
@@ -463,7 +471,7 @@ export default function NepLmsLessonPlan2Page() {
   }, [rows, options]);
 
   const columns = [
-    { field: "actions", headerName: "Actions", width: 150, renderCell: (params) => <Stack direction="row" spacing={0.5}><Button size="small" startIcon={<EditIcon />} onClick={() => edit(params.row)}>Edit</Button><Button size="small" color="error" onClick={() => remove(params.row)}>Del</Button></Stack> },
+    { field: "actions", headerName: "Actions", width: 150, renderCell: (params) => <Stack direction="row" spacing={0.5}><Button size="small" startIcon={<EditIcon />} onClick={() => edit(params.row)}><UiText text="Edit"/></Button><Button size="small" color="error" onClick={() => remove(params.row)}><UiText text="Del"/></Button></Stack> },
     ...fields.map((field) => ({ field, headerName: labels[field], minWidth: field === "topic" ? 260 : 145, flex: field === "topic" ? 1.5 : 1 }))
   ];
 
@@ -471,37 +479,37 @@ export default function NepLmsLessonPlan2Page() {
     <MenuPageShell title="Lesson Plan 2">
       <Box sx={{ p: 2, bgcolor: "#f6f7fb", minHeight: "100vh" }}>
         <Stack spacing={2}>
-          {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
-          {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
+          {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+          {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
           <Paper elevation={0} sx={{ borderRadius: 2, border: "1px solid #e5e7eb" }}>
             <Tabs value={tab} onChange={(_, value) => setTab(value)}>
-              <Tab label="Entry" />
-              <Tab label="Grid & filters" />
-              <Tab label="Bulk upload" />
+              <Tab label={<UiText text="Entry"/>}  />
+              <Tab label={<UiText text="Grid & filters"/>}  />
+              <Tab label={<UiText text="Bulk upload"/>}  />
             </Tabs>
           </Paper>
           {tab === 0 && (
             <Paper elevation={0} sx={{ p: 2, borderRadius: 2, border: "1px solid #e5e7eb" }}>
               <Grid container spacing={2}>
-                <Grid item xs={12} md={2}><SearchableSelect label="Academic year" options={options.academicyears} value={form.academicyear} onChange={(v) => setForm((p) => ({ ...p, academicyear: clean(v), regulation: "", program: "", programcode: "", semester: "", course: "", coursecode: "", module: [], topic: [] }))} /></Grid>
-                <Grid item xs={12} md={2}><SearchableSelect label="Regulation" options={options.regulations} value={form.regulation} onChange={(v) => setForm((p) => ({ ...p, regulation: clean(v), program: "", programcode: "", semester: "", course: "", coursecode: "", module: [], topic: [] }))} /></Grid>
-                <Grid item xs={12} md={3}><SearchableSelect label="Program" options={options.programs} value={selectedProgram} getLabel={(p) => p ? `${p.program} (${p.programcode})` : ""} onChange={(v) => setForm((p) => ({ ...p, program: v?.program || "", programcode: v?.programcode || "", course: "", coursecode: "", module: [], topic: [] }))} /></Grid>
-                <Grid item xs={12} md={1.5}><TextField fullWidth label="Program code" value={form.programcode} InputProps={{ readOnly: true }} /></Grid>
-                <Grid item xs={12} md={1.5}><SearchableSelect label="Semester" options={options.semesters} value={form.semester} onChange={(v) => setForm((p) => ({ ...p, semester: clean(v), course: "", coursecode: "", module: [], topic: [] }))} /></Grid>
-                <Grid item xs={12} md={2}><TextField select fullWidth label="Status" value={form.status} onChange={(e) => setForm((p) => ({ ...p, status: e.target.value }))}>{["Active", "Inactive", "Completed", "Pending"].map((v) => <MenuItem key={v} value={v}>{v}</MenuItem>)}</TextField></Grid>
-                <Grid item xs={12} md={4}><SearchableSelect label="Course" options={options.courses} value={selectedCourse} getLabel={(c) => c ? `${c.course} (${c.coursecode})` : ""} onChange={(v) => setForm((p) => ({ ...p, course: v?.course || "", coursecode: v?.coursecode || "", module: [], topic: [] }))} /></Grid>
-                <Grid item xs={12} md={2}><TextField fullWidth label="Course code" value={form.coursecode} InputProps={{ readOnly: true }} /></Grid>
+                <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<SearchableSelect label="Academic year" options={options.academicyears} value={form.academicyear} onChange={(v) => setForm((p) => ({ ...p, academicyear: clean(v), regulation: "", program: "", programcode: "", semester: "", course: "", coursecode: "", module: [], topic: [] }))} />}/></Grid>
+                <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<SearchableSelect label="Regulation" options={options.regulations} value={form.regulation} onChange={(v) => setForm((p) => ({ ...p, regulation: clean(v), program: "", programcode: "", semester: "", course: "", coursecode: "", module: [], topic: [] }))} />}/></Grid>
+                <Grid item xs={12} md={3}><Localized  fields={["label"]} element={<SearchableSelect label="Program" options={options.programs} value={selectedProgram} getLabel={(p) => p ? `${p.program} (${p.programcode})` : ""} onChange={(v) => setForm((p) => ({ ...p, program: v?.program || "", programcode: v?.programcode || "", course: "", coursecode: "", module: [], topic: [] }))} />}/></Grid>
+                <Grid item xs={12} md={1.5}><Localized  fields={["label"]} element={<TextField fullWidth label={<UiText text="Program code"/>}  value={form.programcode} InputProps={{ readOnly: true }} />}/></Grid>
+                <Grid item xs={12} md={1.5}><Localized  fields={["label"]} element={<SearchableSelect label="Semester" options={options.semesters} value={form.semester} onChange={(v) => setForm((p) => ({ ...p, semester: clean(v), course: "", coursecode: "", module: [], topic: [] }))} />}/></Grid>
+                <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<TextField select fullWidth label={<UiText text="Status"/>}  value={form.status} onChange={(e) => setForm((p) => ({ ...p, status: e.target.value }))}>{["Active", "Inactive", "Completed", "Pending"].map((v) => <MenuItem key={v} value={v}><UiText text={v}/></MenuItem>)}</TextField>}/></Grid>
+                <Grid item xs={12} md={4}><Localized  fields={["label"]} element={<SearchableSelect label="Course" options={options.courses} value={selectedCourse} getLabel={(c) => c ? `${c.course} (${c.coursecode})` : ""} onChange={(v) => setForm((p) => ({ ...p, course: v?.course || "", coursecode: v?.coursecode || "", module: [], topic: [] }))} />}/></Grid>
+                <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<TextField fullWidth label={<UiText text="Course code"/>}  value={form.coursecode} InputProps={{ readOnly: true }} />}/></Grid>
                 <Grid item xs={12} md={3}><MultiAutocomplete label="Module" options={options.modules} value={form.module} onChange={(v) => setForm((p) => ({ ...p, module: v, topic: [] }))} /></Grid>
                 <Grid item xs={12} md={3}><MultiAutocomplete label="Topic" options={topicOptions} value={form.topic} onChange={(v) => setForm((p) => ({ ...p, topic: v }))} disabled={!selectedModules.length} /></Grid>
-                <Grid item xs={12} md={1.5}><TextField fullWidth type="number" label="Lecture no" value={form.lectureno} onChange={(e) => setForm((p) => ({ ...p, lectureno: e.target.value }))} /></Grid>
-                <Grid item xs={12} md={2.5}><TextField fullWidth type="date" label="Planned date from" InputLabelProps={{ shrink: true }} value={form.planneddatefrom} onChange={(e) => setForm((p) => ({ ...p, planneddatefrom: e.target.value }))} /></Grid>
-                <Grid item xs={12} md={2.5}><TextField fullWidth type="date" label="Planned date to" InputLabelProps={{ shrink: true }} value={form.planneddateto} onChange={(e) => setForm((p) => ({ ...p, planneddateto: e.target.value }))} /></Grid>
-                <Grid item xs={12} md={2.5}><TextField fullWidth type="date" label="Actual date from" InputLabelProps={{ shrink: true }} value={form.actualdatefrom} onChange={(e) => setForm((p) => ({ ...p, actualdatefrom: e.target.value }))} /></Grid>
-                <Grid item xs={12} md={2.5}><TextField fullWidth type="date" label="Actual date to" InputLabelProps={{ shrink: true }} value={form.actualdateto} onChange={(e) => setForm((p) => ({ ...p, actualdateto: e.target.value }))} /></Grid>
+                <Grid item xs={12} md={1.5}><TextField fullWidth type="number" label={<UiText text="Lecture no"/>}  value={form.lectureno} onChange={(e) => setForm((p) => ({ ...p, lectureno: e.target.value }))} /></Grid>
+                <Grid item xs={12} md={2.5}><TextField fullWidth type="date" label={<UiText text="Planned date from"/>}  InputLabelProps={{ shrink: true }} value={form.planneddatefrom} onChange={(e) => setForm((p) => ({ ...p, planneddatefrom: e.target.value }))} /></Grid>
+                <Grid item xs={12} md={2.5}><TextField fullWidth type="date" label={<UiText text="Planned date to"/>}  InputLabelProps={{ shrink: true }} value={form.planneddateto} onChange={(e) => setForm((p) => ({ ...p, planneddateto: e.target.value }))} /></Grid>
+                <Grid item xs={12} md={2.5}><TextField fullWidth type="date" label={<UiText text="Actual date from"/>}  InputLabelProps={{ shrink: true }} value={form.actualdatefrom} onChange={(e) => setForm((p) => ({ ...p, actualdatefrom: e.target.value }))} /></Grid>
+                <Grid item xs={12} md={2.5}><TextField fullWidth type="date" label={<UiText text="Actual date to"/>}  InputLabelProps={{ shrink: true }} value={form.actualdateto} onChange={(e) => setForm((p) => ({ ...p, actualdateto: e.target.value }))} /></Grid>
                 <Grid item xs={12}>
                   <Stack direction="row" spacing={1}>
-                    <Button variant="contained" startIcon={<SaveIcon />} onClick={save}>{editingId ? "Update" : "Save"}</Button>
-                    <Button variant="outlined" onClick={() => { setForm(emptyForm); setEditingId(""); }}>Clear</Button>
+                    <Button variant="contained" startIcon={<SaveIcon />} onClick={save}><UiText text={editingId ? "Update" : "Save"}/></Button>
+                    <Button variant="outlined" onClick={() => { setForm(emptyForm); setEditingId(""); }}><UiText text="Clear"/></Button>
                   </Stack>
                 </Grid>
               </Grid>
@@ -512,9 +520,9 @@ export default function NepLmsLessonPlan2Page() {
               <DynamicFilters options={filterOptions} filters={filters} setFilters={setFilters} onApply={loadRows} />
               <Paper elevation={0} sx={{ p: 2, borderRadius: 2, border: "1px solid #e5e7eb" }}>
                 <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
-                  <Button color="error" variant="outlined" startIcon={<DeleteIcon />} onClick={bulkDelete}>Bulk delete</Button>
+                  <Button color="error" variant="outlined" startIcon={<DeleteIcon />} onClick={bulkDelete}><UiText text="Bulk delete"/></Button>
                 </Stack>
-                <DataGrid
+                <Localized  fields={["columns"]} element={<DataGrid
                   rows={rows.map((row) => ({ id: row._id, ...row }))}
                   columns={columns}
                   checkboxSelection
@@ -523,17 +531,15 @@ export default function NepLmsLessonPlan2Page() {
                   slots={{ toolbar: GridToolbar }}
                   pageSizeOptions={[10, 25, 50, 100]}
                   sx={{ "& .MuiDataGrid-cell": { whiteSpace: "normal", lineHeight: 1.3, alignItems: "flex-start" } }}
-                />
+                />}/>
               </Paper>
             </Stack>
           )}
           {tab === 2 && (
             <Paper elevation={0} sx={{ p: 2, borderRadius: 2, border: "1px solid #e5e7eb" }}>
               <Stack direction={{ xs: "column", md: "row" }} spacing={1}>
-                <Button variant="outlined" onClick={downloadTemplate}>Download template</Button>
-                <Button variant="contained" component="label" startIcon={<UploadFileIcon />}>
-                  Upload Excel
-                  <input hidden type="file" accept=".xlsx,.xls,.csv" onChange={bulkUpload} />
+                <Button variant="outlined" onClick={downloadTemplate}><UiText text="Download template"/></Button>
+                <Button variant="contained" component="label" startIcon={<UploadFileIcon />}><UiText text="Upload Excel"/><input hidden type="file" accept=".xlsx,.xls,.csv" onChange={bulkUpload} />
                 </Button>
               </Stack>
             </Paper>

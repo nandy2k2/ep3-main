@@ -42,3 +42,10 @@ test("opening the student dropdown loads a small selectable batch without preloa
   fireEvent.click(screen.getByRole("option", { name: "Anita - R1 - anita@example.com" }));
   expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ regno: "R1" }));
 });
+test("explicit-load mode cannot search or preload until enabled by Load",async()=>{
+ const view=render(<LibraryIssueLookup kind="books" enabled={false} revision={0} value={null} onChange={()=>{}}/>);
+ expect(screen.getByLabelText("Select or scan accession no").disabled).toBe(true);
+ await act(async()=>jest.advanceTimersByTime(500));expect(ep1.get).not.toHaveBeenCalled();
+ view.rerender(<LibraryIssueLookup kind="books" enabled revision={1} value={null} onChange={()=>{}}/>);
+ await act(async()=>jest.advanceTimersByTime(300));expect(ep1.get).toHaveBeenCalledTimes(1);
+});

@@ -1,3 +1,11 @@
+/* localized enum labels */
+/* localized dynamic presentation */
+/* localized print templates */
+/* localized report labels */
+import {printUi} from '../localization/printUi';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -54,17 +62,17 @@ function exportCsv(filename, rows = [], columns = fields) {
 
 function printRows(rows = []) {
   const body = `
-    <h2 style="text-align:center">Audit Email Configuration</h2>
+    <h2 style="text-align:center">${printUi("Audit Email Configuration")}</h2>
     <table><thead><tr>${fields.map((field) => `<th>${field}</th>`).join("")}</tr></thead>
     <tbody>${rows.map((row) => `<tr>${fields.map((field) => `<td>${row[field] || ""}</td>`).join("")}</tr>`).join("")}</tbody></table>
   `;
   const win = window.open("", "_blank", "width=950,height=900");
   if (!win) return;
-  win.document.write(`<!doctype html><html><head><title>Audit Email Configuration</title><style>
+  win.document.write(`<!doctype html><html><head><title>${printUi("Audit Email Configuration")}</title><style>
     body{font-family:Arial,sans-serif;color:#000;background:#fff;margin:0}.tools{padding:12px;border-bottom:1px solid #ddd}.print-area{padding:14mm}
     table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:6px;font-size:12px;text-align:left;vertical-align:top}
     @media print{.tools{display:none}@page{size:A4 portrait;margin:10mm}tr{break-inside:avoid}}
-  </style></head><body><div class="tools"><button onclick="window.print()">Print</button> <button onclick="window.close()">Close</button></div><div class="print-area">${body}</div></body></html>`);
+  </style></head><body><div class="tools"><button onclick="window.print()">${printUi("Print")}</button> <button onclick="window.close()">${printUi("Close")}</button></div><div class="print-area">${body}</div></body></html>`);
   win.document.close();
 }
 
@@ -124,7 +132,7 @@ export default function NepLmsAuditEmailConfigurationPage() {
 
   const remove = async () => {
     if (!selected.length) return setError("Select rows to delete");
-    if (!window.confirm("Delete selected audit email configurations?")) return;
+    if (!window.confirm(translateUi("Delete selected audit email configurations?"))) return;
     try {
       setLoading(true);
       await ep1.post("/api/v2/neplms/audit-email-configuration/delete", withScope({ ids: selected }));
@@ -168,11 +176,11 @@ export default function NepLmsAuditEmailConfigurationPage() {
       type: "actions",
       width: 90,
       getActions: ({ row }) => [
-        <GridActionsCellItem icon={<EditIcon />} label="Edit" onClick={() => {
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<EditIcon />} label="Edit" onClick={() => {
           setEditId(row._id);
           setForm({ ...blank, ...row, emailconfigurationid: row.emailconfigurationid || "" });
           window.scrollTo({ top: 0, behavior: "smooth" });
-        }} />
+        }} />}/>
       ]
     }
   ];
@@ -180,8 +188,8 @@ export default function NepLmsAuditEmailConfigurationPage() {
   return (
     <MenuPageShell title="Audit email configuration">
       <Stack spacing={2}>
-        {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
         <Paper sx={{ p: 2 }}>
           <Grid container spacing={2}>
             <Grid item xs={12} md={4}>
@@ -190,43 +198,43 @@ export default function NepLmsAuditEmailConfigurationPage() {
                 getOptionLabel={(option) => typeof option === "string" ? option : option.label || option.username || ""}
                 value={(options.emailconfigs || []).find((item) => item._id === form.emailconfigurationid) || null}
                 onChange={(_, value) => setForm((prev) => ({ ...prev, emailconfigurationid: value?._id || "", emailconfiguration: value?.label || "" }))}
-                renderInput={(params) => <TextField {...params} label="Email configuration" />}
+                renderInput={(params) => <TextField {...params} label={<UiText text="Email configuration"/>}  />}
               />
             </Grid>
-            <Grid item xs={12} md={3}><TextField fullWidth label="Recipient name" value={form.recipientname} onChange={(event) => setForm((prev) => ({ ...prev, recipientname: event.target.value }))} /></Grid>
-            <Grid item xs={12} md={3}><TextField fullWidth label="Recipient email" value={form.recipient} onChange={(event) => setForm((prev) => ({ ...prev, recipient: event.target.value }))} /></Grid>
-            <Grid item xs={12} md={2}><Autocomplete options={options.types || []} value={form.type || "Attendance"} onChange={(_, value) => setForm((prev) => ({ ...prev, type: value || "Attendance" }))} renderInput={(params) => <TextField {...params} label="Type" />} /></Grid>
-            <Grid item xs={12} md={8}><TextField fullWidth label="Subject" value={form.subject} onChange={(event) => setForm((prev) => ({ ...prev, subject: event.target.value }))} /></Grid>
-            <Grid item xs={12} md={2}><Autocomplete options={options.enabledOptions || ["Yes", "No"]} value={form.enabled || "Yes"} onChange={(_, value) => setForm((prev) => ({ ...prev, enabled: value || "Yes" }))} renderInput={(params) => <TextField {...params} label="Enabled" />} /></Grid>
+            <Grid item xs={12} md={3}><TextField fullWidth label={<UiText text="Recipient name"/>}  value={form.recipientname} onChange={(event) => setForm((prev) => ({ ...prev, recipientname: event.target.value }))} /></Grid>
+            <Grid item xs={12} md={3}><TextField fullWidth label={<UiText text="Recipient email"/>}  value={form.recipient} onChange={(event) => setForm((prev) => ({ ...prev, recipient: event.target.value }))} /></Grid>
+            <Grid item xs={12} md={2}><Autocomplete options={options.types || []} value={form.type || "Attendance"} onChange={(_, value) => setForm((prev) => ({ ...prev, type: value || "Attendance" }))} renderInput={(params) => <TextField {...params} label={<UiText text="Type"/>}  />} /></Grid>
+            <Grid item xs={12} md={8}><TextField fullWidth label={<UiText text="Subject"/>}  value={form.subject} onChange={(event) => setForm((prev) => ({ ...prev, subject: event.target.value }))} /></Grid>
+            <Grid item xs={12} md={2}><Autocomplete options={options.enabledOptions || ["Yes", "No"]} value={form.enabled || "Yes"} onChange={(_, value) => setForm((prev) => ({ ...prev, enabled: value || "Yes" }))} renderInput={(params) => <TextField {...params} label={<UiText text="Enabled"/>}  />} /></Grid>
             <Grid item xs={12}>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                <Button variant="contained" startIcon={<SaveIcon />} disabled={loading} onClick={save}>{loading ? "Saving..." : "Save"}</Button>
-                <Button variant="outlined" disabled={loading} onClick={() => { setEditId(""); setForm(blank); }}>Clear</Button>
-                <Button variant="outlined" startIcon={<FileDownloadIcon />} onClick={() => exportCsv("audit-email-configuration-template.csv", [blank])}>Template</Button>
-                <Button variant="outlined" component="label" startIcon={<UploadFileIcon />} disabled={loading}>Bulk upload<input hidden type="file" accept=".csv,.json" onChange={upload} /></Button>
-                <Button variant="outlined" color="error" startIcon={<DeleteIcon />} disabled={loading} onClick={remove}>Bulk delete</Button>
-                <Button variant="outlined" startIcon={<PrintIcon />} onClick={() => printRows(rows)}>Print preview</Button>
+                <Button variant="contained" startIcon={<SaveIcon />} disabled={loading} onClick={save}><UiText text={loading ? "Saving..." : "Save"}/></Button>
+                <Button variant="outlined" disabled={loading} onClick={() => { setEditId(""); setForm(blank); }}><UiText text="Clear"/></Button>
+                <Button variant="outlined" startIcon={<FileDownloadIcon />} onClick={() => exportCsv("audit-email-configuration-template.csv", [blank])}><UiText text="Template"/></Button>
+                <Button variant="outlined" component="label" startIcon={<UploadFileIcon />} disabled={loading}><UiText text="Bulk upload"/><input hidden type="file" accept=".csv,.json" onChange={upload} /></Button>
+                <Button variant="outlined" color="error" startIcon={<DeleteIcon />} disabled={loading} onClick={remove}><UiText text="Bulk delete"/></Button>
+                <Button variant="outlined" startIcon={<PrintIcon />} onClick={() => printRows(rows)}><UiText text="Print preview"/></Button>
               </Stack>
             </Grid>
           </Grid>
         </Paper>
         <Paper sx={{ p: 2 }}>
           <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
-            <Typography fontWeight={900}>Dynamic filters</Typography>
-            <Button size="small" variant="outlined" onClick={() => setFilters((prev) => [...prev, { field: "", value: "" }])}>Add filter</Button>
-            <Button size="small" variant="contained" disabled={loading} onClick={loadRows}>{loading ? "Loading..." : "Load"}</Button>
-            <Button size="small" variant="outlined" onClick={() => exportCsv("audit-email-configuration.csv", rows)}>Export</Button>
+            <Typography fontWeight={900}><UiText text="Dynamic filters"/></Typography>
+            <Button size="small" variant="outlined" onClick={() => setFilters((prev) => [...prev, { field: "", value: "" }])}><UiText text="Add filter"/></Button>
+            <Button size="small" variant="contained" disabled={loading} onClick={loadRows}><UiText text={loading ? "Loading..." : "Load"}/></Button>
+            <Button size="small" variant="outlined" onClick={() => exportCsv("audit-email-configuration.csv", rows)}><UiText text="Export"/></Button>
           </Stack>
           <Grid container spacing={1} sx={{ mb: 1 }}>
             {filters.map((filter, index) => (
               <React.Fragment key={index}>
-                <Grid item xs={12} md={3}><TextField select fullWidth size="small" label="Field" value={filter.field} onChange={(event) => setFilters((prev) => prev.map((item, i) => i === index ? { field: event.target.value, value: "" } : item))}>{fields.map((field) => <MenuItem key={field} value={field}>{field}</MenuItem>)}</TextField></Grid>
-                <Grid item xs={12} md={7}><Autocomplete freeSolo options={options.filterOptions?.[filter.field] || []} value={filter.value || ""} onInputChange={(_, value) => setFilters((prev) => prev.map((item, i) => i === index ? { ...item, value } : item))} renderInput={(params) => <TextField {...params} size="small" label="Value" />} /></Grid>
-                <Grid item xs={12} md={2}><Button fullWidth color="error" variant="outlined" onClick={() => setFilters((prev) => prev.filter((_, i) => i !== index))}>Remove</Button></Grid>
+                <Grid item xs={12} md={3}><TextField select fullWidth size="small" label={<UiText text="Field"/>}  value={filter.field} onChange={(event) => setFilters((prev) => prev.map((item, i) => i === index ? { field: event.target.value, value: "" } : item))}>{fields.map((field) => <MenuItem key={field} value={field}><UiText text={field}/></MenuItem>)}</TextField></Grid>
+                <Grid item xs={12} md={7}><Autocomplete freeSolo options={options.filterOptions?.[filter.field] || []} value={filter.value || ""} onInputChange={(_, value) => setFilters((prev) => prev.map((item, i) => i === index ? { ...item, value } : item))} renderInput={(params) => <TextField {...params} size="small" label={<UiText text="Value"/>}  />} /></Grid>
+                <Grid item xs={12} md={2}><Button fullWidth color="error" variant="outlined" onClick={() => setFilters((prev) => prev.filter((_, i) => i !== index))}><UiText text="Remove"/></Button></Grid>
               </React.Fragment>
             ))}
           </Grid>
-          <Box sx={{ height: 560 }}><DataGrid rows={rows} columns={columns} getRowId={(row) => row._id} checkboxSelection onRowSelectionModelChange={(ids) => setSelected(Array.from(ids))} loading={loading} slots={{ toolbar: GridToolbar }} sx={gridSx} disableRowSelectionOnClick /></Box>
+          <Box sx={{ height: 560 }}><Localized  fields={["columns"]} element={<DataGrid rows={rows} columns={columns} getRowId={(row) => row._id} checkboxSelection onRowSelectionModelChange={(ids) => setSelected(Array.from(ids))} loading={loading} slots={{ toolbar: GridToolbar }} sx={gridSx} disableRowSelectionOnClick />}/></Box>
         </Paper>
       </Stack>
     </MenuPageShell>
@@ -256,17 +264,17 @@ export function NepLmsAttendanceAuditAgentPage() {
   return (
     <MenuPageShell title="Attendance audit agent">
       <Stack spacing={2}>
-        {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
-        {result && <Alert severity="success">{JSON.stringify(result)}</Alert>}
+        {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
+        {result && <Alert severity="success"><UiText text={JSON.stringify(result)}/></Alert>}
         <Paper sx={{ p: 2 }}>
           <Grid container spacing={2}>
-            <Grid item xs={12} md={3}><TextField fullWidth label="Academic year" value={form.academicyear} onChange={(event) => setForm((prev) => ({ ...prev, academicyear: event.target.value }))} /></Grid>
-            <Grid item xs={12} md={3}><TextField fullWidth type="date" label="From date" InputLabelProps={{ shrink: true }} value={form.fromdate} onChange={(event) => setForm((prev) => ({ ...prev, fromdate: event.target.value }))} /></Grid>
-            <Grid item xs={12} md={3}><TextField fullWidth type="date" label="To date" InputLabelProps={{ shrink: true }} value={form.todate} onChange={(event) => setForm((prev) => ({ ...prev, todate: event.target.value }))} /></Grid>
+            <Grid item xs={12} md={3}><Localized  fields={["label"]} element={<TextField fullWidth label={<UiText text="Academic year"/>}  value={form.academicyear} onChange={(event) => setForm((prev) => ({ ...prev, academicyear: event.target.value }))} />}/></Grid>
+            <Grid item xs={12} md={3}><Localized  fields={["label"]} element={<TextField fullWidth type="date" label={<UiText text="From date"/>}  InputLabelProps={{ shrink: true }} value={form.fromdate} onChange={(event) => setForm((prev) => ({ ...prev, fromdate: event.target.value }))} />}/></Grid>
+            <Grid item xs={12} md={3}><Localized  fields={["label"]} element={<TextField fullWidth type="date" label={<UiText text="To date"/>}  InputLabelProps={{ shrink: true }} value={form.todate} onChange={(event) => setForm((prev) => ({ ...prev, todate: event.target.value }))} />}/></Grid>
             <Grid item xs={12}>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                <Button variant="contained" startIcon={<AutoModeIcon />} disabled={!!busy} onClick={() => run("/api/v2/neplms/attendance-agent/create-missing-tasks", "create")}>{busy === "create" ? "Checking..." : "Create missing attendance tasks"}</Button>
-                <Button variant="outlined" startIcon={<AutoModeIcon />} disabled={!!busy} onClick={() => run("/api/v2/neplms/attendance-agent/complete-taken-tasks", "complete")}>{busy === "complete" ? "Checking..." : "Complete attendance tasks already taken"}</Button>
+                <Button variant="contained" startIcon={<AutoModeIcon />} disabled={!!busy} onClick={() => run("/api/v2/neplms/attendance-agent/create-missing-tasks", "create")}><UiText text={busy === "create" ? "Checking..." : "Create missing attendance tasks"}/></Button>
+                <Button variant="outlined" startIcon={<AutoModeIcon />} disabled={!!busy} onClick={() => run("/api/v2/neplms/attendance-agent/complete-taken-tasks", "complete")}><UiText text={busy === "complete" ? "Checking..." : "Complete attendance tasks already taken"}/></Button>
               </Stack>
             </Grid>
           </Grid>

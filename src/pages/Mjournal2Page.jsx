@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Box,
+  Autocomplete,
   Button,
   TextField,
   Typography,
@@ -39,6 +40,9 @@ const Mjournal2Page = () => {
   const [success, setSuccess] = useState('');
   const [accountGroups, setAccountGroups] = useState([]);
   const [allAccounts, setAllAccounts] = useState([]);
+  const [costCenters,setCostCenters]=useState([]);
+  const loadCostCenters=()=>ep1.post("/api/v2/finance-new/costcenters/list",{colid:global1.colid}).then(({data})=>setCostCenters(data.data||[])).catch(()=>setCostCenters([]));
+  useEffect(()=>{loadCostCenters();},[]);
 
   // Form state for multiple entries
   const [formData, setFormData] = useState({
@@ -219,6 +223,7 @@ const Mjournal2Page = () => {
           user: global1.user,
           colid: global1.colid,
           year: formData.year,
+          costcenter: formData.costcenter || "",
           accgroup: entry.accountgroup,
           account: entry.account,
           acctype: entry.acctype,
@@ -417,6 +422,9 @@ const Mjournal2Page = () => {
               required
               helperText="Used to generate reference"
             />
+            <Autocomplete fullWidth options={costCenters.map(row=>row.costcenter)} value={formData.costcenter||null} onChange={(_,value)=>setFormData(current=>({...current,costcenter:value||""}))} renderInput={params=><TextField {...params} label="Cost center"/>}/>
+            <TextField fullWidth label="Institution" value={costCenters.find(row=>row.costcenter===formData.costcenter)?.institution||""} InputProps={{readOnly:true}}/>
+            <Button href="/finance-cost-center-master" target="_blank" onClick={()=>window.addEventListener("focus",loadCostCenters,{once:true})}>Add cost center</Button>
           </Box>
 
           <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>

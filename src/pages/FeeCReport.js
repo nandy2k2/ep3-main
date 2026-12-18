@@ -1,3 +1,5 @@
+/* localized enum labels */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useState } from "react";
 import {
   Container,
@@ -77,64 +79,62 @@ return (
 
 <Container>
 
-<Typography variant="h4" sx={{mb:3}}>
-Fee Collection Report
-</Typography>
+<Typography variant="h4" sx={{mb:3}}><UiText text="Fee Collection Report"/></Typography>
 
 <Paper sx={{p:3,mb:4}}>
 
 <Grid container spacing={2}>
 
 <Grid item xs={2}>
-<TextField
-label="From Date"
+<Localized  fields={["label"]} element={<TextField
+label={<UiText text="From Date"/>} 
 type="date"
 name="fromDate"
 onChange={handleChange}
 fullWidth
 InputLabelProps={{shrink:true}}
-/>
+/>}/>
 </Grid>
 
 <Grid item xs={2}>
-<TextField
-label="To Date"
+<Localized  fields={["label"]} element={<TextField
+label={<UiText text="To Date"/>} 
 type="date"
 name="toDate"
 onChange={handleChange}
 fullWidth
 InputLabelProps={{shrink:true}}
-/>
+/>}/>
 </Grid>
 
 <Grid item xs={2}>
-<TextField
-label="Academic Year"
+<Localized  fields={["label"]} element={<TextField
+label={<UiText text="Academic Year"/>} 
 name="academicyear"
 onChange={handleChange}
 fullWidth
-/>
+/>}/>
 </Grid>
 
 <Grid item xs={2}>
-<TextField
-label="Program"
+<Localized  fields={["label"]} element={<TextField
+label={<UiText text="Program"/>} 
 name="programcode"
 onChange={handleChange}
 fullWidth
-/>
+/>}/>
 </Grid>
 
 <Grid item xs={2}>
 <TextField
 select
-label="Cashbook"
+label={<UiText text="Cashbook"/>} 
 name="cashbook"
 onChange={handleChange}
 fullWidth
 >
 {cashbooks.map((c)=>(
-<MenuItem key={c} value={c}>{c}</MenuItem>
+<MenuItem key={c} value={c}><UiText text={c}/></MenuItem>
 ))}
 </TextField>
 </Grid>
@@ -142,29 +142,25 @@ fullWidth
 <Grid item xs={2}>
 <TextField
 select
-label="Pay Mode"
+label={<UiText text="Pay Mode"/>} 
 name="paymode"
 onChange={handleChange}
 fullWidth
 >
 {paymodes.map((p)=>(
-<MenuItem key={p} value={p}>{p}</MenuItem>
+<MenuItem key={p} value={p}><UiText text={p}/></MenuItem>
 ))}
 </TextField>
 </Grid>
 
 <Grid item xs={12}>
-<Button variant="contained" onClick={loadSummary}>
-Load Summary
-</Button>
+<Button variant="contained" onClick={loadSummary}><UiText text="Load Summary"/></Button>
 
 <Button
 variant="outlined"
 sx={{ml:2}}
 onClick={loadDetails}
->
-Load Details
-</Button>
+><UiText text="Load Details"/></Button>
 </Grid>
 
 </Grid>
@@ -176,15 +172,15 @@ Load Details
 
 <Paper sx={{p:3,mb:4}}>
 
-<Typography variant="h6">Summary</Typography>
+<Typography variant="h6"><UiText text="Summary"/></Typography>
 
 <table width="100%">
 <thead>
 <tr>
-<th>Program</th>
-<th>Cashbook</th>
-<th>Pay Mode</th>
-<th>Total</th>
+<th><UiText text="Program"/></th>
+<th><UiText text="Cashbook"/></th>
+<th><UiText text="Pay Mode"/></th>
+<th><UiText text="Total"/></th>
 </tr>
 </thead>
 
@@ -209,18 +205,18 @@ Load Details
 
 <Paper sx={{p:3}}>
 
-<Typography variant="h6">Detailed Report</Typography>
+<Typography variant="h6"><UiText text="Detailed Report"/></Typography>
 
 <table width="100%">
 <thead>
 <tr>
-<th>Date</th>
-<th>Student</th>
-<th>RegNo</th>
-<th>Program</th>
-<th>Cashbook</th>
-<th>PayMode</th>
-<th>Amount</th>
+<th><UiText text="Date"/></th>
+<th><UiText text="Student"/></th>
+<th><UiText text="RegNo"/></th>
+<th><UiText text="Program"/></th>
+<th><UiText text="Cashbook"/></th>
+<th><UiText text="PayMode"/></th>
+<th><UiText text="Amount"/></th>
 </tr>
 </thead>
 

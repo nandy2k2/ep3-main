@@ -1,3 +1,9 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -186,33 +192,33 @@ export default function StudentOnlineFeePaymentCashfreePage() {
       <Box sx={{ p: { xs: 2, md: 3 } }}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={900}>Online Fees Payment - Cashfree</Typography>
-            <Typography variant="body2" color="text.secondary">Select pending fee items and pay through Client Cashfree configuration.</Typography>
+            <Typography variant="h5" fontWeight={900}><UiText text="Online Fees Payment - Cashfree"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Select pending fee items and pay through Client Cashfree configuration."/></Typography>
           </Box>
           <Stack direction="row" spacing={1}>
-            <Button variant="outlined" startIcon={<Refresh />} onClick={loadData} disabled={loading || paying}>Refresh</Button>
-            <Button variant="outlined" startIcon={<ArrowBack />} onClick={() => navigate("/studentdashboard")}>Dashboard</Button>
+            <Button variant="outlined" startIcon={<Refresh />} onClick={loadData} disabled={loading || paying}><UiText text="Refresh"/></Button>
+            <Button variant="outlined" startIcon={<ArrowBack />} onClick={() => navigate("/studentdashboard")}><UiText text="Dashboard"/></Button>
           </Stack>
         </Stack>
         {loading && <LinearProgress sx={{ mb: 2 }} />}
-        {message && <Alert severity={messageSeverity} sx={{ mb: 2 }}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-        {!cashfreeConfig && !loading && <Alert severity="warning" sx={{ mb: 2 }}>No active Client Cashfree configuration found.</Alert>}
+        {message && <Alert severity={messageSeverity} sx={{ mb: 2 }}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }}><UiText text={error}/></Alert>}
+        {!cashfreeConfig && !loading && <Alert severity="warning" sx={{ mb: 2 }}><UiText text="No active Client Cashfree configuration found."/></Alert>}
         <Grid container spacing={2} sx={{ mb: 2 }}>
           <Grid item xs={12} md={4}>
-            <Card><CardContent><Stack direction="row" spacing={1} alignItems="center"><AccountBalanceWallet color="primary" /><Typography fontWeight={800}>Selected Amount</Typography></Stack><Typography variant="h4" fontWeight={900}>Rs. {currency(totalPayable)}</Typography><Chip size="small" label={`${selectedRows.length} fee item(s) selected`} /></CardContent></Card>
+            <Card><CardContent><Stack direction="row" spacing={1} alignItems="center"><AccountBalanceWallet color="primary" /><Typography fontWeight={800}><UiText text="Selected Amount"/></Typography></Stack><Typography variant="h4" fontWeight={900}><UiText text="Rs. "/>{currency(totalPayable)}</Typography><Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="__ARG_0__ fee item(s) selected" values={[selectedRows.length]}/>}  />}/></CardContent></Card>
           </Grid>
           <Grid item xs={12} md={8}>
             <Paper sx={{ p: 2 }}>
               <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ xs: "stretch", md: "center" }}>
-                <Box sx={{ flex: 1 }}><Typography fontWeight={800}>Gateway</Typography><Typography color="text.secondary">{cashfreeConfig ? `Cashfree (${cashfreeConfig.environment})` : "Not configured"}</Typography></Box>
-                <Button variant="contained" startIcon={<Payment />} disabled={paying || loading || totalPayable <= 0 || !cashfreeConfig} onClick={startPayment}>{paying ? "Starting payment..." : "Pay with Cashfree"}</Button>
+                <Box sx={{ flex: 1 }}><Typography fontWeight={800}><UiText text="Gateway"/></Typography><Typography color="text.secondary"><UiText text={cashfreeConfig ? `Cashfree (${cashfreeConfig.environment})` : "Not configured"}/></Typography></Box>
+                <Button variant="contained" startIcon={<Payment />} disabled={paying || loading || totalPayable <= 0 || !cashfreeConfig} onClick={startPayment}><UiText text={paying ? "Starting payment..." : "Pay with Cashfree"}/></Button>
               </Stack>
             </Paper>
           </Grid>
         </Grid>
         <Paper sx={{ height: 560, overflow: "hidden" }}>
-          <DataGrid
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={fees}
             columns={columns}
             getRowId={(row) => row._id}
@@ -224,7 +230,7 @@ export default function StudentOnlineFeePaymentCashfreePage() {
             pageSizeOptions={[10, 25, 50, 100]}
             initialState={{ pagination: { paginationModel: { pageSize: 25 } } }}
             slots={{ toolbar: GridToolbar }}
-          />
+          />}/>
         </Paper>
       </Box>
     </MenuPageShell>

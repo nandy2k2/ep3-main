@@ -1,4 +1,8 @@
 import React from 'react';
+import AccountTreeIcon from '@mui/icons-material/AccountTree';
+import PublishIcon from '@mui/icons-material/Publish';
+import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
+import HistoryIcon from '@mui/icons-material/History';
 import { styled } from '@mui/material/styles';
 import MuiAccordion from '@mui/material/Accordion';
 import MuiAccordionSummary from '@mui/material/AccordionSummary';
@@ -743,11 +747,20 @@ export function menumanagement() {
           <Accordion>
         <AccordionSummary aria-controls="panel2-content" id="panel2-header">
           <SettingsIcon sx={{ marginRight: 1 }} />
-          {open && <Typography sx={{fontSize: 14}}>Finance and Accounts</Typography>}
+          {open && <Typography sx={{ fontSize: 14 }}>Finance and Accounts</Typography>}
         </AccordionSummary>
         <AccordionDetails>
+          {[
+            ["/fee-accounting-mapping", "Fee accounting mapping", AccountTreeIcon],
+            ["/fee-accounting-posting", "Fee accounting posting", PublishIcon],
+            ["/fee-accounting-reconciliation", "Fee accounting reconciliation", CompareArrowsIcon],
+            ["/fee-accounting-log", "Fee accounting log", HistoryIcon]
+          ].map(([path, label, Icon]) => <ListItem key={path} button component={RouterLink} to={path}>
+            <ListItemIcon><Icon /></ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: 14, whiteSpace: "normal" }} primary={label} />}
+          </ListItem>)}
 
-           <ListItem button component={RouterLink} to="/accountgroup">
+          <ListItem button component={RouterLink} to="/accountgroup">
 <ListItemIcon>
 <PersonIcon />
 </ListItemIcon>

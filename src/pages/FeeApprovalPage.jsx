@@ -1,3 +1,11 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -122,7 +130,7 @@ export default function FeeApprovalPage() {
   };
 
   const reject = async (row) => {
-    if (!window.confirm("Reject this fee configuration?")) return;
+    if (!window.confirm(translateUi("Reject this fee configuration?"))) return;
     try {
       await ep1.post("/api/v2/mfeesapproval/reject", {
         id: row._id,
@@ -161,7 +169,7 @@ export default function FeeApprovalPage() {
       field: "status",
       headerName: "Status",
       width: 150,
-      renderCell: (params) => <Chip size="small" label={params.value} color={statusColor(params.value)} />
+      renderCell: (params) => <Localized  fields={["label"]} element={<Chip size="small" label={params.value} color={statusColor(params.value)} />}/>
     },
     {
       field: "action",
@@ -171,12 +179,8 @@ export default function FeeApprovalPage() {
       filterable: false,
       renderCell: (params) => (
         <Stack direction="row" spacing={1}>
-          <Button size="small" variant="contained" disabled={!canApprove(params.row.status)} onClick={() => approve(params.row)}>
-            Approve
-          </Button>
-          <Button size="small" color="error" variant="outlined" disabled={!canApprove(params.row.status)} onClick={() => reject(params.row)}>
-            Reject
-          </Button>
+          <Button size="small" variant="contained" disabled={!canApprove(params.row.status)} onClick={() => approve(params.row)}><UiText text="Approve"/></Button>
+          <Button size="small" color="error" variant="outlined" disabled={!canApprove(params.row.status)} onClick={() => reject(params.row)}><UiText text="Reject"/></Button>
         </Stack>
       )
     }
@@ -186,21 +190,19 @@ export default function FeeApprovalPage() {
     <Box p={3}>
       <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5">Fee Approval</Typography>
-          <Typography variant="body2" color="text.secondary">Current role: {role || "Not set"}</Typography>
+          <Typography variant="h5"><UiText text="Fee Approval"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Current role: "/>{role || "Not set"}</Typography>
         </Box>
-        <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate("/dashdashfacnew")}>
-          Back
-        </Button>
+        <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate("/dashdashfacnew")}><UiText text="Back"/></Button>
       </Stack>
 
-      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
       <Paper sx={{ p: 2, mb: 2 }}>
         <TextField
           fullWidth
-          label="Approval remarks"
+          label={<UiText text="Approval remarks"/>} 
           value={remarks}
           onChange={(e) => setRemarks(e.target.value)}
           multiline
@@ -212,12 +214,12 @@ export default function FeeApprovalPage() {
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1.5} sx={{ mb: 1.5 }}>
           <Stack direction="row" spacing={1} alignItems="center">
             <FilterListIcon color="primary" />
-            <Typography variant="h6">Dynamic Filters</Typography>
-            <Chip size="small" label={`${filteredRows.length} shown`} variant="outlined" />
+            <Typography variant="h6"><UiText text="Dynamic Filters"/></Typography>
+            <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="__ARG_0__ shown" values={[filteredRows.length]}/>}  variant="outlined" />}/>
           </Stack>
           <Stack direction="row" spacing={1}>
-            <Button variant="outlined" startIcon={<AddIcon />} onClick={addFilter}>Add Filter</Button>
-            <Button variant="text" onClick={clearFilters}>Clear</Button>
+            <Button variant="outlined" startIcon={<AddIcon />} onClick={addFilter}><UiText text="Add Filter"/></Button>
+            <Button variant="text" onClick={clearFilters}><UiText text="Clear"/></Button>
           </Stack>
         </Stack>
 
@@ -225,20 +227,20 @@ export default function FeeApprovalPage() {
           {filters.map((filter, index) => (
             <Stack key={`${index}-${filter.field}`} direction={{ xs: "column", md: "row" }} spacing={1.5} alignItems={{ md: "center" }}>
               <FormControl size="small" sx={{ minWidth: 220 }}>
-                <InputLabel>Filter By</InputLabel>
+                <InputLabel><UiText text="Filter By"/></InputLabel>
                 <Select
                   label="Filter By"
                   value={filter.field}
                   onChange={(event) => updateFilter(index, "field", event.target.value)}
                 >
                   {filterFields.map((item) => (
-                    <MenuItem key={item.field} value={item.field}>{item.label}</MenuItem>
+                    <MenuItem key={item.field} value={item.field}><UiText text={item.label}/></MenuItem>
                   ))}
                 </Select>
               </FormControl>
 
               <FormControl size="small" sx={{ minWidth: 260 }} disabled={!filter.field}>
-                <InputLabel>Value</InputLabel>
+                <InputLabel><UiText text="Value"/></InputLabel>
                 <Select
                   label="Value"
                   value={filter.value}
@@ -263,7 +265,7 @@ export default function FeeApprovalPage() {
       </Paper>
 
       <Paper sx={{ p: 1, mb: 2 }}>
-        <DataGrid
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={filteredRows}
           columns={columns}
           getRowId={(row) => row._id}
@@ -277,21 +279,21 @@ export default function FeeApprovalPage() {
           }}
           onRowClick={(params) => setSelectedFee(params.row)}
           sx={{ minWidth: 2100 }}
-        />
+        />}/>
       </Paper>
 
       {selectedFee && (
         <Paper sx={{ p: 2 }}>
-          <Typography variant="h6">Fee Details</Typography>
+          <Typography variant="h6"><UiText text="Fee Details"/></Typography>
           <Divider sx={{ my: 1.5 }} />
           <Stack direction={{ xs: "column", md: "row" }} spacing={2} flexWrap="wrap">
-            <Typography><b>Fee Book:</b> {selectedFee.feebook}</Typography>
-            <Typography><b>Cash Book:</b> {selectedFee.cashbook}</Typography>
-            <Typography><b>Fee Group:</b> {selectedFee.feegroup}</Typography>
-            <Typography><b>Student Type:</b> {selectedFee.studtype}</Typography>
-            <Typography><b>Domicile:</b> {selectedFee.domicile}</Typography>
-            <Typography><b>Fee Type:</b> {selectedFee.feetype}</Typography>
-            <Typography><b>Due Date:</b> {selectedFee.classdate ? String(selectedFee.classdate).slice(0, 10) : ""}</Typography>
+            <Typography><b><UiText text="Fee Book:"/></b> {selectedFee.feebook}</Typography>
+            <Typography><b><UiText text="Cash Book:"/></b> {selectedFee.cashbook}</Typography>
+            <Typography><b><UiText text="Fee Group:"/></b> {selectedFee.feegroup}</Typography>
+            <Typography><b><UiText text="Student Type:"/></b> {selectedFee.studtype}</Typography>
+            <Typography><b><UiText text="Domicile:"/></b> {selectedFee.domicile}</Typography>
+            <Typography><b><UiText text="Fee Type:"/></b> {selectedFee.feetype}</Typography>
+            <Typography><b><UiText text="Due Date:"/></b> <UiText text={selectedFee.classdate ? String(selectedFee.classdate).slice(0, 10) : ""}/></Typography>
           </Stack>
         </Paper>
       )}

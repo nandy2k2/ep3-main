@@ -1,5 +1,8 @@
-import React, { useEffect, useMemo, useState } from "react";
-import * as XLSX from "xlsx";
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Autocomplete,
@@ -7,23 +10,29 @@ import {
   Button,
   Checkbox,
   Chip,
+  Dialog,
+  DialogContent,
+  DialogTitle,
   FormControl,
   Grid,
   InputLabel,
+  IconButton,
   LinearProgress,
   MenuItem,
   Paper,
   Select,
+  Snackbar,
   Stack,
   TextField,
   Typography
 } from "@mui/material";
-import { Add, Delete, FileDownload, Refresh, Save, UploadFile } from "@mui/icons-material";
+import { Add, Close, Delete, Refresh, Save } from "@mui/icons-material";
 import { DataGrid, GridToolbar } from "@mui/x-data-grid";
 import MenuPageShell from "./MenuPageShell";
 import ep1 from "../api/ep1";
 import global1 from "./global1";
 import AttendanceDiagnosticHelp from "./AttendanceDiagnosticHelp";
+import EnrollmentTimetableEditor from './EnrollmentTimetableEditor';
 
 const classFields = [
   "academicyear", "regulation", "program", "programcode", "course", "coursecode", "semester", "section", "faculty", "facultyemail", "classdate", "status"
@@ -55,7 +64,7 @@ function DynamicFilters({ fields, rows, filters, setFilters }) {
       {filters.map((filter) => (
         <Stack key={filter.id} direction={{ xs: "column", md: "row" }} spacing={1}>
           <FormControl size="small" sx={{ minWidth: 220 }}>
-            <InputLabel>Field</InputLabel>
+            <InputLabel><UiText text="Field"/></InputLabel>
             <Select label="Field" value={filter.field} onChange={(event) => update(filter.id, "field", event.target.value)}>
               {fields.map((field) => <MenuItem key={field} value={field}>{field}</MenuItem>)}
             </Select>
@@ -68,12 +77,12 @@ function DynamicFilters({ fields, rows, filters, setFilters }) {
             value={filter.value || ""}
             onInputChange={(_, value) => update(filter.id, "value", value)}
             onChange={(_, value) => update(filter.id, "value", value || "")}
-            renderInput={(params) => <TextField {...params} label="Value" />}
+            renderInput={(params) => <TextField {...params} label={<UiText text="Value"/>}  />}
           />
-          <Button color="error" startIcon={<Delete />} onClick={() => setFilters((prev) => prev.length === 1 ? [makeFilter(fields[0])] : prev.filter((item) => item.id !== filter.id))}>Remove</Button>
+          <Button color="error" startIcon={<Delete />} onClick={() => setFilters((prev) => prev.length === 1 ? [makeFilter(fields[0])] : prev.filter((item) => item.id !== filter.id))}><UiText text="Remove"/></Button>
         </Stack>
       ))}
-      <Box><Button startIcon={<Add />} onClick={() => setFilters((prev) => [...prev, makeFilter(fields[0])])}>Add filter</Button></Box>
+      <Box><Button startIcon={<Add />} onClick={() => setFilters((prev) => [...prev, makeFilter(fields[0])])}><UiText text="Add filter"/></Button></Box>
     </Stack>
   );
 }
@@ -104,11 +113,11 @@ function CalendarView({ rows, view, setView, activeDate, setActiveDate, onSelect
     <Paper sx={{ p: 2 }}>
       <Stack direction={{ xs: "column", md: "row" }} spacing={1} justifyContent="space-between" sx={{ mb: 1 }}>
         <Stack direction="row" spacing={1}>
-          <Button variant={view === "day" ? "contained" : "outlined"} onClick={() => setView("day")}>Daily</Button>
-          <Button variant={view === "week" ? "contained" : "outlined"} onClick={() => setView("week")}>Weekly</Button>
-          <Button variant={view === "month" ? "contained" : "outlined"} onClick={() => setView("month")}>Monthly</Button>
+          <Button variant={view === "day" ? "contained" : "outlined"} onClick={() => setView("day")}><UiText text="Daily"/></Button>
+          <Button variant={view === "week" ? "contained" : "outlined"} onClick={() => setView("week")}><UiText text="Weekly"/></Button>
+          <Button variant={view === "month" ? "contained" : "outlined"} onClick={() => setView("month")}><UiText text="Monthly"/></Button>
         </Stack>
-        <TextField size="small" type="date" label="Date" value={activeDate} onChange={(e) => setActiveDate(e.target.value)} InputLabelProps={{ shrink: true }} />
+        <Localized  fields={["label"]} element={<TextField size="small" type="date" label={<UiText text="Date"/>}  value={activeDate} onChange={(e) => setActiveDate(e.target.value)} InputLabelProps={{ shrink: true }} />}/>
       </Stack>
       <Box sx={{ display: "grid", gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap: 1 }}>
         {dates.map((cellDate, index) => {
@@ -121,7 +130,7 @@ function CalendarView({ rows, view, setView, activeDate, setActiveDate, onSelect
                 {items.map((item) => (
                   <Box key={item._id} onClick={() => onSelect(item)} sx={{ p: 0.75, borderRadius: 1, cursor: "pointer", bgcolor: selectedId === item._id ? "#bbdefb" : "#e8f5e9", border: "1px solid #a5d6a7" }}>
                     <Typography fontSize={11} fontWeight={900}>{item.classtime || "-"} {item.course || item.enrollmentgroup || "-"}</Typography>
-                    <Typography fontSize={10}>{item.programcode || ""} {item.semester ? `Sem ${item.semester}` : ""} {item.section ? `Sec ${item.section}` : ""}</Typography>
+                    <Typography fontSize={10}>{item.programcode || ""} <UiText text={item.semester ? `Sem ${item.semester}` : ""}/> <UiText text={item.section ? `Sec ${item.section}` : ""}/></Typography>
                     <Typography fontSize={10}>{item.faculty || item.facultyemail || "-"}</Typography>
                   </Box>
                 ))}
@@ -188,13 +197,13 @@ export function NepLmsProxyFacultyPage() {
   return (
     <MenuPageShell title="Proxy faculty">
       <Box sx={{ p: 2 }}>
-        <Paper sx={{ p: 2, mb: 2 }}><Typography variant="h5" fontWeight={900}>Proxy faculty</Typography><DynamicFilters fields={classFields} rows={rows} filters={filters} setFilters={setFilters} /></Paper>
-        {message && <Alert severity="success" sx={{ mb: 1 }}>{message}</Alert>}{error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
+        <Paper sx={{ p: 2, mb: 2 }}><Typography variant="h5" fontWeight={900}><UiText text="Proxy faculty"/></Typography><DynamicFilters fields={classFields} rows={rows} filters={filters} setFilters={setFilters} /></Paper>
+        {message && <Alert severity="success" sx={{ mb: 1 }}><UiText text={message}/></Alert>}{error && <Alert severity="error" sx={{ mb: 1 }}><UiText text={error}/></Alert>}
         <CalendarView rows={filtered} view={view} setView={setView} activeDate={activeDate} setActiveDate={setActiveDate} onSelect={setSelectedClass} selectedId={selectedClass?._id} />
         <Paper sx={{ p: 2, mt: 2 }}>
-          <Typography fontWeight={900}>Selected class: {selectedClass ? `${selectedClass.classdate} ${selectedClass.classtime} ${selectedClass.course || selectedClass.coursecode}` : "None"}</Typography>
-          <Autocomplete sx={{ mt: 1 }} options={users} value={selectedFaculty} onChange={(_, v) => setSelectedFaculty(v)} getOptionLabel={facultyLabel} renderInput={(params) => <TextField {...params} label="New faculty" />} />
-          <Button sx={{ mt: 1 }} variant="contained" startIcon={<Save />} onClick={saveProxy}>Save proxy faculty</Button>
+          <Typography fontWeight={900}><UiText text="Selected class: "/><UiText text={selectedClass ? `${selectedClass.classdate} ${selectedClass.classtime} ${selectedClass.course || selectedClass.coursecode}` : "None"}/></Typography>
+          <Autocomplete sx={{ mt: 1 }} options={users} value={selectedFaculty} onChange={(_, v) => setSelectedFaculty(v)} getOptionLabel={facultyLabel} renderInput={(params) => <TextField {...params} label={<UiText text="New faculty"/>}  />} />
+          <Button sx={{ mt: 1 }} variant="contained" startIcon={<Save />} onClick={saveProxy}><UiText text="Save proxy faculty"/></Button>
         </Paper>
       </Box>
     </MenuPageShell>
@@ -247,10 +256,10 @@ function AttendancePanel({ selectedClass, enrollment = false }) {
   };
   return (
     <Paper sx={{ p: 2, mt: 2 }}>
-      <Typography variant="h6" fontWeight={900}>Attendance</Typography>
-      {message && <Alert severity="success">{message}</Alert>}{error && <Alert severity="error">{error}</Alert>}
-      <TextField fullWidth multiline minRows={2} label="Comments" value={comments} onChange={(e) => setComments(e.target.value)} sx={{ my: 1 }} />
-      <DataGrid
+      <Typography variant="h6" fontWeight={900}><UiText text="Attendance"/></Typography>
+      {message && <Alert severity="success"><UiText text={message}/></Alert>}{error && <Alert severity="error"><UiText text={error}/></Alert>}
+      <TextField fullWidth multiline minRows={2} label={<UiText text="Comments"/>}  value={comments} onChange={(e) => setComments(e.target.value)} sx={{ my: 1 }} />
+      <Localized  fields={["columns"]} element={<DataGrid
         autoHeight
         rows={students}
         columns={[
@@ -260,15 +269,15 @@ function AttendancePanel({ selectedClass, enrollment = false }) {
           { field: "programcode", headerName: "Program", minWidth: 110 },
           { field: "semester", headerName: "Sem", minWidth: 80 },
           { field: "section", headerName: "Section", minWidth: 90 },
-          { field: "attendance", headerName: "Attendance", minWidth: 160, renderCell: ({ row }) => <Select size="small" value={attendanceMap[row._id] ?? 1} onChange={(e) => setAttendanceMap((p) => ({ ...p, [row._id]: Number(e.target.value) }))}><MenuItem value={1}>Present</MenuItem><MenuItem value={0}>Absent</MenuItem></Select> }
+          { field: "attendance", headerName: "Attendance", minWidth: 160, renderCell: ({ row }) => <Select size="small" value={attendanceMap[row._id] ?? 1} onChange={(e) => setAttendanceMap((p) => ({ ...p, [row._id]: Number(e.target.value) }))}><MenuItem value={1}><UiText text="Present"/></MenuItem><MenuItem value={0}><UiText text="Absent"/></MenuItem></Select> }
         ]}
         getRowId={(row) => row._id}
         checkboxSelection
         rowSelectionModel={selectedIds}
         onRowSelectionModelChange={(ids) => setSelectedIds(Array.from(ids))}
         slots={{ toolbar: GridToolbar }}
-      />
-      <Button sx={{ mt: 1 }} variant="contained" startIcon={<Save />} onClick={save} disabled={!selectedClass || !selectedIds.length}>Save attendance</Button>
+      />}/>
+      <Button sx={{ mt: 1 }} variant="contained" startIcon={<Save />} onClick={save} disabled={!selectedClass || !selectedIds.length}><UiText text="Save attendance"/></Button>
     </Paper>
   );
 }
@@ -293,8 +302,8 @@ export function NepLmsProxyAttendancePage() {
   return (
     <MenuPageShell title="Proxy attendance">
       <Box sx={{ p: 2 }}>
-        <Paper sx={{ p: 2, mb: 2 }}><Typography variant="h5" fontWeight={900}>Proxy attendance</Typography><DynamicFilters fields={classFields} rows={rows} filters={filters} setFilters={setFilters} /></Paper>
-        {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
+        <Paper sx={{ p: 2, mb: 2 }}><Typography variant="h5" fontWeight={900}><UiText text="Proxy attendance"/></Typography><DynamicFilters fields={classFields} rows={rows} filters={filters} setFilters={setFilters} /></Paper>
+        {error && <Alert severity="error" sx={{ mb: 1 }}><UiText text={error}/></Alert>}
         <AttendanceDiagnosticHelp selectedClass={selectedClass} filters={filters.reduce((acc, item) => ({ ...acc, [item.field]: item.value }), {})} />
         <CalendarView rows={filtered} view={view} setView={setView} activeDate={activeDate} setActiveDate={setActiveDate} onSelect={setSelectedClass} selectedId={selectedClass?._id} />
         {selectedClass && <AttendancePanel selectedClass={selectedClass} />}
@@ -327,9 +336,9 @@ export function NepLmsEnrollmentGroupPage() {
     <MenuPageShell title="Enrollment group">
       <Box sx={{ p: 2 }}>
         <Paper sx={{ p: 2, mb: 2 }}>
-          <Typography variant="h5" fontWeight={900}>Enrollment group</Typography>
-          {message && <Alert severity="success">{message}</Alert>}
-          {error && <Alert severity="error">{error}</Alert>}
+          <Typography variant="h5" fontWeight={900}><UiText text="Enrollment group"/></Typography>
+          {message && <Alert severity="success"><UiText text={message}/></Alert>}
+          {error && <Alert severity="error"><UiText text={error}/></Alert>}
           <Grid container spacing={1} sx={{ mt: 1 }}>
             {["academicyear", "regulation", "status"].map((field) => (
               <Grid item xs={12} md={3} key={field}>
@@ -340,7 +349,7 @@ export function NepLmsEnrollmentGroupPage() {
                   value={form[field] || ""}
                   onInputChange={(_, value) => setForm((prev) => ({ ...prev, [field]: value }))}
                   onChange={(_, value) => setForm((prev) => ({ ...prev, [field]: value || "" }))}
-                  renderInput={(params) => <TextField {...params} label={field} />}
+                  renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={field} />}/>}
                 />
               </Grid>
             ))}
@@ -352,21 +361,21 @@ export function NepLmsEnrollmentGroupPage() {
                 value={form.section || ""}
                 onInputChange={(_, value) => setForm((prev) => ({ ...prev, section: value }))}
                 onChange={(_, value) => setForm((prev) => ({ ...prev, section: value || "" }))}
-                renderInput={(params) => <TextField {...params} label="Section" />}
+                renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Section"/>}  />}/>}
               />
             </Grid>
             <Grid item xs={12} md={4}>
-              <TextField fullWidth size="small" label="Group name" value={form.groupname} onChange={(e) => setForm((p) => ({ ...p, groupname: e.target.value }))} />
+              <TextField fullWidth size="small" label={<UiText text="Group name"/>}  value={form.groupname} onChange={(e) => setForm((p) => ({ ...p, groupname: e.target.value }))} />
             </Grid>
             <Grid item xs={12} md={8}>
-              <TextField fullWidth size="small" label="Description" value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} />
+              <Localized  fields={["label"]} element={<TextField fullWidth size="small" label={<UiText text="Description"/>}  value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} />}/>
             </Grid>
-            <Grid item xs={12}><Button variant="contained" startIcon={<Save />} onClick={save}>Save</Button></Grid>
+            <Grid item xs={12}><Button variant="contained" startIcon={<Save />} onClick={save}><UiText text="Save"/></Button></Grid>
           </Grid>
         </Paper>
         <Paper sx={{ p: 2 }}>
-          <Button color="error" startIcon={<Delete />} disabled={!selected.length} onClick={del}>Bulk delete</Button>
-          <DataGrid
+          <Button color="error" startIcon={<Delete />} disabled={!selected.length} onClick={del}><UiText text="Bulk delete"/></Button>
+          <Localized  fields={["columns"]} element={<DataGrid
             autoHeight
             rows={rows}
             getRowId={(r) => r._id}
@@ -375,7 +384,7 @@ export function NepLmsEnrollmentGroupPage() {
             onRowSelectionModelChange={(ids) => setSelected(Array.from(ids))}
             slots={{ toolbar: GridToolbar }}
             columns={["academicyear", "regulation", "section", "groupname", "description", "status"].map((field) => ({ field, headerName: field === "section" ? "Section" : field, flex: 1, minWidth: 130 }))}
-          />
+          />}/>
         </Paper>
       </Box>
     </MenuPageShell>
@@ -400,7 +409,7 @@ export function NepLmsEnrollmentGroupStudentsPage() {
   const add = async () => { if (!group) return setError("Select group"); await ep1.post("/api/v2/neplms/enrollment-groups/students", { colid: global1.colid, groupid: group._id, students: searchRows.filter((r) => selectedSearch.includes(r._id)), user: global1.user }); setMessage("Students added"); setSelectedSearch([]); loadMembers(); };
   const del = async () => { await ep1.post("/api/v2/neplms/enrollment-groups/students/delete", { colid: global1.colid, ids: selectedMembers }); setSelectedMembers([]); loadMembers(); };
   const studentColumns = ["name", "student", "email", "studentemail", "regno", "programcode", "semester", "section"].map((field) => ({ field, headerName: field, flex: 1, minWidth: 120 }));
-  return <MenuPageShell title="Enrollment group students"><Box sx={{ p: 2 }}><Paper sx={{ p: 2, mb: 2 }}><Typography variant="h5" fontWeight={900}>Enrollment group students</Typography>{message && <Alert severity="success">{message}</Alert>}{error && <Alert severity="error">{error}</Alert>}<Autocomplete sx={{ my: 1 }} options={groups} value={group} onChange={(_, v) => setGroup(v)} getOptionLabel={(o) => o.groupname || ""} renderInput={(p) => <TextField {...p} label="Enrollment group" />} /><DynamicFilters fields={studentFields} rows={searchRows} filters={filters} setFilters={setFilters} /><Button sx={{ mt: 1 }} variant="contained" startIcon={<Refresh />} onClick={search}>Apply search</Button></Paper><Grid container spacing={2}><Grid item xs={12} md={6}><Paper sx={{ p: 2 }}><Stack direction="row" spacing={1}><Button variant="contained" onClick={add} disabled={!selectedSearch.length}>Add selected</Button></Stack><DataGrid autoHeight rows={searchRows} getRowId={(r) => r._id} checkboxSelection rowSelectionModel={selectedSearch} onRowSelectionModelChange={(ids) => setSelectedSearch(Array.from(ids))} slots={{ toolbar: GridToolbar }} columns={studentColumns} /></Paper></Grid><Grid item xs={12} md={6}><Paper sx={{ p: 2 }}><Button color="error" onClick={del} disabled={!selectedMembers.length}>Remove selected</Button><DataGrid autoHeight rows={memberRows} getRowId={(r) => r._id} checkboxSelection rowSelectionModel={selectedMembers} onRowSelectionModelChange={(ids) => setSelectedMembers(Array.from(ids))} slots={{ toolbar: GridToolbar }} columns={studentColumns} /></Paper></Grid></Grid></Box></MenuPageShell>;
+  return <MenuPageShell title="Enrollment group students"><Box sx={{ p: 2 }}><Paper sx={{ p: 2, mb: 2 }}><Typography variant="h5" fontWeight={900}><UiText text="Enrollment group students"/></Typography>{message && <Alert severity="success"><UiText text={message}/></Alert>}{error && <Alert severity="error"><UiText text={error}/></Alert>}<Autocomplete sx={{ my: 1 }} options={groups} value={group} onChange={(_, v) => setGroup(v)} getOptionLabel={(o) => o.groupname || ""} renderInput={(p) => <TextField {...p} label={<UiText text="Enrollment group"/>}  />} /><DynamicFilters fields={studentFields} rows={searchRows} filters={filters} setFilters={setFilters} /><Button sx={{ mt: 1 }} variant="contained" startIcon={<Refresh />} onClick={search}><UiText text="Apply search"/></Button></Paper><Grid container spacing={2}><Grid item xs={12} md={6}><Paper sx={{ p: 2 }}><Stack direction="row" spacing={1}><Button variant="contained" onClick={add} disabled={!selectedSearch.length}><UiText text="Add selected"/></Button></Stack><Localized  fields={["columns"]} element={<DataGrid autoHeight rows={searchRows} getRowId={(r) => r._id} checkboxSelection rowSelectionModel={selectedSearch} onRowSelectionModelChange={(ids) => setSelectedSearch(Array.from(ids))} slots={{ toolbar: GridToolbar }} columns={studentColumns} />}/></Paper></Grid><Grid item xs={12} md={6}><Paper sx={{ p: 2 }}><Button color="error" onClick={del} disabled={!selectedMembers.length}><UiText text="Remove selected"/></Button><Localized  fields={["columns"]} element={<DataGrid autoHeight rows={memberRows} getRowId={(r) => r._id} checkboxSelection rowSelectionModel={selectedMembers} onRowSelectionModelChange={(ids) => setSelectedMembers(Array.from(ids))} slots={{ toolbar: GridToolbar }} columns={studentColumns} />}/></Paper></Grid></Grid></Box></MenuPageShell>;
 }
 
 export function NepLmsEnrollmentWorkloadPage() {
@@ -415,31 +424,24 @@ export function NepLmsEnrollmentWorkloadPage() {
   useEffect(() => { load(); }, []); useEffect(() => { loadRows(); }, [group?._id]);
   const save = async () => { await ep1.post("/api/v2/neplms/enrollment-groups/workload", { colid: global1.colid, groupid: group?._id, faculties, user: global1.user }); setFaculties([]); loadRows(); };
   const del = async () => { await ep1.post("/api/v2/neplms/enrollment-groups/workload/delete", { colid: global1.colid, ids: selected }); setSelected([]); loadRows(); };
-  return <MenuPageShell title="Enrollment workload"><Box sx={{ p: 2 }}><Paper sx={{ p: 2, mb: 2 }}><Typography variant="h5" fontWeight={900}>Enrollment workload</Typography><Autocomplete sx={{ my: 1 }} options={groups} value={group} onChange={(_, v) => setGroup(v)} getOptionLabel={(o) => o.groupname || ""} renderInput={(p) => <TextField {...p} label="Enrollment group" />} /><Autocomplete multiple disableCloseOnSelect options={users} value={faculties} onChange={(_, v) => setFaculties(v)} getOptionLabel={facultyLabel} renderOption={(props, option, { selected }) => <li {...props}><Checkbox checked={selected} />{facultyLabel(option)}</li>} renderInput={(p) => <TextField {...p} label="Faculties" />} /><Button sx={{ mt: 1 }} variant="contained" onClick={save} disabled={!group || !faculties.length}>Assign access</Button></Paper><Paper sx={{ p: 2 }}><Button color="error" disabled={!selected.length} onClick={del}>Remove selected</Button><DataGrid autoHeight rows={rows} getRowId={(r) => r._id} checkboxSelection rowSelectionModel={selected} onRowSelectionModelChange={(ids) => setSelected(Array.from(ids))} slots={{ toolbar: GridToolbar }} columns={["groupname", "faculty", "facultyemail", "status"].map((field) => ({ field, headerName: field, flex: 1, minWidth: 150 }))} /></Paper></Box></MenuPageShell>;
+  return <MenuPageShell title="Enrollment workload"><Box sx={{ p: 2 }}><Paper sx={{ p: 2, mb: 2 }}><Typography variant="h5" fontWeight={900}><UiText text="Enrollment workload"/></Typography><Autocomplete sx={{ my: 1 }} options={groups} value={group} onChange={(_, v) => setGroup(v)} getOptionLabel={(o) => o.groupname || ""} renderInput={(p) => <TextField {...p} label={<UiText text="Enrollment group"/>}  />} /><Autocomplete multiple disableCloseOnSelect options={users} value={faculties} onChange={(_, v) => setFaculties(v)} getOptionLabel={facultyLabel} renderOption={(props, option, { selected }) => <li {...props}><Checkbox checked={selected} />{facultyLabel(option)}</li>} renderInput={(p) => <TextField {...p} label={<UiText text="Faculties"/>}  />} /><Button sx={{ mt: 1 }} variant="contained" onClick={save} disabled={!group || !faculties.length}><UiText text="Assign access"/></Button></Paper><Paper sx={{ p: 2 }}><Button color="error" disabled={!selected.length} onClick={del}><UiText text="Remove selected"/></Button><Localized  fields={["columns"]} element={<DataGrid autoHeight rows={rows} getRowId={(r) => r._id} checkboxSelection rowSelectionModel={selected} onRowSelectionModelChange={(ids) => setSelected(Array.from(ids))} slots={{ toolbar: GridToolbar }} columns={["groupname", "faculty", "facultyemail", "status"].map((field) => ({ field, headerName: field, flex: 1, minWidth: 150 }))} />}/></Paper></Box></MenuPageShell>;
 }
 
 export function NepLmsEnrollmentTimetablePage() {
   const [groups, setGroups] = useState([]);
   const [group, setGroup] = useState(null);
   const [rows, setRows] = useState([]);
-  const [form, setForm] = useState({ classdate: today(), starttime: "10:00", endtime: "11:00", periods: 1, status: "Active" });
   const [view, setView] = useState("month");
   const [activeDate, setActiveDate] = useState(today());
   const [selected, setSelected] = useState([]);
-  const loadGroups = async () => { const res = await ep1.get("/api/v2/neplms/enrollment-groups/assigned", { params: { colid: global1.colid, user: global1.user } }); setGroups(res.data?.data || []); };
-  const loadRows = async () => { const res = await ep1.get("/api/v2/neplms/timetable", { params: { colid: global1.colid, enrollmentgroupid: group?.groupid || group?._id } }); setRows(res.data?.data || []); };
-  useEffect(() => { loadGroups(); }, []); useEffect(() => { loadRows(); }, [group?.groupid]);
-  const save = async () => {
-    const g = group;
-    const groupid = g?.groupid || g?._id;
-    for (let i = 0; i < Number(form.periods || 1); i += 1) {
-      await ep1.post("/api/v2/neplms/timetable", { colid: global1.colid, academicyear: g.academicyear, regulation: g.regulation, enrollmentgroup: g.groupname, enrollmentgroupid: groupid, classdate: form.classdate, classtime: `${form.starttime}-${form.endtime}`, period: String(i + 1), faculty: global1.name, facultyemail: global1.user, status: form.status, user: global1.user });
-    }
-    loadRows();
-  };
-  const bulkTemplate = () => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([{ classdate: today(), classtime: "10:00-11:00", period: "1", status: "Active" }]), "Enrollment Timetable"); XLSX.writeFile(wb, "enrollment_timetable_template.xlsx"); };
-  const upload = async (event) => { const file = event.target.files?.[0]; event.target.value = ""; if (!file || !group) return; const wb = XLSX.read(await file.arrayBuffer(), { type: "array" }); const items = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" }).map((row) => ({ ...row, enrollmentgroup: group.groupname, enrollmentgroupid: group.groupid || group._id, faculty: global1.name, facultyemail: global1.user })); await ep1.post("/api/v2/neplms/timetable/bulkupload", { colid: global1.colid, user: global1.user, items }); loadRows(); };
-  return <MenuPageShell title="Enrollment timetable"><Box sx={{ p: 2 }}><Paper sx={{ p: 2, mb: 2 }}><Typography variant="h5" fontWeight={900}>Enrollment timetable</Typography><Autocomplete sx={{ my: 1 }} options={groups} value={group} onChange={(_, v) => setGroup(v)} getOptionLabel={(o) => o.groupname || ""} renderInput={(p) => <TextField {...p} label="Assigned group" />} /><Grid container spacing={1}>{Object.keys(form).map((k) => <Grid item xs={12} md={2} key={k}><TextField fullWidth size="small" type={k === "classdate" ? "date" : k.includes("time") ? "time" : "text"} label={k} value={form[k]} onChange={(e) => setForm((p) => ({ ...p, [k]: e.target.value }))} InputLabelProps={{ shrink: true }} /></Grid>)}<Grid item xs={12}><Stack direction="row" spacing={1}><Button variant="contained" onClick={save} disabled={!group}>Schedule class</Button><Button startIcon={<FileDownload />} onClick={bulkTemplate}>Template</Button><Button component="label" startIcon={<UploadFile />}>Bulk upload<input type="file" hidden onChange={upload} /></Button></Stack></Grid></Grid></Paper><CalendarView rows={rows} view={view} setView={setView} activeDate={activeDate} setActiveDate={setActiveDate} onSelect={() => {}} /><Paper sx={{ p: 2, mt: 2 }}><DataGrid autoHeight rows={rows} getRowId={(r) => r._id} checkboxSelection rowSelectionModel={selected} onRowSelectionModelChange={(ids) => setSelected(Array.from(ids))} slots={{ toolbar: GridToolbar }} columns={["classdate", "classtime", "period", "enrollmentgroup", "faculty", "facultyemail", "status"].map((field) => ({ field, headerName: field, flex: 1, minWidth: 130 }))} /></Paper></Box></MenuPageShell>;
+  const [notice,setNotice]=useState(null),[refreshRows,setRefreshRows]=useState(0),[refreshGroups,setRefreshGroups]=useState(0),[groupSource,setGroupSource]=useState(false);
+  const notify=useCallback((message,severity='success')=>setNotice({message,severity}),[]);
+  const onSaved=useCallback(()=>setRefreshRows(n=>n+1),[]);
+  const groupid=group?.groupid||group?._id;
+  useEffect(()=>{const controller=new AbortController();ep1.get('/api/v2/neplms/enrollment-groups/assigned',{params:{colid:global1.colid,user:global1.user},signal:controller.signal}).then(({data})=>{if(!controller.signal.aborted)setGroups(data.data||[]);}).catch(e=>{if(!controller.signal.aborted)notify(e.message,'error');});return()=>controller.abort();},[refreshGroups,notify]);
+  useEffect(()=>{const controller=new AbortController();setRows([]);setSelected([]);if(groupid)ep1.get('/api/v2/neplms/timetable',{params:{colid:global1.colid,enrollmentgroupid:groupid},signal:controller.signal}).then(({data})=>{if(!controller.signal.aborted)setRows(data.data||[]);}).catch(e=>{if(!controller.signal.aborted)notify(e.message,'error');});return()=>controller.abort();},[groupid,refreshRows,notify]);
+  const closeGroups=()=>{setGroupSource(false);setRefreshGroups(n=>n+1);};
+  return <MenuPageShell title="Enrollment timetable"><Box sx={{p:2}}><Paper sx={{p:2,mb:2}}><Typography variant="h5" fontWeight={900}><UiText text="Enrollment timetable"/></Typography><Autocomplete sx={{my:1}} options={[{groupid:'__add',groupname:'+ Add enrollment workload'},...groups]} value={group} isOptionEqualToValue={(a,b)=>(a.groupid||a._id)===(b.groupid||b._id)} onChange={(_,value)=>value?.groupid==='__add'?setGroupSource(true):setGroup(value)} getOptionLabel={row=>row.groupname||''} renderInput={p=><TextField {...p} label="Assigned group"/>}/><EnrollmentTimetableEditor group={group} onSaved={onSaved} onNotice={notify}/></Paper><CalendarView rows={rows} view={view} setView={setView} activeDate={activeDate} setActiveDate={setActiveDate} onSelect={()=>{}}/><Paper sx={{p:2,mt:2}}><DataGrid autoHeight rows={rows} getRowId={r=>r._id} checkboxSelection rowSelectionModel={selected} onRowSelectionModelChange={ids=>setSelected(Array.from(ids))} slots={{toolbar:GridToolbar}} columns={['classdate','classtime','period','course','coursecode','programcode','semester','enrollmentgroup','faculty','facultyemail','status'].map(field=>({field,headerName:field,minWidth:130,flex:1}))}/></Paper><Dialog open={groupSource} fullWidth maxWidth="xl" onClose={closeGroups}><DialogTitle component="div" sx={{fontSize:20}}>Enrollment workload<IconButton title="Close enrollment workload" onClick={closeGroups} sx={{float:'right'}}><Close/></IconButton></DialogTitle><DialogContent sx={{p:0,height:'80vh'}}><iframe title="Enrollment workload source" src="/neplmsenrollmentworkload?embedded=1" style={{width:'100%',height:'100%',border:0}}/></DialogContent></Dialog><Snackbar open={!!notice} autoHideDuration={8000} onClose={()=>setNotice(null)} anchorOrigin={{vertical:'top',horizontal:'center'}}><Alert variant="filled" severity={notice?.severity||'success'} onClose={()=>setNotice(null)}>{notice?.message}</Alert></Snackbar></Box></MenuPageShell>;
 }
 
 export function NepLmsEnrollmentAttendancePage() {
@@ -450,8 +452,9 @@ export function NepLmsEnrollmentAttendancePage() {
   const [view, setView] = useState("month");
   const [activeDate, setActiveDate] = useState(today());
   useEffect(() => { ep1.get("/api/v2/neplms/enrollment-groups/assigned", { params: { colid: global1.colid, user: global1.user } }).then((res) => setGroups(res.data?.data || [])).catch(() => setGroups([])); }, []);
-  useEffect(() => { if (group) ep1.get("/api/v2/neplms/timetable", { params: { colid: global1.colid, enrollmentgroupid: group.groupid } }).then((res) => setRows(res.data?.data || [])).catch(() => setRows([])); }, [group?.groupid]);
-  return <MenuPageShell title="Enrollment attendance"><Box sx={{ p: 2 }}><Paper sx={{ p: 2, mb: 2 }}><Typography variant="h5" fontWeight={900}>Enrollment attendance</Typography><Autocomplete sx={{ mt: 1 }} options={groups} value={group} onChange={(_, v) => setGroup(v)} getOptionLabel={(o) => o.groupname || ""} renderInput={(p) => <TextField {...p} label="Assigned enrollment group" />} /></Paper><AttendanceDiagnosticHelp selectedClass={selectedClass} filters={group || {}} /><CalendarView rows={rows} view={view} setView={setView} activeDate={activeDate} setActiveDate={setActiveDate} onSelect={setSelectedClass} selectedId={selectedClass?._id} />{selectedClass && <AttendancePanel selectedClass={selectedClass} enrollment />}</Box></MenuPageShell>;
+  const enrollmentGroupId=group?.groupid||group?._id;
+  useEffect(()=>{const controller=new AbortController();setSelectedClass(null);setRows([]);if(enrollmentGroupId)ep1.get('/api/v2/neplms/timetable',{params:{colid:global1.colid,enrollmentgroupid:enrollmentGroupId},signal:controller.signal}).then(({data})=>{if(!controller.signal.aborted)setRows(data.data||[]);}).catch(()=>{});return()=>controller.abort();},[enrollmentGroupId]);
+  return <MenuPageShell title="Enrollment attendance"><Box sx={{ p: 2 }}><Paper sx={{ p: 2, mb: 2 }}><Typography variant="h5" fontWeight={900}><UiText text="Enrollment attendance"/></Typography><Autocomplete sx={{ mt: 1 }} options={groups} value={group} onChange={(_, v) => setGroup(v)} getOptionLabel={(o) => o.groupname || ""} renderInput={(p) => <TextField {...p} label={<UiText text="Assigned enrollment group"/>}  />} /></Paper><AttendanceDiagnosticHelp selectedClass={selectedClass} filters={group || {}} /><CalendarView rows={rows} view={view} setView={setView} activeDate={activeDate} setActiveDate={setActiveDate} onSelect={setSelectedClass} selectedId={selectedClass?._id} />{selectedClass && <AttendancePanel selectedClass={selectedClass} enrollment />}</Box></MenuPageShell>;
 }
 
 export function NepLmsEnrollmentOtpAttendancePage() {
@@ -521,32 +524,32 @@ export function NepLmsEnrollmentOtpAttendancePage() {
     <MenuPageShell title="Enrollment OTP attendance">
       <Box sx={{ p: 2 }}>
         <Paper sx={{ p: 2, mb: 2 }}>
-          <Typography variant="h5" fontWeight={900}>Enrollment OTP attendance</Typography>
-          <Typography color="text.secondary">Generate one OTP for the selected enrollment class. The OTP is valid for one minute.</Typography>
-          {message && <Alert severity="success" sx={{ mt: 1 }} onClose={() => setMessage("")}>{message}</Alert>}
-          {error && <Alert severity="error" sx={{ mt: 1 }} onClose={() => setError("")}>{error}</Alert>}
-          <Autocomplete sx={{ mt: 2 }} options={groups} value={group} onChange={(_, v) => { setGroup(v); setSelectedClass(null); setOtp(""); }} getOptionLabel={(o) => o.groupname || ""} renderInput={(p) => <TextField {...p} label="Assigned enrollment group" />} />
+          <Typography variant="h5" fontWeight={900}><UiText text="Enrollment OTP attendance"/></Typography>
+          <Typography color="text.secondary"><UiText text="Generate one OTP for the selected enrollment class. The OTP is valid for one minute."/></Typography>
+          {message && <Alert severity="success" sx={{ mt: 1 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+          {error && <Alert severity="error" sx={{ mt: 1 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
+          <Autocomplete sx={{ mt: 2 }} options={groups} value={group} onChange={(_, v) => { setGroup(v); setSelectedClass(null); setOtp(""); }} getOptionLabel={(o) => o.groupname || ""} renderInput={(p) => <TextField {...p} label={<UiText text="Assigned enrollment group"/>}  />} />
         </Paper>
         <CalendarView rows={rows} view={view} setView={setView} activeDate={activeDate} setActiveDate={setActiveDate} onSelect={(row) => { setSelectedClass(row); setOtp(""); setValidTill(""); }} selectedId={selectedClass?._id} />
         <Paper sx={{ p: 2, mt: 2 }}>
           <Stack direction={{ xs: "column", md: "row" }} spacing={2} justifyContent="space-between" alignItems={{ xs: "stretch", md: "center" }}>
             <Box>
-              <Typography fontWeight={900}>Selected class</Typography>
-              <Typography color="text.secondary">{selectedClass ? `${selectedClass.classdate || ""} ${selectedClass.classtime || ""} ${selectedClass.enrollmentgroup || selectedClass.groupname || ""}` : "No class selected"}</Typography>
+              <Typography fontWeight={900}><UiText text="Selected class"/></Typography>
+              <Typography color="text.secondary"><UiText text={selectedClass ? `${selectedClass.classdate || ""} ${selectedClass.classtime || ""} ${selectedClass.enrollmentgroup || selectedClass.groupname || ""}` : "No class selected"}/></Typography>
             </Box>
-            <Button variant="contained" startIcon={<Save />} disabled={generating || !selectedClass} onClick={createOtp}>{generating ? "Generating..." : "Generate one OTP"}</Button>
+            <Button variant="contained" startIcon={<Save />} disabled={generating || !selectedClass} onClick={createOtp}><UiText text={generating ? "Generating..." : "Generate one OTP"}/></Button>
           </Stack>
           {generating && <LinearProgress sx={{ mt: 2 }} />}
         </Paper>
         <Paper sx={{ p: 3, mt: 2, textAlign: "center" }}>
           {otp ? (
             <Stack spacing={1.5} alignItems="center">
-              <Chip color="primary" label="Enrollment OTP" />
+              <Chip color="primary" label={<UiText text="Enrollment OTP"/>}  />
               <Typography sx={{ fontSize: { xs: 52, md: 84 }, fontWeight: 900, letterSpacing: 8, color: "#102a43" }}>{otp}</Typography>
-              <Typography variant="h6" color={secondsLeft <= 10 ? "error" : "text.secondary"}>{secondsLeft} seconds remaining</Typography>
+              <Typography variant="h6" color={secondsLeft <= 10 ? "error" : "text.secondary"}>{secondsLeft}<UiText text=" seconds remaining"/></Typography>
               <LinearProgress variant="determinate" value={(secondsLeft / 60) * 100} sx={{ width: "100%", maxWidth: 520 }} />
             </Stack>
-          ) : <Typography color="text.secondary">Select an enrollment class and generate OTP.</Typography>}
+          ) : <Typography color="text.secondary"><UiText text="Select an enrollment class and generate OTP."/></Typography>}
         </Paper>
       </Box>
     </MenuPageShell>
@@ -619,25 +622,25 @@ export function StudentEnrollmentOtpAttendancePage() {
     <MenuPageShell title="Enrollment OTP attendance">
       <Box sx={{ p: 3 }}>
         <Stack spacing={2}>
-          {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
-          {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
+          {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+          {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
           <Paper sx={{ p: 2 }}>
             <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
               <Box>
-                <Typography variant="h6" fontWeight={800}>Enter Enrollment OTP</Typography>
-                <Typography variant="body2" color="text.secondary">{student.name || global1.name || "Student"} | {student.regno || global1.regno || "-"} | {student.programcode || "-"} | Sem {student.semester || "-"}</Typography>
+                <Typography variant="h6" fontWeight={800}><UiText text="Enter Enrollment OTP"/></Typography>
+                <Typography variant="body2" color="text.secondary">{student.name || global1.name || "Student"} | {student.regno || global1.regno || "-"} | {student.programcode || "-"}<UiText text="| Sem "/>{student.semester || "-"}</Typography>
               </Box>
-              <Button variant="outlined" startIcon={<Refresh />} onClick={loadSessions} disabled={loading}>Refresh</Button>
+              <Button variant="outlined" startIcon={<Refresh />} onClick={loadSessions} disabled={loading}><UiText text="Refresh"/></Button>
             </Stack>
             {loading && <LinearProgress sx={{ mb: 2 }} />}
-            <TextField select fullWidth label="Active enrollment OTP class" value={sessionid} onChange={(event) => setSessionid(event.target.value)}>
+            <TextField select fullWidth label={<UiText text="Active enrollment OTP class"/>}  value={sessionid} onChange={(event) => setSessionid(event.target.value)}>
               {sessions.map((row) => <MenuItem key={row._id} value={row._id}>{sessionLabel(row)}</MenuItem>)}
             </TextField>
-            {selectedSession && <Alert severity="info" sx={{ mt: 2 }}>Selected: {sessionLabel(selectedSession)}</Alert>}
+            {selectedSession && <Alert severity="info" sx={{ mt: 2 }}><UiText text="Selected:"/><UiText text={sessionLabel(selectedSession)}/></Alert>}
           </Paper>
           <Paper sx={{ p: 2 }}>
-            <TextField fullWidth label="OTP" value={otp} onChange={(event) => setOtp(String(event.target.value || "").replace(/\D/g, "").slice(0, 6))} inputProps={{ inputMode: "numeric", maxLength: 6, style: { letterSpacing: 4, fontWeight: 800 } }} />
-            <Button sx={{ mt: 2 }} variant="contained" startIcon={<Save />} disabled={submitting || !sessionid} onClick={submitOtp}>{submitting ? "Submitting..." : "Submit OTP Attendance"}</Button>
+            <TextField fullWidth label={<UiText text="OTP"/>}  value={otp} onChange={(event) => setOtp(String(event.target.value || "").replace(/\D/g, "").slice(0, 6))} inputProps={{ inputMode: "numeric", maxLength: 6, style: { letterSpacing: 4, fontWeight: 800 } }} />
+            <Button sx={{ mt: 2 }} variant="contained" startIcon={<Save />} disabled={submitting || !sessionid} onClick={submitOtp}><UiText text={submitting ? "Submitting..." : "Submit OTP Attendance"}/></Button>
             {submitting && <LinearProgress sx={{ mt: 2 }} />}
           </Paper>
         </Stack>

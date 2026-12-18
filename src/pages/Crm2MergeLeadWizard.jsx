@@ -1,3 +1,7 @@
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Box, Button, Checkbox, Dialog, DialogContent, DialogTitle, LinearProgress, Paper, Snackbar, Stack, Step, StepLabel, Stepper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import { Add, CompareArrows, Refresh } from '@mui/icons-material';
@@ -22,8 +26,8 @@ const leadLabel = lead => `${lead.name || 'Unnamed lead'} (${String(lead._id).sl
 const stickyField = { position: 'sticky', left: 0, zIndex: 1, bgcolor: 'background.paper', borderRight: '1px solid', borderColor: 'divider' };
 
 const PickerGrid = React.memo(function PickerGrid({ rows, page, setPage, total, onPick, disabled }) {
-  const fields = useMemo(() => [{ field: 'select', headerName: 'Choose', width: 105, sortable: false, filterable: false, renderCell: ({ row }) => <Button size="small" disabled={disabled} onClick={() => onPick(row._id)}>Select</Button> }, ...columns], [onPick, disabled]);
-  return <Box sx={{ height: 430 }}><DataGrid rows={rows} columns={fields} getRowId={getId} slots={gridSlots} paginationMode="server" rowCount={total} paginationModel={page} onPaginationModelChange={setPage} pageSizeOptions={gridSizes} loading={disabled} disableRowSelectionOnClick /></Box>;
+  const fields = useMemo(() => [{ field: 'select', headerName: 'Choose', width: 105, sortable: false, filterable: false, renderCell: ({ row }) => <Button size="small" disabled={disabled} onClick={() => onPick(row._id)}><UiText text="Select"/></Button> }, ...columns], [onPick, disabled]);
+  return <Box sx={{ height: 430 }}><Localized  fields={["columns"]} element={<DataGrid rows={rows} columns={fields} getRowId={getId} slots={gridSlots} paginationMode="server" rowCount={total} paginationModel={page} onPaginationModelChange={setPage} pageSizeOptions={gridSizes} loading={disabled} disableRowSelectionOnClick />}/></Box>;
 });
 
 function LeadPicker({ fields, excludedIds, onPick, busy, notify }) {
@@ -40,7 +44,7 @@ function LeadPicker({ fields, excludedIds, onPick, busy, notify }) {
   }, [applied, excludedIds, notify, page]);
   return <Stack spacing={2}>
     <Crm2LeadFilterPanel value={draft} onChange={setDraft} academicyear="all" endpoint={root} fieldsOverride={fields} />
-    <Button variant="outlined" disabled={loading || busy} sx={{ alignSelf: 'flex-start' }} onClick={() => { setPage(firstPage); setApplied({ ...draft }); }}>Load leads</Button>
+    <Button variant="outlined" disabled={loading || busy} sx={{ alignSelf: 'flex-start' }} onClick={() => { setPage(firstPage); setApplied({ ...draft }); }}><UiText text="Load leads"/></Button>
     {applied && <PickerGrid rows={rows} page={page} setPage={setPage} total={total} onPick={onPick} disabled={loading || busy} />}
   </Stack>;
 }
@@ -54,7 +58,7 @@ function display(value, type) {
 
 const ComparisonRow = React.memo(function ComparisonRow({ field, leads, selected, onChoose, busy }) {
   return <TableRow>
-    <TableCell component="th" scope="row" sx={stickyField}>{field.label}{!field.editable && <Typography variant="caption" display="block" color="text.secondary">Protected</Typography>}</TableCell>
+    <TableCell component="th" scope="row" sx={stickyField}>{field.label}{!field.editable && <Typography variant="caption" display="block" color="text.secondary"><UiText text="Protected"/></Typography>}</TableCell>
     {leads.map(lead => <TableCell key={lead._id} sx={{ verticalAlign: 'top', bgcolor: selected === lead._id ? 'action.selected' : undefined }}>
       <Stack direction="row" spacing={0.5} alignItems="flex-start">
         {field.editable && <Checkbox size="small" checked={selected === lead._id} disabled={busy} onChange={() => onChoose(field.field, lead._id)} inputProps={{ 'aria-label': `Keep ${field.label} from ${leadLabel(lead)}` }} sx={{ p: 0.5 }} />}
@@ -68,13 +72,13 @@ function Comparison({ fields, leads, primary, choices, onPrimary, onChoose, onRe
   return <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: '66vh' }}>
     <Table stickyHeader size="small" aria-label="Lead comparison" sx={{ tableLayout: 'fixed', minWidth: 195 + 240 * leads.length }}>
       <TableHead><TableRow>
-        <TableCell sx={{ ...stickyField, width: 195, zIndex: 3 }}>Field</TableCell>
+        <TableCell sx={{ ...stickyField, width: 195, zIndex: 3 }}><UiText text="Field"/></TableCell>
         {leads.map(lead => <TableCell key={lead._id} sx={{ width: 240, bgcolor: 'background.paper' }}><Stack spacing={0.5}>
           <Typography fontWeight={700} sx={{ overflowWrap: 'anywhere' }}>{leadLabel(lead)}</Typography>
           <Stack direction="row" spacing={0.5} alignItems="center" useFlexGap flexWrap="wrap">
             <Checkbox checked={primary === lead._id} disabled={busy} size="small" onChange={() => onPrimary(lead._id)} inputProps={{ 'aria-label': `Primary lead ${leadLabel(lead)}` }} sx={{ p: 0.5 }} />
-            <Typography variant="body2">Primary</Typography>
-            {leads.length > 2 && <Button size="small" color="error" disabled={busy} onClick={() => onRemove(lead._id)}>Remove</Button>}
+            <Typography variant="body2"><UiText text="Primary"/></Typography>
+            {leads.length > 2 && <Button size="small" color="error" disabled={busy} onClick={() => onRemove(lead._id)}><UiText text="Remove"/></Button>}
           </Stack>
         </Stack></TableCell>)}
       </TableRow></TableHead>
@@ -134,22 +138,22 @@ function MergeWizard() {
     <Stepper activeStep={done ? steps.length : step} alternativeLabel>{steps.map(label => <Step key={label}><StepLabel>{label}</StepLabel></Step>)}</Stepper>
     {busy && <LinearProgress />}
     {done ? <>
-      <Alert severity="success">{done.message}</Alert>
-      <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap"><Button component="a" href={`/crm2-lead-editor?id=${encodeURIComponent(done.primaryId)}`}>Open primary lead</Button><Button onClick={reset}>Start another merge</Button></Stack>
+      <Alert severity="success"><UiText text={done.message}/></Alert>
+      <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap"><Button component="a" href={`/crm2-lead-editor?id=${encodeURIComponent(done.primaryId)}`}><UiText text="Open primary lead"/></Button><Button onClick={reset}><UiText text="Start another merge"/></Button></Stack>
     </> : step < 2 ? <>
-      {step === 1 && <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center"><Button disabled={busy} onClick={reset}>Back</Button><Typography>First lead: {leadLabel(leads[0])}</Typography></Stack>}
+      {step === 1 && <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center"><Button disabled={busy} onClick={reset}><UiText text="Back"/></Button><Typography><UiText text="First lead: "/>{leadLabel(leads[0])}</Typography></Stack>}
       {!!fields.length && <LeadPicker key={step} fields={filterFields} excludedIds={excludedIds} onPick={pick} busy={busy} notify={notify} />}
     </> : <>
       <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center">
-        <Button startIcon={<Add />} disabled={busy || leads.length >= limit} onClick={() => setAdding(true)}>Add another lead</Button>
-        <Button startIcon={<Refresh />} disabled={busy} onClick={refresh}>Refresh comparison</Button>
-        <Button disabled={busy} onClick={reset}>Start over</Button>
-        <Button startIcon={<CompareArrows />} variant="contained" disabled={busy || !primary} onClick={submit}>Merge selected leads</Button>
+        <Button startIcon={<Add />} disabled={busy || leads.length >= limit} onClick={() => setAdding(true)}><UiText text="Add another lead"/></Button>
+        <Button startIcon={<Refresh />} disabled={busy} onClick={refresh}><UiText text="Refresh comparison"/></Button>
+        <Button disabled={busy} onClick={reset}><UiText text="Start over"/></Button>
+        <Button startIcon={<CompareArrows />} variant="contained" disabled={busy || !primary} onClick={submit}><UiText text="Merge selected leads"/></Button>
       </Stack>
       <Comparison fields={fields} leads={leads} primary={primary} choices={choices} onPrimary={setPrimary} onChoose={choose} onRemove={remove} busy={busy} />
     </>}
-    <Dialog open={adding} onClose={() => !busy && setAdding(false)} fullWidth maxWidth="xl"><DialogTitle>Add another lead <Button sx={{ float: 'right' }} disabled={busy} onClick={() => setAdding(false)}>Close</Button></DialogTitle><DialogContent dividers>{adding && <LeadPicker fields={filterFields} excludedIds={excludedIds} onPick={pick} busy={busy} notify={notify} />}</DialogContent></Dialog>
-    <Snackbar open={!!notice} autoHideDuration={7500} onClose={() => setNotice(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} sx={{ zIndex: theme => theme.zIndex.modal + 1 }}><Alert variant="filled" severity={notice?.severity || 'success'} onClose={() => setNotice(null)}>{notice?.text}</Alert></Snackbar>
+    <Dialog open={adding} onClose={() => !busy && setAdding(false)} fullWidth maxWidth="xl"><DialogTitle><UiText text="Add another lead"/><Button sx={{ float: 'right' }} disabled={busy} onClick={() => setAdding(false)}><UiText text="Close"/></Button></DialogTitle><DialogContent dividers>{adding && <LeadPicker fields={filterFields} excludedIds={excludedIds} onPick={pick} busy={busy} notify={notify} />}</DialogContent></Dialog>
+    <Snackbar open={!!notice} autoHideDuration={7500} onClose={() => setNotice(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} sx={{ zIndex: theme => theme.zIndex.modal + 1 }}><Alert variant="filled" severity={notice?.severity || 'success'} onClose={() => setNotice(null)}><UiText text={notice?.text}/></Alert></Snackbar>
   </Stack>;
 }
 

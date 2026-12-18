@@ -1,3 +1,7 @@
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Alert, Box, Button, Container, Paper, Stack, Typography } from "@mui/material";
@@ -80,21 +84,21 @@ export default function NepLmsStudentElectiveApplicationPage() {
     <MenuPageShell title="Elective Application">
       <Container maxWidth="xl" sx={{ py: 3 }}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
-          <Box><Typography variant="h5" fontWeight={800}>Elective Application</Typography><Typography variant="body2" color="text.secondary">Apply for available electives for your current academic year, program and semester.</Typography></Box>
-          <Button component={RouterLink} to="/dashmclassenr1stud" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
+          <Box><Typography variant="h5" fontWeight={800}><UiText text="Elective Application"/></Typography><Typography variant="body2" color="text.secondary"><UiText text="Apply for available electives for your current academic year, program and semester."/></Typography></Box>
+          <Button component={RouterLink} to="/dashmclassenr1stud" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
         </Stack>
-        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
         <Paper sx={{ p: 1, mb: 2, overflowX: "auto" }}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ p: 1 }}>
-            <Typography fontWeight={800}>Available Electives</Typography>
-            <Button variant="contained" startIcon={<Send />} disabled={!selected.length || busy} onClick={apply}>Apply Selected</Button>
+            <Typography fontWeight={800}><UiText text="Available Electives"/></Typography>
+            <Button variant="contained" startIcon={<Send />} disabled={!selected.length || busy} onClick={apply}><UiText text="Apply Selected"/></Button>
           </Stack>
-          <DataGrid checkboxSelection rows={availableCourses.map((r) => ({ ...r, id: r._id }))} columns={columns} autoHeight rowSelectionModel={selected} onRowSelectionModelChange={(ids) => setSelected(Array.from(ids))} slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true } }} pageSizeOptions={[10, 25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }} sx={{ minWidth: 810 }} />
+          <Localized  fields={["columns"]} element={<DataGrid checkboxSelection rows={availableCourses.map((r) => ({ ...r, id: r._id }))} columns={columns} autoHeight rowSelectionModel={selected} onRowSelectionModelChange={(ids) => setSelected(Array.from(ids))} slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true } }} pageSizeOptions={[10, 25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }} sx={{ minWidth: 810 }} />}/>
         </Paper>
         <Paper sx={{ p: 1, overflowX: "auto" }}>
-          <Typography fontWeight={800} sx={{ p: 1 }}>My Applications</Typography>
-          <DataGrid rows={applications.map((r) => ({ ...r, id: r._id }))} columns={[...columns, { field: "status", headerName: "Status", width: 140 }]} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true } }} pageSizeOptions={[10, 25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }} sx={{ minWidth: 950 }} />
+          <Typography fontWeight={800} sx={{ p: 1 }}><UiText text="My Applications"/></Typography>
+          <Localized  fields={["columns"]} element={<DataGrid rows={applications.map((r) => ({ ...r, id: r._id }))} columns={[...columns, { field: "status", headerName: "Status", width: 140 }]} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true } }} pageSizeOptions={[10, 25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }} sx={{ minWidth: 950 }} />}/>
         </Paper>
       </Container>
     </MenuPageShell>

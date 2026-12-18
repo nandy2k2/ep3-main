@@ -1,0 +1,16 @@
+{
+  "captured": [
+    {
+      "name": "10-rfp-form",
+      "route": "/purchasenewofficerworkbench",
+      "label": "Create RFP"
+    },
+    {
+      "name": "22-payment",
+      "route": "/purchasenewinvoicepayment",
+      "label": "Invoice Payment"
+    }
+  ],
+  "errors": [],
+  "data": "Demonstration fixtures; actual application screens; no production reads or writes"
+}

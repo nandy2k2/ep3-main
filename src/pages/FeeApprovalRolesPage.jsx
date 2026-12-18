@@ -1,3 +1,8 @@
+/* localized dynamic presentation */
+/* localized report labels */
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useState } from "react";
 import {
   Box,
@@ -71,7 +76,7 @@ export default function FeeApprovalRolesPage() {
   };
 
   const deleteData = async (id) => {
-    if (!window.confirm("Delete this fee approval role?")) return;
+    if (!window.confirm(translateUi("Delete this fee approval role?"))) return;
     await ep1.post("/feeapprovalroles-delete", { id });
     if (editId === id) resetForm();
     loadData();
@@ -90,8 +95,8 @@ export default function FeeApprovalRolesPage() {
       filterable: false,
       renderCell: (params) => (
         <Stack direction="row" spacing={1}>
-          <Button size="small" onClick={() => editData(params.row)}>Edit</Button>
-          <Button size="small" color="error" onClick={() => deleteData(params.row._id)}>Delete</Button>
+          <Button size="small" onClick={() => editData(params.row)}><UiText text="Edit"/></Button>
+          <Button size="small" color="error" onClick={() => deleteData(params.row._id)}><UiText text="Delete"/></Button>
         </Stack>
       )
     }
@@ -100,36 +105,34 @@ export default function FeeApprovalRolesPage() {
   return (
     <Box p={3}>
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-        <Typography variant="h5">Fee Approval Roles</Typography>
-        <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate("/dashdashfacnew")}>
-          Back
-        </Button>
+        <Typography variant="h5"><UiText text="Fee Approval Roles"/></Typography>
+        <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate("/dashdashfacnew")}><UiText text="Back"/></Button>
       </Stack>
 
       <Paper sx={{ p: 2, mb: 2 }}>
         <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
-          <TextField label="Role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} fullWidth />
-          <TextField label="Level" type="number" value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })} sx={{ minWidth: 140 }} />
+          <TextField label={<UiText text="Role"/>}  value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} fullWidth />
+          <TextField label={<UiText text="Level"/>}  type="number" value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })} sx={{ minWidth: 140 }} />
           <FormControl sx={{ minWidth: 150 }}>
-            <InputLabel>Active</InputLabel>
-            <Select label="Active" value={form.isactive} onChange={(e) => setForm({ ...form, isactive: e.target.value })}>
-              <MenuItem value="Yes">Yes</MenuItem>
-              <MenuItem value="No">No</MenuItem>
-            </Select>
+            <InputLabel><UiText text="Active"/></InputLabel>
+            <Localized  fields={["label"]} element={<Select label="Active" value={form.isactive} onChange={(e) => setForm({ ...form, isactive: e.target.value })}>
+              <MenuItem value="Yes"><UiText text="Yes"/></MenuItem>
+              <MenuItem value="No"><UiText text="No"/></MenuItem>
+            </Select>}/>
           </FormControl>
-          <TextField label="Remarks" value={form.remarks} onChange={(e) => setForm({ ...form, remarks: e.target.value })} fullWidth />
-          <Button variant="contained" onClick={saveData}>{editId ? "Update" : "Add"}</Button>
-          {editId && <Button variant="outlined" onClick={resetForm}>Cancel</Button>}
+          <Localized  fields={["label"]} element={<TextField label={<UiText text="Remarks"/>}  value={form.remarks} onChange={(e) => setForm({ ...form, remarks: e.target.value })} fullWidth />}/>
+          <Button variant="contained" onClick={saveData}><UiText text={editId ? "Update" : "Add"}/></Button>
+          {editId && <Button variant="outlined" onClick={resetForm}><UiText text="Cancel"/></Button>}
         </Stack>
       </Paper>
 
       <Paper sx={{ height: 540 }}>
-        <DataGrid
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={rows}
           columns={columns}
           slots={{ toolbar: GridToolbar }}
           initialState={{ sorting: { sortModel: [{ field: "level", sort: "asc" }] } }}
-        />
+        />}/>
       </Paper>
     </Box>
   );

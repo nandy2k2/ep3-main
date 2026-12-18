@@ -9,7 +9,7 @@ test('the optional checkbox passes the flag to assignment evaluation',async()=>{
   render(<AssignmentEvaluationPanel submission={{_id:'s1'}} fullmarks={10} onEvaluated={onEvaluated}/>);
   const checkbox=screen.getByRole('checkbox',{name:'Check for AI content'});expect(checkbox).not.toBeChecked();
   fireEvent.click(checkbox);fireEvent.click(screen.getByRole('button',{name:'AI evaluate submission'}));
-  await waitFor(()=>expect(ep1.post).toHaveBeenCalledWith('/api/v2/neplms/assignment-submissions/ai-evaluate',expect.objectContaining({colid:42,id:'s1',checkAiContent:true,provider:'Gemini'})));
+  await waitFor(()=>expect(ep1.post).toHaveBeenCalledWith('/api/v2/neplms/assignment-submissions/ai-evaluate',expect.objectContaining({colid:42,id:'s1',checkAiContent:true,checkPlagiarism:false,provider:'Gemini'}),expect.objectContaining({headers:expect.any(Object)})));
   await waitFor(()=>expect(onEvaluated).toHaveBeenCalledWith({_id:'s1',marks:8}));
   await screen.findByText('AI evaluation saved. Review marks and any content assessment before finalizing.');
 });

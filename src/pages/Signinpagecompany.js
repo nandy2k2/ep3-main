@@ -1,3 +1,4 @@
+import Localized, {UiText} from '../localization/Localized';
 import React, { useState, useRef, useContext, useEffect }  from 'react';
 import { TextField, Button, Grid, Typography, Box } from '@mui/material';
 import GoogleIcon from '@mui/icons-material/Google';
@@ -304,28 +305,28 @@ const Signup = () => {
                   />
                 </Grid> */}
                 <Grid item xs={12}>
-                  <TextField
+                  <Localized  fields={["label"]} element={<TextField
                     fullWidth
-                    label="Email"
+                    label={<UiText text="Email"/>} 
                     variant="outlined"
                     type="email"
                     size="small"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                  />
+                  />}/>
                 </Grid>
                 <Grid item xs={12}>
-                  <TextField
+                  <Localized  fields={["label"]} element={<TextField
                     fullWidth
-                    label="Password"
+                    label={<UiText text="Password"/>} 
                     variant="outlined"
                     type="password"
                     size="small"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                  />
+                  />}/>
                 </Grid>
                 {/* <Grid item xs={12}>
                   <TextField
@@ -345,9 +346,7 @@ const Signup = () => {
                     fullWidth
                     sx={{ padding: 1.5 }}
                     onClick={searchapi}
-                  >
-                    Login
-                  </Button>
+                  ><UiText text="Login"/></Button>
                 </Grid>
                 <Grid item xs={12}>
                   <Typography variant="body1" align="center" color='black' sx={{ mt: 2, mb: 1 }}>
@@ -385,9 +384,7 @@ const Signup = () => {
           textAlign: { xs: "center", md: "right" }, 
           padding: { xs: 2, md: 0 } 
         }}>
-          <Typography variant='h2' fontWeight="bold" fontSize={{ xs: '1.5rem', sm: '2.5rem', md: '3rem' }} textTransform="uppercase" display={{xs:"none",md:"block"}}>
-            Post job and manage applications
-          </Typography>
+          <Typography variant='h2' fontWeight="bold" fontSize={{ xs: '1.5rem', sm: '2.5rem', md: '3rem' }} textTransform="uppercase" display={{xs:"none",md:"block"}}><UiText text="Post job and manage applications"/></Typography>
         </Box>
       </Box>
     </Box>

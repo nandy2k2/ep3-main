@@ -1,0 +1,10 @@
+const fs=require('fs'),parser=require('@babel/parser'),traverse=require('@babel/traverse').default,parse5=require('parse5');let changed=0;
+for(const file of fs.readdirSync('src/pages')){
+ if(!/\.[jt]sx?$/.test(file)||/test\./.test(file)||! /^(Crm2|NepLms|neplms|Fees|Fee|StudentLedger|StudentOnlineFee|CounterFee|InternalMarks|CourseWorkspace|Assessment)/i.test(file))continue;
+ const filename='src/pages/'+file,source=fs.readFileSync(filename,'utf8');if(source.includes('/* localized print templates */'))continue;const ast=parser.parse(source,{sourceType:'module',plugins:['jsx']}),edits=[];
+ traverse(ast,{TemplateLiteral(p){const f=p.getFunctionParent(),name=f?.node.id?.name||f?.parentPath.node.id?.name;if(!/print|html/i.test(name||''))return;
+  let html='',segments=[];for(let i=0;i<p.node.quasis.length;i++){const q=p.node.quasis[i];segments.push({start:html.length,end:html.length+q.value.raw.length,source:q.start});html+=q.value.raw;if(i<p.node.expressions.length)html+=`__VALUE_${i}__`;}
+  if(!/<[a-z]/i.test(html))return;const walk=node=>{if(['style','script'].includes(node.tagName))return;if(node.nodeName==='#text'&&node.sourceCodeLocation){const value=node.value.trim(),loc=node.sourceCodeLocation,segment=segments.find(s=>loc.startOffset>=s.start&&loc.endOffset<=s.end);if(segment&&/[a-z]{2}/i.test(value)&&value.length<1500&&!/__VALUE_|https?:|@|[{}]/.test(value)){edits.push([segment.source+loc.startOffset-segment.start,segment.source+loc.endOffset-segment.start,`${node.value.match(/^\s*/)[0]}\${printUi(${JSON.stringify(value)})}${node.value.match(/\s*$/)[0]}`]);}}(node.childNodes||[]).forEach(walk);};walk(parse5.parseFragment(html,{sourceCodeLocationInfo:true}));
+ }});if(!edits.length)continue;let result=source;for(const [start,end,value]of edits.sort((a,b)=>b[0]-a[0]||b[1]-a[1]))result=result.slice(0,start)+value+result.slice(end);if(!source.includes("import {printUi}"))result="import {printUi} from '../localization/printUi';\n"+result;result='/* localized print templates */\n'+result;parser.parse(result,{sourceType:'module',plugins:['jsx']});fs.writeFileSync(filename,result);changed++;
+}
+console.log({changed});

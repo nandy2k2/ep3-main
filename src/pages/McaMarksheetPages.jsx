@@ -214,7 +214,8 @@ export function McaMarksheetEntryPage() {
   const loadRows = async () => {
     try {
       setLoading(true);
-      const res = await ep1.get("/api/v2/mca-marksheet/rows", { params: { colid: global1.colid, ...paramsFromFilters(filters) } });
+      setError("");
+      const res = await ep1.get("/api/v2/mca-marksheet/rows", { params: { colid: global1.colid, ...paramsFromFilters(filters), limit: 0 } });
       setRows(res.data?.data || []);
     } catch (err) {
       setError(msg(err, "Unable to load MCA marksheet rows"));
@@ -405,6 +406,7 @@ export function McaMarksheetEntryPage() {
           </Grid>
         </Paper>
         <DynamicFilters filters={filters} setFilters={setFilters} options={options} onLoad={loadRows} loading={loading} />
+        <Typography variant="body2">{rows.length} matching records loaded</Typography>
         <Paper sx={{ height: 650 }}>
           <DataGrid
             rows={rows}

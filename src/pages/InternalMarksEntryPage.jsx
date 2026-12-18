@@ -1,3 +1,8 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 import {
@@ -22,7 +27,8 @@ import {
 import { DataGrid, GridToolbar } from "@mui/x-data-grid";
 import { Download, Refresh, Save, Send, UploadFile } from "@mui/icons-material";
 import MenuPageShell from "./MenuPageShell";
-import ep1 from "../api/ep1";
+import defaultApi from "../api/ep1";
+import { facultyInternalMarksApi } from './facultyInternalMarksApi';
 import global1 from "./global1";
 
 const uniqueSorted = (values = []) => [...new Set(values.map((item) => String(item || "").trim()).filter(Boolean))]
@@ -44,7 +50,8 @@ const weightedMarks = (marks, weightage) => {
 };
 const weightedPassMarks = (passmarks, weightage) => Number(((Number(passmarks) || 0) * normalizedWeightage(weightage)).toFixed(2));
 
-export default function InternalMarksEntryPage({ admin = false, elective = false }) {
+export default function InternalMarksEntryPage({ admin = false, elective = false, facultyScoped = false }) {
+  const ep1 = facultyScoped ? facultyInternalMarksApi : defaultApi;
   const [options, setOptions] = useState({ academicyears: [], semesters: [], courses: [], componenttypes: [], scoretypes: [], exams: [], faculty: [] });
   const [filters, setFilters] = useState({ academicyear: "", examcode: "", exam: "", facultyemail: "", semester: "", coursekey: "", componenttype: "", scoretype: "", assessmentid: "" });
   const [components, setComponents] = useState([]);
@@ -399,7 +406,7 @@ export default function InternalMarksEntryPage({ admin = false, elective = false
       headerName: "Attendance",
       minWidth: 150,
       renderCell: ({ row }) => (
-        <FormControlLabel
+        <Localized  fields={["label"]} element={<FormControlLabel
           sx={{ m: 0 }}
           control={
             <Switch
@@ -409,7 +416,7 @@ export default function InternalMarksEntryPage({ admin = false, elective = false
             />
           }
           label={attendanceMap[row._id] === "Absent" ? "Absent" : "Present"}
-        />
+        />}/>
       )
     },
     {
@@ -426,16 +433,16 @@ export default function InternalMarksEntryPage({ admin = false, elective = false
         const finalMarks = attendanceMap[row._id] === "Absent" ? 0 : weightedMarks(marksMap[row._id], selectedAssessment?.weightage);
         if (finalMarks === "") return "";
         const fail = Number(finalMarks) < weightedPassMarks(selectedAssessment?.passmarks, selectedAssessment?.weightage);
-        return <Chip size="small" color={fail ? "error" : "success"} label={fail ? "FAIL" : "PASS"} />;
+        return <Localized  fields={["label"]} element={<Chip size="small" color={fail ? "error" : "success"} label={fail ? "FAIL" : "PASS"} />}/>;
       }
     }
   ];
 
   return (
-    <MenuPageShell title={elective ? (admin ? "Internal marks entry elective admin" : "Internal marks entry elective") : admin ? "Internal marks entry admin" : "Internal marks entry"} subtitle="Enter internal component marks directly into exammodel2-component-marks-crud.">
+    <Localized  fields={["title"]} element={<MenuPageShell title={facultyScoped ? "Faculty internal marks entry" : elective ? (admin ? "Internal marks entry elective admin" : "Internal marks entry elective") : admin ? "Internal marks entry admin" : "Internal marks entry"} subtitle="Enter internal component marks directly into exammodel2-component-marks-crud.">
       <Stack spacing={2}>
-        {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
-        {message && <Alert severity="info" onClose={() => setMessage("")}>{message}</Alert>}
+        {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
+        {message && <Alert severity="info" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
         <Card>
           <CardContent>
             <Grid container spacing={2}>
@@ -446,7 +453,7 @@ export default function InternalMarksEntryPage({ admin = false, elective = false
                     value={selectedFaculty}
                     getOptionLabel={facultyLabel}
                     onChange={(_, value) => updateFilter("facultyemail", value?.facultyemail || "")}
-                    renderInput={(params) => <TextField {...params} label={elective ? "User" : "Faculty"} placeholder={elective ? "Search user" : "Search faculty"} />}
+                    renderInput={(params) => <Localized  fields={["label","placeholder"]} element={<TextField {...params} label={elective ? "User" : "Faculty"} placeholder={elective ? "Search user" : "Search faculty"} />}/>}
                   />
                 </Grid>
               )}
@@ -455,7 +462,7 @@ export default function InternalMarksEntryPage({ admin = false, elective = false
                   options={options.academicyears || []}
                   value={filters.academicyear || ""}
                   onChange={(_, value) => updateFilter("academicyear", value)}
-                  renderInput={(params) => <TextField {...params} label="Academic year" />}
+                  renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Academic year"/>}  />}/>}
                 />
               </Grid>
               <Grid item xs={12} md={admin ? 4 : 2.4}>
@@ -465,7 +472,7 @@ export default function InternalMarksEntryPage({ admin = false, elective = false
                   getOptionLabel={examLabel}
                   onChange={(_, value) => updateFilter("examcode", value?.examcode || "")}
                   disabled={!filters.academicyear}
-                  renderInput={(params) => <TextField {...params} label="Exam / Exam code" placeholder="Search exam" />}
+                  renderInput={(params) => <Localized  fields={["placeholder"]} element={<TextField {...params} label={<UiText text="Exam / Exam code"/>}  placeholder="Search exam" />}/>}
                 />
               </Grid>
               <Grid item xs={12} md={admin ? 2 : 2.4}>
@@ -473,7 +480,7 @@ export default function InternalMarksEntryPage({ admin = false, elective = false
                   options={options.semesters || []}
                   value={filters.semester || ""}
                   onChange={(_, value) => updateFilter("semester", value)}
-                  renderInput={(params) => <TextField {...params} label="Semester" />}
+                  renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Semester"/>}  />}/>}
                 />
               </Grid>
               <Grid item xs={12} md={admin ? 12 : 4.8}>
@@ -482,18 +489,18 @@ export default function InternalMarksEntryPage({ admin = false, elective = false
                   value={selectedCourse}
                   getOptionLabel={courseLabel}
                   onChange={(_, value) => updateFilter("coursekey", value ? `${value.academicyear}||${value.regulation}||${value.programcode}||${value.semester}||${value.coursecode}` : "")}
-                  renderInput={(params) => <TextField {...params} label="Course" placeholder="Search course" />}
+                  renderInput={(params) => <Localized  fields={["label","placeholder"]} element={<TextField {...params} label={<UiText text="Course"/>}  placeholder="Search course" />}/>}
                 />
               </Grid>
               <Grid item xs={12} md={2.4}>
-                <TextField select fullWidth label="Component type" value={filters.componenttype || ""} disabled={!selectedCourse} onChange={(e) => updateFilter("componenttype", e.target.value)}>
-                  <MenuItem value="">Select</MenuItem>
+                <TextField select fullWidth label={<UiText text="Component type"/>}  value={filters.componenttype || ""} disabled={!selectedCourse} onChange={(e) => updateFilter("componenttype", e.target.value)}>
+                  <MenuItem value=""><UiText text="Select"/></MenuItem>
                   {componentTypeOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                 </TextField>
               </Grid>
               <Grid item xs={12} md={2.4}>
-                <TextField select fullWidth label="Score type" value={filters.scoretype || ""} disabled={!filters.componenttype} onChange={(e) => updateFilter("scoretype", e.target.value)}>
-                  <MenuItem value="">Select</MenuItem>
+                <TextField select fullWidth label={<UiText text="Score type"/>}  value={filters.scoretype || ""} disabled={!filters.componenttype} onChange={(e) => updateFilter("scoretype", e.target.value)}>
+                  <MenuItem value=""><UiText text="Select"/></MenuItem>
                   {scoreTypeOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                 </TextField>
               </Grid>
@@ -504,26 +511,25 @@ export default function InternalMarksEntryPage({ admin = false, elective = false
                   getOptionLabel={componentLabel}
                   onChange={(_, value) => updateFilter("assessmentid", value?._id || "")}
                   disabled={!filters.componenttype}
-                  renderInput={(params) => <TextField {...params} label="Assessment component" />}
+                  renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Assessment component"/>}  />}/>}
                 />
               </Grid>
               <Grid item xs={12} md={2}>
                 <Button fullWidth variant="contained" sx={{ height: "100%" }} disabled={loading || !selectedAssessment || !selectedExam} onClick={loadStudents}>
-                  {loading ? <CircularProgress size={18} sx={{ mr: 1 }} /> : null} Load
-                </Button>
+                  <UiText text={loading ? <CircularProgress size={18} sx={{ mr: 1 }} /> : null}/><UiText text=" Load"/></Button>
               </Grid>
             </Grid>
             {selectedAssessment && (
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 2 }}>
-                <Chip label={`Exam: ${examLabel(selectedExam) || "-"}`} />
-                {admin && <Chip label={`Faculty: ${facultyLabel(selectedFaculty) || "-"}`} />}
-                <Chip label={`Program: ${selectedAssessment.program} (${selectedAssessment.programcode})`} />
-                <Chip label={`Regulation: ${selectedAssessment.regulation}`} />
-                <Chip label={`Course: ${selectedAssessment.coursecode}`} />
-                <Chip color="primary" label={`Component marks: ${selectedAssessment.marks || 0}`} />
-                <Chip color="success" label={`Weightage: ${normalizedWeightage(selectedAssessment.weightage)}`} />
-                <Chip color="warning" label={`Pass marks: ${selectedAssessment.passmarks || 0} | Weighted pass: ${weightedPassMarks(selectedAssessment.passmarks, selectedAssessment.weightage)}`} />
-                {!admin && dateWindow?.data && <Chip color={dateWindow.allowed ? "success" : "error"} label={`Entry dates: ${dateWindow.data.startdate || "-"} to ${dateWindow.data.enddate || "-"}`} />}
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Exam: __ARG_0__" values={[examLabel(selectedExam) || "-"]}/>}  />}/>
+                {admin && <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Faculty: __ARG_0__" values={[facultyLabel(selectedFaculty) || "-"]}/>}  />}/>}
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Program: __ARG_0__ (__ARG_1__)" values={[selectedAssessment.program,selectedAssessment.programcode]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Regulation: __ARG_0__" values={[selectedAssessment.regulation]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Course: __ARG_0__" values={[selectedAssessment.coursecode]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Component marks: __ARG_0__" values={[selectedAssessment.marks || 0]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip color="success" label={<UiTemplate template="Weightage: __ARG_0__" values={[normalizedWeightage(selectedAssessment.weightage)]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip color="warning" label={<UiTemplate template="Pass marks: __ARG_0__ | Weighted pass: __ARG_1__" values={[selectedAssessment.passmarks || 0,weightedPassMarks(selectedAssessment.passmarks, selectedAssessment.weightage)]}/>}  />}/>
+                {!admin && dateWindow?.data && <Localized  fields={["label"]} element={<Chip color={dateWindow.allowed ? "success" : "error"} label={<UiTemplate template="Entry dates: __ARG_0__ to __ARG_1__" values={[dateWindow.data.startdate || "-",dateWindow.data.enddate || "-"]}/>}  />}/>}
               </Stack>
             )}
           </CardContent>
@@ -532,26 +538,18 @@ export default function InternalMarksEntryPage({ admin = false, elective = false
         <Paper sx={{ p: 1 }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", md: "center" }} spacing={1} sx={{ p: 1 }}>
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-              <Chip label={`Students: ${students.length}`} />
-              <Chip label={`Entered: ${Object.values(marksMap).filter((value) => value !== "").length}`} />
-              <Chip label="Target: exammodel2-component-marks-crud" color="info" />
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Students: __ARG_0__" values={[students.length]}/>}  />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Entered: __ARG_0__" values={[Object.values(marksMap).filter((value) => value !== "").length]}/>}  />}/>
+              <Chip label={<UiText text="Target: exammodel2-component-marks-crud"/>}  color="info" />
             </Stack>
-            <Button variant="contained" startIcon={saving ? <CircularProgress size={16} /> : <Save />} disabled={saving || !students.length || !selectedAssessment || !selectedExam} onClick={saveMarks}>
-              Save marks
-            </Button>
-            <Button variant="contained" color="secondary" startIcon={submittingApproval ? <CircularProgress size={16} /> : <Send />} disabled={submittingApproval || saving || !students.length || !selectedAssessment || !selectedExam} onClick={submitForApproval}>
-              Submit for approval
-            </Button>
-            <Button variant="outlined" startIcon={<Download />} disabled={!selectedAssessment || !selectedExam} onClick={downloadTemplate}>
-              Template
-            </Button>
-            <Button component="label" variant="outlined" startIcon={uploading ? <CircularProgress size={16} /> : <UploadFile />} disabled={uploading || !selectedAssessment || !selectedExam}>
-              Bulk upload
-              <input hidden type="file" accept=".xlsx,.xls,.csv" onChange={uploadBulkMarks} />
+            <Button variant="contained" startIcon={saving ? <CircularProgress size={16} /> : <Save />} disabled={saving || !students.length || !selectedAssessment || !selectedExam} onClick={saveMarks}><UiText text="Save marks"/></Button>
+            <Button variant="contained" color="secondary" startIcon={submittingApproval ? <CircularProgress size={16} /> : <Send />} disabled={submittingApproval || saving || !students.length || !selectedAssessment || !selectedExam} onClick={submitForApproval}><UiText text="Submit for approval"/></Button>
+            <Button variant="outlined" startIcon={<Download />} disabled={!selectedAssessment || !selectedExam} onClick={downloadTemplate}><UiText text="Template"/></Button>
+            <Button component="label" variant="outlined" startIcon={uploading ? <CircularProgress size={16} /> : <UploadFile />} disabled={uploading || !selectedAssessment || !selectedExam}><UiText text="Bulk upload"/><input hidden type="file" accept=".xlsx,.xls,.csv" onChange={uploadBulkMarks} />
             </Button>
           </Stack>
           <Box sx={{ height: 620, width: "100%" }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={students}
               columns={columns}
               getRowId={(row) => row._id}
@@ -562,11 +560,11 @@ export default function InternalMarksEntryPage({ admin = false, elective = false
               slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "internal_marks_entry" } } }}
               pageSizeOptions={[10, 25, 50, 100]}
               initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }}
-            />
+            />}/>
           </Box>
         </Paper>
       </Stack>
-    </MenuPageShell>
+    </MenuPageShell>}/>
   );
 }
 

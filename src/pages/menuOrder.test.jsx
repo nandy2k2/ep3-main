@@ -19,3 +19,13 @@ test("sorts groups without moving summaries below details", () => {
   expect(first.props.children[0].type).toBe("header");
   expect(first.props.children[0].props.children).toBe("A");
 });
+test("group order is independent of page order and scoped to role", () => {
+  const group = (title, path) => <section key={title}><header>{title}</header><div>{link(path, title)}</div></section>;
+  const tree = <main>{group('B','/b')}{group('A','/a')}{group('C','/c')}{group('D','/d')}</main>;
+  const rules = [
+    {role:'Faculty',path:'/a',access:'Allow',grouporder:0,order:99},
+    {role:'Faculty',path:'/b',access:'Allow',grouporder:2,order:0},
+    {role:'Other',path:'/d',access:'Allow',grouporder:-1}
+  ];
+  expect(React.Children.toArray(orderMenuTree(tree,rules,'Faculty').props.children).map(node=>node.props.children[0].props.children)).toEqual(['A','B','C','D']);
+});

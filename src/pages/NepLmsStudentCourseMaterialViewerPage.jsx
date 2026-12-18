@@ -1,3 +1,8 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -359,10 +364,10 @@ export default function NepLmsStudentCourseMaterialViewerPage({ facultyMode = fa
 
   const renderViewer = () => {
     if (!selectedMaterial) {
-      return <Stack alignItems="center" justifyContent="center" sx={{ height: "100%", color: "grey.500" }}><Typography variant="h5" fontWeight={900}>Select course material</Typography></Stack>;
+      return <Stack alignItems="center" justifyContent="center" sx={{ height: "100%", color: "grey.500" }}><Typography variant="h5" fontWeight={900}><UiText text="Select course material"/></Typography></Stack>;
     }
     if (!selectedMaterial.url) {
-      return <Stack alignItems="center" justifyContent="center" sx={{ height: "100%", color: "grey.500" }}><Typography>No file or video attached</Typography></Stack>;
+      return <Stack alignItems="center" justifyContent="center" sx={{ height: "100%", color: "grey.500" }}><Typography><UiText text="No file or video attached"/></Typography></Stack>;
     }
     if (currentKind === "youtube") {
       return <YouTubeViewer material={selectedMaterial} onProgress={saveProgress} />;
@@ -384,13 +389,13 @@ export default function NepLmsStudentCourseMaterialViewerPage({ facultyMode = fa
     if (currentKind === "image") {
       return <Box component="img" src={selectedMaterial.url} alt={selectedMaterial.title} sx={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />;
     }
-    return <Box component="iframe" title={selectedMaterial.title || "Course material"} src={selectedMaterial.url} sx={{ width: "100%", height: "100%", border: 0, bgcolor: "#fff" }} />;
+    return <Localized  fields={["title"]} element={<Box component="iframe" title={selectedMaterial.title || "Course material"} src={selectedMaterial.url} sx={{ width: "100%", height: "100%", border: 0, bgcolor: "#fff" }} />}/>;
   };
 
   const renderFilters = () => (
     <Stack direction={{ xs: "column", md: "row" }} spacing={1.25} alignItems={{ xs: "stretch", md: "center" }}>
-      <Autocomplete size="small" sx={{ minWidth: 150 }} options={filterOptions.academicyears} value={filters.academicyear || null} onChange={(_, value) => setFilters((prev) => ({ ...prev, academicyear: value || "", program: "", programcode: "", semester: "", coursecode: "" }))} renderInput={(params) => <TextField {...params} label="Academic year" />} />
-      <Autocomplete size="small" sx={{ minWidth: 150 }} options={filterOptions.regulations} value={filters.regulation || null} onChange={(_, value) => setFilters((prev) => ({ ...prev, regulation: value || "", program: "", programcode: "", semester: "", coursecode: "" }))} renderInput={(params) => <TextField {...params} label="Regulation" />} />
+      <Autocomplete size="small" sx={{ minWidth: 150 }} options={filterOptions.academicyears} value={filters.academicyear || null} onChange={(_, value) => setFilters((prev) => ({ ...prev, academicyear: value || "", program: "", programcode: "", semester: "", coursecode: "" }))} renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Academic year"/>}  />}/>} />
+      <Autocomplete size="small" sx={{ minWidth: 150 }} options={filterOptions.regulations} value={filters.regulation || null} onChange={(_, value) => setFilters((prev) => ({ ...prev, regulation: value || "", program: "", programcode: "", semester: "", coursecode: "" }))} renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Regulation"/>}  />}/>} />
       <Autocomplete
         size="small"
         sx={{ minWidth: 240 }}
@@ -399,9 +404,9 @@ export default function NepLmsStudentCourseMaterialViewerPage({ facultyMode = fa
         getOptionLabel={(option) => option ? `${option.program || ""}${option.programcode ? ` (${option.programcode})` : ""}` : ""}
         isOptionEqualToValue={(option, value) => option.program === value.program && option.programcode === value.programcode}
         onChange={(_, value) => setFilters((prev) => ({ ...prev, program: value?.program || "", programcode: value?.programcode || "", semester: "", coursecode: "" }))}
-        renderInput={(params) => <TextField {...params} label="Program" />}
+        renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Program"/>}  />}/>}
       />
-      <Autocomplete size="small" sx={{ minWidth: 130 }} options={filterOptions.semesters} value={filters.semester || null} onChange={(_, value) => setFilters((prev) => ({ ...prev, semester: value || "", coursecode: "" }))} renderInput={(params) => <TextField {...params} label="Semester" />} />
+      <Autocomplete size="small" sx={{ minWidth: 130 }} options={filterOptions.semesters} value={filters.semester || null} onChange={(_, value) => setFilters((prev) => ({ ...prev, semester: value || "", coursecode: "" }))} renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Semester"/>}  />}/>} />
       <Autocomplete
         size="small"
         sx={{ minWidth: 260, flex: 1 }}
@@ -409,9 +414,9 @@ export default function NepLmsStudentCourseMaterialViewerPage({ facultyMode = fa
         value={filterOptions.courses.find((item) => item.coursecode === filters.coursecode) || null}
         getOptionLabel={(option) => option ? `${option.course || ""} (${option.coursecode || ""})` : ""}
         onChange={(_, value) => setFilters((prev) => ({ ...prev, coursecode: value?.coursecode || "" }))}
-        renderInput={(params) => <TextField {...params} label="Course" />}
+        renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Course"/>}  />}/>}
       />
-      <Button variant="contained" startIcon={<Refresh />} onClick={selectCourseFromFilters} sx={{ minWidth: 150 }}>Load materials</Button>
+      <Button variant="contained" startIcon={<Refresh />} onClick={selectCourseFromFilters} sx={{ minWidth: 150 }}><UiText text="Load materials"/></Button>
     </Stack>
   );
 
@@ -420,12 +425,12 @@ export default function NepLmsStudentCourseMaterialViewerPage({ facultyMode = fa
       <Paper square elevation={0} sx={{ px: 2.5, py: 1.25, bgcolor: "#0f172a", color: "#fff" }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="h6" fontWeight={950} noWrap>{facultyMode ? "Course Material Preview" : "Course Material"}</Typography>
-            <Typography variant="caption" sx={{ color: "rgba(255,255,255,0.72)" }} noWrap>{student?.name || global1.name} {student?.regno ? `| ${student.regno}` : ""}</Typography>
+            <Typography variant="h6" fontWeight={950} noWrap><UiText text={facultyMode ? "Course Material Preview" : "Course Material"}/></Typography>
+            <Typography variant="caption" sx={{ color: "rgba(255,255,255,0.72)" }} noWrap>{student?.name || global1.name} <UiText text={student?.regno ? `| ${student.regno}` : ""}/></Typography>
           </Box>
           <Stack direction="row" spacing={1}>
-            <Button color="inherit" variant="outlined" startIcon={<Dashboard />} onClick={() => navigate(facultyMode ? "/facultydashboard" : "/studentdashboard")} sx={{ borderColor: "rgba(255,255,255,0.35)" }}>Home</Button>
-            <Button color="inherit" variant="outlined" startIcon={<Logout />} onClick={() => { localStorage.clear(); window.location.href = "/"; }} sx={{ borderColor: "rgba(255,255,255,0.35)" }}>Logout</Button>
+            <Button color="inherit" variant="outlined" startIcon={<Dashboard />} onClick={() => navigate(facultyMode ? "/facultydashboard" : "/studentdashboard")} sx={{ borderColor: "rgba(255,255,255,0.35)" }}><UiText text="Home"/></Button>
+            <Button color="inherit" variant="outlined" startIcon={<Logout />} onClick={() => { localStorage.clear(); window.location.href = "/"; }} sx={{ borderColor: "rgba(255,255,255,0.35)" }}><UiText text="Logout"/></Button>
           </Stack>
         </Stack>
       </Paper>
@@ -438,16 +443,16 @@ export default function NepLmsStudentCourseMaterialViewerPage({ facultyMode = fa
           <Box sx={{ px: 2, py: 1.25, borderBottom: "1px solid", borderColor: "divider" }}>
             <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
               <Typography fontWeight={950}>{selectedMaterial?.title || "Course material viewer"}</Typography>
-              {course && <Chip size="small" label={`${course.course || ""} (${course.coursecode || ""})`} />}
-              {selectedMaterial?.module && <Chip size="small" variant="outlined" label={selectedMaterial.module} />}
-              {selectedMaterial?.topic && <Chip size="small" variant="outlined" label={selectedMaterial.topic} />}
-              {!facultyMode && selectedMaterial && <Chip size="small" color="success" label={`${progress[String(selectedMaterial._id)]?.watchedpercent || 0}% watched`} />}
+              {course && <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="__ARG_0__ (__ARG_1__)" values={[course.course || "",course.coursecode || ""]}/>}  />}/>}
+              {selectedMaterial?.module && <Localized  fields={["label"]} element={<Chip size="small" variant="outlined" label={selectedMaterial.module} />}/>}
+              {selectedMaterial?.topic && <Localized  fields={["label"]} element={<Chip size="small" variant="outlined" label={selectedMaterial.topic} />}/>}
+              {!facultyMode && selectedMaterial && <Localized  fields={["label"]} element={<Chip size="small" color="success" label={<UiTemplate template="__ARG_0__% watched" values={[progress[String(selectedMaterial._id)]?.watchedpercent || 0]}/>}  />}/>}
             </Stack>
           </Box>
           {(error || message) && (
             <Box sx={{ p: 1.5, pb: 0 }}>
-              {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
-              {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
+              {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
+              {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
             </Box>
           )}
           <Box sx={{ flex: 1, minHeight: 0, bgcolor: "#111827", display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -457,14 +462,14 @@ export default function NepLmsStudentCourseMaterialViewerPage({ facultyMode = fa
 
         <Paper sx={{ width: "20%", minWidth: 280, borderRadius: 2, overflow: "hidden", display: "flex", flexDirection: "column" }}>
           <Tabs value={sideTab} onChange={(_, value) => setSideTab(value)} variant="fullWidth">
-            <Tab label="Materials" />
+            <Tab label={<UiText text="Materials"/>}  />
             <Tab label="Q&A" icon={<QuestionAnswer fontSize="small" />} iconPosition="start" />
           </Tabs>
           <Divider />
           <Box sx={{ p: 1.5, overflow: "auto", flex: 1 }}>
             {sideTab === 0 && (
               <Stack spacing={1.5}>
-                <Typography variant="subtitle2" fontWeight={950}>Course materials by section</Typography>
+                <Typography variant="subtitle2" fontWeight={950}><UiText text="Course materials by section"/></Typography>
                 <Stack spacing={1}>
                   {materialSections.map((group) => (
                     <Accordion
@@ -476,7 +481,7 @@ export default function NepLmsStudentCourseMaterialViewerPage({ facultyMode = fa
                     >
                       <AccordionSummary expandIcon={<ExpandMore />}>
                         <Typography variant="body2" fontWeight={950} sx={{ wordBreak: "break-word" }}>{group.section}</Typography>
-                        <Chip size="small" label={group.rows.length} sx={{ ml: 1 }} />
+                        <Localized  fields={["label"]} element={<Chip size="small" label={group.rows.length} sx={{ ml: 1 }} />}/>
                       </AccordionSummary>
                       <AccordionDetails sx={{ p: 1, pt: 0 }}>
                         <Stack spacing={1}>
@@ -498,12 +503,12 @@ export default function NepLmsStudentCourseMaterialViewerPage({ facultyMode = fa
                                 <Stack direction="row" spacing={1} alignItems="flex-start">
                                   <PlayArrow color={active ? "primary" : "disabled"} fontSize="small" />
                                   <Box sx={{ minWidth: 0, flex: 1 }}>
-                                    <Typography variant="body2" fontWeight={900}>{item.order ? `${item.order}. ` : ""}{item.title || item.originalname || "Course material"}</Typography>
-                                    <Typography variant="caption" color="text.secondary">{item.module || "Module"} {item.topic ? `| ${item.topic}` : ""}</Typography>
+                                    <Typography variant="body2" fontWeight={900}><UiText text={item.order ? `${item.order}. ` : ""}/>{item.title || item.originalname || "Course material"}</Typography>
+                                    <Typography variant="caption" color="text.secondary">{item.module || "Module"} <UiText text={item.topic ? `| ${item.topic}` : ""}/></Typography>
                                     {!facultyMode && (
                                       <>
                                         <LinearProgress variant="determinate" value={Number(itemProgress.watchedpercent || 0)} sx={{ mt: 0.75, height: 5, borderRadius: 1 }} />
-                                        <Typography variant="caption" color="text.secondary">{itemProgress.watchedpercent || 0}% watched</Typography>
+                                        <Typography variant="caption" color="text.secondary">{itemProgress.watchedpercent || 0}<UiText text="% watched"/></Typography>
                                       </>
                                     )}
                                   </Box>
@@ -515,7 +520,7 @@ export default function NepLmsStudentCourseMaterialViewerPage({ facultyMode = fa
                       </AccordionDetails>
                     </Accordion>
                   ))}
-                  {!sortedMaterials.length && <Alert severity="info">No course material uploaded for this course.</Alert>}
+                  {!sortedMaterials.length && <Alert severity="info"><UiText text="No course material uploaded for this course."/></Alert>}
                 </Stack>
               </Stack>
             )}
@@ -524,46 +529,46 @@ export default function NepLmsStudentCourseMaterialViewerPage({ facultyMode = fa
                 <Typography variant="subtitle2" fontWeight={950}>{selectedMaterial?.title || "Select material"} Q&A</Typography>
                 {!facultyMode && (
                   <>
-                    <TextField fullWidth multiline minRows={3} label="Type your question" value={question} onChange={(e) => setQuestion(e.target.value)} />
-                    <Button variant="contained" onClick={submitQuestion} disabled={!selectedMaterial || loading}>Submit question</Button>
+                    <TextField fullWidth multiline minRows={3} label={<UiText text="Type your question"/>}  value={question} onChange={(e) => setQuestion(e.target.value)} />
+                    <Button variant="contained" onClick={submitQuestion} disabled={!selectedMaterial || loading}><UiText text="Submit question"/></Button>
                   </>
                 )}
                 <Divider />
                 <Paper variant="outlined" sx={{ p: 1.2, bgcolor: "#f8fafc", borderColor: "divider" }}>
                   <Typography variant="body2" fontWeight={950}>{selectedMaterial?.title || "Material"}</Typography>
                   <Typography variant="caption" color="text.secondary">
-                    {selectedMaterial?.module || "Module"}{selectedMaterial?.topic ? ` / ${selectedMaterial.topic}` : ""}
+                    {selectedMaterial?.module || "Module"}<UiText text={selectedMaterial?.topic ? ` / ${selectedMaterial.topic}` : ""}/>
                   </Typography>
                   <Stack spacing={1.2} sx={{ mt: 1.2, pl: 1.4, borderLeft: "3px solid #bfdbfe" }}>
                     {materialQa.map((row) => (
                       <Paper key={row._id} variant="outlined" sx={{ p: 1.2, bgcolor: "#fff" }}>
                         <Stack spacing={0.75}>
                           <Box>
-                            <Typography variant="caption" color="primary" fontWeight={900}>Question</Typography>
+                            <Typography variant="caption" color="primary" fontWeight={900}><UiText text="Question"/></Typography>
                             <Typography variant="body2" fontWeight={900}>{row.question}</Typography>
-                            <Typography variant="caption" color="text.secondary">Asked by {row.student || row.regno} | {new Date(row.createdAt).toLocaleString()}</Typography>
+                            <Typography variant="caption" color="text.secondary"><UiText text="Asked by "/>{row.student || row.regno} | {new Date(row.createdAt).toLocaleString()}</Typography>
                           </Box>
                           <Box sx={{ ml: 1.3, pl: 1.2, borderLeft: "2px solid #bbf7d0" }}>
-                            <Typography variant="caption" color="success.main" fontWeight={900}>Answer</Typography>
+                            <Typography variant="caption" color="success.main" fontWeight={900}><UiText text="Answer"/></Typography>
                             {row.answer ? (
                               <Alert severity="success" sx={{ mt: 0.5 }}>
                                 <Typography variant="body2">{row.answer}</Typography>
-                                <Typography variant="caption">Answered by {row.answeredby || row.faculty || "Faculty"}</Typography>
+                                <Typography variant="caption"><UiText text="Answered by "/>{row.answeredby || row.faculty || "Faculty"}</Typography>
                               </Alert>
                             ) : (
-                              <Chip size="small" label="Waiting for faculty response" sx={{ mt: 0.5 }} />
+                              <Chip size="small" label={<UiText text="Waiting for faculty response"/>}  sx={{ mt: 0.5 }} />
                             )}
                             {isFacultyView && !row.answer && (
                               <Stack spacing={1} sx={{ mt: 1 }}>
-                                <TextField size="small" multiline minRows={2} label="Faculty response" value={answerDrafts[row._id] || ""} onChange={(e) => setAnswerDrafts((prev) => ({ ...prev, [row._id]: e.target.value }))} />
-                                <Button size="small" variant="outlined" onClick={() => submitAnswer(row)}>Respond</Button>
+                                <TextField size="small" multiline minRows={2} label={<UiText text="Faculty response"/>}  value={answerDrafts[row._id] || ""} onChange={(e) => setAnswerDrafts((prev) => ({ ...prev, [row._id]: e.target.value }))} />
+                                <Button size="small" variant="outlined" onClick={() => submitAnswer(row)}><UiText text="Respond"/></Button>
                               </Stack>
                             )}
                           </Box>
                         </Stack>
                       </Paper>
                     ))}
-                    {!materialQa.length && <Alert severity="info">No questions yet for this material.</Alert>}
+                    {!materialQa.length && <Alert severity="info"><UiText text="No questions yet for this material."/></Alert>}
                   </Stack>
                   </Paper>
               </Stack>

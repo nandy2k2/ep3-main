@@ -1,0 +1,41 @@
+import React from 'react';
+import {fireEvent,render,screen,waitFor} from '@testing-library/react';
+import Page,{SlotEditor} from './PracticalBatchPages';
+import ep1 from '../api/ep1';
+import MenuPageShell from './MenuPageShell';
+import {DataGrid} from '@mui/x-data-grid';
+jest.mock('../api/ep1',()=>({__esModule:true,default:jest.fn()}));
+jest.mock('./global1',()=>({token:'test'}));
+jest.mock('./MenuPageShell',()=>({__esModule:true,default:jest.fn()}));
+jest.mock('@mui/x-data-grid',()=>({DataGrid:jest.fn(),GridToolbar:()=>null}));
+const gridView=({rows,columns})=><div>{rows.map(row=><div key={row._id}>{columns[0].renderCell?.({row})}{row.batch}</div>)}</div>;
+const batches=Array.from({length:30},(_,i)=>({_id:'batch'+i,academicyear:'2026-27',examcode:'E1',exam:'Exam',batch:'Batch '+i,description:'Original description'}));
+beforeEach(()=>{
+ MenuPageShell.mockImplementation(({children})=><div>{children}</div>);DataGrid.mockImplementation(gridView);
+ ep1.mockImplementation(async config=>({data:config.method==='post'?{message:'Saved'}:config.url.endsWith('/batches')?batches:{years:['2026-27'],exams:[{_id:'e1',examname:'Exam',examcode:'E1'}],batches:[]}}));
+});
+test('batch typing with populated grid stays local and saves latest values; cancel resets editor',async()=>{
+ render(<Page/>);await screen.findByText('Batch 29');
+ fireEvent.click(screen.getAllByRole('button',{name:'Edit batch'})[0]);
+ await waitFor(()=>expect(ep1.mock.calls.some(([config])=>config.url.includes('/options?'))).toBe(true));
+ const renders=DataGrid.mock.calls.length,shells=MenuPageShell.mock.calls.length,requests=ep1.mock.calls.length;
+ fireEvent.change(screen.getByLabelText(/^Batch/),{target:{value:'Updated batch'}});
+ fireEvent.change(screen.getByLabelText('Description'),{target:{value:'Updated description'}});
+ expect(DataGrid.mock.calls.length).toBe(renders);expect(MenuPageShell.mock.calls.length).toBe(shells);expect(ep1.mock.calls.length).toBe(requests);
+ fireEvent.click(screen.getByRole('button',{name:'Save batch'}));
+ await waitFor(()=>expect(ep1).toHaveBeenCalledWith(expect.objectContaining({url:'/api/v2/practical-batch/batches',method:'post',data:expect.objectContaining({id:'batch0',batch:'Updated batch',description:'Updated description',academicyear:'2026-27',examcode:'E1'})})));
+ fireEvent.click(await screen.findByRole('button',{name:'Add batch'}));
+ expect(screen.getByLabelText(/^Batch/)).toHaveValue('');
+ fireEvent.change(screen.getByLabelText('Description'),{target:{value:'Discard this'}});
+ fireEvent.click(screen.getByRole('button',{name:'Cancel'}));
+ fireEvent.click(await screen.findByRole('button',{name:'Add batch'}));
+ expect(screen.getByLabelText('Description')).toHaveValue('');
+});
+test('timetable date and slot editor saves latest values without unrelated API calls',()=>{
+ const save=jest.fn();render(<SlotEditor initial={{examdate:'2026-12-01',examslot:'Morning'}} busy={false} onSave={save}/>);
+ fireEvent.change(screen.getByLabelText(/Exam date/),{target:{value:'2026-12-02'}});
+ fireEvent.change(screen.getByLabelText(/Exam slot/),{target:{value:'2:00 PM - 4:00 PM'}});
+ expect(ep1).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:'Save timetable'}));
+ expect(save).toHaveBeenCalledWith({examdate:'2026-12-02',examslot:'2:00 PM - 4:00 PM'});
+});

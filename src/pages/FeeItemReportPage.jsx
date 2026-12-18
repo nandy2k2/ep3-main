@@ -1,3 +1,8 @@
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -50,7 +55,7 @@ const filterConfig = [
 
 const chartColors = ["#2563eb", "#16a34a", "#f97316", "#dc2626", "#7c3aed", "#0891b2", "#ca8a04", "#db2777", "#0f766e", "#4f46e5"];
 
-export default function FeeItemReportPage() {
+export default function FeeItemReportPage() {useUiLocale();
   const navigate = useNavigate();
   const [filters, setFilters] = useState({});
   const [activeFilters, setActiveFilters] = useState([]);
@@ -213,30 +218,30 @@ export default function FeeItemReportPage() {
 
       <Stack className="no-print" direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5" fontWeight={700}>Fees Item Report</Typography>
-          <Typography variant="body2" color="text.secondary">Dynamic fee model report by academic year, program or program code.</Typography>
+          <Typography variant="h5" fontWeight={700}><UiText text="Fees Item Report"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Dynamic fee model report by academic year, program or program code."/></Typography>
         </Box>
         <Stack direction="row" spacing={1}>
-          <Button variant="outlined" startIcon={<PrintIcon />} onClick={() => window.print()} disabled={!rows.length}>Print</Button>
-          <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate("/dashdashfacnew")}>Back</Button>
+          <Button variant="outlined" startIcon={<PrintIcon />} onClick={() => window.print()} disabled={!rows.length}><UiText text="Print"/></Button>
+          <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate("/dashdashfacnew")}><UiText text="Back"/></Button>
         </Stack>
       </Stack>
 
-      {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+      {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
       <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
         <Stack spacing={2}>
           <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} alignItems={{ md: "center" }}>
             <FormControl size="small" sx={{ minWidth: 240 }}>
-              <InputLabel>Add Filter</InputLabel>
-              <Select label="Add Filter" value={newFilter} onChange={(e) => setNewFilter(e.target.value)}>
+              <InputLabel><UiText text="Add Filter"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Add Filter" value={newFilter} onChange={(e) => setNewFilter(e.target.value)}>
                 {filterConfig.filter((item) => !activeFilters.includes(item.key)).map((item) => (
                   <MenuItem key={item.key} value={item.key}>{item.label}</MenuItem>
                 ))}
-              </Select>
+              </Select>}/>
             </FormControl>
-            <Button variant="outlined" onClick={addFilter} disabled={!newFilter}>Add</Button>
-            <Button variant="contained" startIcon={<RefreshIcon />} onClick={() => loadReport()}>Load Report</Button>
+            <Button variant="outlined" onClick={addFilter} disabled={!newFilter}><UiText text="Add"/></Button>
+            <Button variant="contained" startIcon={<RefreshIcon />} onClick={() => loadReport()}><UiText text="Load Report"/></Button>
             <Button
               variant="text"
               onClick={() => {
@@ -244,9 +249,7 @@ export default function FeeItemReportPage() {
                 setFilters({});
                 loadReport([], {});
               }}
-            >
-              Clear
-            </Button>
+            ><UiText text="Clear"/></Button>
           </Stack>
 
           <Grid container spacing={2}>
@@ -257,16 +260,16 @@ export default function FeeItemReportPage() {
                   <Stack direction="row" spacing={1}>
                     <FormControl fullWidth size="small">
                       <InputLabel>{config?.label || field}</InputLabel>
-                      <Select
+                      <Localized  fields={["label"]} element={<Select
                         label={config?.label || field}
                         value={filters[field] || ""}
                         onChange={(e) => setFilters((prev) => ({ ...prev, [field]: e.target.value }))}
                       >
-                        <MenuItem value="">All</MenuItem>
+                        <MenuItem value=""><UiText text="All"/></MenuItem>
                         {(options[field] || []).map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
-                      </Select>
+                      </Select>}/>
                     </FormControl>
-                    <Button variant="outlined" color="error" onClick={() => removeFilter(field)}>Remove</Button>
+                    <Button variant="outlined" color="error" onClick={() => removeFilter(field)}><UiText text="Remove"/></Button>
                   </Stack>
                 </Grid>
               );
@@ -278,19 +281,19 @@ export default function FeeItemReportPage() {
       <Grid className="no-print" container spacing={2} sx={{ mb: 2 }}>
         <Grid item xs={12} md={4}>
           <Paper sx={{ p: 2 }}>
-            <Typography variant="body2" color="text.secondary">Total Fee Items</Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Total Fee Items"/></Typography>
             <Typography variant="h5">{rows.length}</Typography>
           </Paper>
         </Grid>
         <Grid item xs={12} md={4}>
           <Paper sx={{ p: 2 }}>
-            <Typography variant="body2" color="text.secondary">Total Amount</Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Total Amount"/></Typography>
             <Typography variant="h5">{money(totalAmount)}</Typography>
           </Paper>
         </Grid>
         <Grid item xs={12} md={4}>
           <Paper sx={{ p: 2 }}>
-            <Typography variant="body2" color="text.secondary">Program</Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Program"/></Typography>
             <Typography variant="body1" noWrap>{selectedFilterText}</Typography>
           </Paper>
         </Grid>
@@ -299,14 +302,14 @@ export default function FeeItemReportPage() {
       <Grid className="no-print" container spacing={2} sx={{ mb: 2 }}>
         <Grid item xs={12} md={7}>
           <Paper sx={{ p: 2, height: 360 }}>
-            <Typography variant="h6" sx={{ mb: 1 }}>Semesterwise Fees</Typography>
+            <Typography variant="h6" sx={{ mb: 1 }}><UiText text="Semesterwise Fees"/></Typography>
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={semesterTotals}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="semester" />
                 <YAxis />
                 <Tooltip formatter={(value) => money(value)} />
-                <Bar dataKey="amount" name="Amount">
+                <Bar dataKey="amount" name={translateUi("Amount")}>
                   {semesterTotals.map((entry, index) => (
                     <Cell key={`cell-${entry.semester}`} fill={chartColors[index % chartColors.length]} />
                   ))}
@@ -317,13 +320,13 @@ export default function FeeItemReportPage() {
         </Grid>
         <Grid item xs={12} md={5}>
           <Paper sx={{ p: 2, height: 360, overflow: "auto" }}>
-            <Typography variant="h6" sx={{ mb: 1 }}>Semesterwise Total</Typography>
+            <Typography variant="h6" sx={{ mb: 1 }}><UiText text="Semesterwise Total"/></Typography>
             <Table size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell>Semester</TableCell>
-                  <TableCell align="right">Items</TableCell>
-                  <TableCell align="right">Amount</TableCell>
+                  <TableCell><UiText text="Semester"/></TableCell>
+                  <TableCell align="right"><UiText text="Items"/></TableCell>
+                  <TableCell align="right"><UiText text="Amount"/></TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -335,7 +338,7 @@ export default function FeeItemReportPage() {
                   </TableRow>
                 ))}
                 <TableRow>
-                  <TableCell><b>Total</b></TableCell>
+                  <TableCell><b><UiText text="Total"/></b></TableCell>
                   <TableCell align="right"><b>{rows.length}</b></TableCell>
                   <TableCell align="right"><b>{money(totalAmount)}</b></TableCell>
                 </TableRow>
@@ -346,7 +349,7 @@ export default function FeeItemReportPage() {
       </Grid>
 
       <Paper className="no-print" sx={{ p: 1, mb: 2, overflowX: "auto" }}>
-        <DataGrid
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={rows}
           columns={columns}
           loading={loading}
@@ -356,7 +359,7 @@ export default function FeeItemReportPage() {
           pageSizeOptions={[10, 25, 50, 100]}
           initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }}
           sx={{ minWidth: 800 }}
-        />
+        />}/>
       </Paper>
 
       <Box id="fee-item-print" sx={{ bgcolor: "white", p: 3, maxWidth: "210mm", mx: "auto", border: "1px solid #ddd", color: "#111827", "@media print": { p: 0 } }}>
@@ -364,30 +367,30 @@ export default function FeeItemReportPage() {
           {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ width: 64, height: 64, objectFit: "contain" }} />}
           <Typography variant="h6" fontWeight={800}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
           <Typography variant="body2">{institution?.address || ""}</Typography>
-          <Typography variant="subtitle1" fontWeight={800}>Fees Item Report</Typography>
+          <Typography variant="subtitle1" fontWeight={800}><UiText text="Fees Item Report"/></Typography>
         </Stack>
 
         <Grid container spacing={1.2} sx={{ mb: 1.5 }}>
           <Grid item xs={12}>
             <Box sx={{ bgcolor: "#f8fafc", border: "1px solid #dbe3ef", borderRadius: 1, p: 1 }}>
-              <Typography variant="body2"><b>Selected Filters:</b> {selectedFilterText}</Typography>
+              <Typography variant="body2"><b><UiText text="Selected Filters:"/></b> {selectedFilterText}</Typography>
             </Box>
           </Grid>
           <Grid item xs={4}>
             <Box sx={{ bgcolor: "#eef6ff", border: "1px solid #bfdbfe", borderRadius: 1, p: 1 }}>
-              <Typography variant="caption" color="text.secondary">Fee Items</Typography>
+              <Typography variant="caption" color="text.secondary"><UiText text="Fee Items"/></Typography>
               <Typography variant="h6" fontWeight={800}>{rows.length}</Typography>
             </Box>
           </Grid>
           <Grid item xs={4}>
             <Box sx={{ bgcolor: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 1, p: 1 }}>
-              <Typography variant="caption" color="text.secondary">Total Amount</Typography>
+              <Typography variant="caption" color="text.secondary"><UiText text="Total Amount"/></Typography>
               <Typography variant="h6" fontWeight={800}>{money(totalAmount)}</Typography>
             </Box>
           </Grid>
           <Grid item xs={4}>
             <Box sx={{ bgcolor: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 1, p: 1 }}>
-              <Typography variant="caption" color="text.secondary">Semesters</Typography>
+              <Typography variant="caption" color="text.secondary"><UiText text="Semesters"/></Typography>
               <Typography variant="h6" fontWeight={800}>{semesterTotals.length}</Typography>
             </Box>
           </Grid>
@@ -400,7 +403,7 @@ export default function FeeItemReportPage() {
               <XAxis dataKey="semester" />
               <YAxis />
               <Tooltip formatter={(value) => money(value)} />
-              <Bar dataKey="amount" name="Amount">
+              <Bar dataKey="amount" name={translateUi("Amount")}>
                 {semesterTotals.map((entry, index) => (
                   <Cell key={`print-cell-${entry.semester}`} fill={chartColors[index % chartColors.length]} />
                 ))}
@@ -409,8 +412,8 @@ export default function FeeItemReportPage() {
           </ResponsiveContainer>
         </Box>
 
-        <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 0.75 }}>Semesterwise Total</Typography>
-        <DataGrid
+        <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 0.75 }}><UiText text="Semesterwise Total"/></Typography>
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={semesterSummaryRows}
           columns={summaryColumns}
           autoHeight
@@ -423,10 +426,10 @@ export default function FeeItemReportPage() {
             "& .MuiDataGrid-columnHeaders": { bgcolor: "#e2e8f0", fontWeight: 800 },
             "& .MuiDataGrid-row:last-child": { bgcolor: "#f8fafc", fontWeight: 800 }
           }}
-        />
+        />}/>
 
-        <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 0.75 }}>Fee Items</Typography>
-        <DataGrid
+        <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 0.75 }}><UiText text="Fee Items"/></Typography>
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={rows}
           columns={printColumns}
           autoHeight
@@ -438,7 +441,7 @@ export default function FeeItemReportPage() {
             "& .MuiDataGrid-columnHeaders": { bgcolor: "#e2e8f0", fontWeight: 800 },
             "& .MuiDataGrid-cell": { py: 0.5 }
           }}
-        />
+        />}/>
       </Box>
     </Box>
   );

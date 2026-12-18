@@ -32,7 +32,8 @@ const emptyForm = {
   path: "",
   role: "",
   access: "Allow",
-  order: ""
+  order: "",
+  grouporder: ""
 };
 
 const PAGE_SELECT_ALL = "__ALL_PAGES__";
@@ -95,7 +96,7 @@ const collectListItems = (node, pages = []) => {
   return pages;
 };
 
-const getActiveMenuPages = () => {
+export const getActiveMenuPages = () => {
   const root = menuitemsall();
   const accordions = flattenChildren(root.props?.children);
 
@@ -227,6 +228,7 @@ const MenuAccessControlPage = ({ embedded = false, onRowsChange }) => {
           role: form.role,
           access: form.access,
           order: form.order,
+          grouporder: form.grouporder,
           user: global1.user
         });
         setMessage("Menu access rule updated.");
@@ -240,6 +242,7 @@ const MenuAccessControlPage = ({ embedded = false, onRowsChange }) => {
           role,
           access: form.access,
           order: form.order,
+          grouporder: form.grouporder,
           user: global1.user
         })));
         await Promise.all(payloads.map((payload) => ep1.post("/api/v2/menu-access", payload)));
@@ -342,7 +345,8 @@ const MenuAccessControlPage = ({ embedded = false, onRowsChange }) => {
       path: row.path || "",
       role: row.role || "",
       access: row.access || "Allow",
-      order: row.order ?? ""
+      order: row.order ?? "",
+      grouporder: row.grouporder ?? ""
     });
     setSelectedPagePaths(row.path ? [row.path] : []);
     setSelectedRoles(row.role ? [row.role] : []);
@@ -358,6 +362,7 @@ const MenuAccessControlPage = ({ embedded = false, onRowsChange }) => {
     { field: "role", headerName: "Role", minWidth: 160, flex: 1 },
     { field: "access", headerName: "Access", width: 120 },
     { field: "order", headerName: "Order", type: "number", width: 100 },
+    { field: "grouporder", headerName: "Group order", type: "number", width: 130 },
     {
       field: "actions",
       headerName: "Actions",
@@ -580,6 +585,7 @@ const MenuAccessControlPage = ({ embedded = false, onRowsChange }) => {
             />
 
             <TextField label="Order (optional)" type="number" value={form.order} onChange={event => setForm(previous => ({ ...previous, order: event.target.value }))} />
+            <TextField label="Group order (optional)" type="number" value={form.grouporder} onChange={event => setForm(previous => ({ ...previous, grouporder: event.target.value }))} />
             <FormControl fullWidth>
               <InputLabel id="menu-access-status-label">Allow/Deny</InputLabel>
               <Select

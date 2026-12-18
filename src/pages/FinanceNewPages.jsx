@@ -40,10 +40,11 @@ import MenuPageShell from "./MenuPageShell";
 
 const palette = ["#2563eb", "#16a34a", "#f97316", "#7c3aed", "#dc2626", "#0891b2", "#ca8a04", "#be123c"];
 const financeConfig = {
+  costcenters: {title:"Cost Center Master",path:"/finance-cost-center-master",preferred:["costcenter","description","institution"],hiddenFormFields:["colid"],hiddenGridFields:["colid"]},
   journals: {
     title: "Journal Entry New",
     path: "/finance-journal-new",
-    preferred: ["year", "activitydate", "transaction", "transactionref", "accgroup", "account", "acctype", "type", "amount", "debit", "credit", "student", "regno", "empid", "subledger", "cogs", "status1", "comments"],
+    preferred: ["year", "activitydate", "transaction", "transactionref", "costcenter", "accgroup", "account", "acctype", "type", "amount", "debit", "credit", "student", "regno", "empid", "subledger", "cogs", "status1", "comments"],
     defaults: { year: "2026-27", activitydate: new Date().toISOString().slice(0, 10), type: "Debit", cogs: "No", status1: "Active" },
     hiddenFormFields: ["name", "user", "colid", "transactionref"],
     hiddenGridFields: ["name", "user", "colid"]
@@ -74,6 +75,8 @@ const labels = {
   groupname: "Group Name",
   grouptype: "Group Type",
   account: "Account",
+  costcenter: "Cost center",
+  institution: "Institution",
   acctype: "Account Type",
   transaction: "Transaction",
   transactionref: "Transaction Ref",
@@ -176,6 +179,7 @@ function FinanceCrudPage({ kind }) {
   const [numberFields, setNumberFields] = useState([]);
   const [dateFields, setDateFields] = useState([]);
   const [options, setOptions] = useState({});
+  const [centers,setCenters]=useState([]);
   const [rows, setRows] = useState([]);
   const [accounts, setAccounts] = useState([]);
   const [groups, setGroups] = useState([]);
@@ -210,6 +214,7 @@ function FinanceCrudPage({ kind }) {
     setNumberFields(res.data.numberFields || []);
     setDateFields(res.data.dateFields || []);
     setOptions(res.data.values || {});
+    setCenters(res.data.costcenters||[]);
     setForm((current) => Object.keys(current).length ? current : makeForm(sortFields((res.data.editableFields || []).filter((field) => field !== "colid"), cfg.preferred)));
   };
 
@@ -275,6 +280,9 @@ function FinanceCrudPage({ kind }) {
   };
 
   const renderField = (field) => {
+    if(kind==="journals"&&field==="institution") return <TextField fullWidth size="small" label="Institution" value={form.institution||""} InputProps={{readOnly:true}}/>;
+    if(kind==="costcenters"&&field==="institution") return <Stack spacing={0.5}><Autocomplete freeSolo size="small" options={options.institution||[]} inputValue={form.institution||""} onInputChange={(_,value)=>setField(field,value)} onChange={(_,value)=>setField(field,value||"")} renderInput={params=><TextField {...params} label="Institution" required/>}/><Button size="small" href="/academic-master-institutions" target="_blank" onClick={()=>window.addEventListener("focus",()=>loadOptions().catch(()=>{}),{once:true})}>Add institution</Button></Stack>;
+    if(kind==="journals"&&field==="costcenter") return <Stack spacing={0.5}><Autocomplete size="small" options={[...new Set([...centers.map(row=>row.costcenter),form.costcenter].filter(Boolean))]} value={form.costcenter||null} onChange={(_,value)=>setForm(current=>({...current,costcenter:value||"",institution:centers.find(row=>row.costcenter===value)?.institution||""}))} renderInput={params=><TextField {...params} label="Cost center"/>}/><Button size="small" href="/finance-cost-center-master" target="_blank" onClick={()=>window.addEventListener("focus",()=>loadOptions().catch(()=>{}),{once:true})}>Add cost center</Button></Stack>;
     if (kind === "accountgroups" && field === "grouptype") {
       return (
         <Autocomplete
@@ -561,6 +569,7 @@ function FinanceCrudPage({ kind }) {
 export function JournalEntryNewPage() {
   return <FinanceCrudPage kind="journals" />;
 }
+export function CostCenterMasterPage() {return <FinanceCrudPage kind="costcenters"/>;}
 
 export function FinanceAccountGroupNewPage() {
   return <FinanceCrudPage kind="accountgroups" />;

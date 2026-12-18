@@ -1,3 +1,11 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -47,7 +55,7 @@ const filterFields = [
 const colors = ["#dc2626", "#f97316", "#ca8a04", "#2563eb", "#7c3aed", "#0891b2", "#16a34a"];
 const makeFilter = () => ({ id: `${Date.now()}-${Math.random()}`, field: "programcode", value: "" });
 
-export default function NepLmsLowAttendanceReportPage() {
+export default function NepLmsLowAttendanceReportPage() {useUiLocale();
   const [filters, setFilters] = useState([makeFilter()]);
   const [threshold, setThreshold] = useState(75);
   const [rows, setRows] = useState([]);
@@ -139,7 +147,7 @@ export default function NepLmsLowAttendanceReportPage() {
 
   const renderLowChart = () => (
     <Paper sx={{ p: 2, height: 360 }}>
-      <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1 }}>Lowest Attendance Students</Typography>
+      <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1 }}><UiText text="Lowest Attendance Students"/></Typography>
       <ResponsiveContainer width="100%" height={285}>
         <BarChart data={chartData}>
           <CartesianGrid strokeDasharray="3 3" />
@@ -147,7 +155,7 @@ export default function NepLmsLowAttendanceReportPage() {
           <YAxis domain={[0, 100]} />
           <Tooltip />
           <Legend />
-          <Bar dataKey="percentage" fill="#dc2626">
+          <Bar name={translateUi("percentage")} dataKey="percentage" fill="#dc2626">
             {chartData.map((entry, index) => <Cell key={`${entry.name}-${index}`} fill={colors[index % colors.length]} />)}
           </Bar>
         </BarChart>
@@ -157,7 +165,7 @@ export default function NepLmsLowAttendanceReportPage() {
 
   const renderPie = () => (
     <Paper sx={{ p: 2, height: 360 }}>
-      <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1 }}>Threshold Summary</Typography>
+      <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1 }}><UiText text="Threshold Summary"/></Typography>
       <ResponsiveContainer width="100%" height={285}>
         <PieChart>
           <Pie data={pieData} dataKey="value" nameKey="name" outerRadius={100} label>
@@ -186,45 +194,45 @@ export default function NepLmsLowAttendanceReportPage() {
 
       <Stack className="no-print" direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5" fontWeight={700}>Low Attendance Report</Typography>
-          <Typography variant="body2" color="text.secondary">Find students below a selected attendance percentage.</Typography>
+          <Typography variant="h5" fontWeight={700}><UiText text="Low Attendance Report"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Find students below a selected attendance percentage."/></Typography>
         </Box>
         <Stack direction="row" spacing={1}>
-          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
-          <Button variant="outlined" startIcon={<Refresh />} onClick={loadReport}>Reload</Button>
-          <Button variant="contained" startIcon={<Print />} onClick={() => window.print()}>Print</Button>
+          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
+          <Button variant="outlined" startIcon={<Refresh />} onClick={loadReport}><UiText text="Reload"/></Button>
+          <Button variant="contained" startIcon={<Print />} onClick={() => window.print()}><UiText text="Print"/></Button>
         </Stack>
       </Stack>
 
-      {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+      {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
       <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1} sx={{ mb: 2 }}>
-          <Typography variant="h6">Dynamic Filters</Typography>
-          <Button startIcon={<Add />} variant="contained" onClick={() => setFilters((prev) => [...prev, makeFilter()])}>Add Filter</Button>
+          <Typography variant="h6"><UiText text="Dynamic Filters"/></Typography>
+          <Button startIcon={<Add />} variant="contained" onClick={() => setFilters((prev) => [...prev, makeFilter()])}><UiText text="Add Filter"/></Button>
         </Stack>
         <Grid container spacing={2}>
           {filters.map((filter) => (
             <React.Fragment key={filter.id}>
               <Grid item xs={12} md={4}>
                 <FormControl fullWidth>
-                  <InputLabel>Field</InputLabel>
+                  <InputLabel><UiText text="Field"/></InputLabel>
                   <Select label="Field" value={filter.field} onChange={(event) => updateFilter(filter.id, "field", event.target.value)}>
-                    {filterFields.map((item) => <MenuItem key={item.field} value={item.field}>{item.label}</MenuItem>)}
+                    {filterFields.map((item) => <MenuItem key={item.field} value={item.field}><UiText text={item.label}/></MenuItem>)}
                   </Select>
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={6}>
                 <FormControl fullWidth>
-                  <InputLabel>Value</InputLabel>
+                  <InputLabel><UiText text="Value"/></InputLabel>
                   <Select label="Value" value={filter.value} onChange={(event) => updateFilter(filter.id, "value", event.target.value)}>
-                    <MenuItem value="">All</MenuItem>
+                    <MenuItem value=""><UiText text="All"/></MenuItem>
                     {(options[filter.field] || []).map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                   </Select>
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={2}>
-                <Button fullWidth color="error" variant="outlined" startIcon={<Delete />} onClick={() => removeFilter(filter.id)} sx={{ height: 56 }}>Remove</Button>
+                <Button fullWidth color="error" variant="outlined" startIcon={<Delete />} onClick={() => removeFilter(filter.id)} sx={{ height: 56 }}><UiText text="Remove"/></Button>
               </Grid>
             </React.Fragment>
           ))}
@@ -232,23 +240,23 @@ export default function NepLmsLowAttendanceReportPage() {
             <TextField
               fullWidth
               type="number"
-              label="Threshold Attendance %"
+              label={<UiText text="Threshold Attendance %"/>} 
               value={threshold}
               onChange={(event) => setThreshold(event.target.value)}
               inputProps={{ min: 0, max: 100 }}
             />
           </Grid>
           <Grid item xs={12} md={3}>
-            <Button fullWidth variant="contained" onClick={loadReport} sx={{ height: 56 }}>Apply Filters</Button>
+            <Button fullWidth variant="contained" onClick={loadReport} sx={{ height: 56 }}><UiText text="Apply Filters"/></Button>
           </Grid>
         </Grid>
       </Paper>
 
       <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          <Chip label={`Total Students: ${rows.length}`} />
-          <Chip color="error" label={`Below ${threshold}%: ${lowRows.length}`} />
-          <Chip color="primary" label={`Average Low Attendance: ${averageLowAttendance}%`} />
+          <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Total Students: __ARG_0__" values={[rows.length]}/>}  />}/>
+          <Localized  fields={["label"]} element={<Chip color="error" label={<UiTemplate template="Below __ARG_0__%: __ARG_1__" values={[threshold,lowRows.length]}/>}  />}/>
+          <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Average Low Attendance: __ARG_0__%" values={[averageLowAttendance]}/>}  />}/>
         </Stack>
       </Paper>
 
@@ -258,7 +266,7 @@ export default function NepLmsLowAttendanceReportPage() {
       </Grid>
 
       <Paper className="no-print" sx={{ p: 1, mb: 2, overflowX: "auto" }}>
-        <DataGrid
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={lowRows.map((row) => ({ ...row, id: row.id || row.regno || row.student }))}
           columns={columns}
           loading={loading}
@@ -268,7 +276,7 @@ export default function NepLmsLowAttendanceReportPage() {
           pageSizeOptions={[10, 25, 50, 100]}
           initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
           sx={{ minWidth: 1700 }}
-        />
+        />}/>
       </Paper>
 
       <Paper id="low-attendance-print" sx={{ maxWidth: "297mm", mx: "auto", p: 3, bgcolor: "#fff", color: "#111827", border: "1px solid #d1d5db" }}>
@@ -276,14 +284,14 @@ export default function NepLmsLowAttendanceReportPage() {
           {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ width: 64, height: 64, objectFit: "contain" }} />}
           <Typography variant="h6" fontWeight={900}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
           <Typography variant="body2">{institution?.address || ""}</Typography>
-          <Typography variant="subtitle1" fontWeight={900}>Low Attendance Report</Typography>
-          <Typography variant="caption">{filterText} | Threshold below {threshold}%</Typography>
+          <Typography variant="subtitle1" fontWeight={900}><UiText text="Low Attendance Report"/></Typography>
+          <Typography variant="caption">{filterText}<UiText text="| Threshold below "/>{threshold}%</Typography>
         </Stack>
 
         <Grid container spacing={1} sx={{ mb: 2 }}>
-          <Grid item xs={4}><Chip label={`Total Students: ${rows.length}`} sx={{ width: "100%" }} /></Grid>
-          <Grid item xs={4}><Chip label={`Below ${threshold}%: ${lowRows.length}`} sx={{ width: "100%" }} /></Grid>
-          <Grid item xs={4}><Chip label={`Average Low Attendance: ${averageLowAttendance}%`} sx={{ width: "100%" }} /></Grid>
+          <Grid item xs={4}><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Total Students: __ARG_0__" values={[rows.length]}/>}  sx={{ width: "100%" }} />}/></Grid>
+          <Grid item xs={4}><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Below __ARG_0__%: __ARG_1__" values={[threshold,lowRows.length]}/>}  sx={{ width: "100%" }} />}/></Grid>
+          <Grid item xs={4}><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Average Low Attendance: __ARG_0__%" values={[averageLowAttendance]}/>}  sx={{ width: "100%" }} />}/></Grid>
         </Grid>
 
         <Grid container spacing={2} sx={{ mb: 2, breakInside: "avoid" }}>
@@ -295,7 +303,7 @@ export default function NepLmsLowAttendanceReportPage() {
           <Grid container>
             {["Student", "Reg No", "Program", "Sem", "Major", "Total", "Present", "Absent", "%"].map((head, index) => (
               <Grid item xs={index === 0 ? 2.3 : index === 4 ? 1.9 : 0.95} key={head} sx={{ bgcolor: "#e2e8f0", borderRight: "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", p: 0.65 }}>
-                <Typography variant="caption" fontWeight={900}>{head}</Typography>
+                <Typography variant="caption" fontWeight={900}><UiText text={head}/></Typography>
               </Grid>
             ))}
             {lowRows.map((row) => (
@@ -311,8 +319,8 @@ export default function NepLmsLowAttendanceReportPage() {
         </Box>
 
         <Grid container spacing={4} sx={{ mt: 4 }}>
-          <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1 }}><Typography variant="body2">Checked By</Typography></Box></Grid>
-          <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1 }}><Typography variant="body2">Approved By</Typography></Box></Grid>
+          <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1 }}><Typography variant="body2"><UiText text="Checked By"/></Typography></Box></Grid>
+          <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1 }}><Typography variant="body2"><UiText text="Approved By"/></Typography></Box></Grid>
         </Grid>
       </Paper>
     </Box>

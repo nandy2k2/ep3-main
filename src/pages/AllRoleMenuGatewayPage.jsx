@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   AutoAwesome,
   Business,
@@ -28,6 +28,9 @@ import {
 import { useNavigate } from "react-router-dom";
 import MenuPageShell from "./MenuPageShell";
 import { menuitemsall } from "./menuall";
+import global1 from './global1';
+import { loadEffectiveMenu } from '../utils/effectiveMenuAccess';
+import { explicitRolePaths } from '../utils/menuPresentation';
 
 export const allRoleMenuStorageKey = "campus_all_role_active_menu_group";
 
@@ -77,8 +80,9 @@ const findFirstPath = (node) => {
   }
   return "";
 };
+const allPaths = node => !React.isValidElement(node) ? [] : [...(typeof node.props?.to==='string'?[node.props.to]:[]),...flattenChildren(node.props.children).flatMap(allPaths)];
 
-const extractGroups = () => {
+const extractGroups = (includeHidden=false) => {
   const tree = menuitemsall();
   if (!React.isValidElement(tree)) return [];
   const seen = new Set();
@@ -88,9 +92,9 @@ const extractGroups = () => {
     const title = getElementText(accordionChildren[0]).trim();
     const key = title.toLowerCase();
     const firstPath = findFirstPath(accordionChildren[1]);
-    if (!title || !firstPath || commonGroups.has(key) || hiddenGroups.has(key) || seen.has(key)) return groups;
+    if (!title || !firstPath || commonGroups.has(key) || (!includeHidden&&hiddenGroups.has(key)) || seen.has(key)) return groups;
     seen.add(key);
-    groups.push({ title, firstPath });
+    groups.push({ title, firstPath, paths:allPaths(accordionChildren[1]) });
     return groups;
   }, []);
 };
@@ -118,6 +122,7 @@ const groupBuckets = [
       "academic configuration",
       "academics",
       "workload",
+      "course design",
       "integrated lms",
       "mooc",
       "add on course",
@@ -216,7 +221,9 @@ const groupedMenuGroups = (groups) => {
 
 export default function AllRoleMenuGatewayPage() {
   const navigate = useNavigate();
-  const groups = useMemo(() => extractGroups(), []);
+  const [rules,setRules]=useState([]);
+  useEffect(()=>{if(String(global1.role).trim().toLowerCase()==='sysadmin')return;let active=true;const load=()=>loadEffectiveMenu().then(rows=>{if(active)setRules(rows);}).catch(()=>{if(active)setRules([]);});load();window.addEventListener('campus-menu-access-updated',load);return()=>{active=false;window.removeEventListener('campus-menu-access-updated',load);};},[]);
+  const groups = useMemo(() => { const role=String(global1.role).trim().toLowerCase();if(['all','sysadmin'].includes(role))return extractGroups(role==='sysadmin');const allowed=explicitRolePaths(rules,global1.role);return extractGroups().flatMap(group=>{if(group.title.toLowerCase()!=='integrated lms')return [group];const firstPath=group.paths.find(path=>allowed.has(path.trim().toLowerCase()));return firstPath?[{...group,firstPath}]:[];}); }, [rules]);
   const grouped = useMemo(() => groupedMenuGroups(groups), [groups]);
   const [loadingGroup, setLoadingGroup] = useState("");
   const [activeBucket, setActiveBucket] = useState(grouped[0]?.title || "");

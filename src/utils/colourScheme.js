@@ -69,7 +69,7 @@ const ensureGlobalColourSchemeStyle = () => {
       color: var(--campus-drawer-active);
     }
 
-    .MuiPaper-root,
+    .MuiPaper-root:not(.MuiAlert-root):not(.MuiSnackbarContent-root),
     .MuiCard-root {
       background-color: var(--campus-card-bg);
       border-color: var(--campus-border);

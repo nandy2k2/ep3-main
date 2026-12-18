@@ -1,0 +1,30 @@
+import React,{createRef} from 'react';
+import {render,screen,fireEvent} from '@testing-library/react';
+import Editor from './AdhocScholarshipAwardEditor';
+import {DataGrid} from '@mui/x-data-grid';
+jest.mock('@mui/x-data-grid',()=>({GridToolbar:()=>null,DataGrid:jest.fn()}));
+const rows=[{_id:'fee',feeconfigurationid:'fee',amount:10000,paid:1000,concession:0,editable:true}];
+beforeEach(()=>DataGrid.mockImplementation(({rows,columns,onRowSelectionModelChange})=><div><button onClick={()=>onRowSelectionModelChange(['fee'])}>Select fee</button>{rows.map(row=><div key={row._id}>{columns.find(col=>col.field==='concession').renderCell({row})}</div>)}</div>));
+test('name and amount typing do not rerender populated grid, and immediate save reads the latest controlled values',()=>{
+ const ref=createRef();render(<Editor ref={ref} rows={rows} onSelection={()=>{}}/>);
+ fireEvent.click(screen.getByText('Select fee'));
+ const count=DataGrid.mock.calls.length;
+ fireEvent.change(screen.getByLabelText(/Scholarship name/),{target:{value:'New scholarship'}});
+ fireEvent.change(screen.getByLabelText('Concession'),{target:{value:'1234.56'}});
+ expect(DataGrid.mock.calls.length).toBe(count);
+ expect(ref.current.getTerms().scholarshipname).toBe('New scholarship');
+ expect(ref.current.getSelections()[0].concession).toBe(1234.56);
+});
+test('percentage uses fee amount and reset uses the new row amounts',()=>{
+ const ref=createRef(),view=render(<Editor key="1" ref={ref} rows={rows} onSelection={()=>{}}/>);
+ fireEvent.click(screen.getByText('Select fee'));
+ fireEvent.mouseDown(screen.getByRole('combobox',{name:'Value type'}));
+ fireEvent.click(screen.getByRole('option',{name:'Percentage'}));
+ fireEvent.change(screen.getByLabelText(/Scholarship percentage/),{target:{value:'12.5'}});
+ expect(ref.current.getSelections()[0].concession).toBe(1250);
+ expect(ref.current.getTerms().percentage).toBe('12.5');
+ view.rerender(<Editor key="2" ref={ref} rows={[{...rows[0],concession:300}]} onSelection={()=>{}}/>);
+ fireEvent.click(screen.getByText('Select fee'));
+ expect(ref.current.getTerms().valuetype).toBe('Amount');
+ expect(ref.current.getSelections()[0].concession).toBe(300);
+});

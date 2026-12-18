@@ -1,0 +1,21 @@
+import React,{useEffect,useState} from 'react';
+import {Alert,Autocomplete,Button,LinearProgress,Snackbar,Stack,TextField} from '@mui/material';
+import MenuPageShell from './MenuPageShell';
+import {managementRequest as request} from './ManageAllUsersPages';
+import RoleAccessTree,{groupedRules} from './RoleAccessTree';
+import {getActiveMenuPages} from './MenuAccessControlPage';
+export default function ManageUserAccessPage(){
+ const [institutions,setInstitutions]=useState([]),[institution,setInstitution]=useState(null);
+ const [roles,setRoles]=useState([]),[role,setRole]=useState(null),[users,setUsers]=useState([]),[user,setUser]=useState(null),[rules,setRules]=useState([]),[selected,setSelected]=useState([]),[busy,setBusy]=useState(false),[notice,setNotice]=useState(null),[loaded,setLoaded]=useState(false);
+ useEffect(()=>{const c=new AbortController();request('/access-institutions',undefined,c.signal).then(values=>setInstitutions(values.map(value=>({value,label:value||'(Blank)'})))).catch(e=>{if(!c.signal.aborted)setNotice(e.response?.data?.message||e.message);});return()=>c.abort();},[]);
+ useEffect(()=>{const c=new AbortController();setRoles([]);if(institution!==null)request('/access-roles?'+new URLSearchParams({institution:institution.value}),undefined,c.signal).then(setRoles).catch(e=>{if(!c.signal.aborted)setNotice(e.response?.data?.message||e.message);});return()=>c.abort();},[institution]);
+ useEffect(()=>{const c=new AbortController();setUsers([]);if(role&&institution!==null)request('/access-users?'+new URLSearchParams({role,institution:institution.value}),undefined,c.signal).then(setUsers).catch(e=>{if(!c.signal.aborted)setNotice(e.response?.data?.message||e.message);});return()=>c.abort();},[role,institution]);
+ useEffect(()=>{const c=new AbortController();setLoaded(false);setRules([]);if(user){setBusy(true);request('/user-access?'+new URLSearchParams({role,userid:user._id}),undefined,c.signal).then(data=>{const rules=data.fullCatalog?getActiveMenuPages().flatMap(group=>group.pages.map(page=>({...page,menugroup:group.group}))):data.rules;setRules(rules);setSelected(rules.map(row=>row.path).filter(path=>!data.denied.includes(path)));setLoaded(true);}).catch(e=>{if(!c.signal.aborted)setNotice(e.response?.data?.message||e.message);}).finally(()=>{if(!c.signal.aborted)setBusy(false);});}else setBusy(false);return()=>c.abort();},[user,role]);
+ const save=async()=>{setBusy(true);try{const denied=[...new Set(rules.map(row=>row.path))].filter(path=>!selected.includes(path));const result=await request('/user-access',{role,userid:user._id,denied});setNotice(result.message);}catch(e){setNotice(e.response?.data?.message||e.message);}finally{setBusy(false);}};
+ return <MenuPageShell title="Manage access"><Stack spacing={2} sx={{p:2}}>{busy&&<LinearProgress/>}
+ <Autocomplete options={institutions} value={institution} getOptionLabel={row=>row.label} isOptionEqualToValue={(a,b)=>a.value===b.value} onChange={(_,v)=>{setInstitution(v);setRole(null);setUser(null);setRoles([]);setUsers([]);setLoaded(false);}} renderInput={params=><TextField {...params} label="Institution"/>}/>
+ <Autocomplete options={roles} value={role} disabled={institution===null} onChange={(_,v)=>{setRole(v);setUser(null);setUsers([]);setLoaded(false);}} renderInput={params=><TextField {...params} label="Role"/>}/>
+ <Autocomplete options={users} value={user} disabled={!role||institution===null} getOptionLabel={row=>`${row.name} (${row.email})`} isOptionEqualToValue={(a,b)=>a._id===b._id} onChange={(_,v)=>setUser(v)} renderInput={params=><TextField {...params} label="User"/>}/>
+ {loaded&&<>{/^sysadmin$/i.test(role||'')&&<Alert severity="info">Sysadmin has full menu access by default and cannot be restricted.</Alert>}<RoleAccessTree catalog={groupedRules(rules)} selected={selected} onChange={setSelected} disabled={busy||/^sysadmin$/i.test(role||'')}/><Button variant="contained" disabled={busy||/^sysadmin$/i.test(role||'')} onClick={save}>Save user access</Button></>}
+ <Snackbar open={!!notice} autoHideDuration={6500} onClose={()=>setNotice(null)} anchorOrigin={{vertical:'top',horizontal:'center'}}><Alert variant="filled" severity="info" onClose={()=>setNotice(null)}>{notice}</Alert></Snackbar></Stack></MenuPageShell>;
+}

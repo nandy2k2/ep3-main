@@ -13,7 +13,7 @@ const columns = ["student", "regno", "email", "program", "programcode", "semeste
 const slots = { toolbar: GridToolbar };
 const empty = { academicyear: "", regulation: "", examcode: "", program: "", programcode: "", course: "", coursecode: "" };
 export const activeManualSeatExams = (exams, academicyear) => exams.filter(row => row.academicyear === academicyear && /^yes$/i.test(String(row.formactive || "").trim()));
-function Content() {
+function Content({ unrestricted = false }) {
   const navigate = useNavigate();
   const [form, setForm] = useState(empty), [exams, setExams] = useState([]), [courses, setCourses] = useState([]), [rooms, setRooms] = useState([]), [regulations, setRegulations] = useState([]);
   const [rows, setRows] = useState([]), [selected, setSelected] = useState([]), [busy, setBusy] = useState(false), [notice, setNotice] = useState(null);
@@ -42,8 +42,8 @@ function Content() {
     setBusy(true);
     try {
       const selectedDetails = Object.fromEntries(["academicyear", "examcode", "program", "programcode", "course", "coursecode"].map(field => [field, form[field]]));
-      const res = await ep1.get(`${root}/examrolls`, { params: { colid: global1.colid, ...selectedDetails } });
-      setRows(res.data.data || []); setSelected([]);
+      const res = await ep1.get(unrestricted ? `${root}/manual-seat-allocation/students` : `${root}/examrolls`, { params: { colid: global1.colid, ...selectedDetails } });
+      setRows(res.data.data || []); setSelected(unrestricted ? (res.data.data || []).map(row => row._id) : []);
       if (!res.data.data?.length) setNotice({ severity: "info", text: "No examroll students match the selected academic year, exam, program and course." });
     }
     catch (error) { fail(error); } finally { setBusy(false); }
@@ -86,3 +86,4 @@ function Content() {
   </Stack>;
 }
 export default function ManualExamSeatAllocationPage() { return <MenuPageShell title="Manual seat allocation"><Content /></MenuPageShell>; }
+export function ManualExamSeatAllocation2Page() { return <MenuPageShell title="Manual Seat Allocation 2"><Content unrestricted /></MenuPageShell>; }

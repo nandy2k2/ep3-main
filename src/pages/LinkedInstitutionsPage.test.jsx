@@ -1,0 +1,21 @@
+import React from 'react';
+import {fireEvent,render,screen,waitFor} from '@testing-library/react';
+import Page from './LinkedInstitutionsPage';
+import ep1 from '../api/ep1';
+import MenuPageShell from './MenuPageShell';
+import {DataGrid} from '@mui/x-data-grid';
+jest.mock('../api/ep1',()=>({get:jest.fn(),post:jest.fn()}));
+jest.mock('./global1',()=>({colid:42,token:'token'}));
+jest.mock('./MenuPageShell',()=>jest.fn());
+jest.mock('@mui/x-data-grid',()=>({GridToolbar:()=>null,DataGrid:jest.fn()}));
+const mockGrid=({rows,columns})=><div>{rows.length} links{rows[0]&&columns[0].renderCell({row:rows[0]})}</div>;
+beforeEach(()=>{jest.clearAllMocks();MenuPageShell.mockImplementation(({children})=><div>{children}</div>);DataGrid.mockImplementation(mockGrid);ep1.get.mockResolvedValue({data:{rows:Array.from({length:30},(_,i)=>({_id:String(i),linkedcolid:100+i,institutionname:`College ${i}`,description:'Original'}))}});ep1.post.mockResolvedValue({data:{}});});
+test('uses frontend origin and source colid for shareable login link',async()=>{render(<Page/>);await screen.findByText('30 links');expect(screen.getByLabelText('Linked institution login link')).toHaveValue(`${window.location.origin}/linked-institution-login?colid=42`);});
+test('typing does not rerender results/navigation or fetch, Save uses latest draft; reset/edit restore values',async()=>{
+ render(<Page/>);await screen.findByText('30 links');fireEvent.click(screen.getAllByRole('button',{name:'Edit linked institution'})[0]);
+ const grids=DataGrid.mock.calls.length,menus=MenuPageShell.mock.calls.length,requests=ep1.get.mock.calls.length;
+ fireEvent.change(screen.getByRole('textbox',{name:/Institution name/}),{target:{value:'Newest name'}});fireEvent.change(screen.getByLabelText('Description'),{target:{value:'Newest description'}});
+ expect(DataGrid).toHaveBeenCalledTimes(grids);expect(MenuPageShell).toHaveBeenCalledTimes(menus);expect(ep1.get).toHaveBeenCalledTimes(requests);
+ fireEvent.click(screen.getByRole('button',{name:'Save'}));await waitFor(()=>expect(ep1.post).toHaveBeenCalledWith('/api/v2/linked-institutions/save',{id:'0',linkedcolid:100,institutionname:'Newest name',description:'Newest description'},expect.anything()));
+ await waitFor(()=>expect(screen.queryByRole('dialog')).not.toBeInTheDocument());fireEvent.click(screen.getAllByRole('button',{name:'Edit linked institution'})[0]);expect(screen.getByRole('textbox',{name:/Institution name/})).toHaveValue('College 0');fireEvent.change(screen.getByLabelText('Description'),{target:{value:'Changed'}});fireEvent.click(screen.getByRole('button',{name:'Reset'}));expect(screen.getByLabelText('Description')).toHaveValue('Original');
+});

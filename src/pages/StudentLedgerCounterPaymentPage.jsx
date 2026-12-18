@@ -1,3 +1,8 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -230,26 +235,26 @@ export default function StudentLedgerCounterPaymentPage() {
     <Box p={3}>
       <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5">Counter Fee Payment</Typography>
-          <Typography variant="body2" color="text.secondary">Select pending fee items and receive payment at counter</Typography>
+          <Typography variant="h5"><UiText text="Counter Fee Payment"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Select pending fee items and receive payment at counter"/></Typography>
         </Box>
-        <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate("/dashdashfacnew")}>Back</Button>
+        <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate("/dashdashfacnew")}><UiText text="Back"/></Button>
       </Stack>
 
-      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
       <Paper sx={{ p: 2, mb: 2 }}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1.5} sx={{ mb: 1.5 }}>
           <Stack direction="row" spacing={1} alignItems="center">
             <FilterListIcon color="primary" />
-            <Typography variant="h6">Dynamic Filters</Typography>
-            <Chip size="small" label={`${rows.length} pending items`} variant="outlined" />
+            <Typography variant="h6"><UiText text="Dynamic Filters"/></Typography>
+            <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="__ARG_0__ pending items" values={[rows.length]}/>}  variant="outlined" />}/>
           </Stack>
           <Stack direction="row" spacing={1}>
-            <Button variant="outlined" startIcon={<AddIcon />} onClick={addFilter}>Add Filter</Button>
-            <Button variant="contained" startIcon={<RefreshIcon />} onClick={loadRows}>Load</Button>
-            <Button variant="text" onClick={clearFilters}>Clear</Button>
+            <Button variant="outlined" startIcon={<AddIcon />} onClick={addFilter}><UiText text="Add Filter"/></Button>
+            <Button variant="contained" startIcon={<RefreshIcon />} onClick={loadRows}><UiText text="Load"/></Button>
+            <Button variant="text" onClick={clearFilters}><UiText text="Clear"/></Button>
           </Stack>
         </Stack>
 
@@ -257,13 +262,13 @@ export default function StudentLedgerCounterPaymentPage() {
           {filters.map((filter, index) => (
             <Stack key={`${index}-${filter.field}`} direction={{ xs: "column", md: "row" }} spacing={1.5} alignItems={{ md: "center" }}>
               <FormControl size="small" sx={{ minWidth: 220 }}>
-                <InputLabel>Filter By</InputLabel>
+                <InputLabel><UiText text="Filter By"/></InputLabel>
                 <Select label="Filter By" value={filter.field} onChange={(event) => updateFilter(index, "field", event.target.value)}>
-                  {filterFields.map((item) => <MenuItem key={item.field} value={item.field}>{item.label}</MenuItem>)}
+                  {filterFields.map((item) => <MenuItem key={item.field} value={item.field}><UiText text={item.label}/></MenuItem>)}
                 </Select>
               </FormControl>
               <FormControl size="small" sx={{ minWidth: 280 }} disabled={!filter.field}>
-                <InputLabel>Value</InputLabel>
+                <InputLabel><UiText text="Value"/></InputLabel>
                 <Select label="Value" value={filter.value} onChange={(event) => updateFilter(index, "value", event.target.value)}>
                   {uniqueValues(rows, filter.field, options).map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
                 </Select>
@@ -283,36 +288,34 @@ export default function StudentLedgerCounterPaymentPage() {
       <Paper sx={{ p: 2, mb: 2 }}>
         <Grid container spacing={1.5}>
           <Grid item xs={12} md={3}>
-            <TextField fullWidth size="small" label="Receipt Date" type="date" value={paiddate} onChange={(event) => setPaiddate(event.target.value)} {...preventFutureDateProps} />
+            <TextField fullWidth size="small" label={<UiText text="Receipt Date"/>}  type="date" value={paiddate} onChange={(event) => setPaiddate(event.target.value)} {...preventFutureDateProps} />
           </Grid>
           <Grid item xs={12} md={3}>
             <FormControl fullWidth size="small">
-              <InputLabel>Pay Mode</InputLabel>
+              <InputLabel><UiText text="Pay Mode"/></InputLabel>
               <Select label="Pay Mode" value={paymode} onChange={(event) => setPaymode(event.target.value)}>
-                {["Cash", "UPI", "Cheque", "Card", "NEFT", "PG"].map((mode) => <MenuItem key={mode} value={mode}>{mode}</MenuItem>)}
+                {["Cash", "UPI", "Cheque", "Card", "NEFT", "PG"].map((mode) => <MenuItem key={mode} value={mode}><UiText text={mode}/></MenuItem>)}
               </Select>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={3}>
-            <TextField fullWidth size="small" label="Pay Details" value={paydetails} onChange={(event) => setPaydetails(event.target.value)} />
+            <TextField fullWidth size="small" label={<UiText text="Pay Details"/>}  value={paydetails} onChange={(event) => setPaydetails(event.target.value)} />
           </Grid>
           <Grid item xs={12} md={3}>
-            <TextField fullWidth size="small" label="Remarks" value={remarks} onChange={(event) => setRemarks(event.target.value)} />
+            <Localized  fields={["label"]} element={<TextField fullWidth size="small" label={<UiText text="Remarks"/>}  value={remarks} onChange={(event) => setRemarks(event.target.value)} />}/>
           </Grid>
         </Grid>
       </Paper>
 
       <Stack direction={{ xs: "column", md: "row" }} spacing={1} sx={{ mb: 2 }}>
-        <Chip label={`Selected Items: ${selection.length}`} />
-        <Chip label={`Selected Balance: ${selectedBalance}`} color="primary" />
-        <Chip label={`Amount Received: ${amountReceived}`} color={amountReceived > 0 ? "success" : "default"} />
-        <Button variant="contained" startIcon={<PaymentIcon />} onClick={paySelected} disabled={!selection.length || amountReceived <= 0}>
-          Post Payment
-        </Button>
+        <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Selected Items: __ARG_0__" values={[selection.length]}/>}  />}/>
+        <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Selected Balance: __ARG_0__" values={[selectedBalance]}/>}  color="primary" />}/>
+        <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Amount Received: __ARG_0__" values={[amountReceived]}/>}  color={amountReceived > 0 ? "success" : "default"} />}/>
+        <Button variant="contained" startIcon={<PaymentIcon />} onClick={paySelected} disabled={!selection.length || amountReceived <= 0}><UiText text="Post Payment"/></Button>
       </Stack>
 
       <Paper sx={{ p: 1, overflowX: "auto" }}>
-        <DataGrid
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={rows}
           columns={columns}
           loading={loading}
@@ -326,7 +329,7 @@ export default function StudentLedgerCounterPaymentPage() {
           initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
           disableRowSelectionOnClick
           sx={{ minWidth: 2100 }}
-        />
+        />}/>
       </Paper>
     </Box>
   );

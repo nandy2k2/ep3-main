@@ -1,3 +1,9 @@
+/* localized enum labels */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -49,7 +55,7 @@ const makeFilter = (field = "academicyear") => ({ id: `${Date.now()}-${Math.rand
 const uniqueSorted = (values = []) => [...new Set(values.map((item) => String(item || "").trim()).filter(Boolean))]
   .sort((a, b) => a.localeCompare(b));
 
-export default function NepLmsLoginBasedAttendancePage() {
+export default function NepLmsLoginBasedAttendancePage() {useUiLocale();
   const [filters, setFilters] = useState([makeFilter()]);
   const [options, setOptions] = useState({});
   const [rows, setRows] = useState([]);
@@ -149,15 +155,13 @@ export default function NepLmsLoginBasedAttendancePage() {
       <Box p={3}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={850}>Login Based Attendance</Typography>
-            <Typography variant="body2" color="text.secondary">
-              Latest daily course-workspace visit per student and course.
-            </Typography>
+            <Typography variant="h5" fontWeight={850}><UiText text="Login Based Attendance"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Latest daily course-workspace visit per student and course."/></Typography>
           </Box>
-          <Button variant="contained" startIcon={<Refresh />} onClick={loadRows} disabled={loading}>Apply</Button>
+          <Button variant="contained" startIcon={<Refresh />} onClick={loadRows} disabled={loading}><UiText text="Apply"/></Button>
         </Stack>
 
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Paper sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={2}>
@@ -165,41 +169,37 @@ export default function NepLmsLoginBasedAttendancePage() {
               <React.Fragment key={filter.id}>
                 <Grid item xs={12} md={3}>
                   <FormControl fullWidth>
-                    <InputLabel>Field</InputLabel>
+                    <InputLabel><UiText text="Field"/></InputLabel>
                     <Select label="Field" value={filter.field} onChange={(event) => updateFilter(filter.id, "field", event.target.value)}>
-                      {filterFields.map((item) => <MenuItem key={item.field} value={item.field}>{item.label}</MenuItem>)}
+                      {filterFields.map((item) => <MenuItem key={item.field} value={item.field}><UiText text={item.label}/></MenuItem>)}
                     </Select>
                   </FormControl>
                 </Grid>
                 <Grid item xs={12} md={7}>
                   <FormControl fullWidth>
-                    <InputLabel>Value</InputLabel>
+                    <InputLabel><UiText text="Value"/></InputLabel>
                     <Select label="Value" value={filter.value} onChange={(event) => updateFilter(filter.id, "value", event.target.value)}>
-                      <MenuItem value="">All</MenuItem>
+                      <MenuItem value=""><UiText text="All"/></MenuItem>
                       {(options[filter.field] || []).map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
                     </Select>
                   </FormControl>
                 </Grid>
                 <Grid item xs={12} md={2}>
-                  <Button fullWidth color="error" variant="outlined" startIcon={<Delete />} onClick={() => setFilters((prev) => prev.length === 1 ? [makeFilter()] : prev.filter((item) => item.id !== filter.id))} sx={{ height: 56 }}>
-                    Remove
-                  </Button>
+                  <Button fullWidth color="error" variant="outlined" startIcon={<Delete />} onClick={() => setFilters((prev) => prev.length === 1 ? [makeFilter()] : prev.filter((item) => item.id !== filter.id))} sx={{ height: 56 }}><UiText text="Remove"/></Button>
                 </Grid>
               </React.Fragment>
             ))}
             <Grid item xs={12} md={3}>
-              <TextField fullWidth type="date" label="From Date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} InputLabelProps={{ shrink: true }} />
+              <Localized  fields={["label"]} element={<TextField fullWidth type="date" label={<UiText text="From Date"/>}  value={fromDate} onChange={(event) => setFromDate(event.target.value)} InputLabelProps={{ shrink: true }} />}/>
             </Grid>
             <Grid item xs={12} md={3}>
-              <TextField fullWidth type="date" label="To Date" value={toDate} onChange={(event) => setToDate(event.target.value)} InputLabelProps={{ shrink: true }} />
+              <Localized  fields={["label"]} element={<TextField fullWidth type="date" label={<UiText text="To Date"/>}  value={toDate} onChange={(event) => setToDate(event.target.value)} InputLabelProps={{ shrink: true }} />}/>
             </Grid>
             <Grid item xs={12} md={3}>
-              <Button fullWidth variant="outlined" startIcon={<Add />} onClick={() => setFilters((prev) => [...prev, makeFilter("programcode")])} sx={{ height: 56 }}>
-                Add Filter
-              </Button>
+              <Button fullWidth variant="outlined" startIcon={<Add />} onClick={() => setFilters((prev) => [...prev, makeFilter("programcode")])} sx={{ height: 56 }}><UiText text="Add Filter"/></Button>
             </Grid>
             <Grid item xs={12} md={3}>
-              <Button fullWidth variant="contained" onClick={loadRows} disabled={loading} sx={{ height: 56 }}>Load Attendance</Button>
+              <Button fullWidth variant="contained" onClick={loadRows} disabled={loading} sx={{ height: 56 }}><UiText text="Load Attendance"/></Button>
             </Grid>
           </Grid>
         </Paper>
@@ -223,21 +223,21 @@ export default function NepLmsLoginBasedAttendancePage() {
         <Grid container spacing={2} sx={{ mb: 2 }}>
           <Grid item xs={12} md={7}>
             <Paper sx={{ p: 2, height: 320 }}>
-              <Typography variant="subtitle1" fontWeight={850}>Datewise Visits</Typography>
+              <Typography variant="subtitle1" fontWeight={850}><UiText text="Datewise Visits"/></Typography>
               <ResponsiveContainer width="100%" height="88%">
                 <BarChart data={dateChart}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="date" tick={{ fontSize: 10 }} />
                   <YAxis allowDecimals={false} />
                   <Tooltip />
-                  <Bar dataKey="visits" fill="#2563eb" />
+                  <Bar name={translateUi("visits")} dataKey="visits" fill="#2563eb" />
                 </BarChart>
               </ResponsiveContainer>
             </Paper>
           </Grid>
           <Grid item xs={12} md={5}>
             <Paper sx={{ p: 2, height: 320 }}>
-              <Typography variant="subtitle1" fontWeight={850}>Coursewise Visits</Typography>
+              <Typography variant="subtitle1" fontWeight={850}><UiText text="Coursewise Visits"/></Typography>
               <ResponsiveContainer width="100%" height="88%">
                 <PieChart>
                   <Pie data={courseChart} dataKey="value" nameKey="name" outerRadius={95} label>
@@ -251,7 +251,7 @@ export default function NepLmsLoginBasedAttendancePage() {
         </Grid>
 
         <Paper sx={{ p: 1, overflowX: "auto" }}>
-          <DataGrid
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={rows}
             columns={columns}
             getRowId={(row) => row._id}
@@ -262,7 +262,7 @@ export default function NepLmsLoginBasedAttendancePage() {
             pageSizeOptions={[10, 25, 50, 100]}
             initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }}
             sx={{ minWidth: 1500 }}
-          />
+          />}/>
         </Paper>
       </Box>
     </MenuPageShell>

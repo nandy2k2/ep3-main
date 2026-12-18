@@ -1,3 +1,8 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -328,23 +333,23 @@ export default function NepLmsClassGroupsPage({ adminMode = false }) {
   ];
 
   return (
-    <MenuPageShell title={adminMode ? "Class group admin" : "Class groups"}>
+    <Localized  fields={["title"]} element={<MenuPageShell title={adminMode ? "Class group admin" : "Class groups"}>
       <Box sx={{ p: 3 }}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", md: "center" }} spacing={2} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={900}>{adminMode ? "Class group admin" : "Class groups"}</Typography>
+            <Typography variant="h5" fontWeight={900}><UiText text={adminMode ? "Class group admin" : "Class groups"}/></Typography>
             <Typography variant="body2" color="text.secondary">
-              {adminMode ? "Select a user and manage class groups for that user's assigned courses." : "Create student groups for courses assigned to you."}
+              <UiText text={adminMode ? "Select a user and manage class groups for that user's assigned courses." : "Create student groups for courses assigned to you."}/>
             </Typography>
           </Box>
           <Stack direction="row" spacing={1}>
-            <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
-            <Button variant="outlined" startIcon={<Refresh />} onClick={() => { loadCourses(); loadGroups(); }} disabled={loading}>Refresh</Button>
+            <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
+            <Button variant="outlined" startIcon={<Refresh />} onClick={() => { loadCourses(); loadGroups(); }} disabled={loading}><UiText text="Refresh"/></Button>
           </Stack>
         </Stack>
 
-        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-        {message && <Alert severity="success" sx={{ mb: 2 }}>{message}</Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }}><UiText text={error}/></Alert>}
+        {message && <Alert severity="success" sx={{ mb: 2 }}><UiText text={message}/></Alert>}
 
         {adminMode && (
           <Paper sx={{ p: 2, mb: 2 }}>
@@ -363,15 +368,15 @@ export default function NepLmsClassGroupsPage({ adminMode = false }) {
                   }}
                   getOptionLabel={(option) => option ? `${option.name || "-"} - ${option.email || "-"}${option.department ? ` (${option.department})` : ""}` : ""}
                   isOptionEqualToValue={(option, value) => option?._id === value?._id}
-                  renderInput={(params) => <TextField {...params} label="Select user" />}
+                  renderInput={(params) => <TextField {...params} label={<UiText text="Select user"/>}  />}
                 />
               </Grid>
               <Grid item xs={12} md={5}>
                 <Button variant="outlined" startIcon={<Refresh />} onClick={loadUsers} disabled={userLoading}>
-                  {userLoading ? "Loading..." : "Reload users"}
+                  <UiText text={userLoading ? "Loading..." : "Reload users"}/>
                 </Button>
                 {selectedUser && (
-                  <Chip sx={{ ml: 1 }} color="primary" variant="outlined" label={`${selectedUser.role || "User"}: ${selectedUser.email}`} />
+                  <Localized  fields={["label"]} element={<Chip sx={{ ml: 1 }} color="primary" variant="outlined" label={<UiTemplate template="__ARG_0__: __ARG_1__" values={[selectedUser.role || "User",selectedUser.email]}/>}  />}/>
                 )}
               </Grid>
             </Grid>
@@ -380,8 +385,8 @@ export default function NepLmsClassGroupsPage({ adminMode = false }) {
 
         <Paper sx={{ borderRadius: 2, overflow: "hidden", mb: 2 }}>
           <Tabs value={tab} onChange={(_, value) => setTab(value)} sx={{ px: 2, borderBottom: "1px solid #e5e7eb" }}>
-            <Tab icon={<Groups />} iconPosition="start" label="Create group" />
-            <Tab icon={<School />} iconPosition="start" label="View groups" />
+            <Tab icon={<Groups />} iconPosition="start" label={<UiText text="Create group"/>}  />
+            <Tab icon={<School />} iconPosition="start" label={<UiText text="View groups"/>}  />
           </Tabs>
 
           {tab === 0 && (
@@ -389,46 +394,46 @@ export default function NepLmsClassGroupsPage({ adminMode = false }) {
               <Grid container spacing={2} alignItems="center">
                 <Grid item xs={12} md={2}>
                   <FormControl fullWidth size="small">
-                    <InputLabel>Academic year</InputLabel>
-                    <Select label="Academic year" value={academicYear} onChange={(e) => changeYear(e.target.value)}>
+                    <InputLabel><UiText text="Academic year"/></InputLabel>
+                    <Localized  fields={["label"]} element={<Select label="Academic year" value={academicYear} onChange={(e) => changeYear(e.target.value)}>
                       {years.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                    </Select>
+                    </Select>}/>
                   </FormControl>
                 </Grid>
                 <Grid item xs={12} md={2}>
                   <FormControl fullWidth size="small">
-                    <InputLabel>Semester</InputLabel>
-                    <Select label="Semester" value={semester} onChange={(e) => changeSemester(e.target.value)}>
+                    <InputLabel><UiText text="Semester"/></InputLabel>
+                    <Localized  fields={["label"]} element={<Select label="Semester" value={semester} onChange={(e) => changeSemester(e.target.value)}>
                       {semesters.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                    </Select>
+                    </Select>}/>
                   </FormControl>
                 </Grid>
                 <Grid item xs={12} md={3}>
                   <FormControl fullWidth size="small">
-                    <InputLabel>Course</InputLabel>
-                    <Select label="Course" value={courseKey} onChange={(e) => setCourseKey(e.target.value)}>
+                    <InputLabel><UiText text="Course"/></InputLabel>
+                    <Localized  fields={["label"]} element={<Select label="Course" value={courseKey} onChange={(e) => setCourseKey(e.target.value)}>
                       {filteredCourses.map((row) => (
                         <MenuItem key={`${row._id}-${row.coursecode}`} value={`${row._id}-${row.coursecode}`}>
                           {courseLabel(row)}
                         </MenuItem>
                       ))}
-                    </Select>
+                    </Select>}/>
                   </FormControl>
                 </Grid>
                 <Grid item xs={12} md={2}>
                   <FormControl fullWidth size="small">
-                    <InputLabel>Section</InputLabel>
-                    <Select label="Section" value={section} onChange={(e) => setSection(e.target.value)}>
-                      <MenuItem value="">All sections</MenuItem>
+                    <InputLabel><UiText text="Section"/></InputLabel>
+                    <Localized  fields={["label"]} element={<Select label="Section" value={section} onChange={(e) => setSection(e.target.value)}>
+                      <MenuItem value=""><UiText text="All sections"/></MenuItem>
                       {sections.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                    </Select>
+                    </Select>}/>
                   </FormControl>
                 </Grid>
                 <Grid item xs={12} md={3}>
                   <TextField
                     fullWidth
                     size="small"
-                    label="Group name"
+                    label={<UiText text="Group name"/>} 
                     value={groupName}
                     onChange={(e) => setGroupName(e.target.value)}
                   />
@@ -436,26 +441,26 @@ export default function NepLmsClassGroupsPage({ adminMode = false }) {
                 <Grid item xs={12}>
                   <Stack direction={{ xs: "column", md: "row" }} spacing={1} alignItems={{ xs: "stretch", md: "center" }}>
                     <Button variant="contained" onClick={() => loadStudents(false)} disabled={loading || !selectedCourse}>
-                      {loading ? "Loading..." : "Load students"}
+                      <UiText text={loading ? "Loading..." : "Load students"}/>
                     </Button>
                     <Button variant="contained" color="secondary" onClick={() => loadStudents(true)} disabled={loading || !selectedCourse}>
-                      {loading ? "Loading..." : "Load unassigned students"}
+                      <UiText text={loading ? "Loading..." : "Load unassigned students"}/>
                     </Button>
                     <Button variant="contained" color="success" startIcon={<Save />} onClick={saveGroup} disabled={saving || !selectedStudents.length}>
-                      {saving ? "Saving..." : "Assign selected to group"}
+                      <UiText text={saving ? "Saving..." : "Assign selected to group"}/>
                     </Button>
                     {selectedCourse && (
-                      <Chip
+                      <Localized  fields={["label"]} element={<Chip
                         color="primary"
                         variant="outlined"
-                        label={`${selectedCourse.program || ""} ${selectedCourse.programcode || ""} | ${selectedCourse.course || ""} ${selectedCourse.coursecode || ""}`}
-                      />
+                        label={<UiTemplate template="__ARG_0__ __ARG_1__ | __ARG_2__ __ARG_3__" values={[selectedCourse.program || "",selectedCourse.programcode || "",selectedCourse.course || "",selectedCourse.coursecode || ""]}/>} 
+                      />}/>
                     )}
                   </Stack>
                 </Grid>
               </Grid>
               <Box sx={{ height: 460, mt: 2 }}>
-                <DataGrid
+                <Localized  fields={["columns"]} element={<DataGrid
                   rows={students.map((row) => ({ ...row, id: row._id }))}
                   columns={studentColumns}
                   checkboxSelection
@@ -467,7 +472,7 @@ export default function NepLmsClassGroupsPage({ adminMode = false }) {
                   initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
                   pageSizeOptions={[10, 25, 50, 100]}
                   sx={{ bgcolor: "white" }}
-                />
+                />}/>
               </Box>
             </Box>
           )}
@@ -477,24 +482,24 @@ export default function NepLmsClassGroupsPage({ adminMode = false }) {
               <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
                 <Grid item xs={12} md={4}>
                   <FormControl fullWidth size="small">
-                    <InputLabel>Group</InputLabel>
+                    <InputLabel><UiText text="Group"/></InputLabel>
                     <Select label="Group" value={viewGroup} onChange={(e) => setViewGroup(e.target.value)}>
-                      <MenuItem value="">All groups</MenuItem>
+                      <MenuItem value=""><UiText text="All groups"/></MenuItem>
                       {groupOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                     </Select>
                   </FormControl>
                 </Grid>
                 <Grid item xs={12} md={8}>
                   <Stack direction={{ xs: "column", md: "row" }} spacing={1}>
-                    <Button variant="outlined" startIcon={<Refresh />} onClick={loadGroups}>Reload</Button>
+                    <Button variant="outlined" startIcon={<Refresh />} onClick={loadGroups}><UiText text="Reload"/></Button>
                     <Button variant="contained" color="error" startIcon={<Delete />} onClick={bulkDelete} disabled={deleting || !selectedGroupRows.length}>
-                      {deleting ? "Deleting..." : "Delete selected students"}
+                      <UiText text={deleting ? "Deleting..." : "Delete selected students"}/>
                     </Button>
                   </Stack>
                 </Grid>
               </Grid>
               <Box sx={{ height: 520 }}>
-                <DataGrid
+                <Localized  fields={["columns"]} element={<DataGrid
                   rows={viewRows.map((row) => ({ ...row, id: row._id }))}
                   columns={groupColumns}
                   checkboxSelection
@@ -506,12 +511,12 @@ export default function NepLmsClassGroupsPage({ adminMode = false }) {
                   initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
                   pageSizeOptions={[10, 25, 50, 100]}
                   sx={{ bgcolor: "white" }}
-                />
+                />}/>
               </Box>
             </Box>
           )}
         </Paper>
       </Box>
-    </MenuPageShell>
+    </MenuPageShell>}/>
   );
 }

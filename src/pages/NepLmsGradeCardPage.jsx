@@ -1,3 +1,8 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -220,24 +225,24 @@ export default function NepLmsGradeCardPage() {
   const renderFilter = (definition) => (
     <Grid item xs={12} md={3} key={definition.field}>
       {definition.text ? (
-        <TextField
+        <Localized  fields={["label"]} element={<TextField
           fullWidth
           size="small"
           label={definition.label}
           value={filters[definition.field]}
           onChange={(event) => setFilters((prev) => ({ ...prev, [definition.field]: event.target.value }))}
-        />
+        />}/>
       ) : (
         <FormControl fullWidth size="small">
           <InputLabel>{definition.label}</InputLabel>
-          <Select
+          <Localized  fields={["label"]} element={<Select
             label={definition.label}
             value={filters[definition.field]}
             onChange={(event) => setFilters((prev) => ({ ...prev, [definition.field]: event.target.value }))}
           >
-            <MenuItem value="">All</MenuItem>
+            <MenuItem value=""><UiText text="All"/></MenuItem>
             {(options[definition.optionKey] || []).map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-          </Select>
+          </Select>}/>
         </FormControl>
       )}
     </Grid>
@@ -257,27 +262,27 @@ export default function NepLmsGradeCardPage() {
       </style>
       <Stack className="no-print" direction={{ xs: "column", md: "row" }} spacing={2} justifyContent="space-between" sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5" fontWeight={800}>Generate Grade Card</Typography>
-          <Typography variant="body2" color="text.secondary">Search a student, select semester, and generate printable SGPA/CGPA grade card.</Typography>
+          <Typography variant="h5" fontWeight={800}><UiText text="Generate Grade Card"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Search a student, select semester, and generate printable SGPA/CGPA grade card."/></Typography>
         </Box>
-        <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
+        <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
       </Stack>
 
-      {message && <Alert className="no-print" severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-      {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+      {message && <Alert className="no-print" severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+      {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
       <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
         <Grid container spacing={2}>
           {filterDefinitions.map(renderFilter)}
         </Grid>
         <Stack direction="row" spacing={1} sx={{ mt: 2 }} flexWrap="wrap" useFlexGap>
-          <Button variant="contained" startIcon={<Search />} onClick={searchStudents} disabled={loading}>Search Students</Button>
-          <Button variant="outlined" startIcon={<Refresh />} onClick={() => { setFilters(blankFilters); setStudents([]); setSelectedStudent(null); setGradeCard(null); }}>Clear</Button>
+          <Button variant="contained" startIcon={<Search />} onClick={searchStudents} disabled={loading}><UiText text="Search Students"/></Button>
+          <Button variant="outlined" startIcon={<Refresh />} onClick={() => { setFilters(blankFilters); setStudents([]); setSelectedStudent(null); setGradeCard(null); }}><UiText text="Clear"/></Button>
         </Stack>
       </Paper>
 
       <Paper className="no-print" sx={{ p: 1, mb: 2, overflowX: "auto" }}>
-        <DataGrid
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={students}
           getRowId={(row) => row._id}
           columns={studentColumns}
@@ -289,29 +294,29 @@ export default function NepLmsGradeCardPage() {
           pageSizeOptions={[10, 25, 50]}
           initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
           sx={{ minWidth: 1550 }}
-        />
+        />}/>
       </Paper>
 
       <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
         <Grid container spacing={2} alignItems="center">
           <Grid item xs={12} md={5}>
-            <TextField fullWidth label="Selected Student" value={selectedStudent ? `${selectedStudent.name || ""} - ${selectedStudent.regno || ""}` : ""} InputProps={{ readOnly: true }} />
+            <TextField fullWidth label={<UiText text="Selected Student"/>}  value={selectedStudent ? `${selectedStudent.name || ""} - ${selectedStudent.regno || ""}` : ""} InputProps={{ readOnly: true }} />
           </Grid>
           <Grid item xs={12} md={3}>
             <FormControl fullWidth>
-              <InputLabel>Semester</InputLabel>
-              <Select label="Semester" value={semester} onChange={(event) => setSemester(event.target.value)}>
+              <InputLabel><UiText text="Semester"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Semester" value={semester} onChange={(event) => setSemester(event.target.value)}>
                 {semesterOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={4}>
             <Stack direction="row" spacing={1}>
-              <Button fullWidth variant="contained" onClick={generateGradeCard} disabled={loading}>Generate</Button>
+              <Button fullWidth variant="contained" onClick={generateGradeCard} disabled={loading}><UiText text="Generate"/></Button>
               <Button fullWidth variant="contained" color="success" startIcon={<Verified />} onClick={storeGradeCardBlockchain} disabled={!gradeCard || blockchainSaving}>
-                {blockchainSaving ? "Storing..." : "Store Blockchain"}
+                <UiText text={blockchainSaving ? "Storing..." : "Store Blockchain"}/>
               </Button>
-              <Button fullWidth variant="outlined" startIcon={<Print />} onClick={() => window.print()} disabled={!gradeCard}>Print</Button>
+              <Button fullWidth variant="outlined" startIcon={<Print />} onClick={() => window.print()} disabled={!gradeCard}><UiText text="Print"/></Button>
             </Stack>
           </Grid>
         </Grid>
@@ -323,7 +328,7 @@ export default function NepLmsGradeCardPage() {
             {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ maxHeight: 80, objectFit: "contain" }} />}
             <Typography variant="h5" fontWeight={900}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
             <Typography variant="body2">{institution?.address || ""}</Typography>
-            <Typography variant="h6" fontWeight={800} sx={{ mt: 1 }}>Grade Card</Typography>
+            <Typography variant="h6" fontWeight={800} sx={{ mt: 1 }}><UiText text="Grade Card"/></Typography>
           </Stack>
 
           <Grid container spacing={1.2} sx={{ mb: 2 }}>
@@ -350,7 +355,7 @@ export default function NepLmsGradeCardPage() {
 
           <Divider sx={{ mb: 2 }} />
           <Box sx={{ width: "100%", overflowX: "auto", mb: 2 }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={gradeCard.marks || []}
               getRowId={(row) => row._id}
               columns={markColumns}
@@ -358,13 +363,13 @@ export default function NepLmsGradeCardPage() {
               hideFooter
               disableColumnMenu
               sx={{ minWidth: 920, "& .MuiDataGrid-columnHeaders": { bgcolor: "#eef3f8", fontWeight: 800 } }}
-            />
+            />}/>
           </Box>
 
           <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} justifyContent="flex-end" sx={{ mb: 5 }}>
-            <Chip color="primary" label={`Semester Credits: ${gradeCard.sgpa?.totalCredits || 0}`} />
-            <Chip color="success" label={`SGPA: ${gradeCard.sgpa?.value || 0}`} />
-            <Chip color="secondary" label={`CGPA till date: ${gradeCard.cgpa?.value || 0}`} />
+            <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Semester Credits: __ARG_0__" values={[gradeCard.sgpa?.totalCredits || 0]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip color="success" label={<UiTemplate template="SGPA: __ARG_0__" values={[gradeCard.sgpa?.value || 0]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip color="secondary" label={<UiTemplate template="CGPA till date: __ARG_0__" values={[gradeCard.cgpa?.value || 0]}/>}  />}/>
           </Stack>
 
           {verificationLink && (
@@ -383,8 +388,8 @@ export default function NepLmsGradeCardPage() {
               }}
             >
               <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography variant="subtitle2" fontWeight={900}>Blockchain Verification</Typography>
-                <Typography variant="caption" color="text.secondary">Scan the QR code or use this link to verify the marksheet.</Typography>
+                <Typography variant="subtitle2" fontWeight={900}><UiText text="Blockchain Verification"/></Typography>
+                <Typography variant="caption" color="text.secondary"><UiText text="Scan the QR code or use this link to verify the marksheet."/></Typography>
                 <Typography variant="body2" fontWeight={700} sx={{ mt: 0.5, overflowWrap: "anywhere" }}>
                   {verificationLink}
                 </Typography>
@@ -401,9 +406,9 @@ export default function NepLmsGradeCardPage() {
           )}
 
           <Grid container spacing={4} sx={{ mt: 4, textAlign: "center" }}>
-            <Grid item xs={4}><Typography variant="body2" sx={{ borderTop: "1px solid #333", pt: 1 }}>Prepared By</Typography></Grid>
-            <Grid item xs={4}><Typography variant="body2" sx={{ borderTop: "1px solid #333", pt: 1 }}>Checked By</Typography></Grid>
-            <Grid item xs={4}><Typography variant="body2" sx={{ borderTop: "1px solid #333", pt: 1 }}>Approved By</Typography></Grid>
+            <Grid item xs={4}><Typography variant="body2" sx={{ borderTop: "1px solid #333", pt: 1 }}><UiText text="Prepared By"/></Typography></Grid>
+            <Grid item xs={4}><Typography variant="body2" sx={{ borderTop: "1px solid #333", pt: 1 }}><UiText text="Checked By"/></Typography></Grid>
+            <Grid item xs={4}><Typography variant="body2" sx={{ borderTop: "1px solid #333", pt: 1 }}><UiText text="Approved By"/></Typography></Grid>
           </Grid>
         </Paper>
       )}

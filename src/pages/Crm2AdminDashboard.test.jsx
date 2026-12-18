@@ -54,3 +54,15 @@ test('program card lists leads linked to the selected program and opens the orig
   fireEvent.click(dialog.getByRole('button', { name: 'Ann' }));
   expect(screen.getByTitle('Edit lead')).toHaveAttribute('src', '/crm2-lead-editor?id=lead-a&embedded=1');
 });
+test('verified lead overview drills into only opened leads and retains the edit action', async () => {
+  ep1.get.mockImplementation(async url => ({ data: url.endsWith('/options') ? { years: ['2026-27'] } : url.endsWith('/metadata') ? { fields: [] } : {
+    programs: [], capacities: [], counselors: [], agents: [], leadVerification: { total: 2, verified: 1, unverified: 0, noRecords: 1 }, paidApplications: [], applicationPaymentModes: [],
+    leads: [{ _id: 'lead-a', name: 'Ann', verificationstatus: 'Verified', programcodes: [], admittedcodes: [] }, { _id: 'lead-b', name: 'Ben', verificationstatus: 'No records', programcodes: [], admittedcodes: [] }]
+  } }));
+  render(<Crm2AdminDashboard/>);
+  fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Academic year' })); fireEvent.click(await screen.findByRole('option', { name: '2026-27' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Load' })); fireEvent.click(await screen.findByRole('button', { name: 'View verified leads' }));
+  const dialog = within(screen.getByRole('dialog', { name: /Verified leads/ }));
+  expect(dialog.queryByRole('button', { name: 'Ben' })).not.toBeInTheDocument(); fireEvent.click(dialog.getByRole('button', { name: 'Ann' }));
+  expect(screen.getByTitle('Edit lead')).toHaveAttribute('src', '/crm2-lead-editor?id=lead-a&embedded=1');
+});

@@ -1,0 +1,45 @@
+import React from 'react';
+import {render,screen,fireEvent,waitFor,within} from '@testing-library/react';
+import Page,{student3Import,student3Template,Student3Editor} from './StudentDataUpload3Page';
+import ep1 from '../api/ep1';
+import MenuPageShell from './MenuPageShell';
+import {DataGrid} from '@mui/x-data-grid';
+jest.mock('../api/ep1',()=>({get:jest.fn(),post:jest.fn()}));
+jest.mock('./global1',()=>({colid:42,user:'admin@test'}));
+jest.mock('./MenuPageShell',()=>jest.fn(({children})=><div>{children}</div>));
+jest.mock('@mui/x-data-grid',()=>({GridToolbar:()=>null,DataGrid:jest.fn(({rows,columns})=><div>{rows.length} students{rows[0]&&columns[0].renderCell({row:rows[0]})}</div>)}));
+const options={programs:[{year:'2026-27',program:'Science',programcode:'BSC'}],years:['2026-27'],semesters:['1','2']};
+const mockGrid=({rows,columns})=><div>{rows.length} students{rows[0]&&columns[0].renderCell({row:rows[0]})}</div>;
+beforeEach(()=>{jest.clearAllMocks();MenuPageShell.mockImplementation(({children})=><div>{children}</div>);DataGrid.mockImplementation(mockGrid);ep1.get.mockImplementation(url=>Promise.resolve({data:url.endsWith('/options')?options:url.endsWith('/fees')?{categories:['General'],summary:[{semester:'1',amount:200},{semester:'2',amount:300}]}:{rows:Array.from({length:25},(_,i)=>({...student3Template,_id:String(i)})),total:25}}));ep1.post.mockResolvedValue({data:{}});});
+test('Excel template is importable and display headers map correctly including zero status',()=>{expect(student3Import([student3Template])[0]).toEqual(student3Template);expect(student3Import([{'Student name':'Test','Mother mobile':'00123',Status:0}])[0]).toMatchObject({name:'Test',mothermobile:'00123',status:0});});
+test('single and bulk deletion require confirmation but no password or client actor',async()=>{
+ DataGrid.mockImplementation(({rows,columns,onRowSelectionModelChange})=><div>{mockGrid({rows,columns})}<button onClick={()=>onRowSelectionModelChange(['0','1'])}>Select two</button></div>);
+ ep1.post.mockResolvedValue({data:{deleted:1}});
+ render(<Page/>);fireEvent.click(screen.getByRole('button',{name:'Load students'}));await screen.findByText('25 students');
+ fireEvent.click(screen.getByTitle('Delete student'));
+ expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument();expect(ep1.post).not.toHaveBeenCalled();
+ fireEvent.click(within(screen.getByRole('dialog')).getByRole('button',{name:'Cancel'}));
+ await waitFor(()=>expect(screen.queryByRole('dialog')).not.toBeInTheDocument());expect(ep1.post).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByTitle('Delete student'));fireEvent.click(within(screen.getByRole('dialog')).getByRole('button',{name:'Delete'}));
+ await waitFor(()=>expect(ep1.post).toHaveBeenCalledWith('/api/v2/student-data-upload-3/delete',{colid:42,ids:['0']}));
+ await waitFor(()=>expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+ fireEvent.click(screen.getByRole('button',{name:'Select two'}));fireEvent.click(screen.getByRole('button',{name:'Delete selected (2)'}));
+ expect(screen.getByText('Delete 2 student(s)?')).toBeInTheDocument();expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument();
+ fireEvent.click(within(screen.getByRole('dialog')).getByRole('button',{name:'Delete'}));
+ await waitFor(()=>expect(ep1.post).toHaveBeenLastCalledWith('/api/v2/student-data-upload-3/delete',{colid:42,ids:['0','1']}));
+ await waitFor(()=>expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+});
+test('typing leaves populated results and navigation untouched; save takes latest value; reset works',async()=>{
+ render(<Page/>);fireEvent.click(screen.getByRole('button',{name:'Load students'}));await screen.findByText('25 students');fireEvent.click(screen.getByTitle('Edit student'));await screen.findByText('Semesterwise configured fees');await screen.findByText('₹200.00');
+ const menus=MenuPageShell.mock.calls.length,grids=DataGrid.mock.calls.length,requests=ep1.get.mock.calls.length;
+ fireEvent.change(screen.getByLabelText('Student name'),{target:{value:'Latest Student'}});fireEvent.change(screen.getByLabelText('Mother mobile'),{target:{value:'9876543210'}});
+ expect(MenuPageShell).toHaveBeenCalledTimes(menus);expect(DataGrid).toHaveBeenCalledTimes(grids);expect(ep1.get).toHaveBeenCalledTimes(requests);
+ fireEvent.click(screen.getByRole('button',{name:'Update'}));await waitFor(()=>expect(ep1.post).toHaveBeenCalledWith('/api/v2/student-data-upload-3/save',expect.objectContaining({id:'0',name:'Latest Student',mothermobile:'9876543210'})));
+ await waitFor(()=>expect(screen.queryByRole('dialog')).not.toBeInTheDocument());fireEvent.click(screen.getByTitle('Edit student'));expect(screen.getByLabelText('Student name')).toHaveValue('Sample Student');fireEvent.click(screen.getByRole('button',{name:'Reset'}));expect(screen.getByLabelText('Student name')).toHaveValue('');
+});
+test('program choice auto-selects code, category preview is semesterwise, source add opens embedded popup',async()=>{
+ render(<Student3Editor row={{...student3Template,program:'',programcode:'',feecategory:''}} options={options} onSave={jest.fn()} onClose={jest.fn()} onRefresh={jest.fn()}/>);
+ fireEvent.mouseDown(screen.getByRole('combobox',{name:'Program'}));fireEvent.click(await screen.findByRole('option',{name:'Science (BSC)'}));expect(screen.getByLabelText('Program code')).toHaveValue('BSC');
+ await waitFor(()=>expect(ep1.get).toHaveBeenCalled());fireEvent.mouseDown(screen.getByRole('combobox',{name:'Fee category'}));fireEvent.click(await screen.findByRole('option',{name:'General'}));await screen.findByText('₹500.00');
+ fireEvent.mouseDown(screen.getByRole('combobox',{name:'Semester'}));fireEvent.click(await screen.findByRole('option',{name:'+ Add new'}));expect(screen.getByTitle('Source master')).toHaveAttribute('src','/semester-master?embedded=1');
+});

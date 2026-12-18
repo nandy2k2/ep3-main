@@ -1,3 +1,8 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -272,14 +277,14 @@ export default function NepLmsAdvancedGradeCardPage() {
   const renderFilter = (definition) => (
     <Grid item xs={12} md={3} key={definition.field}>
       {definition.text ? (
-        <TextField fullWidth size="small" label={definition.label} value={filters[definition.field]} onChange={(event) => setFilters((prev) => ({ ...prev, [definition.field]: event.target.value }))} />
+        <Localized  fields={["label"]} element={<TextField fullWidth size="small" label={definition.label} value={filters[definition.field]} onChange={(event) => setFilters((prev) => ({ ...prev, [definition.field]: event.target.value }))} />}/>
       ) : (
         <FormControl fullWidth size="small">
           <InputLabel>{definition.label}</InputLabel>
-          <Select label={definition.label} value={filters[definition.field]} onChange={(event) => setFilters((prev) => ({ ...prev, [definition.field]: event.target.value }))}>
-            <MenuItem value="">All</MenuItem>
+          <Localized  fields={["label"]} element={<Select label={definition.label} value={filters[definition.field]} onChange={(event) => setFilters((prev) => ({ ...prev, [definition.field]: event.target.value }))}>
+            <MenuItem value=""><UiText text="All"/></MenuItem>
             {(options[definition.optionKey] || []).map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-          </Select>
+          </Select>}/>
         </FormControl>
       )}
     </Grid>
@@ -317,36 +322,36 @@ export default function NepLmsAdvancedGradeCardPage() {
         `}</style>
         <Stack className="no-print" direction={{ xs: "column", md: "row" }} spacing={2} justifyContent="space-between" sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={800}>Advanced Grade Card</Typography>
-            <Typography variant="body2" color="text.secondary">Generate marksheet with attendance, backlog, AI formatting and blockchain verification.</Typography>
+            <Typography variant="h5" fontWeight={800}><UiText text="Advanced Grade Card"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Generate marksheet with attendance, backlog, AI formatting and blockchain verification."/></Typography>
           </Box>
-          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
+          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
         </Stack>
 
-        {message && <Alert className="no-print" severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert className="no-print" severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={2}>{filterDefinitions.map(renderFilter)}</Grid>
           <Stack direction="row" spacing={1} sx={{ mt: 2 }} flexWrap="wrap" useFlexGap>
-            <Button variant="contained" startIcon={<Search />} onClick={searchStudents} disabled={loading}>Search Students</Button>
-            <Button variant="outlined" startIcon={<Refresh />} onClick={() => { setFilters(blankFilters); setStudents([]); setSelectedStudent(null); setGradeCard(null); setFormattedHtml(""); }}>Clear</Button>
+            <Button variant="contained" startIcon={<Search />} onClick={searchStudents} disabled={loading}><UiText text="Search Students"/></Button>
+            <Button variant="outlined" startIcon={<Refresh />} onClick={() => { setFilters(blankFilters); setStudents([]); setSelectedStudent(null); setGradeCard(null); setFormattedHtml(""); }}><UiText text="Clear"/></Button>
           </Stack>
         </Paper>
 
         <Paper className="no-print" sx={{ p: 1, mb: 2, overflowX: "auto" }}>
-          <DataGrid rows={students} getRowId={(row) => row._id} columns={studentColumns} loading={loading} autoHeight onRowClick={(params) => selectStudent(params.row)} slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "advanced_grade_card_students" } } }} pageSizeOptions={[10, 25, 50]} initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }} sx={{ minWidth: 1400 }} />
+          <Localized  fields={["columns"]} element={<DataGrid rows={students} getRowId={(row) => row._id} columns={studentColumns} loading={loading} autoHeight onRowClick={(params) => selectStudent(params.row)} slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "advanced_grade_card_students" } } }} pageSizeOptions={[10, 25, 50]} initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }} sx={{ minWidth: 1400 }} />}/>
         </Paper>
 
         <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={2} alignItems="center">
-            <Grid item xs={12} md={4}><TextField fullWidth label="Selected Student" value={selectedStudent ? `${selectedStudent.name || ""} - ${selectedStudent.regno || ""}` : ""} InputProps={{ readOnly: true }} /></Grid>
-            <Grid item xs={12} md={2}><FormControl fullWidth><InputLabel>Semester</InputLabel><Select label="Semester" value={semester} onChange={(event) => setSemester(event.target.value)}>{semesterOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select></FormControl></Grid>
+            <Grid item xs={12} md={4}><TextField fullWidth label={<UiText text="Selected Student"/>}  value={selectedStudent ? `${selectedStudent.name || ""} - ${selectedStudent.regno || ""}` : ""} InputProps={{ readOnly: true }} /></Grid>
+            <Grid item xs={12} md={2}><FormControl fullWidth><InputLabel><UiText text="Semester"/></InputLabel><Localized  fields={["label"]} element={<Select label="Semester" value={semester} onChange={(event) => setSemester(event.target.value)}>{semesterOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select>}/></FormControl></Grid>
             <Grid item xs={12} md={6}>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                <Button variant="contained" onClick={generateGradeCard} disabled={loading}>Generate</Button>
-                <Button variant="contained" color="success" startIcon={<Verified />} onClick={storeBlockchain} disabled={!gradeCard || blockchainSaving}>{blockchainSaving ? "Storing..." : "Store Blockchain"}</Button>
-                <Button variant="outlined" startIcon={<Print />} onClick={() => window.print()} disabled={!gradeCard}>Print</Button>
+                <Button variant="contained" onClick={generateGradeCard} disabled={loading}><UiText text="Generate"/></Button>
+                <Button variant="contained" color="success" startIcon={<Verified />} onClick={storeBlockchain} disabled={!gradeCard || blockchainSaving}><UiText text={blockchainSaving ? "Storing..." : "Store Blockchain"}/></Button>
+                <Button variant="outlined" startIcon={<Print />} onClick={() => window.print()} disabled={!gradeCard}><UiText text="Print"/></Button>
               </Stack>
             </Grid>
           </Grid>
@@ -354,14 +359,14 @@ export default function NepLmsAdvancedGradeCardPage() {
 
         <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={2}>
-            <Grid item xs={12} md={2}><TextField select fullWidth label="AI Provider" value={provider} onChange={(e) => setProvider(e.target.value)}><MenuItem value="Gemini">Gemini</MenuItem><MenuItem value="Ollama">Ollama</MenuItem></TextField></Grid>
+            <Grid item xs={12} md={2}><TextField select fullWidth label={<UiText text="AI Provider"/>}  value={provider} onChange={(e) => setProvider(e.target.value)}><MenuItem value="Gemini"><UiText text="Gemini"/></MenuItem><MenuItem value="Ollama"><UiText text="Ollama"/></MenuItem></TextField></Grid>
             {provider === "Gemini" ? (
-              <Grid item xs={12} md={3}><TextField select fullWidth label="Gemini Model" value={geminiModel} onChange={(e) => setGeminiModel(e.target.value)}>{(aiOptions.geminiModels || []).map((model) => <MenuItem key={model} value={model}>{model}</MenuItem>)}</TextField></Grid>
+              <Grid item xs={12} md={3}><TextField select fullWidth label={<UiText text="Gemini Model"/>}  value={geminiModel} onChange={(e) => setGeminiModel(e.target.value)}>{(aiOptions.geminiModels || []).map((model) => <MenuItem key={model} value={model}>{model}</MenuItem>)}</TextField></Grid>
             ) : (
-              <Grid item xs={12} md={3}><TextField select fullWidth label="Ollama Config" value={ollamaId} onChange={(e) => setOllamaId(e.target.value)}>{(aiOptions.ollama || []).map((item) => <MenuItem key={item._id} value={item._id}>{item.name} ({item.modelname})</MenuItem>)}</TextField></Grid>
+              <Grid item xs={12} md={3}><TextField select fullWidth label={<UiText text="Ollama Config"/>}  value={ollamaId} onChange={(e) => setOllamaId(e.target.value)}>{(aiOptions.ollama || []).map((item) => <MenuItem key={item._id} value={item._id}>{item.name} ({item.modelname})</MenuItem>)}</TextField></Grid>
             )}
-            <Grid item xs={12} md={5}><TextField fullWidth multiline minRows={2} label="Formatting Rules" value={formatRules} onChange={(e) => setFormatRules(e.target.value)} /></Grid>
-            <Grid item xs={12} md={2}><Button fullWidth sx={{ height: "100%" }} variant="contained" startIcon={<AutoAwesome />} onClick={formatWithAi} disabled={!gradeCard || formatting}>{formatting ? "Formatting..." : "Format"}</Button></Grid>
+            <Grid item xs={12} md={5}><TextField fullWidth multiline minRows={2} label={<UiText text="Formatting Rules"/>}  value={formatRules} onChange={(e) => setFormatRules(e.target.value)} /></Grid>
+            <Grid item xs={12} md={2}><Button fullWidth sx={{ height: "100%" }} variant="contained" startIcon={<AutoAwesome />} onClick={formatWithAi} disabled={!gradeCard || formatting}><UiText text={formatting ? "Formatting..." : "Format"}/></Button></Grid>
           </Grid>
         </Paper>
 
@@ -376,7 +381,7 @@ export default function NepLmsAdvancedGradeCardPage() {
                   {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ maxHeight: 78, objectFit: "contain" }} />}
                   <Typography variant="h5" fontWeight={900}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
                   <Typography variant="body2">{institution?.address || ""}</Typography>
-                  <Typography variant="h6" fontWeight={800} sx={{ mt: 1 }}>Advanced Grade Card</Typography>
+                  <Typography variant="h6" fontWeight={800} sx={{ mt: 1 }}><UiText text="Advanced Grade Card"/></Typography>
                 </Stack>
                 <Grid container spacing={1.2} sx={{ mb: 2, position: "relative", zIndex: 1 }}>
                   {[["Student", activeStudent.name], ["Reg No", activeStudent.regno], ["Roll No", activeStudent.rollno], ["Academic Year", activeStudent.academicyear], ["Admission Year", activeStudent.admissionyear], ["Program", programDisplay()], ["Semester", semester], ["Section", activeStudent.section], ["Major", activeStudent.Major], ["Minor", activeStudent.Minor], ["Regulation", activeStudent.regulation]].map(([label, value]) => (
@@ -384,32 +389,32 @@ export default function NepLmsAdvancedGradeCardPage() {
                   ))}
                 </Grid>
                 <Divider sx={{ mb: 2 }} />
-                <DataGrid rows={gradeCard.marks || []} getRowId={(row) => row._id} columns={markColumns} autoHeight hideFooter disableColumnMenu sx={{ mb: 2, minWidth: 880, "& .MuiDataGrid-columnHeaders": { bgcolor: "#eef3f8", fontWeight: 800 } }} />
+                <Localized  fields={["columns"]} element={<DataGrid rows={gradeCard.marks || []} getRowId={(row) => row._id} columns={markColumns} autoHeight hideFooter disableColumnMenu sx={{ mb: 2, minWidth: 880, "& .MuiDataGrid-columnHeaders": { bgcolor: "#eef3f8", fontWeight: 800 } }} />}/>
                 {yes(config.attendance) && (
                   <Box sx={{ mb: 2 }}>
-                    <Typography variant="subtitle1" fontWeight={900} sx={{ mb: 1 }}>Attendance</Typography>
-                    <DataGrid rows={(gradeCard.attendance || []).map((row, index) => ({ ...row, id: `${row.coursecode}-${index}` }))} columns={attendanceColumns} autoHeight hideFooter disableColumnMenu sx={{ minWidth: 780 }} />
+                    <Typography variant="subtitle1" fontWeight={900} sx={{ mb: 1 }}><UiText text="Attendance"/></Typography>
+                    <Localized  fields={["columns"]} element={<DataGrid rows={(gradeCard.attendance || []).map((row, index) => ({ ...row, id: `${row.coursecode}-${index}` }))} columns={attendanceColumns} autoHeight hideFooter disableColumnMenu sx={{ minWidth: 780 }} />}/>
                   </Box>
                 )}
                 <Box sx={{ mb: 2 }}>
-                  <Typography variant="subtitle1" fontWeight={900} sx={{ mb: 1 }}>Backlog Information</Typography>
+                  <Typography variant="subtitle1" fontWeight={900} sx={{ mb: 1 }}><UiText text="Backlog Information"/></Typography>
                   {(gradeCard.backlog || []).length ? (
-                    <DataGrid rows={(gradeCard.backlog || []).map((row, index) => ({ ...row, id: `${row.coursecode}-${row.semester}-${index}` }))} columns={backlogColumns} autoHeight hideFooter disableColumnMenu sx={{ minWidth: 780 }} />
+                    <Localized  fields={["columns"]} element={<DataGrid rows={(gradeCard.backlog || []).map((row, index) => ({ ...row, id: `${row.coursecode}-${row.semester}-${index}` }))} columns={backlogColumns} autoHeight hideFooter disableColumnMenu sx={{ minWidth: 780 }} />}/>
                   ) : (
-                    <Typography variant="body2" sx={{ p: 1.5, border: "1px solid #dbe3ef", borderRadius: 1 }}>No backlog found.</Typography>
+                    <Typography variant="body2" sx={{ p: 1.5, border: "1px solid #dbe3ef", borderRadius: 1 }}><UiText text="No backlog found."/></Typography>
                   )}
                 </Box>
                 <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} justifyContent="flex-end" sx={{ mb: 4 }}>
-                  <Chip color="primary" label={`Semester Credits: ${fmt(gradeCard.sgpa?.totalCredits)}`} />
-                  <Chip color="success" label={`SGPA: ${fmt(gradeCard.sgpa?.value)}`} />
-                  <Chip color="secondary" label={`CGPA till date: ${fmt(gradeCard.cgpa?.value)}`} />
+                  <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Semester Credits: __ARG_0__" values={[fmt(gradeCard.sgpa?.totalCredits)]}/>}  />}/>
+                  <Localized  fields={["label"]} element={<Chip color="success" label={<UiTemplate template="SGPA: __ARG_0__" values={[fmt(gradeCard.sgpa?.value)]}/>}  />}/>
+                  <Localized  fields={["label"]} element={<Chip color="secondary" label={<UiTemplate template="CGPA till date: __ARG_0__" values={[fmt(gradeCard.cgpa?.value)]}/>}  />}/>
                 </Stack>
-                {yes(config.signature) && <Grid container spacing={4} sx={{ mt: 4, textAlign: "center" }}><Grid item xs={4}><Typography variant="body2" sx={{ borderTop: "1px solid #333", pt: 1 }}>Prepared By</Typography></Grid><Grid item xs={4}><Typography variant="body2" sx={{ borderTop: "1px solid #333", pt: 1 }}>Checked By</Typography></Grid><Grid item xs={4}><Typography variant="body2" sx={{ borderTop: "1px solid #333", pt: 1 }}>Approved By</Typography></Grid></Grid>}
+                {yes(config.signature) && <Grid container spacing={4} sx={{ mt: 4, textAlign: "center" }}><Grid item xs={4}><Typography variant="body2" sx={{ borderTop: "1px solid #333", pt: 1 }}><UiText text="Prepared By"/></Typography></Grid><Grid item xs={4}><Typography variant="body2" sx={{ borderTop: "1px solid #333", pt: 1 }}><UiText text="Checked By"/></Typography></Grid><Grid item xs={4}><Typography variant="body2" sx={{ borderTop: "1px solid #333", pt: 1 }}><UiText text="Approved By"/></Typography></Grid></Grid>}
               </>
             )}
             {printableLink && (
               <Box sx={{ mt: formattedHtml ? 2 : 1 }}>
-                <Typography variant="caption" sx={{ overflowWrap: "anywhere", display: "block", pr: 14 }}>Blockchain verification: {printableLink}</Typography>
+                <Typography variant="caption" sx={{ overflowWrap: "anywhere", display: "block", pr: 14 }}><UiText text="Blockchain verification: "/>{printableLink}</Typography>
                 {verificationQr && <Box component="img" src={verificationQr} alt="Blockchain verification QR" sx={qrPositionSx} />}
               </Box>
             )}

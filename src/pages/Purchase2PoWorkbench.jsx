@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Autocomplete, Box, Button, Chip, Grid, LinearProgress, Snackbar, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
+import { Alert, Autocomplete, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Grid, LinearProgress, Snackbar, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { Add, Print, Refresh, Save, Send } from '@mui/icons-material';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import ep1 from '../api/ep1';
@@ -18,6 +18,7 @@ export default function Purchase2PoWorkbench({ admin = false, helpers }) {
   const [pending, setPending] = useState([]), [pr, setPr] = useState(null), [busy, setBusy] = useState(false), [notice, setNotice] = useState(null);
   const [mailConfigs, setMailConfigs] = useState([]), [mail, setMail] = useState(null), [recipients, setRecipients] = useState([]), [recipient, setRecipient] = useState(null);
   const editable = draft(header), toast = (text, severity = 'success') => setNotice({ text, severity });
+  const [rejectOpen,setRejectOpen]=useState(false),[justification,setJustification]=useState('');
   const load = async () => {
     const [pos, vs, ss, assignments, states, prs] = await Promise.all([list('storepoorderds2'), list('vendorsds2'), list('storemasterds2'), list('storepoassignmentds2'), ep1.get('/api/v2/purchase2/pr-availability', { params: { colid: global1.colid } }).then(result => result.data.data || []), list('storeprrequestds2')]);
     const resolved = pos.map(po => { const source = prs.find(pr => pr.prnumber === po.prnumber); return { ...po, ...resolvePoDelivery({ ...po, storeid: po.storeid || source?.storeid, storename: po.storename || source?.storename }, ss) }; });
@@ -42,12 +43,14 @@ export default function Purchase2PoWorkbench({ admin = false, helpers }) {
   };
   const action = kind => execute(async () => {
     const po = kind === 'submit' ? await save() : header;
-    const result = await ep1.post('/api/v2/purchase2/po-draft/action', { id: po._id, action: kind }, { headers: auth() });
+    const result = await ep1.post('/api/v2/purchase2/po-draft/action', { id: po._id, action: kind, ...(kind==='reject'?{justification:justification.trim()}:{}) }, { headers: auth() });
+    if(kind==='reject')setRejectOpen(false);
     setHeader(result.data.data); await load(); toast(`PO ${kind === 'submit' ? 'submitted' : kind === 'approve' ? 'approved' : 'rejected'}`);
     if (kind === 'submit') {
       try { await helpers.sendConfiguredPurchaseEmail(mail, recipient, 'Purchase order submitted', { 'PO Number': po.poid, 'PR Number': po.prnumber, Vendor: po.vendor, Amount: po.actualAmount, Status: 'Submitted' }, items); } catch (error) { toast(`PO submitted. Email failed: ${error.message}`, 'warning'); }
     }
     if (kind === 'approve' && result.data.data.postatus === 'Approved') helpers.sendPurchase2Notification('PO Finally Approved', { poid: po.poid, amount: po.actualAmount, status: 'Approved' });
+    if(result.data.warning)toast(result.data.warning,'warning');
   });
   const vendor = vendors.find(row => String(row._id) === String(header.vendorid)) || null, store = stores.find(row => String(row._id) === String(header.storeid)) || null;
   const delivery = resolvePoDelivery(header, stores), patch = (field,value) => setHeader(previous => ({ ...previous, [field]: value }));
@@ -66,7 +69,12 @@ export default function Purchase2PoWorkbench({ admin = false, helpers }) {
     <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap"><Autocomplete sx={{ width: 330 }} options={catalog} value={item} disabled={!editable || busy} filterOptions={options => options} onInputChange={(_, value, reason) => { if (reason === 'input') setItemSearch(value); }} getOptionLabel={row => `${row.itemname || row.item || ''} (${row.itemcode || ''})`} onChange={(_, value) => setItem(value)} renderInput={params => <TextField {...params} label="Search item master" size="small" />} /><Button disabled={!editable || busy || !item} startIcon={<Add />} onClick={() => { setItems(previous => [...previous, { itemid: String(item._id), itemname: item.itemname || item.item, itemcode: item.itemcode, unit: item.unit, quantity: 1, price: item.price || 0, gst: item.gst || 0, prallocation: false }]); setItem(null); }}>Add item</Button></Stack>
     <Purchase2PoAmountsEditor items={items} setItems={setItems} disabled={!editable || busy} allowRemove />
     <Stack direction="row" spacing={2} useFlexGap flexWrap="wrap"><Autocomplete sx={{ width: 260 }} options={mailConfigs} value={mail} onChange={(_, value) => setMail(value)} getOptionLabel={row => row.email || row.username || row.name || ''} renderInput={params => <TextField {...params} label="Email configuration" size="small" />} /><Autocomplete sx={{ width: 260 }} options={recipients} value={recipient} onChange={(_, value) => setRecipient(value)} getOptionLabel={row => `${row.recipient || row.name || ''} ${row.email || ''}`} renderInput={params => <TextField {...params} label="Mail recipient" size="small" />} /></Stack>
-    <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap"><Button startIcon={<Save />} variant="contained" disabled={!editable || busy || !items.length} onClick={() => execute(async () => { await save(); toast('Draft saved'); })}>Save draft</Button><Button startIcon={<Send />} disabled={!editable || busy || !items.length} onClick={() => action('submit')}>Submit PO</Button><Button disabled={busy || header.postatus !== 'Submitted'} onClick={() => action('approve')}>Approve</Button><Button color="error" disabled={busy || header.postatus !== 'Submitted'} onClick={() => action('reject')}>Reject</Button><Button startIcon={<Print />} disabled={!header._id || busy} onClick={() => execute(() => helpers.printPurchase2(header.poType === 'Local' ? 'localPo' : 'po', { header: { ...header, ...delivery }, items }))}>Print PO</Button></Stack>
+    <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap"><Button startIcon={<Save />} variant="contained" disabled={!editable || busy || !items.length} onClick={() => execute(async () => { await save(); toast('Draft saved'); })}>Save draft</Button><Button startIcon={<Send />} disabled={!editable || busy || !items.length} onClick={() => action('submit')}>Submit PO</Button><Button disabled={busy || header.postatus !== 'Submitted'} onClick={() => action('approve')}>Approve</Button><Button color="error" disabled={busy || header.postatus !== 'Submitted'} onClick={() => {setJustification('');setRejectOpen(true);}}>Reject</Button><Button startIcon={<Print />} disabled={!header._id || busy} onClick={() => execute(() => helpers.printPurchase2(header.poType === 'Local' ? 'localPo' : 'po', { header: { ...header, ...delivery }, items }))}>Print PO</Button></Stack>
+    <Dialog open={rejectOpen} fullWidth maxWidth="sm" onClose={()=>{if(!busy)setRejectOpen(false);}}>
+      <DialogTitle>Rejection justification</DialogTitle>
+      <DialogContent><TextField autoFocus fullWidth multiline required minRows={4} label="Reason for rejection" value={justification} inputProps={{maxLength:4000}} onChange={event=>setJustification(event.target.value)} sx={{mt:1}}/></DialogContent>
+      <DialogActions><Button disabled={busy} onClick={()=>setRejectOpen(false)}>Cancel</Button><Button color="error" variant="contained" disabled={busy||!justification.trim()} onClick={()=>action('reject')}>Reject PO</Button></DialogActions>
+    </Dialog>
     <Snackbar open={Boolean(notice)} autoHideDuration={8000} onClose={() => setNotice(null)} anchorOrigin={{ vertical: 'top', horizontal: 'center' }}><Alert variant="filled" severity={notice?.severity || 'success'}>{notice?.text}</Alert></Snackbar>
   </Stack></MenuPageShell>;
 }

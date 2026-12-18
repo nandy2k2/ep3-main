@@ -3,7 +3,7 @@ import { Alert, Autocomplete, Box, CircularProgress, TextField } from "@mui/mate
 import ep1 from "../api/ep1";
 import global1 from "./global1";
 
-export default function LibraryIssueLookup({ kind, filters = {}, revision = 0, value, onChange }) {
+export default function LibraryIssueLookup({ kind, filters = {}, revision = 0, value, onChange, enabled = true }) {
   const [input, setInput] = useState("");
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -18,7 +18,7 @@ export default function LibraryIssueLookup({ kind, filters = {}, revision = 0, v
     setRows([]);
     setError("");
     setLoading(false);
-    if (!activated && !input.trim() && !revision) return () => controller.abort();
+    if (!enabled || (!activated && !input.trim() && !revision)) return () => controller.abort();
     setLoading(true);
     const timer = setTimeout(async () => {
       try {
@@ -34,10 +34,10 @@ export default function LibraryIssueLookup({ kind, filters = {}, revision = 0, v
       }
     }, 300);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [kind, filterKey, input, revision, activated]);
+  }, [kind, filterKey, input, revision, activated, enabled]);
   return <Box sx={{ mt: 2 }}>
     {error && <Alert severity="error">{error}</Alert>}
-    <Autocomplete options={rows} value={value} loading={loading} filterOptions={options => options} onOpen={() => setActivated(true)}
+    <Autocomplete disabled={!enabled} options={rows} value={value} loading={loading} filterOptions={options => options} onOpen={() => setActivated(true)}
       isOptionEqualToValue={(option, selected) => option._id === selected._id}
       getOptionDisabled={row => isBook && !/^Available$/i.test(String(row.status || "").trim())}
       onChange={(_, selected) => onChange(selected)}

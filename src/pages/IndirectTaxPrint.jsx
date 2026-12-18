@@ -1,0 +1,18 @@
+import React,{useMemo,useState} from 'react';
+import {Box,Button,Typography} from '@mui/material';
+import {Print} from '@mui/icons-material';
+import {Choice,label,money} from './IndirectTaxControls';
+import {groupRows} from './IndirectTaxReportParts';
+const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export function printHtml(meta,rows,heading,fields,group){
+ const institution=meta.institution||{},groups=groupRows(rows,group,'count'),max=Math.max(1,...groups.map(g=>g.count));
+ const metrics=['taxable','tax','amount','netcredit','booktax','statementtax','difference'].filter(k=>rows.some(r=>typeof r[k]==='number'));
+ return '<!doctype html><html><head><title>'+escape(heading)+'</title><style>@page{size:A4 landscape;margin:10mm}body{font:11px Arial;color:#111}header{text-align:center}img{height:60px;object-fit:contain}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #777;padding:5px;overflow-wrap:anywhere}th{background:#edf2f5}thead{display:table-header-group}tr{break-inside:avoid}.metrics{display:flex;gap:20px;margin:16px 0;flex-wrap:wrap}.bar{height:12px;background:#1976d2;print-color-adjust:exact}.chart td:first-child{width:25%}@media print{button{display:none}}</style></head><body><button onclick="window.print()">Print</button><header>'+(institution.logolink&&/^https?:\/\//i.test(institution.logolink)?'<img src="'+escape(institution.logolink)+'" alt="Institution logo">':'')+'<h2>'+escape(institution.institutionname||institution.institution||'')+'</h2><p>'+escape(institution.address||'')+'</p><h3>'+escape(heading)+'</h3><p>'+escape(new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))+' IST</p></header><div class="metrics"><b>Records: '+rows.length+'</b>'+metrics.map(k=>'<span>'+escape(label(k))+': <b>'+escape(money(rows.reduce((s,r)=>s+Math.round(Number(r[k]||0)*100),0)/100))+'</b></span>').join('')+'</div><h4>'+escape(label(group))+' distribution</h4><table class="chart"><tbody>'+groups.map(g=>'<tr><td>'+escape(g.name)+'</td><td><div class="bar" style="width:'+Math.max(1,g.count/max*100)+'%"></div>'+g.count+'</td></tr>').join('')+'</tbody></table><h4>Details</h4><table><thead><tr>'+fields.map(k=>'<th>'+escape(label(k))+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+fields.map(k=>'<td>'+escape(r[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></body></html>';
+}
+export default function PrintOptions({meta,rows,title,onError}){
+ const fields=useMemo(()=>[...new Set(rows.flatMap(Object.keys))].filter(k=>!k.startsWith('_')&&!['records','revision','kind','documentlink'].includes(k)),[rows]);
+ const [selected,setSelected]=useState(()=>{const preferred=['name','account','gstin','period','docno','docdate','party','institution','department','program','course','taxable','igst','cgst','sgst','cess','tax','source'];const picked=preferred.filter(k=>fields.includes(k)).slice(0,12);return picked.length?picked:fields.slice(0,10);});
+ const group=fields.find(k=>['institution','source','status','direction','supply','period'].includes(k))||fields[0]||'source';
+ const preview=()=>{try{const w=window.open('','_blank');if(!w)throw Error('Allow print preview popups');w.document.write(printHtml(meta,rows,title,selected,group));w.document.close();}catch(err){onError(err.message);}};
+ return <Box sx={{py:2}}><Choice label="Print columns" multiple options={fields} format={label} value={selected} onChange={setSelected}/><Typography sx={{my:2}}>Records: {rows.length}</Typography><Button startIcon={<Print/>} variant="contained" disabled={!selected.length} onClick={preview}>Open print preview</Button></Box>;
+}

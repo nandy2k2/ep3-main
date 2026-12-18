@@ -1,0 +1,1 @@
+export function typeAwareExamples(row){const theory={...row,shortbarcode:'',papertype:'Theory',coursetype:'Theory',subjecttype:'Theory'};return [theory,{...theory,papertype:'Practical',coursetype:'Practical',subjecttype:'Practical',examslot:'2:00 PM - 5:00 PM'}];}

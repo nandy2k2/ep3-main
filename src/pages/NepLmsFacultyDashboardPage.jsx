@@ -1,3 +1,10 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -50,6 +57,7 @@ import ep1 from "../api/ep1";
 import global1 from "./global1";
 import MenuPageShell from "./MenuPageShell";
 import FacultyDashboardActions from './FacultyDashboardActions';
+import FacultyResearchSummary from './FacultyResearchSummary';
 
 const colors = ["#1e88e5", "#43a047", "#fb8c00", "#8e24aa", "#00acc1", "#e53935", "#3949ab"];
 
@@ -92,12 +100,12 @@ const SimpleList = ({ title, rows, empty, renderRow, action }) => (
         ))}
       </List>
     ) : (
-      <Alert severity="info">{empty}</Alert>
+      <Alert severity="info"><UiText text={empty}/></Alert>
     )}
   </Paper>
 );
 
-export default function NepLmsFacultyDashboardPage() {
+export default function NepLmsFacultyDashboardPage({research=false}) {useUiLocale();
   const [data, setData] = useState(null);
   const [academicYear, setAcademicYear] = useState("");
   const [taskCategory, setTaskCategory] = useState("");
@@ -159,13 +167,13 @@ export default function NepLmsFacultyDashboardPage() {
         <Paper sx={{ p: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1} justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} sx={{ mb: 1 }}>
             <Box>
-              <Typography variant="h6" fontWeight={800}>Tasks</Typography>
-              <Typography variant="body2" color="text.secondary">Open and overdue tasks assigned to you</Typography>
+              <Typography variant="h6" fontWeight={800}><UiText text="Tasks"/></Typography>
+              <Typography variant="body2" color="text.secondary"><UiText text="Open and overdue tasks assigned to you"/></Typography>
             </Box>
             <Stack direction="row" spacing={1}>
               <FormControl size="small" sx={{ minWidth: 190 }}>
-                <InputLabel>Category</InputLabel>
-                <Select
+                <InputLabel><UiText text="Category"/></InputLabel>
+                <Localized  fields={["label"]} element={<Select
                   label="Category"
                   value={taskCategory}
                   onChange={(event) => {
@@ -173,16 +181,16 @@ export default function NepLmsFacultyDashboardPage() {
                     loadPendingTasks(academicYear, event.target.value).catch(() => {});
                   }}
                 >
-                  <MenuItem value="">All</MenuItem>
+                  <MenuItem value=""><UiText text="All"/></MenuItem>
                   {taskCategories.map((category) => <MenuItem key={category} value={category}>{category}</MenuItem>)}
-                </Select>
+                </Select>}/>
               </FormControl>
-              <Button component={RouterLink} to="/my-academic-tasks" size="small" startIcon={<Assignment />}>My Tasks</Button>
+              <Button component={RouterLink} to="/my-academic-tasks" size="small" startIcon={<Assignment />}><UiText text="My Tasks"/></Button>
             </Stack>
           </Stack>
           <Tabs value={taskTab} onChange={(_, value) => setTaskTab(value)} sx={{ mb: 1 }}>
-            <Tab label={`Open (${taskSummary.open || 0})`} />
-            <Tab label={`Overdue (${taskSummary.overdue || 0})`} />
+            <Tab label={<UiText text={`Open (${taskSummary.open || 0})`}/>} />
+            <Tab label={<UiText text={`Overdue (${taskSummary.overdue || 0})`}/>} />
           </Tabs>
           {taskRows.length ? (
             <Box sx={{ display: "flex", gap: 1.5, overflowX: "auto", pb: 1 }}>
@@ -193,30 +201,30 @@ export default function NepLmsFacultyDashboardPage() {
                   <Card key={task._id} variant="outlined" sx={{ minWidth: 300, maxWidth: 340, borderLeft: `5px solid ${isOverdue ? "#dc2626" : "#2563eb"}`, flex: "0 0 auto" }}>
                     <CardContent>
                       <Stack direction="row" justifyContent="space-between" spacing={1}>
-                        <Typography fontWeight={900} noWrap title={task.task}>{task.task || "Task"}</Typography>
-                        <Chip size="small" color={isOverdue ? "error" : "primary"} label={isOverdue ? "Overdue" : (task.status || "Open")} />
+                        <Localized  fields={["title"]} element={<Typography fontWeight={900} noWrap title={task.task}>{task.task || "Task"}</Typography>}/>
+                        <Localized  fields={["label"]} element={<Chip size="small" color={isOverdue ? "error" : "primary"} label={isOverdue ? "Overdue" : (task.status || "Open")} />}/>
                       </Stack>
                       <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mt: 0.75 }}>
-                        <Chip size="small" variant="outlined" label={task.category || "General"} />
-                        <Chip size="small" color={/critical|high/i.test(task.criticality || "") ? "error" : "default"} variant="outlined" label={task.criticality || "Normal"} />
+                        <Localized  fields={["label"]} element={<Chip size="small" variant="outlined" label={task.category || "General"} />}/>
+                        <Localized  fields={["label"]} element={<Chip size="small" color={/critical|high/i.test(task.criticality || "") ? "error" : "default"} variant="outlined" label={task.criticality || "Normal"} />}/>
                       </Stack>
-                      <Typography variant="body2" sx={{ mt: 1 }}>Start: <b>{fmtDate(task.startdate)}</b></Typography>
-                      <Typography variant="body2">Due: <b>{fmtDate(task.duedate)}</b></Typography>
+                      <Typography variant="body2" sx={{ mt: 1 }}><UiText text="Start:"/><b>{fmtDate(task.startdate)}</b></Typography>
+                      <Typography variant="body2"><UiText text="Due:"/><b>{fmtDate(task.duedate)}</b></Typography>
                       {task.comments && <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>{task.comments}</Typography>}
-                      {target && <Button component={RouterLink} to={target} size="small" variant="contained" sx={{ mt: 1.25 }}>Open</Button>}
+                      {target && <Button component={RouterLink} to={target} size="small" variant="contained" sx={{ mt: 1.25 }}><UiText text="Open"/></Button>}
                     </CardContent>
                   </Card>
                 );
               })}
             </Box>
-          ) : <Alert severity="success">No {taskTab === 0 ? "open" : "overdue"} tasks for the selected category.</Alert>}
+          ) : <Alert severity="success"><UiText text="No"/><UiText text={taskTab === 0 ? "open" : "overdue"}/><UiText text="tasks for the selected category."/></Alert>}
         </Paper>
       </Grid>
     </Grid>
   );
 
   return (
-    <MenuPageShell title="Faculty Dashboard">
+    <Localized  fields={["title"]} element={<MenuPageShell title={research ? "Faculty Dashboard 2" : "Faculty Dashboard"}>
       <Box sx={{ p: { xs: 2, md: 3 } }}>
       <Paper
         sx={{
@@ -229,18 +237,18 @@ export default function NepLmsFacultyDashboardPage() {
       >
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2}>
           <Box>
-            <Typography variant="overline" sx={{ opacity: 0.86 }}>Faculty Dashboard</Typography>
+            <Typography variant="overline" sx={{ opacity: 0.86 }}><UiText text={research ? "Faculty Dashboard 2" : "Faculty Dashboard"}/></Typography>
             <Typography variant="h4" fontWeight={900}>{global1.name || "Faculty"}</Typography>
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
-              <Chip size="small" label={`Email: ${global1.user || "-"}`} sx={{ bgcolor: "rgba(255,255,255,0.18)", color: "white" }} />
-              <Chip size="small" label={`Department: ${global1.department || "-"}`} sx={{ bgcolor: "rgba(255,255,255,0.18)", color: "white" }} />
-              <Chip size="small" label={`Academic Year: ${summary.academicYear || academicYear || "-"}`} sx={{ bgcolor: "rgba(255,255,255,0.18)", color: "white" }} />
+              <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="Email: __ARG_0__" values={[global1.user || "-"]}/>}  sx={{ bgcolor: "rgba(255,255,255,0.18)", color: "white" }} />}/>
+              <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="Department: __ARG_0__" values={[global1.department || "-"]}/>}  sx={{ bgcolor: "rgba(255,255,255,0.18)", color: "white" }} />}/>
+              <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="Academic Year: __ARG_0__" values={[summary.academicYear || academicYear || "-"]}/>}  sx={{ bgcolor: "rgba(255,255,255,0.18)", color: "white" }} />}/>
             </Stack>
           </Box>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1} alignItems="flex-start">
             <FormControl size="small" sx={{ minWidth: 180, bgcolor: "rgba(255,255,255,0.96)", borderRadius: 1 }}>
-              <InputLabel>Academic Year</InputLabel>
-              <Select
+              <InputLabel><UiText text="Academic Year"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select
                 label="Academic Year"
                 value={academicYear}
                 onChange={(event) => {
@@ -249,16 +257,17 @@ export default function NepLmsFacultyDashboardPage() {
                 }}
               >
                 {years.map((year) => <MenuItem key={year} value={year}>{year}</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
-            <Button color="inherit" variant="outlined" startIcon={<Refresh />} onClick={() => loadDashboard()} sx={{ borderColor: "rgba(255,255,255,0.55)" }}>Refresh</Button>
-            <Button component={RouterLink} to="/neplmscourseworkspace" color="inherit" variant="contained" sx={{ bgcolor: "rgba(255,255,255,0.18)" }}>Open Workspace</Button>
+            <Button color="inherit" variant="outlined" startIcon={<Refresh />} onClick={() => loadDashboard()} sx={{ borderColor: "rgba(255,255,255,0.55)" }}><UiText text="Refresh"/></Button>
+            <Button component={RouterLink} to="/neplmscourseworkspace" color="inherit" variant="contained" sx={{ bgcolor: "rgba(255,255,255,0.18)" }}><UiText text="Open Workspace"/></Button>
           </Stack>
         </Stack>
       </Paper>
 
       {loading && <LinearProgress sx={{ mb: 2 }} />}
-      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
+      {research && <FacultyResearchSummary />}
 
       <Grid container spacing={2} sx={{ mb: 2 }}>
         <Grid item xs={12} sm={6} md={3}><StatCard icon={<School />} label="Assigned Courses" value={summary.courses || 0} color="#1e88e5" /></Grid>
@@ -273,7 +282,7 @@ export default function NepLmsFacultyDashboardPage() {
       <Grid container spacing={2} sx={{ mb: 2 }}>
         <Grid item xs={12} md={8}>
           <Paper sx={{ p: 2, height: 380, border: "1px solid #e5e7eb", borderRadius: 2 }}>
-            <Typography variant="h6" fontWeight={800} sx={{ mb: 1 }}>Coursewise Attendance and Students</Typography>
+            <Typography variant="h6" fontWeight={800} sx={{ mb: 1 }}><UiText text="Coursewise Attendance and Students"/></Typography>
             {courses.length ? (
               <ResponsiveContainer width="100%" height="88%">
                 <BarChart data={courses}>
@@ -283,16 +292,16 @@ export default function NepLmsFacultyDashboardPage() {
                   <YAxis yAxisId="right" orientation="right" />
                   <Tooltip />
                   <Legend />
-                  <Bar yAxisId="left" dataKey="attendancePercentage" name="Attendance %" fill="#1e88e5" radius={[6, 6, 0, 0]} />
-                  <Bar yAxisId="right" dataKey="students" name="Students" fill="#43a047" radius={[6, 6, 0, 0]} />
+                  <Bar yAxisId="left" dataKey="attendancePercentage" name={translateUi("Attendance %")} fill="#1e88e5" radius={[6, 6, 0, 0]} />
+                  <Bar yAxisId="right" dataKey="students" name={translateUi("Students")} fill="#43a047" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
-            ) : <Alert severity="info">No courses assigned for this academic year.</Alert>}
+            ) : <Alert severity="info"><UiText text="No courses assigned for this academic year."/></Alert>}
           </Paper>
         </Grid>
         <Grid item xs={12} md={4}>
           <Paper sx={{ p: 2, height: 380, border: "1px solid #e5e7eb", borderRadius: 2 }}>
-            <Typography variant="h6" fontWeight={800} sx={{ mb: 1 }}>Overall Attendance</Typography>
+            <Typography variant="h6" fontWeight={800} sx={{ mb: 1 }}><UiText text="Overall Attendance"/></Typography>
             <ResponsiveContainer width="100%" height="86%">
               <PieChart>
                 <Pie data={attendancePie} dataKey="value" nameKey="name" innerRadius={62} outerRadius={105} label>
@@ -309,7 +318,7 @@ export default function NepLmsFacultyDashboardPage() {
       <Grid container spacing={2} sx={{ mb: 2 }}>
         <Grid item xs={12}>
           <Paper sx={{ p: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
-            <Typography variant="h6" fontWeight={800} sx={{ mb: 1 }}>Course Risk Summary</Typography>
+            <Typography variant="h6" fontWeight={800} sx={{ mb: 1 }}><UiText text="Course Risk Summary"/></Typography>
             <Grid container spacing={1}>
               {courses.map((course, index) => (
                 <Grid item xs={12} md={4} key={course.id}>
@@ -323,10 +332,10 @@ export default function NepLmsFacultyDashboardPage() {
                         <Box sx={{ width: 12, height: 42, borderRadius: 2, bgcolor: colors[index % colors.length] }} />
                       </Stack>
                       <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
-                        <Chip size="small" label={`${course.students} students`} />
-                        <Chip size="small" color="primary" label={`${course.attendancePercentage}% attendance`} />
-                        <Chip size="small" color="warning" label={`${course.lowAttendanceStudents} attendance <70`} />
-                        <Chip size="small" color="error" label={`${course.lowScoreStudents} score <70`} />
+                        <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="__ARG_0__ students" values={[course.students]}/>}  />}/>
+                        <Localized  fields={["label"]} element={<Chip size="small" color="primary" label={<UiTemplate template="__ARG_0__% attendance" values={[course.attendancePercentage]}/>}  />}/>
+                        <Localized  fields={["label"]} element={<Chip size="small" color="warning" label={<UiTemplate template="__ARG_0__ attendance <70" values={[course.lowAttendanceStudents]}/>}  />}/>
+                        <Localized  fields={["label"]} element={<Chip size="small" color="error" label={<UiTemplate template="__ARG_0__ score <70" values={[course.lowScoreStudents]}/>}  />}/>
                       </Stack>
                     </CardContent>
                   </Card>
@@ -372,7 +381,7 @@ export default function NepLmsFacultyDashboardPage() {
             title="Upcoming Assignments"
             rows={data?.upcomingAssignments || []}
             empty="No upcoming assignments."
-            action={<Button component={RouterLink} to="/neplmscourseworkspace" size="small" startIcon={<Assignment />}>Manage</Button>}
+            action={<Button component={RouterLink} to="/neplmscourseworkspace" size="small" startIcon={<Assignment />}><UiText text="Manage"/></Button>}
             renderRow={(row) => (
               <ListItemText
                 primary={row.title || row.topic || "Assignment"}
@@ -386,7 +395,7 @@ export default function NepLmsFacultyDashboardPage() {
             title="Upcoming Quiz"
             rows={data?.upcomingQuizzes || []}
             empty="No active or upcoming quizzes."
-            action={<Button component={RouterLink} to="/neplmscourseworkspace" size="small" startIcon={<Quiz />}>Manage</Button>}
+            action={<Button component={RouterLink} to="/neplmscourseworkspace" size="small" startIcon={<Quiz />}><UiText text="Manage"/></Button>}
             renderRow={(row) => (
               <ListItemText
                 primary={row.title || "Quiz"}
@@ -399,7 +408,7 @@ export default function NepLmsFacultyDashboardPage() {
 
       <Grid container spacing={2}>
         <Grid item xs={12}>
-          <SimpleList
+          <Localized  fields={["title"]} element={<SimpleList
             title="Course Material"
             rows={data?.courseMaterial || []}
             empty="No course material uploaded yet."
@@ -410,10 +419,10 @@ export default function NepLmsFacultyDashboardPage() {
                 secondary={<Button size="small" href={row.url} target="_blank" rel="noreferrer" startIcon={<MenuBook />}>{row.coursecode || "Open"}</Button>}
               />
             )}
-          />
+          />}/>
         </Grid>
       </Grid>
       </Box>
-    </MenuPageShell>
+    </MenuPageShell>}/>
   );
 }

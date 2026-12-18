@@ -1,3 +1,8 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -60,7 +65,7 @@ export default function NepLmsStudentRemedialPage() {
       field: "link",
       headerName: "Open",
       width: 140,
-      renderCell: (params) => params.value ? <a href={params.value} target="_blank" rel="noreferrer">Open Link</a> : ""
+      renderCell: (params) => params.value ? <a href={params.value} target="_blank" rel="noreferrer"><UiText text="Open Link"/></a> : ""
     }
   ];
 
@@ -68,15 +73,15 @@ export default function NepLmsStudentRemedialPage() {
     <Container maxWidth="xl" sx={{ py: 3 }}>
       <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5" fontWeight={800}>My Remedial Content</Typography>
+          <Typography variant="h5" fontWeight={800}><UiText text="My Remedial Content"/></Typography>
           <Typography variant="body2" color="text.secondary">{global1.name || "Student"} | {global1.regno}</Typography>
         </Box>
         <Stack direction="row" spacing={1}>
-          <Button component={RouterLink} to="/dashmclassenr1stud" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
-          <Button variant="outlined" startIcon={<Refresh />} onClick={loadRows}>Refresh</Button>
+          <Button component={RouterLink} to="/dashmclassenr1stud" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
+          <Button variant="outlined" startIcon={<Refresh />} onClick={loadRows}><UiText text="Refresh"/></Button>
         </Stack>
       </Stack>
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {error && <Alert severity="error" sx={{ mb: 2 }}><UiText text={error}/></Alert>}
 
       <Grid container spacing={2} sx={{ mb: 2 }}>
         {[
@@ -102,12 +107,12 @@ export default function NepLmsStudentRemedialPage() {
             <Card sx={{ height: "100%" }}>
               <CardContent>
                 <Stack direction="row" spacing={1} sx={{ mb: 1, flexWrap: "wrap", rowGap: 1 }}>
-                  <Chip size="small" color={row.contenttype === "Video" ? "primary" : "secondary"} label={row.contenttype || "Remedial"} />
-                  <Chip size="small" variant="outlined" label={`${row.percentage || 0}%`} />
+                  <Localized  fields={["label"]} element={<Chip size="small" color={row.contenttype === "Video" ? "primary" : "secondary"} label={row.contenttype || "Remedial"} />}/>
+                  <Localized  fields={["label"]} element={<Chip size="small" variant="outlined" label={<UiTemplate template="__ARG_0__%" values={[row.percentage || 0]}/>}  />}/>
                 </Stack>
                 <Typography variant="subtitle1" fontWeight={800}>{row.topic || row.title || "Remedial Content"}</Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{row.course} ({row.coursecode})</Typography>
-                {row.link && <Button href={row.link} target="_blank" rel="noreferrer" variant="contained" size="small">Open</Button>}
+                {row.link && <Button href={row.link} target="_blank" rel="noreferrer" variant="contained" size="small"><UiText text="Open"/></Button>}
               </CardContent>
             </Card>
           </Grid>
@@ -115,7 +120,7 @@ export default function NepLmsStudentRemedialPage() {
       </Grid>
 
       <Paper sx={{ p: 1, overflowX: "auto" }}>
-        <DataGrid
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={rows.map((row) => ({ ...row, id: row._id }))}
           columns={columns}
           loading={loading}
@@ -123,7 +128,7 @@ export default function NepLmsStudentRemedialPage() {
           slots={{ toolbar: GridToolbar }}
           slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "my_remedial_content" } } }}
           sx={{ minWidth: 1150 }}
-        />
+        />}/>
       </Paper>
     </Container>
   );

@@ -1,3 +1,9 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -311,7 +317,7 @@ export default function NepLmsStudentSequentialContentViewerPage() {
   const renderSelect = (label, value, onChange, options) => (
     <FormControl fullWidth size="small">
       <InputLabel>{label}</InputLabel>
-      <Select
+      <Localized  fields={["label"]} element={<Select
         label={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -326,7 +332,7 @@ export default function NepLmsStudentSequentialContentViewerPage() {
             {option.label || option}
           </MenuItem>
         ))}
-      </Select>
+      </Select>}/>
     </FormControl>
   );
 
@@ -334,7 +340,7 @@ export default function NepLmsStudentSequentialContentViewerPage() {
     const activeValue = visibleSequences.some((sequence) => String(sequence.id) === String(selectedSequenceId)) ? selectedSequenceId : "";
     return (
       <FormControl fullWidth size="small">
-        <InputLabel>Sequence</InputLabel>
+        <InputLabel><UiText text="Sequence"/></InputLabel>
         <Select
           label="Sequence"
           value={activeValue}
@@ -379,7 +385,7 @@ export default function NepLmsStudentSequentialContentViewerPage() {
                   <Typography variant="body2" fontWeight={900} sx={{ whiteSpace: "normal", wordBreak: "break-word", lineHeight: 1.35 }}>
                     {sequence.title}
                   </Typography>
-                  <Chip size="small" color={sequence.status.color} label={sequence.status.label} sx={{ flexShrink: 0 }} />
+                  <Localized  fields={["label"]} element={<Chip size="small" color={sequence.status.color} label={sequence.status.label} sx={{ flexShrink: 0 }} />}/>
                 </Stack>
                 <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: "normal", wordBreak: "break-word", lineHeight: 1.3 }}>
                   {sequence.topic || sequence.module || "Sequential unit"}
@@ -402,8 +408,8 @@ export default function NepLmsStudentSequentialContentViewerPage() {
             <Box>
               <Typography variant="h6" fontWeight={950}>{selectedContent?.title || "Text content"}</Typography>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
-                {selectedContent?.module && <Chip size="small" label={selectedContent.module} />}
-                {selectedContent?.topics && <Chip size="small" label={selectedContent.topics} />}
+                {selectedContent?.module && <Localized  fields={["label"]} element={<Chip size="small" label={selectedContent.module} />}/>}
+                {selectedContent?.topics && <Localized  fields={["label"]} element={<Chip size="small" label={selectedContent.topics} />}/>}
               </Stack>
             </Box>
             {body ? (
@@ -411,7 +417,7 @@ export default function NepLmsStudentSequentialContentViewerPage() {
                 ? <Box sx={{ flex: 1, minHeight: 0, overflow: "hidden", fontSize: 13, lineHeight: 1.5, "& p": { mt: 0, mb: 1 }, "& *": { maxWidth: "100%" } }} dangerouslySetInnerHTML={{ __html: body }} />
                 : <Typography component="div" sx={{ flex: 1, minHeight: 0, overflow: "hidden", whiteSpace: "pre-wrap", fontSize: 13, lineHeight: 1.5 }}>{body}</Typography>
             ) : (
-              <Alert severity="info">No text has been added for this content.</Alert>
+              <Alert severity="info"><UiText text="No text has been added for this content."/></Alert>
             )}
           </Stack>
         </Paper>
@@ -420,18 +426,18 @@ export default function NepLmsStudentSequentialContentViewerPage() {
   };
 
   const renderMedia = (url, mimetype = "", title = "Sequential content") => {
-    if (!url) return <Alert severity="info">No file, link, or video is attached for this content.</Alert>;
+    if (!url) return <Alert severity="info"><UiText text="No file, link, or video is attached for this content."/></Alert>;
     const kind = mediaKind(url, mimetype);
     if (kind === "youtube") {
       return (
-        <Box
+        <Localized  fields={["title"]} element={<Box
           component="iframe"
           title={title}
           src={`https://www.youtube.com/embed/${getYouTubeId(url)}?rel=0&modestbranding=1`}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
           sx={{ width: "100%", height: "100%", border: 0, bgcolor: "#000" }}
-        />
+        />}/>
       );
     }
     if (kind === "video") {
@@ -440,20 +446,20 @@ export default function NepLmsStudentSequentialContentViewerPage() {
     if (kind === "image") {
       return <Box component="img" src={url} alt={title} sx={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />;
     }
-    return <Box component="iframe" title={title} src={url} sx={{ width: "100%", height: "100%", border: 0, bgcolor: "#fff" }} />;
+    return <Localized  fields={["title"]} element={<Box component="iframe" title={title} src={url} sx={{ width: "100%", height: "100%", border: 0, bgcolor: "#fff" }} />}/>;
   };
 
   const renderQuiz = () => {
     if (selectedQuizAttempt) {
       return (
         <Stack spacing={2} sx={{ p: 3 }}>
-          <Alert severity="success">This quiz has already been submitted.</Alert>
+          <Alert severity="success"><UiText text="This quiz has already been submitted."/></Alert>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-            <Chip color="success" label={`Marks: ${selectedQuizAttempt.obtainedmarks || 0}/${selectedQuizAttempt.totalmarks || 0}`} />
-            <Chip label={`Submitted: ${selectedQuizAttempt.submitteddate ? new Date(selectedQuizAttempt.submitteddate).toLocaleString() : "-"}`} />
+            <Localized  fields={["label"]} element={<Chip color="success" label={<UiTemplate template="Marks: __ARG_0__/__ARG_1__" values={[selectedQuizAttempt.obtainedmarks || 0,selectedQuizAttempt.totalmarks || 0]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Submitted: __ARG_0__" values={[selectedQuizAttempt.submitteddate ? new Date(selectedQuizAttempt.submitteddate).toLocaleString() : "-"]}/>}  />}/>
           </Stack>
           {!selectedContent?.completed && (
-            <Button variant="contained" disabled={submitting} onClick={() => completeContent(selectedContent)}>Mark sequence step complete</Button>
+            <Button variant="contained" disabled={submitting} onClick={() => completeContent(selectedContent)}><UiText text="Mark sequence step complete"/></Button>
           )}
         </Stack>
       );
@@ -461,16 +467,16 @@ export default function NepLmsStudentSequentialContentViewerPage() {
     if (!selectedQuiz) {
       return (
         <Stack spacing={2} sx={{ p: 3 }}>
-          <Alert severity="warning">Linked quiz is not active now, or it is no longer available for submission.</Alert>
-          <Typography variant="body2" color="text.secondary">Quiz: {selectedContent?.quiztitle || "Linked quiz"}</Typography>
+          <Alert severity="warning"><UiText text="Linked quiz is not active now, or it is no longer available for submission."/></Alert>
+          <Typography variant="body2" color="text.secondary"><UiText text="Quiz: "/>{selectedContent?.quiztitle || "Linked quiz"}</Typography>
         </Stack>
       );
     }
     return (
       <Box sx={{ p: 3, overflow: "auto", height: "100%", bgcolor: "#fff" }}>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
-          <Chip color="primary" label={`Quiz: ${selectedQuiz.title}`} />
-          <Chip label={`Ends: ${selectedQuiz.enddatetime ? new Date(selectedQuiz.enddatetime).toLocaleString() : "-"}`} />
+          <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Quiz: __ARG_0__" values={[selectedQuiz.title]}/>}  />}/>
+          <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Ends: __ARG_0__" values={[selectedQuiz.enddatetime ? new Date(selectedQuiz.enddatetime).toLocaleString() : "-"]}/>}  />}/>
         </Stack>
         {(selectedQuiz.sections || []).map((section) => (
           <Paper key={section._id} variant="outlined" sx={{ p: 2, mb: 2 }}>
@@ -478,12 +484,11 @@ export default function NepLmsStudentSequentialContentViewerPage() {
             {(section.questions || []).map((question, index) => (
               <Box key={question._id} sx={{ p: 1.5, mb: 1, bgcolor: "#f8fafc", borderRadius: 1 }}>
                 <Typography variant="body2" fontWeight={800} sx={{ mb: 1 }}>
-                  Q{index + 1}. {question.question} ({question.score || 0} marks)
-                </Typography>
+                  Q{index + 1}. {question.question} ({question.score || 0}<UiText text=" marks)"/></Typography>
                 {question.imageLink && <Box component="img" src={question.imageLink} alt="Question" sx={{ maxWidth: 360, maxHeight: 240, objectFit: "contain", mb: 1 }} />}
                 <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
-                  {question.fileLink && <Button size="small" variant="outlined" href={question.fileLink} target="_blank" rel="noreferrer">Open file</Button>}
-                  {question.videoLink && <Button size="small" variant="outlined" href={question.videoLink} target="_blank" rel="noreferrer">Open video</Button>}
+                  {question.fileLink && <Button size="small" variant="outlined" href={question.fileLink} target="_blank" rel="noreferrer"><UiText text="Open file"/></Button>}
+                  {question.videoLink && <Button size="small" variant="outlined" href={question.videoLink} target="_blank" rel="noreferrer"><UiText text="Open video"/></Button>}
                 </Stack>
                 <Grid container spacing={1}>
                   {(question.options || []).map((option) => (
@@ -502,7 +507,7 @@ export default function NepLmsStudentSequentialContentViewerPage() {
             ))}
           </Paper>
         ))}
-        <Button variant="contained" disabled={submitting || selectedContent?.locked} onClick={submitQuiz}>Submit quiz</Button>
+        <Button variant="contained" disabled={submitting || selectedContent?.locked} onClick={submitQuiz}><UiText text="Submit quiz"/></Button>
       </Box>
     );
   };
@@ -517,14 +522,14 @@ export default function NepLmsStudentSequentialContentViewerPage() {
             <Box onClick={() => setFlippedCards((prev) => ({ ...prev, [key]: !prev[key] }))} sx={{ perspective: "1200px", cursor: "pointer" }}>
               <Box sx={{ position: "relative", minHeight: 240, transformStyle: "preserve-3d", transition: "transform 0.6s ease", transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}>
                 <Paper sx={{ position: "absolute", inset: 0, p: 2, backfaceVisibility: "hidden", borderRadius: 2, border: "1px solid #bfdbfe", bgcolor: "#eff6ff" }}>
-                  <Chip size="small" color="primary" label={`Card ${index + 1}`} sx={{ mb: 1 }} />
-                  <Typography variant="overline">Question</Typography>
+                  <Localized  fields={["label"]} element={<Chip size="small" color="primary" label={<UiTemplate template="Card __ARG_0__" values={[index + 1]}/>}  sx={{ mb: 1 }} />}/>
+                  <Typography variant="overline"><UiText text="Question"/></Typography>
                   <Typography fontWeight={900}>{card.question}</Typography>
                   {card.questionimage && <Box component="img" src={card.questionimage} alt="Flash card" sx={{ maxWidth: "100%", maxHeight: 120, objectFit: "contain", mt: 1 }} />}
                 </Paper>
                 <Paper sx={{ position: "absolute", inset: 0, p: 2, backfaceVisibility: "hidden", transform: "rotateY(180deg)", borderRadius: 2, border: "1px solid #bbf7d0", bgcolor: "#f0fdf4" }}>
-                  <Chip size="small" color="success" label={`Card ${index + 1}`} sx={{ mb: 1 }} />
-                  <Typography variant="overline">Answer</Typography>
+                  <Localized  fields={["label"]} element={<Chip size="small" color="success" label={<UiTemplate template="Card __ARG_0__" values={[index + 1]}/>}  sx={{ mb: 1 }} />}/>
+                  <Typography variant="overline"><UiText text="Answer"/></Typography>
                   <Typography fontWeight={900}>{card.answer}</Typography>
                 </Paper>
               </Box>
@@ -532,16 +537,16 @@ export default function NepLmsStudentSequentialContentViewerPage() {
           </Grid>
         );
       })}
-      {!selectedContent?.flashcards?.length && <Grid item xs={12}><Alert severity="info">No flash cards attached.</Alert></Grid>}
+      {!selectedContent?.flashcards?.length && <Grid item xs={12}><Alert severity="info"><UiText text="No flash cards attached."/></Alert></Grid>}
     </Grid>
   );
 
   const renderLeftContent = () => {
     if (!selectedContent) {
-      return <Stack alignItems="center" justifyContent="center" sx={{ height: "100%", color: "grey.500" }}><Typography variant="h5" fontWeight={900}>Select sequential content</Typography></Stack>;
+      return <Stack alignItems="center" justifyContent="center" sx={{ height: "100%", color: "grey.500" }}><Typography variant="h5" fontWeight={900}><UiText text="Select sequential content"/></Typography></Stack>;
     }
     if (selectedContent.locked) {
-      return <Stack alignItems="center" justifyContent="center" sx={{ height: "100%", p: 3 }}><Alert severity="info">Complete the previous task in this sequence to unlock this content.</Alert></Stack>;
+      return <Stack alignItems="center" justifyContent="center" sx={{ height: "100%", p: 3 }}><Alert severity="info"><UiText text="Complete the previous task in this sequence to unlock this content."/></Alert></Stack>;
     }
     if (selectedContent.contenttype === "Quiz") return renderQuiz();
     if (selectedContent.contenttype === "Flash Card") return renderFlashCards();
@@ -557,8 +562,8 @@ export default function NepLmsStudentSequentialContentViewerPage() {
       <Paper square elevation={0} sx={{ px: 2.5, py: 1.25, bgcolor: "#0f172a", color: "#fff" }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="h6" fontWeight={950} noWrap>Sequential Content Viewer</Typography>
-            <Typography variant="caption" sx={{ color: "rgba(255,255,255,0.72)" }} noWrap>{student?.name || global1.name} {student?.regno ? `| ${student.regno}` : ""}</Typography>
+            <Typography variant="h6" fontWeight={950} noWrap><UiText text="Sequential Content Viewer"/></Typography>
+            <Typography variant="caption" sx={{ color: "rgba(255,255,255,0.72)" }} noWrap>{student?.name || global1.name} <UiText text={student?.regno ? `| ${student.regno}` : ""}/></Typography>
           </Box>
           <Stack direction="row" spacing={1} alignItems="center" sx={{ flex: 1, maxWidth: 720 }}>
             <Box sx={{ width: 165 }}>{renderSelect("Academic Year", filters.academicyear, (value) => updateFilter("academicyear", value), years)}</Box>
@@ -569,9 +574,9 @@ export default function NepLmsStudentSequentialContentViewerPage() {
             })))}</Box>
           </Stack>
           <Stack direction="row" spacing={1}>
-            <Button color="inherit" variant="outlined" startIcon={<Refresh />} onClick={loadCourses} sx={{ borderColor: "rgba(255,255,255,0.35)" }}>Refresh</Button>
-            <Button color="inherit" variant="outlined" startIcon={<Dashboard />} onClick={() => navigate("/studentdashboard")} sx={{ borderColor: "rgba(255,255,255,0.35)" }}>Home</Button>
-            <Button color="inherit" variant="outlined" startIcon={<Logout />} onClick={() => { localStorage.clear(); window.location.href = "/"; }} sx={{ borderColor: "rgba(255,255,255,0.35)" }}>Logout</Button>
+            <Button color="inherit" variant="outlined" startIcon={<Refresh />} onClick={loadCourses} sx={{ borderColor: "rgba(255,255,255,0.35)" }}><UiText text="Refresh"/></Button>
+            <Button color="inherit" variant="outlined" startIcon={<Dashboard />} onClick={() => navigate("/studentdashboard")} sx={{ borderColor: "rgba(255,255,255,0.35)" }}><UiText text="Home"/></Button>
+            <Button color="inherit" variant="outlined" startIcon={<Logout />} onClick={() => { localStorage.clear(); window.location.href = "/"; }} sx={{ borderColor: "rgba(255,255,255,0.35)" }}><UiText text="Logout"/></Button>
           </Stack>
         </Stack>
       </Paper>
@@ -583,9 +588,9 @@ export default function NepLmsStudentSequentialContentViewerPage() {
               <Box sx={{ minWidth: 0 }}>
                 <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                   <Typography fontWeight={950}>{selectedContent?.title || "Sequential content"}</Typography>
-                  {selectedContent?.contenttype && <Chip size="small" color="primary" label={selectedContent.contenttype} />}
-                  {selectedContent?.completed && <Chip size="small" color="success" icon={<CheckCircle fontSize="small" />} label="Completed" />}
-                  {selectedContent?.locked && <Chip size="small" icon={<Lock fontSize="small" />} label="Locked" />}
+                  {selectedContent?.contenttype && <Localized  fields={["label"]} element={<Chip size="small" color="primary" label={selectedContent.contenttype} />}/>}
+                  {selectedContent?.completed && <Chip size="small" color="success" icon={<CheckCircle fontSize="small" />} label={<UiText text="Completed"/>}  />}
+                  {selectedContent?.locked && <Chip size="small" icon={<Lock fontSize="small" />} label={<UiText text="Locked"/>}  />}
                 </Stack>
                 {selectedContent?.description && <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{selectedContent.description}</Typography>}
               </Box>
@@ -596,15 +601,15 @@ export default function NepLmsStudentSequentialContentViewerPage() {
                   onClick={() => completeContent(selectedContent)}
                   sx={{ flexShrink: 0, whiteSpace: "nowrap" }}
                 >
-                  {selectedContent?.completed ? "Completed" : "Mark this step complete"}
+                  <UiText text={selectedContent?.completed ? "Completed" : "Mark this step complete"}/>
                 </Button>
               )}
             </Stack>
           </Box>
           {(error || message) && (
             <Box sx={{ p: 1.5, pb: 0 }}>
-              {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
-              {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
+              {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
+              {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
             </Box>
           )}
           <Box sx={{ flex: 1, minHeight: 0, bgcolor: "#111827", display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -614,7 +619,7 @@ export default function NepLmsStudentSequentialContentViewerPage() {
 
         <Paper sx={{ width: "24%", minWidth: 330, borderRadius: 2, overflow: "hidden", display: "flex", flexDirection: "column" }}>
           <Box sx={{ p: 1, borderBottom: "1px solid", borderColor: "divider" }}>
-            <Typography fontWeight={950}>Title and content list</Typography>
+            <Typography fontWeight={950}><UiText text="Title and content list"/></Typography>
           </Box>
           <Box sx={{ overflow: "auto", flex: 1, p: 1.5 }}>
             <Stack spacing={1.5}>
@@ -628,15 +633,15 @@ export default function NepLmsStudentSequentialContentViewerPage() {
                 variant="fullWidth"
                 sx={{ minHeight: 38, "& .MuiTab-root": { minHeight: 38, py: 0.6, fontSize: 12, fontWeight: 900 } }}
               >
-                <Tab label={`Pending (${pendingSequences.length})`} />
-                <Tab label={`Completed (${completedSequences.length})`} />
+                <Tab label={<UiText text={`Pending (${pendingSequences.length})`}/>} />
+                <Tab label={<UiText text={`Completed (${completedSequences.length})`}/>} />
               </Tabs>
-              {visibleSequences.length ? renderSequenceSelect() : <Alert severity="info">{sequenceTab === 0 ? "No pending sequences." : "No completed sequences."}</Alert>}
+              {visibleSequences.length ? renderSequenceSelect() : <Alert severity="info"><UiText text={sequenceTab === 0 ? "No pending sequences." : "No completed sequences."}/></Alert>}
               {selectedSequence && (
                 <>
                   <Divider />
                   <Box>
-                    <Typography variant="body2" fontWeight={950} sx={{ mb: 1 }}>Sequence content</Typography>
+                    <Typography variant="body2" fontWeight={950} sx={{ mb: 1 }}><UiText text="Sequence content"/></Typography>
                     <Stack spacing={1}>
                       {selectedSequenceSections.map((group) => (
                         <Accordion
@@ -648,7 +653,7 @@ export default function NepLmsStudentSequentialContentViewerPage() {
                         >
                           <AccordionSummary expandIcon={<ExpandMore />}>
                             <Typography variant="body2" fontWeight={950} sx={{ wordBreak: "break-word" }}>{group.section}</Typography>
-                            <Chip size="small" label={group.rows.length} sx={{ ml: 1 }} />
+                            <Localized  fields={["label"]} element={<Chip size="small" label={group.rows.length} sx={{ ml: 1 }} />}/>
                           </AccordionSummary>
                           <AccordionDetails sx={{ p: 1, pt: 0 }}>
                             <Stack spacing={0.8}>
@@ -673,7 +678,7 @@ export default function NepLmsStudentSequentialContentViewerPage() {
                                     <Stack direction="row" spacing={1} alignItems="flex-start">
                                       {item.completed ? <CheckCircle color="success" fontSize="small" /> : item.locked ? <Lock color="disabled" fontSize="small" /> : <PlayArrow color="primary" fontSize="small" />}
                                       <Box sx={{ minWidth: 0, flex: 1 }}>
-                                        <Typography variant="body2" fontWeight={900}>{item.sequence ? `${item.sequence}. ` : ""}{item.title || "Content"}</Typography>
+                                        <Typography variant="body2" fontWeight={900}><UiText text={item.sequence ? `${item.sequence}. ` : ""}/>{item.title || "Content"}</Typography>
                                         <Typography variant="caption" color="text.secondary">{item.contenttype || "Content"}</Typography>
                                       </Box>
                                     </Stack>
@@ -688,7 +693,7 @@ export default function NepLmsStudentSequentialContentViewerPage() {
                   </Box>
                 </>
               )}
-              {!sequences.length && <Alert severity="info">No sequential content uploaded for this course.</Alert>}
+              {!sequences.length && <Alert severity="info"><UiText text="No sequential content uploaded for this course."/></Alert>}
             </Stack>
           </Box>
         </Paper>

@@ -1,3 +1,9 @@
+/* localized dynamic presentation */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -60,7 +66,7 @@ function StatCard({ label, value, color }) {
   );
 }
 
-function ChartBox({ title, data, type = "bar" }) {
+function ChartBox({ title, data, type = "bar" }) {useUiLocale();
   return (
     <Paper sx={{ p: 2, height: 300 }}>
       <Typography fontWeight={800} sx={{ mb: 1 }}>{title}</Typography>
@@ -78,9 +84,9 @@ function ChartBox({ title, data, type = "bar" }) {
             <XAxis dataKey="name" tick={{ fontSize: 11 }} />
             <YAxis />
             <Tooltip />
-            <Bar dataKey="requests" fill="#2563eb" />
-            <Bar dataKey="students" fill="#16a34a" />
-            <Bar dataKey="converted" fill="#f97316" />
+            <Bar name={translateUi("requests")} dataKey="requests" fill="#2563eb" />
+            <Bar name={translateUi("students")} dataKey="students" fill="#16a34a" />
+            <Bar name={translateUi("converted")} dataKey="converted" fill="#f97316" />
           </BarChart>
         )}
       </ResponsiveContainer>
@@ -165,7 +171,7 @@ export function SupplementaryAttendanceWorkflowPage() {
 
   const bulkDelete = async () => {
     const ids = selectedIds(selected);
-    if (!ids.length || !window.confirm("Delete selected workflow rows?")) return;
+    if (!ids.length || !window.confirm(translateUi("Delete selected workflow rows?"))) return;
     await ep1.post("/api/v2/neplms/supplementary-attendance/workflow-delete", { colid: global1.colid, ids });
     setSelected([]);
     loadRows();
@@ -178,20 +184,20 @@ export function SupplementaryAttendanceWorkflowPage() {
     { field: "approvername", headerName: "Approver", minWidth: 200 },
     { field: "approveremail", headerName: "Email", minWidth: 230 },
     { field: "status", headerName: "Status", width: 110 },
-    { field: "action", headerName: "Edit", width: 90, renderCell: (params) => <Button size="small" onClick={() => setForm({ ...params.row, id: params.row._id })}>Edit</Button> }
+    { field: "action", headerName: "Edit", width: 90, renderCell: (params) => <Button size="small" onClick={() => setForm({ ...params.row, id: params.row._id })}><UiText text="Edit"/></Button> }
   ];
 
   return (
     <MenuPageShell title="Supplementary attendance workflow">
       <Box sx={{ p: 3 }}>
         <Stack spacing={2}>
-          {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
-          {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
+          {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+          {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
           <Paper sx={{ p: 2 }}>
-            <Typography variant="h6" fontWeight={900} sx={{ mb: 2 }}>Category wise approval levels</Typography>
+            <Typography variant="h6" fontWeight={900} sx={{ mb: 2 }}><UiText text="Category wise approval levels"/></Typography>
             <Grid container spacing={2}>
-              <Grid item xs={12} md={2}><TextField fullWidth label="Category" value={form.category} onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))} /></Grid>
-              <Grid item xs={12} md={1}><TextField fullWidth type="number" label="Level" value={form.level} onChange={(e) => setForm((p) => ({ ...p, level: e.target.value }))} /></Grid>
+              <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<TextField fullWidth label={<UiText text="Category"/>}  value={form.category} onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))} />}/></Grid>
+              <Grid item xs={12} md={1}><TextField fullWidth type="number" label={<UiText text="Level"/>}  value={form.level} onChange={(e) => setForm((p) => ({ ...p, level: e.target.value }))} /></Grid>
               <Grid item xs={12} md={2}>
                 <Autocomplete
                   freeSolo
@@ -199,7 +205,7 @@ export function SupplementaryAttendanceWorkflowPage() {
                   value={form.approverrole || ""}
                   onChange={(_, value) => setApproverRole(value || "")}
                   onInputChange={(_, value) => setApproverRole(value || "")}
-                  renderInput={(params) => <TextField {...params} label="Approver role" />}
+                  renderInput={(params) => <TextField {...params} label={<UiText text="Approver role"/>}  />}
                 />
               </Grid>
               <Grid item xs={12} md={3}>
@@ -209,19 +215,19 @@ export function SupplementaryAttendanceWorkflowPage() {
                   getOptionLabel={(u) => u ? `${u.name || ""} - ${u.email || u.user || ""} (${u.role || ""})` : ""}
                   isOptionEqualToValue={(option, value) => String(option.email || option.user || "").toLowerCase() === String(value.email || value.user || "").toLowerCase()}
                   onChange={(_, u) => setForm((p) => ({ ...p, approvername: u?.name || "", approveremail: u?.email || u?.user || "", approverrole: p.approverrole || u?.role || "" }))}
-                  renderInput={(params) => <TextField {...params} label={form.approverrole ? `Approver for ${form.approverrole}` : "Approver name/email"} />}
+                  renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={form.approverrole ? `Approver for ${form.approverrole}` : "Approver name/email"} />}/>}
                 />
               </Grid>
-              <Grid item xs={12} md={2}><TextField select fullWidth label="Status" value={form.status} onChange={(e) => setForm((p) => ({ ...p, status: e.target.value }))}><MenuItem value="Active">Active</MenuItem><MenuItem value="Inactive">Inactive</MenuItem></TextField></Grid>
-              <Grid item xs={12} md={2}><Button fullWidth variant="contained" sx={{ height: 56 }} onClick={save}>Save</Button></Grid>
+              <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<TextField select fullWidth label={<UiText text="Status"/>}  value={form.status} onChange={(e) => setForm((p) => ({ ...p, status: e.target.value }))}><MenuItem value="Active"><UiText text="Active"/></MenuItem><MenuItem value="Inactive"><UiText text="Inactive"/></MenuItem></TextField>}/></Grid>
+              <Grid item xs={12} md={2}><Button fullWidth variant="contained" sx={{ height: 56 }} onClick={save}><UiText text="Save"/></Button></Grid>
             </Grid>
           </Paper>
           <Stack direction="row" spacing={1}>
-            <Button startIcon={<Delete />} color="error" variant="outlined" disabled={!selectedIds(selected).length} onClick={bulkDelete}>Bulk delete</Button>
-            <Button startIcon={<Refresh />} variant="outlined" onClick={loadRows}>Refresh</Button>
+            <Button startIcon={<Delete />} color="error" variant="outlined" disabled={!selectedIds(selected).length} onClick={bulkDelete}><UiText text="Bulk delete"/></Button>
+            <Button startIcon={<Refresh />} variant="outlined" onClick={loadRows}><UiText text="Refresh"/></Button>
           </Stack>
           <Paper sx={{ p: 1 }}>
-            <DataGrid rows={rows.map((r) => ({ ...r, id: r._id }))} columns={columns} checkboxSelection rowSelectionModel={selected} onRowSelectionModelChange={setSelected} loading={loading} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "supplementary_attendance_workflow" } } }} pageSizeOptions={[10, 25, 50, 100]} />
+            <Localized  fields={["columns"]} element={<DataGrid rows={rows.map((r) => ({ ...r, id: r._id }))} columns={columns} checkboxSelection rowSelectionModel={selected} onRowSelectionModelChange={setSelected} loading={loading} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "supplementary_attendance_workflow" } } }} pageSizeOptions={[10, 25, 50, 100]} />}/>
           </Paper>
         </Stack>
       </Box>
@@ -325,50 +331,50 @@ export function SupplementaryAttendanceRequestPage() {
     <MenuPageShell title="Supplementary attendance">
       <Box sx={{ p: 3 }}>
         <Stack spacing={2}>
-          {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
-          {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
+          {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+          {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
           <Paper sx={{ p: 2 }}>
-            <Typography variant="h6" fontWeight={900} sx={{ mb: 2 }}>Create request</Typography>
+            <Typography variant="h6" fontWeight={900} sx={{ mb: 2 }}><UiText text="Create request"/></Typography>
             <Grid container spacing={2}>
               <Grid item xs={12} md={2}>
                 <Autocomplete
                   options={categoryOptions}
                   value={form.category || null}
                   onChange={(_, value) => setForm((p) => ({ ...p, category: value || "" }))}
-                  renderInput={(params) => <TextField {...params} label="Category" />}
+                  renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Category"/>}  />}/>}
                 />
               </Grid>
-              <Grid item xs={12} md={2}><TextField fullWidth type="date" label="From date" InputLabelProps={{ shrink: true }} value={form.fromdate} onChange={(e) => setForm((p) => ({ ...p, fromdate: e.target.value }))} /></Grid>
-              <Grid item xs={12} md={2}><TextField fullWidth type="time" label="From time" InputLabelProps={{ shrink: true }} value={form.fromtime} onChange={(e) => setForm((p) => ({ ...p, fromtime: e.target.value }))} /></Grid>
-              <Grid item xs={12} md={2}><TextField fullWidth type="date" label="To date" InputLabelProps={{ shrink: true }} value={form.todate} onChange={(e) => setForm((p) => ({ ...p, todate: e.target.value }))} /></Grid>
-              <Grid item xs={12} md={2}><TextField fullWidth type="time" label="To time" InputLabelProps={{ shrink: true }} value={form.totime} onChange={(e) => setForm((p) => ({ ...p, totime: e.target.value }))} /></Grid>
-              <Grid item xs={12} md={2}><Button component="label" fullWidth variant="outlined" startIcon={<UploadFile />} sx={{ height: 56 }}>Document<input hidden type="file" onChange={(e) => uploadDoc(e.target.files?.[0])} /></Button></Grid>
-              <Grid item xs={12}><TextField fullWidth multiline minRows={3} label="Description / comments" value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} /></Grid>
-              {form.documentlink && <Grid item xs={12}><Button href={form.documentlink} target="_blank" rel="noreferrer">Open uploaded document: {form.documentname}</Button></Grid>}
+              <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<TextField fullWidth type="date" label={<UiText text="From date"/>}  InputLabelProps={{ shrink: true }} value={form.fromdate} onChange={(e) => setForm((p) => ({ ...p, fromdate: e.target.value }))} />}/></Grid>
+              <Grid item xs={12} md={2}><TextField fullWidth type="time" label={<UiText text="From time"/>}  InputLabelProps={{ shrink: true }} value={form.fromtime} onChange={(e) => setForm((p) => ({ ...p, fromtime: e.target.value }))} /></Grid>
+              <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<TextField fullWidth type="date" label={<UiText text="To date"/>}  InputLabelProps={{ shrink: true }} value={form.todate} onChange={(e) => setForm((p) => ({ ...p, todate: e.target.value }))} />}/></Grid>
+              <Grid item xs={12} md={2}><TextField fullWidth type="time" label={<UiText text="To time"/>}  InputLabelProps={{ shrink: true }} value={form.totime} onChange={(e) => setForm((p) => ({ ...p, totime: e.target.value }))} /></Grid>
+              <Grid item xs={12} md={2}><Button component="label" fullWidth variant="outlined" startIcon={<UploadFile />} sx={{ height: 56 }}><UiText text="Document"/><input hidden type="file" onChange={(e) => uploadDoc(e.target.files?.[0])} /></Button></Grid>
+              <Grid item xs={12}><TextField fullWidth multiline minRows={3} label={<UiText text="Description / comments"/>}  value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} /></Grid>
+              {form.documentlink && <Grid item xs={12}><Button href={form.documentlink} target="_blank" rel="noreferrer"><UiText text="Open uploaded document: "/>{form.documentname}</Button></Grid>}
             </Grid>
           </Paper>
           <Paper sx={{ p: 2 }}>
-            <Typography variant="h6" fontWeight={900} sx={{ mb: 2 }}>Student filters</Typography>
+            <Typography variant="h6" fontWeight={900} sx={{ mb: 2 }}><UiText text="Student filters"/></Typography>
             <Grid container spacing={2}>
               {studentFilterFields.map((field) => (
                 <Grid item xs={12} md={2} key={field}>
-                  <Autocomplete freeSolo options={options[field] || []} value={filters[field] || ""} onInputChange={(_, value) => setFilters((p) => ({ ...p, [field]: value || "" }))} renderInput={(params) => <TextField {...params} label={fieldLabel(field)} />} />
+                  <Autocomplete freeSolo options={options[field] || []} value={filters[field] || ""} onInputChange={(_, value) => setFilters((p) => ({ ...p, [field]: value || "" }))} renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={fieldLabel(field)} />}/>} />
                 </Grid>
               ))}
-              <Grid item xs={12} md={2}><Button fullWidth variant="contained" sx={{ height: 56 }} onClick={loadStudents}>Apply</Button></Grid>
-              <Grid item xs={12} md={2}><Button fullWidth variant="outlined" sx={{ height: 56 }} disabled={!selectedIds(selected).length} onClick={addSelectedStudents}>Add selected</Button></Grid>
+              <Grid item xs={12} md={2}><Button fullWidth variant="contained" sx={{ height: 56 }} onClick={loadStudents}><UiText text="Apply"/></Button></Grid>
+              <Grid item xs={12} md={2}><Button fullWidth variant="outlined" sx={{ height: 56 }} disabled={!selectedIds(selected).length} onClick={addSelectedStudents}><UiText text="Add selected"/></Button></Grid>
             </Grid>
           </Paper>
           {loading && <LinearProgress />}
           <Paper sx={{ p: 1, overflowX: "auto" }}>
-            <DataGrid rows={students.map((r) => ({ ...r, id: r._id }))} columns={studentColumns} checkboxSelection rowSelectionModel={selected} onRowSelectionModelChange={setSelected} autoHeight slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50, 100]} sx={{ minWidth: 1000 }} />
+            <Localized  fields={["columns"]} element={<DataGrid rows={students.map((r) => ({ ...r, id: r._id }))} columns={studentColumns} checkboxSelection rowSelectionModel={selected} onRowSelectionModelChange={setSelected} autoHeight slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50, 100]} sx={{ minWidth: 1000 }} />}/>
           </Paper>
           <Paper sx={{ p: 2 }}>
             <Stack direction="row" justifyContent="space-between" sx={{ mb: 1 }}>
-              <Typography variant="h6" fontWeight={900}>Students in request ({requestStudents.length})</Typography>
-              <Button variant="contained" disabled={saving || !requestStudents.length} onClick={submit}>{saving ? "Submitting..." : "Submit for approval"}</Button>
+              <Typography variant="h6" fontWeight={900}><UiText text="Students in request ("/>{requestStudents.length})</Typography>
+              <Button variant="contained" disabled={saving || !requestStudents.length} onClick={submit}><UiText text={saving ? "Submitting..." : "Submit for approval"}/></Button>
             </Stack>
-            <DataGrid rows={requestStudents.map((r) => ({ ...r, id: r.studentid }))} columns={[...studentColumns, { field: "remove", headerName: "Remove", width: 100, renderCell: (p) => <Button color="error" size="small" onClick={() => setRequestStudents((old) => old.filter((s) => String(s.studentid) !== String(p.row.studentid)))}>Remove</Button> }]} autoHeight pageSizeOptions={[10, 25, 50, 100]} />
+            <Localized  fields={["columns"]} element={<DataGrid rows={requestStudents.map((r) => ({ ...r, id: r.studentid }))} columns={[...studentColumns, { field: "remove", headerName: "Remove", width: 100, renderCell: (p) => <Button color="error" size="small" onClick={() => setRequestStudents((old) => old.filter((s) => String(s.studentid) !== String(p.row.studentid)))}><UiText text="Remove"/></Button> }]} autoHeight pageSizeOptions={[10, 25, 50, 100]} />}/>
           </Paper>
         </Stack>
       </Box>
@@ -408,25 +414,25 @@ export function SupplementaryAttendanceApprovalPage() {
     { field: "currentlevel", headerName: "Level", width: 90 },
     { field: "students", headerName: "Students", width: 110, valueGetter: (p) => p.row.students?.length || 0 },
     { field: "description", headerName: "Description", minWidth: 260, flex: 1 },
-    { field: "documentlink", headerName: "Document", minWidth: 120, renderCell: (p) => p.value ? <Button size="small" href={p.value} target="_blank">Open</Button> : "" }
+    { field: "documentlink", headerName: "Document", minWidth: 120, renderCell: (p) => p.value ? <Button size="small" href={p.value} target="_blank"><UiText text="Open"/></Button> : "" }
   ];
   return (
     <MenuPageShell title="Supplementary attendance approval">
       <Box sx={{ p: 3 }}>
         <Stack spacing={2}>
-          {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
-          {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
+          {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+          {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
           <Paper sx={{ p: 2 }}>
             <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
-              <TextField fullWidth label="Approval comments" value={comments} onChange={(e) => setComments(e.target.value)} />
-              <Button variant="contained" color="success" startIcon={<CheckCircle />} disabled={!selectedIds(selected).length} onClick={() => act("Approved")}>Approve</Button>
-              <Button variant="outlined" color="error" disabled={!selectedIds(selected).length} onClick={() => act("Rejected")}>Reject</Button>
-              <Button variant="outlined" startIcon={<Refresh />} onClick={loadRows}>Refresh</Button>
+              <TextField fullWidth label={<UiText text="Approval comments"/>}  value={comments} onChange={(e) => setComments(e.target.value)} />
+              <Button variant="contained" color="success" startIcon={<CheckCircle />} disabled={!selectedIds(selected).length} onClick={() => act("Approved")}><UiText text="Approve"/></Button>
+              <Button variant="outlined" color="error" disabled={!selectedIds(selected).length} onClick={() => act("Rejected")}><UiText text="Reject"/></Button>
+              <Button variant="outlined" startIcon={<Refresh />} onClick={loadRows}><UiText text="Refresh"/></Button>
             </Stack>
           </Paper>
           {loading && <LinearProgress />}
           <Paper sx={{ p: 1 }}>
-            <DataGrid rows={rows.map((r) => ({ ...r, id: r._id }))} columns={columns} checkboxSelection rowSelectionModel={selected} onRowSelectionModelChange={setSelected} autoHeight slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50, 100]} />
+            <Localized  fields={["columns"]} element={<DataGrid rows={rows.map((r) => ({ ...r, id: r._id }))} columns={columns} checkboxSelection rowSelectionModel={selected} onRowSelectionModelChange={setSelected} autoHeight slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50, 100]} />}/>
           </Paper>
         </Stack>
       </Box>
@@ -465,26 +471,26 @@ export function SupplementaryAttendanceReportPage() {
           <style>{`@media print {.screen-area button,.screen-area .MuiDataGrid-toolbarContainer{display:none!important}.print-report{box-shadow:none!important}}`}</style>
           <Paper sx={{ p: 2 }}>
             <Grid container spacing={2}>
-              {requestFields.map((field) => <Grid item xs={12} md={2} key={field}><TextField fullWidth label={fieldLabel(field)} value={filters[field] || ""} onChange={(e) => setFilters((p) => ({ ...p, [field]: e.target.value }))} /></Grid>)}
-              <Grid item xs={12} md={3}><Autocomplete multiple options={reportFields} value={fields} onChange={(_, v) => setFields(v.length ? v : ["category"])} renderInput={(params) => <TextField {...params} label="Fields to display" />} /></Grid>
-              <Grid item xs={12} md={1}><Button fullWidth variant="contained" sx={{ height: 56 }} onClick={loadReport}>Apply</Button></Grid>
-              <Grid item xs={12} md={1}><Button fullWidth variant="outlined" startIcon={<Print />} sx={{ height: 56 }} onClick={() => window.print()}>Print</Button></Grid>
+              {requestFields.map((field) => <Grid item xs={12} md={2} key={field}><Localized  fields={["label"]} element={<TextField fullWidth label={fieldLabel(field)} value={filters[field] || ""} onChange={(e) => setFilters((p) => ({ ...p, [field]: e.target.value }))} />}/></Grid>)}
+              <Grid item xs={12} md={3}><Autocomplete multiple options={reportFields} value={fields} onChange={(_, v) => setFields(v.length ? v : ["category"])} renderInput={(params) => <TextField {...params} label={<UiText text="Fields to display"/>}  />} /></Grid>
+              <Grid item xs={12} md={1}><Button fullWidth variant="contained" sx={{ height: 56 }} onClick={loadReport}><UiText text="Apply"/></Button></Grid>
+              <Grid item xs={12} md={1}><Button fullWidth variant="outlined" startIcon={<Print />} sx={{ height: 56 }} onClick={() => window.print()}><UiText text="Print"/></Button></Grid>
             </Grid>
           </Paper>
           {loading && <LinearProgress />}
           <Box className="print-report">
             <Grid container spacing={2}>
               <Grid item xs={12} md={2}><StatCard label="Requests" value={summary.requests || 0} color="#2563eb" /></Grid>
-              <Grid item xs={12} md={2}><StatCard label="Students" value={summary.students || 0} color="#16a34a" /></Grid>
+              <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<StatCard label="Students" value={summary.students || 0} color="#16a34a" />}/></Grid>
               <Grid item xs={12} md={2}><StatCard label="Converted" value={summary.converted || 0} color="#f97316" /></Grid>
-              <Grid item xs={12} md={2}><StatCard label="Approved" value={summary.approved || 0} color="#22c55e" /></Grid>
-              <Grid item xs={12} md={2}><StatCard label="Pending" value={summary.pending || 0} color="#eab308" /></Grid>
-              <Grid item xs={12} md={2}><StatCard label="Rejected" value={summary.rejected || 0} color="#dc2626" /></Grid>
+              <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<StatCard label="Approved" value={summary.approved || 0} color="#22c55e" />}/></Grid>
+              <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<StatCard label="Pending" value={summary.pending || 0} color="#eab308" />}/></Grid>
+              <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<StatCard label="Rejected" value={summary.rejected || 0} color="#dc2626" />}/></Grid>
               <Grid item xs={12} md={6}><ChartBox title="Category wise requests" data={charts.byCategory || []} /></Grid>
               <Grid item xs={12} md={6}><ChartBox title="Status wise requests" data={charts.byStatus || []} type="pie" /></Grid>
             </Grid>
             <Paper sx={{ p: 1, mt: 2, overflowX: "auto" }}>
-              <DataGrid rows={rows.map((r) => ({ ...r, id: r._id }))} columns={columns} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "supplementary_attendance_report" } } }} pageSizeOptions={[10, 25, 50, 100]} sx={{ minWidth: 900 }} />
+              <Localized  fields={["columns"]} element={<DataGrid rows={rows.map((r) => ({ ...r, id: r._id }))} columns={columns} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "supplementary_attendance_report" } } }} pageSizeOptions={[10, 25, 50, 100]} sx={{ minWidth: 900 }} />}/>
             </Paper>
           </Box>
         </Stack>

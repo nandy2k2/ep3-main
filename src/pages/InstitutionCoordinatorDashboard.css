@@ -1,0 +1,24 @@
+.icd-page { padding: 24px; max-width: 1600px; margin: auto; letter-spacing: 0; }
+.icd-program-card.MuiButtonBase-root { width: 100%; height: 100%; min-height: 318px; display: block; text-align: left; border-radius: 8px; border-right: 1px solid #dfe5e9; border-bottom: 1px solid #dfe5e9; border-left: 1px solid #dfe5e9; box-shadow: 0 4px 15px #20312f0c; transition: transform 180ms ease, box-shadow 180ms ease; }
+.icd-program-card.MuiButtonBase-root:hover { transform: translateY(-4px); box-shadow: 0 10px 24px #20312f19; }
+.icd-program-card:has(.MuiChip-colorWarning) { border-top-color: #ce8a17 !important; background-color: #fffdf7; }
+.icd-program-card.Mui-focusVisible, .icd-semester-card.Mui-focusVisible { outline: 3px solid #167b99; outline-offset: 3px; }
+.icd-card-body { padding: 20px; overflow-wrap: anywhere; }
+.icd-ring-item { min-width: 0; flex: 1; text-align: center; }
+.icd-ring { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 8px; }
+.icd-ring-center { width: 65px; height: 65px; border-radius: 50%; background: white; display: grid; place-items: center; }
+.icd-semester-card.MuiButtonBase-root { width: 100%; min-height: 142px; height: 100%; padding: 18px; border-radius: 6px; text-align: left; background: #fff; border-top: 1px solid #dfe5e9; border-bottom: 1px solid #dfe5e9; border-right: 1px solid #dfe5e9; box-shadow: 0 3px 10px #2435370b; }
+.icd-course-rings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 10px; margin: 24px 0 16px; }
+.icd-course-rings .icd-ring { width: 72px; height: 72px; }
+.icd-course-rings .icd-ring-center { width: 55px; height: 55px; }
+.icd-section-card.MuiButtonBase-root { width: 100%; height: 100%; min-height: 250px; display: flex; text-align: left; padding: 20px; border-radius: 8px; border-right: 1px solid #dfe5e9; border-bottom: 1px solid #dfe5e9; border-left: 1px solid #dfe5e9; box-shadow: 0 4px 15px #20312f0c; }
+.icd-section-card.Mui-focusVisible { outline: 3px solid #167b99; outline-offset: 3px; }
+.icd-stage { animation: icd-arrive 320ms ease both; transform-origin: center; }
+.icd-stage.icd-leaving { animation: icd-explode 190ms ease-in both; pointer-events: none; }
+.icd-leaving > .MuiGrid-container > .MuiGrid-item:nth-child(odd) { transform: translate(-12px, -7px) rotate(-1deg); transition: transform 180ms; }
+.icd-leaving > .MuiGrid-container > .MuiGrid-item:nth-child(even) { transform: translate(12px, 7px) rotate(1deg); transition: transform 180ms; }
+.icd-page .MuiTableCell-root { overflow-wrap: anywhere; }
+@keyframes icd-arrive { from { opacity: 0; transform: scale(.96) translateY(12px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes icd-explode { to { opacity: 0; transform: scale(1.06); filter: blur(2px); } }
+@media (max-width: 600px) { .icd-page { padding: 16px 12px; } .icd-card-body { padding: 16px 12px; } .icd-ring { width: 74px; height: 74px; } .icd-ring-center { width: 57px; height: 57px; } }
+@media (prefers-reduced-motion: reduce) { .icd-stage, .icd-stage.icd-leaving { animation: none; } .icd-program-card.MuiButtonBase-root, .icd-leaving > .MuiGrid-container > .MuiGrid-item { transform: none !important; transition: none !important; } }

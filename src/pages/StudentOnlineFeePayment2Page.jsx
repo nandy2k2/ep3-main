@@ -1,3 +1,9 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Alert, Box, Button, Card, CardContent, Chip, FormControl, Grid, InputLabel, MenuItem, Paper, Select, Snackbar, Stack, Typography } from "@mui/material";
 import { AccountBalanceWallet, ArrowBack, Payment, Refresh } from "@mui/icons-material";
@@ -150,35 +156,35 @@ export default function StudentOnlineFeePayment2Page({ lateFineMode = false, sem
   };
 
   return (
-    <MenuPageShell title={lateFineMode ? (semesterLateFine ? 'Online fees 3a' : 'Online fees 3') : 'Pay fees online 2'} menuType="student">
+    <Localized  fields={["title"]} element={<MenuPageShell title={lateFineMode ? (semesterLateFine ? 'Online fees 3a' : 'Online fees 3') : 'Pay fees online 2'} menuType="student">
       <Box sx={{ p: { xs: 2, md: 3 } }}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
-          <Box><Typography variant="h5" fontWeight={900}>{lateFineMode ? (semesterLateFine ? 'Online fees 3a' : 'Online fees 3') : 'Pay Past Due Fees'}</Typography><Typography color="text.secondary">All past due fees are selected automatically.</Typography></Box>
-          <Stack direction="row" spacing={1}><Button variant="outlined" startIcon={<Refresh />} onClick={loadData} disabled={loading || paying}>Refresh</Button><Button variant="outlined" startIcon={<ArrowBack />} onClick={() => navigate("/studentdashboard")}>Dashboard</Button></Stack>
+          <Box><Typography variant="h5" fontWeight={900}><UiText text={lateFineMode ? (semesterLateFine ? 'Online fees 3a' : 'Online fees 3') : 'Pay Past Due Fees'}/></Typography><Typography color="text.secondary"><UiText text="All past due fees are selected automatically."/></Typography></Box>
+          <Stack direction="row" spacing={1}><Button variant="outlined" startIcon={<Refresh />} onClick={loadData} disabled={loading || paying}><UiText text="Refresh"/></Button><Button variant="outlined" startIcon={<ArrowBack />} onClick={() => navigate("/studentdashboard")}><UiText text="Dashboard"/></Button></Stack>
         </Stack>
-        {!lateFineMode && message && <Alert severity={messageSeverity} sx={{ mb: 2 }}>{message}</Alert>}
-        {!lateFineMode && error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-        {lateFineMode && <Snackbar open={!!(error || message)} autoHideDuration={8000} onClose={() => { setError(''); setMessage(''); }} anchorOrigin={{ vertical: 'top', horizontal: 'center' }}><Alert variant="filled" severity={error ? 'error' : messageSeverity} onClose={() => { setError(''); setMessage(''); }}>{error || message}</Alert></Snackbar>}
+        {!lateFineMode && message && <Alert severity={messageSeverity} sx={{ mb: 2 }}><UiText text={message}/></Alert>}
+        {!lateFineMode && error && <Alert severity="error" sx={{ mb: 2 }}><UiText text={error}/></Alert>}
+        {lateFineMode && <Snackbar open={!!(error || message)} autoHideDuration={8000} onClose={() => { setError(''); setMessage(''); }} anchorOrigin={{ vertical: 'top', horizontal: 'center' }}><Alert variant="filled" severity={error ? 'error' : messageSeverity} onClose={() => { setError(''); setMessage(''); }}><UiText text={error || message}/></Alert></Snackbar>}
         <Grid container spacing={2} sx={{ mb: 2 }}>
-          <Grid item xs={12} md={4}><Card><CardContent><Stack direction="row" spacing={1} alignItems="center"><AccountBalanceWallet color="primary" /><Typography fontWeight={800}>{lateFineMode ? 'Total payable' : 'Past Due Amount'}</Typography></Stack><Typography variant="h4" fontWeight={900}>Rs. {currency(totalPayable)}</Typography>{lateFineMode && <Stack spacing={1} sx={{ my: 1 }}><Typography>Fees: Rs. {currency(basePayable)}</Typography><Typography color="error">Late fine: Rs. {currency(lateFine.total)}</Typography></Stack>}<Chip size="small" label={`${pastDueFees.length} item(s) auto selected`} /></CardContent></Card></Grid>
+          <Grid item xs={12} md={4}><Card><CardContent><Stack direction="row" spacing={1} alignItems="center"><AccountBalanceWallet color="primary" /><Typography fontWeight={800}><UiText text={lateFineMode ? 'Total payable' : 'Past Due Amount'}/></Typography></Stack><Typography variant="h4" fontWeight={900}><UiText text="Rs. "/>{currency(totalPayable)}</Typography>{lateFineMode && <Stack spacing={1} sx={{ my: 1 }}><Typography><UiText text="Fees: Rs. "/>{currency(basePayable)}</Typography><Typography color="error"><UiText text="Late fine: Rs. "/>{currency(lateFine.total)}</Typography></Stack>}<Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="__ARG_0__ item(s) auto selected" values={[pastDueFees.length]}/>}  />}/></CardContent></Card></Grid>
           <Grid item xs={12} md={8}>
             <Paper sx={{ p: 2 }}>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
-                <Chip label={`Program: ${studentUser?.program || pastDueFees[0]?.program || global1.program || "-"}`} />
-                <Chip color="primary" label={`Program Code: ${studentUser?.programcode || pastDueFees[0]?.programcode || global1.programcode || "-"}`} />
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Program: __ARG_0__" values={[studentUser?.program || pastDueFees[0]?.program || global1.program || "-"]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Program Code: __ARG_0__" values={[studentUser?.programcode || pastDueFees[0]?.programcode || global1.programcode || "-"]}/>}  />}/>
               </Stack>
               <Grid container spacing={2}>
-                <Grid item xs={12} md={7}><FormControl fullWidth size="small"><InputLabel>Payment Gateway</InputLabel><Select label="Payment Gateway" value={selectedGatewayId} onChange={(e) => setSelectedGatewayId(e.target.value)}>{gateways.map((gateway) => <MenuItem key={gateway._id} value={gateway._id}>{gateway.gatewayname} {gateway.default === "Yes" ? "(Default)" : ""}</MenuItem>)}</Select></FormControl></Grid>
-                <Grid item xs={12} md={5}><Button fullWidth variant="contained" startIcon={<Payment />} onClick={startPayment} disabled={paying || (lateFineMode && loading) || totalPayable <= 0 || !selectedGatewayId}>{paying ? "Starting payment..." : "Pay all past due fees"}</Button></Grid>
+                <Grid item xs={12} md={7}><FormControl fullWidth size="small"><InputLabel><UiText text="Payment Gateway"/></InputLabel><Select label="Payment Gateway" value={selectedGatewayId} onChange={(e) => setSelectedGatewayId(e.target.value)}>{gateways.map((gateway) => <MenuItem key={gateway._id} value={gateway._id}>{gateway.gatewayname} <UiText text={gateway.default === "Yes" ? "(Default)" : ""}/></MenuItem>)}</Select></FormControl></Grid>
+                <Grid item xs={12} md={5}><Button fullWidth variant="contained" startIcon={<Payment />} onClick={startPayment} disabled={paying || (lateFineMode && loading) || totalPayable <= 0 || !selectedGatewayId}><UiText text={paying ? "Starting payment..." : "Pay all past due fees"}/></Button></Grid>
               </Grid>
             </Paper>
           </Grid>
         </Grid>
-        {lateFineMode && lateFine.applied?.length > 0 && <Box sx={{ mb: 2 }}><Typography variant="h6">Late fine details</Typography>{lateFine.applied.map((rule, index) => <Typography key={`${rule.ruleid}-${index}`}>{rule.academicyear} · {rule.program}: Rs. {currency(rule.rate)}{rule.finetype === 'per day' ? ` × ${rule.days} day(s)` : ' flat'} = Rs. {currency(rule.amount)}</Typography>)}</Box>}
+        {lateFineMode && lateFine.applied?.length > 0 && <Box sx={{ mb: 2 }}><Typography variant="h6"><UiText text="Late fine details"/></Typography>{lateFine.applied.map((rule, index) => <Typography key={`${rule.ruleid}-${index}`}>{rule.academicyear} · {rule.program}<UiText text=": Rs. "/>{currency(rule.rate)}<UiText text={rule.finetype === 'per day' ? ` × ${rule.days} day(s)` : ' flat'}/><UiText text=" = Rs. "/>{currency(rule.amount)}</Typography>)}</Box>}
         <Paper sx={{ height: 560 }}>
-          <DataGrid rows={pastDueFees} columns={columns} getRowId={(row) => row._id} loading={loading} pageSizeOptions={[10, 25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25 } } }} slots={{ toolbar: GridToolbar }} />
+          <Localized  fields={["columns"]} element={<DataGrid rows={pastDueFees} columns={columns} getRowId={(row) => row._id} loading={loading} pageSizeOptions={[10, 25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25 } } }} slots={{ toolbar: GridToolbar }} />}/>
         </Paper>
       </Box>
-    </MenuPageShell>
+    </MenuPageShell>}/>
   );
 }

@@ -1,3 +1,9 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -380,9 +386,9 @@ export default function CounterFee5PaymentPage() {
       return (
         <Grid item xs={12} md={3} key={field}>
           <FormControl fullWidth size="small">
-            <InputLabel>Card Type</InputLabel>
+            <InputLabel><UiText text="Card Type"/></InputLabel>
             <Select label="Card Type" value={paymentDetails.cardType || ""} onChange={(e) => setPaymentDetails((p) => ({ ...p, cardType: e.target.value }))}>
-              {["Debit", "Credit"].map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+              {["Debit", "Credit"].map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}
             </Select>
           </FormControl>
         </Grid>
@@ -390,7 +396,7 @@ export default function CounterFee5PaymentPage() {
     }
     return (
       <Grid item xs={12} md={field === "denominations" ? 6 : 3} key={field}>
-        <TextField
+        <Localized  fields={["label"]} element={<TextField
           fullWidth
           size="small"
           label={fieldLabels[field]}
@@ -398,7 +404,7 @@ export default function CounterFee5PaymentPage() {
           value={paymentDetails[field] || ""}
           onChange={(e) => setPaymentDetails((p) => ({ ...p, [field]: e.target.value }))}
           InputLabelProps={field === "chequeDate" ? { shrink: true } : undefined}
-        />
+        />}/>
       </Grid>
     );
   };
@@ -408,18 +414,18 @@ export default function CounterFee5PaymentPage() {
       <Box p={3}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={900}>Counter Fee 5</Typography>
-            <Typography color="text.secondary">Search a student, collect selected past-due fees, and post debit/credit journal entries.</Typography>
+            <Typography variant="h5" fontWeight={900}><UiText text="Counter Fee 5"/></Typography>
+            <Typography color="text.secondary"><UiText text="Search a student, collect selected past-due fees, and post debit/credit journal entries."/></Typography>
           </Box>
-          <Button variant="outlined" onClick={() => window.location.assign("/dashdashfacnew")}>Back</Button>
+          <Button variant="outlined" onClick={() => window.location.assign("/dashdashfacnew")}><UiText text="Back"/></Button>
         </Stack>
-        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Paper sx={{ p: 2, mb: 2 }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1.5} sx={{ mb: 1.5 }}>
-            <Stack direction="row" spacing={1} alignItems="center"><FilterListIcon color="primary" /><Typography variant="h6">Student Dynamic Filters</Typography><Chip size="small" label={`${students.length} students`} variant="outlined" /></Stack>
-            <Stack direction="row" spacing={1}><Button variant="outlined" startIcon={<AddIcon />} onClick={addStudentFilter}>Add Filter</Button><Button variant="contained" startIcon={<RefreshIcon />} onClick={searchStudents} disabled={loadingStudents || loadingMeta}>Apply</Button></Stack>
+            <Stack direction="row" spacing={1} alignItems="center"><FilterListIcon color="primary" /><Typography variant="h6"><UiText text="Student Dynamic Filters"/></Typography><Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="__ARG_0__ students" values={[students.length]}/>}  variant="outlined" />}/></Stack>
+            <Stack direction="row" spacing={1}><Button variant="outlined" startIcon={<AddIcon />} onClick={addStudentFilter}><UiText text="Add Filter"/></Button><Button variant="contained" startIcon={<RefreshIcon />} onClick={searchStudents} disabled={loadingStudents || loadingMeta}><UiText text="Apply"/></Button></Stack>
           </Stack>
           <Stack spacing={1.5}>
             {studentFilters.map((filter, index) => (
@@ -430,7 +436,7 @@ export default function CounterFee5PaymentPage() {
                     getOptionLabel={(option) => option?.label || option?.field || ""}
                     value={userFields.find((field) => field.field === filter.field) || null}
                     onChange={(_, value) => updateStudentFilter(index, "field", value?.field || "")}
-                    renderInput={(params) => <TextField {...params} label="Filter By" size="small" />}
+                    renderInput={(params) => <TextField {...params} label={<UiText text="Filter By"/>}  size="small" />}
                   />
                 </Grid>
                 <Grid item xs={12} md={7}>
@@ -441,7 +447,7 @@ export default function CounterFee5PaymentPage() {
                     onFocus={() => loadUserOptions(filter.field)}
                     onInputChange={(_, value) => updateStudentFilter(index, "value", value)}
                     onChange={(_, value) => updateStudentFilter(index, "value", value || "")}
-                    renderInput={(params) => <TextField {...params} label="Value" size="small" />}
+                    renderInput={(params) => <TextField {...params} label={<UiText text="Value"/>}  size="small" />}
                     disabled={!filter.field}
                   />
                 </Grid>
@@ -455,11 +461,11 @@ export default function CounterFee5PaymentPage() {
 
         <Paper sx={{ p: 1, mb: 2, overflowX: "auto" }}>
           <Stack direction="row" spacing={1} alignItems="center" sx={{ p: 1 }}>
-            <Typography fontWeight={800}>Students</Typography>
-            {selectedStudent && <Chip color="primary" label={`Selected: ${selectedStudent.name || selectedStudent.email || selectedStudent.regno}`} />}
-            <Button variant="contained" onClick={() => loadPastDueFees()} disabled={!selectedStudent || loadingLedger}>Load Past Due Fees</Button>
+            <Typography fontWeight={800}><UiText text="Students"/></Typography>
+            {selectedStudent && <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Selected: __ARG_0__" values={[selectedStudent.name || selectedStudent.email || selectedStudent.regno]}/>}  />}/>}
+            <Button variant="contained" onClick={() => loadPastDueFees()} disabled={!selectedStudent || loadingLedger}><UiText text="Load Past Due Fees"/></Button>
           </Stack>
-          <DataGrid
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={students}
             columns={studentColumns}
             loading={loadingStudents}
@@ -470,7 +476,7 @@ export default function CounterFee5PaymentPage() {
             initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
             onRowClick={(params) => { setSelectedStudentId(params.row._id); setTimeout(() => loadPastDueFees(params.row), 0); }}
             sx={{ minWidth: 1350, cursor: "pointer" }}
-          />
+          />}/>
         </Paper>
 
         <Paper sx={{ p: 2, mb: 2 }}>
@@ -481,14 +487,14 @@ export default function CounterFee5PaymentPage() {
                 value={debitAccount}
                 onChange={(_, value) => setDebitAccountId(value?._id || "")}
                 getOptionLabel={(option) => option ? `${option.account || ""}${option.accountgroup ? ` | ${option.accountgroup}` : ""}` : ""}
-                renderInput={(params) => <TextField {...params} size="small" label="Debit Account" />}
+                renderInput={(params) => <TextField {...params} size="small" label={<UiText text="Debit Account"/>}  />}
               />
             </Grid>
             <Grid item xs={12} md={3}>
-              <TextField fullWidth size="small" label="Debit Account Group" value={debitAccount?.accountgroup || ""} InputProps={{ readOnly: true }} />
+              <TextField fullWidth size="small" label={<UiText text="Debit Account Group"/>}  value={debitAccount?.accountgroup || ""} InputProps={{ readOnly: true }} />
             </Grid>
             <Grid item xs={12} md={3}>
-              <TextField fullWidth size="small" label="Debit Account Type" value={debitAccount?.acctype || ""} InputProps={{ readOnly: true }} />
+              <TextField fullWidth size="small" label={<UiText text="Debit Account Type"/>}  value={debitAccount?.acctype || ""} InputProps={{ readOnly: true }} />
             </Grid>
             <Grid item xs={12} md={6}>
               <Autocomplete
@@ -496,29 +502,29 @@ export default function CounterFee5PaymentPage() {
                 value={creditAccount}
                 onChange={(_, value) => setCreditAccountId(value?._id || "")}
                 getOptionLabel={(option) => option ? `${option.account || ""}${option.accountgroup ? ` | ${option.accountgroup}` : ""}` : ""}
-                renderInput={(params) => <TextField {...params} size="small" label="Credit Account" />}
+                renderInput={(params) => <TextField {...params} size="small" label={<UiText text="Credit Account"/>}  />}
               />
             </Grid>
             <Grid item xs={12} md={3}>
-              <TextField fullWidth size="small" label="Credit Account Group" value={creditAccount?.accountgroup || ""} InputProps={{ readOnly: true }} />
+              <TextField fullWidth size="small" label={<UiText text="Credit Account Group"/>}  value={creditAccount?.accountgroup || ""} InputProps={{ readOnly: true }} />
             </Grid>
             <Grid item xs={12} md={3}>
-              <TextField fullWidth size="small" label="Credit Account Type" value={creditAccount?.acctype || ""} InputProps={{ readOnly: true }} />
+              <TextField fullWidth size="small" label={<UiText text="Credit Account Type"/>}  value={creditAccount?.acctype || ""} InputProps={{ readOnly: true }} />
             </Grid>
-            <Grid item xs={12} md={3}><TextField fullWidth size="small" label="Receipt Date" type="date" value={paiddate} onChange={(e) => setPaiddate(e.target.value)} {...preventFutureDateProps} /></Grid>
-            <Grid item xs={12} md={3}><FormControl fullWidth size="small"><InputLabel>Payment Mode</InputLabel><Select label="Payment Mode" value={paymode} onChange={(e) => { setPaymode(e.target.value); setPaymentDetails({}); }}>{["Cash", "Cheque", "NEFT", "RTGS", "Card", "UPI"].map((mode) => <MenuItem key={mode} value={mode}>{mode}</MenuItem>)}</Select></FormControl></Grid>
+            <Grid item xs={12} md={3}><TextField fullWidth size="small" label={<UiText text="Receipt Date"/>}  type="date" value={paiddate} onChange={(e) => setPaiddate(e.target.value)} {...preventFutureDateProps} /></Grid>
+            <Grid item xs={12} md={3}><FormControl fullWidth size="small"><InputLabel><UiText text="Payment Mode"/></InputLabel><Localized  fields={["label"]} element={<Select label="Payment Mode" value={paymode} onChange={(e) => { setPaymode(e.target.value); setPaymentDetails({}); }}>{["Cash", "Cheque", "NEFT", "RTGS", "Card", "UPI"].map((mode) => <MenuItem key={mode} value={mode}><UiText text={mode}/></MenuItem>)}</Select>}/></FormControl></Grid>
             {(modeFields[paymode] || []).map(renderModeField)}
-            <Grid item xs={12}><TextField fullWidth multiline minRows={2} size="small" label="Transaction Remarks" value={transactionRemarks} onKeyDown={(e) => e.stopPropagation()} onChange={(e) => setTransactionRemarks(e.target.value)} /></Grid>
+            <Grid item xs={12}><TextField fullWidth multiline minRows={2} size="small" label={<UiText text="Transaction Remarks"/>}  value={transactionRemarks} onKeyDown={(e) => e.stopPropagation()} onChange={(e) => setTransactionRemarks(e.target.value)} /></Grid>
           </Grid>
         </Paper>
 
         <Stack direction={{ xs: "column", md: "row" }} spacing={1} sx={{ mb: 2 }}>
-          <Chip label={`Selected Items: ${selection.length}`} /><Chip label={`Selected Balance: ${selectedBalance}`} color="primary" /><Chip label={`Amount Received: ${amountReceived}`} color={amountReceived > 0 ? "success" : "default"} />
-          <Button variant="contained" startIcon={<PaymentIcon />} onClick={paySelected} disabled={!selection.length || amountReceived <= 0 || busy}>{busy ? "Posting..." : "Post Payment and Generate Receipt"}</Button>
+          <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Selected Items: __ARG_0__" values={[selection.length]}/>}  />}/><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Selected Balance: __ARG_0__" values={[selectedBalance]}/>}  color="primary" />}/><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Amount Received: __ARG_0__" values={[amountReceived]}/>}  color={amountReceived > 0 ? "success" : "default"} />}/>
+          <Button variant="contained" startIcon={<PaymentIcon />} onClick={paySelected} disabled={!selection.length || amountReceived <= 0 || busy}><UiText text={busy ? "Posting..." : "Post Payment and Generate Receipt"}/></Button>
         </Stack>
 
         <Paper sx={{ p: 1, overflowX: "auto", mb: 3 }}>
-          <DataGrid rows={rows} columns={ledgerColumns} loading={loadingLedger} checkboxSelection rowSelectionModel={selection} onRowSelectionModelChange={handleSelectionChange} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "counter_fee_4_past_due" } } }} pageSizeOptions={[10, 25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }} disableRowSelectionOnClick sx={{ minWidth: 1700 }} />
+          <Localized  fields={["columns"]} element={<DataGrid rows={rows} columns={ledgerColumns} loading={loadingLedger} checkboxSelection rowSelectionModel={selection} onRowSelectionModelChange={handleSelectionChange} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "counter_fee_4_past_due" } } }} pageSizeOptions={[10, 25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }} disableRowSelectionOnClick sx={{ minWidth: 1700 }} />}/>
         </Paper>
 
         {receipt && <CounterFee4ReceiptView receipt={receipt} institution={institution} note={receiptNote} />}

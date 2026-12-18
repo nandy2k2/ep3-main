@@ -1,0 +1,28 @@
+import React from 'react';
+import {render,screen,fireEvent,waitFor} from '@testing-library/react';
+import Page from './FeeCategoryTransferPage';
+import ep1 from '../api/ep1';
+import MenuPageShell from './MenuPageShell';
+import {DataGrid} from '@mui/x-data-grid';
+jest.mock('../api/ep1',()=>({__esModule:true,default:Object.assign(jest.fn(),{get:jest.fn()})}));
+jest.mock('./global1',()=>({token:'test'}));
+jest.mock('./MenuPageShell',()=>({__esModule:true,default:jest.fn()}));
+jest.mock('./ApplyAdmissionScholarshipPage',()=>({ScholarshipSelectionPane:({onContinue})=><button onClick={()=>onContinue(['student1'])}>Choose student</button>}));
+jest.mock('@mui/x-data-grid',()=>({DataGrid:jest.fn(),GridToolbar:()=>null}));
+const context={student:{_id:'student1',name:'Student',regno:'S1',academicyear:'2026-27',program:'Science',programcode:'SCI',category:'General',quota:'Old'},summary:{amount:300,paid:150,balance:150,semesters:[{semester:'1',amount:300,paid:150,balance:150,items:[{_id:'l1',academicyear:'2025-26',feeitem:'Tuition',amount:300,paid:150,balance:150}]}]},fingerprint:'snapshot'};
+test('wizard shows semester summaries, profile typing stays local, unchecked fee transfer saves profile only',async()=>{
+ MenuPageShell.mockImplementation(({children})=><div>{children}</div>);DataGrid.mockImplementation(()=>null);
+ ep1.get.mockResolvedValue({data:{fields:{students:['name']}}});
+ ep1.mockImplementation(async config=>({data:config.url.endsWith('/options')?{categories:['General','SC'],quotas:['Old','New']}:config.url.includes('/summary?')?context:config.url.endsWith('/templates')?[]:config.url.endsWith('/apply')?{category:'SC',quota:'New',changefees:false}:[]}));
+ render(<Page/>);await waitFor(()=>expect(ep1.get).toHaveBeenCalled());
+ fireEvent.click(screen.getByRole('button',{name:'Choose student'}));await screen.findByRole('tree',{name:'Total fees summary'});expect(screen.getByRole('tree',{name:'Paid fees summary'})).toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button',{name:'Continue to category and quota'}));
+ const shells=MenuPageShell.mock.calls.length,requests=ep1.mock.calls.length;
+ fireEvent.change(screen.getByLabelText('New category'),{target:{value:'SC'}});fireEvent.change(screen.getByLabelText('New quota'),{target:{value:'New'}});
+ expect(MenuPageShell.mock.calls.length).toBe(shells);expect(ep1.mock.calls.length).toBe(requests);
+ fireEvent.click(screen.getByRole('button',{name:'Continue to fee assignment'}));
+ await waitFor(()=>expect(screen.getByRole('button',{name:'Save category and quota only'})).toBeEnabled());
+ expect(screen.getByLabelText('Change fee category and replace fees')).not.toBeChecked();
+ fireEvent.click(screen.getByRole('button',{name:'Save category and quota only'}));fireEvent.click(screen.getByRole('button',{name:'Confirm and apply'}));
+ await waitFor(()=>expect(ep1).toHaveBeenCalledWith(expect.objectContaining({url:'/api/v2/fee-category-transfer/apply',data:expect.objectContaining({studentid:'student1',category:'SC',quota:'New',changefees:false,feeids:[],fingerprint:'snapshot'})})));
+});

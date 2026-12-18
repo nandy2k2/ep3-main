@@ -79,6 +79,7 @@ function useAcademicOptions() {
 }
 
 const masterConfig = {
+  semester:{title:"Semester Master",blank:{semester:"",description:"",status:"Active"},fields:["semester","description","status"],columns:[{field:"semester",headerName:"Semester",width:160},{field:"description",headerName:"Description",width:280},{field:"status",headerName:"Status",width:120}]},
   institution: {
     title: "Master institution list",
     blank: {

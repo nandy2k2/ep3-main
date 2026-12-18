@@ -1,3 +1,7 @@
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useMemo, useState } from "react";
 import {
   Alert,
@@ -135,7 +139,7 @@ function SearchMulti({ label: inputLabel, value, options = [], onChange, disable
       renderOption={(props, option, { selected }) => (
         <li {...props}><Checkbox size="small" checked={selected} />{option}</li>
       )}
-      renderInput={(params) => <TextField {...params} label={inputLabel} />}
+      renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={inputLabel} />}/>}
     />
   );
 }
@@ -275,7 +279,7 @@ export default function CounterFeeEditPage() {
       setProgress(20);
       let deleted = 0;
       for (const id of ids) {
-        await ep1.post("/api/v2/counterfee-edit/delete", { colid: global1.colid, password, id });
+        await ep1.post("/api/v2/counterfee-edit/delete", { colid: global1.colid, id });
         deleted += 1;
         setProgress(Math.min(95, Math.round((deleted / ids.length) * 100)));
       }
@@ -304,8 +308,8 @@ export default function CounterFeeEditPage() {
       filterable: false,
       renderCell: (params) => (
         <Stack direction="row" spacing={0.5}>
-          <Tooltip title="Edit"><IconButton size="small" color="primary" onClick={() => openEdit(params.row)}><EditIcon fontSize="small" /></IconButton></Tooltip>
-          <Tooltip title="Delete"><IconButton size="small" color="error" onClick={() => deleteRows([params.row._id])}><DeleteIcon fontSize="small" /></IconButton></Tooltip>
+          <Localized  fields={["title"]} element={<Tooltip title="Edit"><IconButton size="small" color="primary" onClick={() => openEdit(params.row)}><EditIcon fontSize="small" /></IconButton></Tooltip>}/>
+          <Localized  fields={["title"]} element={<Tooltip title="Delete"><IconButton size="small" color="error" onClick={() => deleteRows([params.row._id])}><DeleteIcon fontSize="small" /></IconButton></Tooltip>}/>
         </Stack>
       )
     },
@@ -330,20 +334,20 @@ export default function CounterFeeEditPage() {
       <Box sx={{ p: { xs: 2, md: 3 }, bgcolor: "#f6f8fb", minHeight: "100vh" }}>
         <Stack spacing={2}>
           <Paper elevation={0} sx={{ p: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
-            <Typography variant="h5" fontWeight={950}>Counter fee edit</Typography>
-            <Typography color="text.secondary">Protected CRUD for counter fee payment receipt transactions. Password: kumropatash.</Typography>
+            <Typography variant="h5" fontWeight={950}><UiText text="Counter fee edit"/></Typography>
+            <Typography color="text.secondary"><UiText text="Protected CRUD for counter fee payment receipt transactions. Password: kumropatash."/></Typography>
           </Paper>
 
-          {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
-          {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
+          {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
+          {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
           {loading && <LinearProgress variant={progress ? "determinate" : "indeterminate"} value={progress} />}
 
           {!unlocked ? (
             <Paper elevation={0} sx={{ p: 2, border: "1px solid #e5e7eb", borderRadius: 2, maxWidth: 520 }}>
               <Stack spacing={2}>
-                <TextField label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <Localized  fields={["label"]} element={<TextField label={<UiText text="Password"/>}  type="password" value={password} onChange={(e) => setPassword(e.target.value)} />}/>
                 <Button variant="contained" startIcon={<LockIcon />} disabled={loading || !password} onClick={unlock}>
-                  {loading ? "Checking..." : "Unlock"}
+                  <UiText text={loading ? "Checking..." : "Unlock"}/>
                 </Button>
               </Stack>
             </Paper>
@@ -352,17 +356,17 @@ export default function CounterFeeEditPage() {
               <Paper elevation={0} sx={{ p: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
                 <Grid container spacing={1.5} alignItems="center">
                   <Grid item xs={12} md={2.5}>
-                    <TextField fullWidth size="small" type="date" label="From paid date" value={fromdate} onChange={(e) => setFromdate(e.target.value)} InputLabelProps={{ shrink: true }} />
+                    <TextField fullWidth size="small" type="date" label={<UiText text="From paid date"/>}  value={fromdate} onChange={(e) => setFromdate(e.target.value)} InputLabelProps={{ shrink: true }} />
                   </Grid>
                   <Grid item xs={12} md={2.5}>
-                    <TextField fullWidth size="small" type="date" label="To paid date" value={todate} onChange={(e) => setTodate(e.target.value)} InputLabelProps={{ shrink: true }} />
+                    <TextField fullWidth size="small" type="date" label={<UiText text="To paid date"/>}  value={todate} onChange={(e) => setTodate(e.target.value)} InputLabelProps={{ shrink: true }} />
                   </Grid>
                   <Grid item xs={12} md={7}>
                     <Stack direction="row" spacing={1} justifyContent={{ md: "flex-end" }} flexWrap="wrap" useFlexGap>
-                      <Button variant="outlined" startIcon={<AddIcon />} onClick={() => setFilters((prev) => [...prev, { ...emptyFilter }])}>Add filter</Button>
-                      <Button variant="contained" startIcon={<RefreshIcon />} disabled={loading} onClick={loadRows}>{loading ? "Loading..." : "Load"}</Button>
-                      <Button variant="contained" color="success" startIcon={<AddIcon />} onClick={openCreate}>New receipt</Button>
-                      <Button variant="outlined" color="error" startIcon={<DeleteIcon />} disabled={!selected.length || loading} onClick={() => deleteRows()}>Delete selected</Button>
+                      <Button variant="outlined" startIcon={<AddIcon />} onClick={() => setFilters((prev) => [...prev, { ...emptyFilter }])}><UiText text="Add filter"/></Button>
+                      <Button variant="contained" startIcon={<RefreshIcon />} disabled={loading} onClick={loadRows}><UiText text={loading ? "Loading..." : "Load"}/></Button>
+                      <Button variant="contained" color="success" startIcon={<AddIcon />} onClick={openCreate}><UiText text="New receipt"/></Button>
+                      <Button variant="outlined" color="error" startIcon={<DeleteIcon />} disabled={!selected.length || loading} onClick={() => deleteRows()}><UiText text="Delete selected"/></Button>
                     </Stack>
                   </Grid>
                   {filters.map((filter, index) => (
@@ -374,7 +378,7 @@ export default function CounterFeeEditPage() {
                           value={filter.field || null}
                           onChange={(_, value) => updateFilter(index, { field: value || "" })}
                           getOptionLabel={(option) => label(option)}
-                          renderInput={(params) => <TextField {...params} label="Filter field" />}
+                          renderInput={(params) => <TextField {...params} label={<UiText text="Filter field"/>}  />}
                         />
                       </Grid>
                       <Grid item xs={12} md={8}>
@@ -390,13 +394,13 @@ export default function CounterFeeEditPage() {
 
               <Paper elevation={0} sx={{ p: 1.5, border: "1px solid #e5e7eb", borderRadius: 2 }}>
                 <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" useFlexGap>
-                  <Typography fontWeight={900}>Receipts: {totals.count}</Typography>
-                  <Typography fontWeight={900}>Total paid: {money(totals.totalpaid)}</Typography>
+                  <Typography fontWeight={900}><UiText text="Receipts: "/>{totals.count}</Typography>
+                  <Typography fontWeight={900}><UiText text="Total paid: "/>{money(totals.totalpaid)}</Typography>
                 </Stack>
               </Paper>
 
               <Paper elevation={0} sx={{ height: 680, border: "1px solid #e5e7eb", borderRadius: 2 }}>
-                <DataGrid
+                <Localized  fields={["columns"]} element={<DataGrid
                   rows={rows}
                   columns={columns}
                   loading={loading}
@@ -408,19 +412,19 @@ export default function CounterFeeEditPage() {
                   pageSizeOptions={[25, 50, 100]}
                   initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }}
                   sx={{ "& .MuiDataGrid-cell": { whiteSpace: "normal", lineHeight: 1.35, alignItems: "flex-start", py: 1 } }}
-                />
+                />}/>
               </Paper>
             </>
           )}
         </Stack>
 
         <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} fullWidth maxWidth="lg">
-          <DialogTitle>{editingId ? "Edit counter fee receipt" : "Create counter fee receipt"}</DialogTitle>
+          <DialogTitle><UiText text={editingId ? "Edit counter fee receipt" : "Create counter fee receipt"}/></DialogTitle>
           <DialogContent dividers>
             <Grid container spacing={1.5}>
               {formFields.map(([field, fieldLabel]) => (
                 <Grid item xs={12} md={field === "address" || field === "remarks" || field === "transactionremarks" ? 6 : 3} key={field}>
-                  <TextField
+                  <Localized  fields={["label"]} element={<TextField
                     fullWidth
                     size="small"
                     type={field === "paiddate" ? "date" : field === "totalpaid" ? "number" : "text"}
@@ -430,7 +434,7 @@ export default function CounterFeeEditPage() {
                     InputLabelProps={field === "paiddate" ? { shrink: true } : undefined}
                     multiline={field === "address" || field === "remarks" || field === "transactionremarks"}
                     minRows={field === "address" || field === "remarks" || field === "transactionremarks" ? 2 : undefined}
-                  />
+                  />}/>
                 </Grid>
               ))}
               <Grid item xs={12}>
@@ -438,17 +442,17 @@ export default function CounterFeeEditPage() {
                   fullWidth
                   multiline
                   minRows={10}
-                  label="Items JSON"
+                  label={<UiText text="Items JSON"/>} 
                   value={form.itemsText}
                   onChange={(e) => updateForm("itemsText", e.target.value)}
-                  helperText="Edit receipt line items as JSON array. paidamount values are used to auto-calculate total paid if total paid is blank."
+                  helperText={<UiText text="Edit receipt line items as JSON array. paidamount values are used to auto-calculate total paid if total paid is blank."/>} 
                 />
               </Grid>
             </Grid>
           </DialogContent>
           <DialogActions>
-            <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
-            <Button variant="contained" startIcon={<SaveIcon />} disabled={loading} onClick={saveRow}>{loading ? "Saving..." : "Save"}</Button>
+            <Button onClick={() => setDialogOpen(false)}><UiText text="Cancel"/></Button>
+            <Button variant="contained" startIcon={<SaveIcon />} disabled={loading} onClick={saveRow}><UiText text={loading ? "Saving..." : "Save"}/></Button>
           </DialogActions>
         </Dialog>
       </Box>

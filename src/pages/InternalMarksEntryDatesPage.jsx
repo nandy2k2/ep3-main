@@ -1,3 +1,8 @@
+/* localized dynamic presentation */
+/* localized report labels */
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 import {
@@ -19,7 +24,8 @@ import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import SaveIcon from "@mui/icons-material/Save";
 import UploadFileIcon from "@mui/icons-material/UploadFile";
 import MenuPageShell from "./MenuPageShell";
-import ep1 from "../api/ep1";
+import defaultApi from "../api/ep1";
+import { facultyInternalMarksApi } from './facultyInternalMarksApi';
 import global1 from "./global1";
 import { useNavigate } from "react-router-dom";
 import { addOption, handleAddOption, optionLabel, renderAddOption } from "./addableAutocompleteHelpers";
@@ -31,7 +37,10 @@ const text = (value) => String(value ?? "").trim();
 const uniq = (items = []) => [...new Set(items.map(text).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 const normalizeSelection = (selection) => Array.isArray(selection) ? selection : Array.from(selection?.ids || []);
 
-export default function InternalMarksEntryDatesPage() {
+export default function InternalMarksEntryDatesPage({ facultyScoped = false }) {
+  const ep1 = facultyScoped ? facultyInternalMarksApi : defaultApi;
+  const initialForm = useMemo(() => facultyScoped ? { ...blankForm, facultyemail: '', facultyname: '' } : blankForm, [facultyScoped]);
+  const [faculty, setFaculty] = useState([]);
   const navigate = useNavigate();
   const [rows, setRows] = useState([]);
   const [options, setOptions] = useState({});
@@ -39,7 +48,7 @@ export default function InternalMarksEntryDatesPage() {
   const [programs, setPrograms] = useState([]);
   const [regulations, setRegulations] = useState([]);
   const [semesters, setSemesters] = useState([]);
-  const [form, setForm] = useState(blankForm);
+  const [form, setForm] = useState(initialForm);
   const [filters, setFilters] = useState({ academicyear: "", regulation: "", examcode: "", programcode: "", semester: "" });
   const [editingId, setEditingId] = useState("");
   const [loading, setLoading] = useState(false);
@@ -62,6 +71,10 @@ export default function InternalMarksEntryDatesPage() {
 
   const loadBase = async () => {
     try {
+      if (facultyScoped) {
+        const result = await ep1.get('/api/v2/faculty-internal-marks/faculty');
+        setFaculty(result.data?.data || []);
+      }
       const regulationRes = await ep1.get("/api/v2/regulationmaster", { params: { colid: global1.colid } });
       setRegulations(uniq((regulationRes.data?.data || []).map(row => row.regulation)));
       const examRes = await ep1.get("/api/v2/conductexam/exams", { params: { colid: global1.colid } });
@@ -116,7 +129,7 @@ export default function InternalMarksEntryDatesPage() {
       setError("");
       await ep1.post("/api/v2/internal-marks-entry/dates", { ...form, id: editingId, colid: global1.colid, user: global1.user });
       setMessage(editingId ? "Date range updated." : "Date range saved.");
-      setForm(blankForm);
+      setForm(initialForm);
       setEditingId("");
       await loadRows();
     } catch (err) {
@@ -133,7 +146,7 @@ export default function InternalMarksEntryDatesPage() {
   };
 
   const remove = async (row) => {
-    if (!window.confirm("Delete this internal marks entry date range?")) return;
+    if (!window.confirm(translateUi("Delete this internal marks entry date range?"))) return;
     await ep1.post("/api/v2/internal-marks-entry/dates-delete", { id: row._id, colid: global1.colid });
     setMessage("Deleted.");
     await loadRows();
@@ -161,7 +174,7 @@ export default function InternalMarksEntryDatesPage() {
   };
 
   const downloadTemplate = () => {
-    const ws = XLSX.utils.json_to_sheet([{ academicyear: "2026-27", regulation: "R2026", exam: "Semester End Examination", examcode: "SEE-2026", program: "B.Com", programcode: "BCOM", semester: "1", startdate: "2026-10-01", enddate: "2026-10-10" }]);
+    const ws = XLSX.utils.json_to_sheet([{ academicyear: "2026-27", regulation: "R2026", exam: "Semester End Examination", examcode: "SEE-2026", program: "B.Com", programcode: "BCOM", semester: "1", startdate: "2026-10-01", enddate: "2026-10-10", ...(facultyScoped ? { facultyemail: 'faculty@example.com', facultyname: 'Faculty name' } : {}) }]);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Internal Marks Dates");
     XLSX.writeFile(wb, "internal_marks_entry_dates_template.xlsx");
@@ -207,45 +220,44 @@ export default function InternalMarksEntryDatesPage() {
   };
 
   const columns = [
-    { field: "actions", type: "actions", headerName: "Actions", width: 100, getActions: (params) => [<GridActionsCellItem icon={<EditIcon />} label="Edit" onClick={() => edit(params.row)} />, <GridActionsCellItem icon={<DeleteIcon />} label="Delete" onClick={() => remove(params.row)} />] },
-    ...Object.keys(blankForm).map((field) => ({ field, headerName: labels[field] || field, width: ["program", "exam"].includes(field) ? 190 : 140 }))
+    { field: "actions", type: "actions", headerName: "Actions", width: 100, getActions: (params) => [<Localized  fields={["label"]} element={<GridActionsCellItem icon={<EditIcon />} label="Edit" onClick={() => edit(params.row)} />}/>, <Localized  fields={["label"]} element={<GridActionsCellItem icon={<DeleteIcon />} label="Delete" onClick={() => remove(params.row)} />}/>] },
+    ...Object.keys(initialForm).map((field) => ({ field, headerName: labels[field] || field, width: ["program", "exam", "facultyemail"].includes(field) ? 220 : 140 }))
   ];
 
   return (
-    <MenuPageShell title="Internal marks entry dates">
+    <MenuPageShell title={facultyScoped ? "Faculty internal marks entry dates" : "Internal marks entry dates"}>
       <Box sx={{ p: { xs: 2, md: 3 }, bgcolor: "#f6f7fb", minHeight: "100vh" }}>
         <Stack spacing={2}>
           <Paper elevation={0} sx={{ p: 2.5, border: "1px solid #e5e7eb", borderRadius: 3 }}>
             <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2}>
               <Box>
-                <Typography variant="h5" fontWeight={950}>Internal marks entry dates</Typography>
-                <Typography color="text.secondary">Activate internal marks entry by academic year, exam, program and semester.</Typography>
+                <Typography variant="h5" fontWeight={950}><UiText text={facultyScoped ? "Faculty internal marks entry dates" : "Internal marks entry dates"}/></Typography>
+                <Typography color="text.secondary"><UiText text="Activate internal marks entry by academic year, exam, program and semester."/></Typography>
               </Box>
               <Stack direction="row" spacing={1}>
-                <Button variant="outlined" startIcon={<FileDownloadIcon />} onClick={downloadTemplate}>Template</Button>
-                <Button variant="contained" component="label" startIcon={<UploadFileIcon />} disabled={saving}>
-                  Bulk Upload
-                  <input hidden type="file" accept=".xlsx,.xls,.csv" onChange={uploadExcel} />
+                <Button variant="outlined" startIcon={<FileDownloadIcon />} onClick={downloadTemplate}><UiText text="Template"/></Button>
+                <Button variant="contained" component="label" startIcon={<UploadFileIcon />} disabled={saving}><UiText text="Bulk Upload"/><input hidden type="file" accept=".xlsx,.xls,.csv" onChange={uploadExcel} />
                 </Button>
               </Stack>
             </Stack>
             {(loading || saving) && <LinearProgress sx={{ mt: 2 }} />}
           </Paper>
-          {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
-          {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
+          {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
+          {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
 
           <Paper elevation={0} sx={{ p: 2, border: "1px solid #e5e7eb", borderRadius: 3 }}>
             <Grid container spacing={2}>
-              <Grid item xs={12} md={3}><Autocomplete options={exams} getOptionLabel={(option) => `${option.examname || option.exam || ""} (${option.examcode || ""})`} value={exams.find((item) => item.examcode === form.examcode) || null} onChange={(_, value) => selectExam(value)} renderInput={(params) => <TextField {...params} label="Exam" />} /></Grid>
-              <Grid item xs={12} md={1.5}><TextField fullWidth label="Academic Year" value={form.academicyear} onChange={(e) => updateAcademicContext("academicyear", e.target.value)} /></Grid>
-              <Grid item xs={12} md={1.5}><Autocomplete options={[addOption("+ Add Regulation", "/regulationmaster"), ...uniq([...regulations, form.regulation])]} getOptionLabel={optionLabel} renderOption={renderAddOption} value={form.regulation || null} onChange={(_, value) => { if (!handleAddOption(value, navigate)) updateAcademicContext("regulation", value || ""); }} renderInput={params => <TextField {...params} label="Regulation" />} /></Grid>
-              <Grid item xs={12} md={3}><Autocomplete options={programs} getOptionLabel={(option) => `${option.program || ""} (${option.programcode || ""})`} value={programs.find((item) => item.programcode === form.programcode) || null} onChange={(_, value) => selectProgram(value)} renderInput={(params) => <TextField {...params} label="Program" />} /></Grid>
-              <Grid item xs={12} md={1.5}><TextField fullWidth label="Program Code" value={form.programcode} onChange={(e) => setForm({ ...form, programcode: e.target.value })} /></Grid>
-              <Grid item xs={12} md={1.5}><Autocomplete options={[addOption("+ Add Semester in Regulation Course Map", "/regulationcoursemap"), ...uniq([...semesters, form.semester])]} getOptionLabel={optionLabel} renderOption={renderAddOption} value={form.semester || null} onChange={(_, value) => { if (!handleAddOption(value, navigate)) setForm(previous => ({ ...previous, semester: value || "" })); }} renderInput={params => <TextField {...params} label="Semester" />} /></Grid>
-              <Grid item xs={12} md={2}><TextField type="date" InputLabelProps={{ shrink: true }} fullWidth label="Start Date" value={form.startdate} onChange={(e) => setForm({ ...form, startdate: e.target.value })} /></Grid>
-              <Grid item xs={12} md={2}><TextField type="date" InputLabelProps={{ shrink: true }} fullWidth label="End Date" value={form.enddate} onChange={(e) => setForm({ ...form, enddate: e.target.value })} /></Grid>
-              <Grid item xs={12} md={2}><Button fullWidth variant="contained" startIcon={<SaveIcon />} sx={{ height: 56 }} onClick={save} disabled={saving}>{editingId ? "Update" : "Save"}</Button></Grid>
-              <Grid item xs={12} md={2}><Button fullWidth variant="outlined" sx={{ height: 56 }} onClick={() => { setEditingId(""); setForm(blankForm); }}>Clear</Button></Grid>
+              {facultyScoped && <Grid item xs={12} md={4}><Autocomplete options={faculty} getOptionLabel={item => `${item.name || ''} (${item.email})`} value={faculty.find(item => item.email === form.facultyemail) || null} onChange={(_, item) => setForm(previous => ({ ...previous, facultyemail: item?.email || '', facultyname: item?.name || '' }))} renderInput={params => <TextField {...params} label="Faculty" required />} /></Grid>}
+              <Grid item xs={12} md={3}><Autocomplete options={exams} getOptionLabel={(option) => `${option.examname || option.exam || ""} (${option.examcode || ""})`} value={exams.find((item) => item.examcode === form.examcode) || null} onChange={(_, value) => selectExam(value)} renderInput={(params) => <TextField {...params} label={<UiText text="Exam"/>}  />} /></Grid>
+              <Grid item xs={12} md={1.5}><Localized  fields={["label"]} element={<TextField fullWidth label={<UiText text="Academic Year"/>}  value={form.academicyear} onChange={(e) => updateAcademicContext("academicyear", e.target.value)} />}/></Grid>
+              <Grid item xs={12} md={1.5}><Autocomplete options={[addOption("+ Add Regulation", "/regulationmaster"), ...uniq([...regulations, form.regulation])]} getOptionLabel={optionLabel} renderOption={renderAddOption} value={form.regulation || null} onChange={(_, value) => { if (!handleAddOption(value, navigate)) updateAcademicContext("regulation", value || ""); }} renderInput={params => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Regulation"/>}  />}/>} /></Grid>
+              <Grid item xs={12} md={3}><Autocomplete options={programs} getOptionLabel={(option) => `${option.program || ""} (${option.programcode || ""})`} value={programs.find((item) => item.programcode === form.programcode) || null} onChange={(_, value) => selectProgram(value)} renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Program"/>}  />}/>} /></Grid>
+              <Grid item xs={12} md={1.5}><Localized  fields={["label"]} element={<TextField fullWidth label={<UiText text="Program Code"/>}  value={form.programcode} onChange={(e) => setForm({ ...form, programcode: e.target.value })} />}/></Grid>
+              <Grid item xs={12} md={1.5}><Autocomplete options={[addOption("+ Add Semester in Regulation Course Map", "/regulationcoursemap"), ...uniq([...semesters, form.semester])]} getOptionLabel={optionLabel} renderOption={renderAddOption} value={form.semester || null} onChange={(_, value) => { if (!handleAddOption(value, navigate)) setForm(previous => ({ ...previous, semester: value || "" })); }} renderInput={params => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Semester"/>}  />}/>} /></Grid>
+              <Grid item xs={12} md={2}><TextField type="date" InputLabelProps={{ shrink: true }} fullWidth label={<UiText text="Start Date"/>}  value={form.startdate} onChange={(e) => setForm({ ...form, startdate: e.target.value })} /></Grid>
+              <Grid item xs={12} md={2}><TextField type="date" InputLabelProps={{ shrink: true }} fullWidth label={<UiText text="End Date"/>}  value={form.enddate} onChange={(e) => setForm({ ...form, enddate: e.target.value })} /></Grid>
+              <Grid item xs={12} md={2}><Button fullWidth variant="contained" startIcon={<SaveIcon />} sx={{ height: 56 }} onClick={save} disabled={saving}><UiText text={editingId ? "Update" : "Save"}/></Button></Grid>
+              <Grid item xs={12} md={2}><Button fullWidth variant="outlined" sx={{ height: 56 }} onClick={() => { setEditingId(""); setForm(initialForm); }}><UiText text="Clear"/></Button></Grid>
             </Grid>
           </Paper>
 
@@ -253,14 +265,14 @@ export default function InternalMarksEntryDatesPage() {
             <Grid container spacing={1.5} sx={{ mb: 1 }}>
               {filterFields.map((field) => (
                 <Grid item xs={12} md={2} key={field}>
-                  <Autocomplete freeSolo options={dynamicOptions[field] || []} value={filters[field] || ""} onInputChange={(_, value) => setFilters((prev) => ({ ...prev, [field]: value }))} onChange={(_, value) => setFilters((prev) => ({ ...prev, [field]: value || "" }))} renderInput={(params) => <TextField {...params} size="small" label={labels[field] || field} />} />
+                  <Autocomplete freeSolo options={dynamicOptions[field] || []} value={filters[field] || ""} onInputChange={(_, value) => setFilters((prev) => ({ ...prev, [field]: value }))} onChange={(_, value) => setFilters((prev) => ({ ...prev, [field]: value || "" }))} renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} size="small" label={labels[field] || field} />}/>} />
                 </Grid>
               ))}
-              <Grid item xs={12} md={1.5}><Button fullWidth variant="contained" sx={{ height: "100%" }} onClick={() => loadRows()}>Load</Button></Grid>
-              <Grid item xs={12} md={1.8}><Button fullWidth variant="outlined" color="error" sx={{ height: "100%" }} onClick={bulkDeleteSelected} disabled={!selectedIds.length || saving}>Delete Selected {selectedIds.length ? `(${selectedIds.length})` : ""}</Button></Grid>
+              <Grid item xs={12} md={1.5}><Button fullWidth variant="contained" sx={{ height: "100%" }} onClick={() => loadRows()}><UiText text="Load"/></Button></Grid>
+              <Grid item xs={12} md={1.8}><Button fullWidth variant="outlined" color="error" sx={{ height: "100%" }} onClick={bulkDeleteSelected} disabled={!selectedIds.length || saving}><UiText text="Delete Selected "/><UiText text={selectedIds.length ? `(${selectedIds.length})` : ""}/></Button></Grid>
             </Grid>
             <Box sx={{ height: 600 }}>
-              <DataGrid
+              <Localized  fields={["columns"]} element={<DataGrid
                 rows={rows}
                 columns={columns}
                 getRowId={(row) => row._id}
@@ -272,7 +284,7 @@ export default function InternalMarksEntryDatesPage() {
                 slots={{ toolbar: GridToolbar }}
                 slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "internal_marks_entry_dates" } } }}
                 pageSizeOptions={[10, 25, 50, 100]}
-              />
+              />}/>
             </Box>
           </Paper>
         </Stack>

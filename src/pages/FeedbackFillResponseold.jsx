@@ -1,3 +1,7 @@
+/* localized dynamic presentation */
+import Localized from '../localization/Localized';
+/* localized report labels */
+import {UiText} from '../localization/Localized';
 import React, { useState, useEffect } from "react";
 import {
   Container, Typography, Card, CardContent, Box, Button,
@@ -132,7 +136,7 @@ export default function FeedbackFillResponse() {
   if (!feedback) return (
     <Container maxWidth="md" sx={{ py: 4 }}>
       <Card elevation={4} sx={{ borderRadius: 3, textAlign: 'center', p: 4 }}>
-        <Typography variant="h6">Loading feedback form...</Typography>
+        <Typography variant="h6"><UiText text="Loading feedback form..."/></Typography>
       </Card>
     </Container>
   );
@@ -173,13 +177,11 @@ export default function FeedbackFillResponse() {
                 border: '2px solid #ff9800'
               }}
             >
-              <Typography variant="h6" fontWeight={600} mb={2} color="primary.main">
-                👤 Your Information (Required)
-              </Typography>
+              <Typography variant="h6" fontWeight={600} mb={2} color="primary.main"><UiText text="👤 Your Information (Required)"/></Typography>
               <Grid container spacing={2}>
                 <Grid item xs={12} md={6}>
-                  <TextField
-                    label="Your Full Name"
+                  <Localized  fields={["placeholder"]} element={<TextField
+                    label={<UiText text="Your Full Name"/>} 
                     name="name"
                     value={userDetails.name}
                     onChange={handleUserDetailsChange}
@@ -195,11 +197,11 @@ export default function FeedbackFillResponse() {
                         backgroundColor: 'white'
                       } 
                     }}
-                  />
+                  />}/>
                 </Grid>
                 <Grid item xs={12} md={6}>
-                  <TextField
-                    label="Your Email Address"
+                  <Localized  fields={["placeholder"]} element={<TextField
+                    label={<UiText text="Your Email Address"/>} 
                     name="email"
                     type="email"
                     value={userDetails.email}
@@ -216,18 +218,14 @@ export default function FeedbackFillResponse() {
                         backgroundColor: 'white'
                       } 
                     }}
-                  />
+                  />}/>
                 </Grid>
               </Grid>
-              <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
-                ℹ️ Your information will be kept confidential and used only for feedback purposes.
-              </Typography>
+              <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}><UiText text="ℹ️ Your information will be kept confidential and used only for feedback purposes."/></Typography>
             </Paper>
 
             {/* Questions Section */}
-            <Typography variant="h6" fontWeight={600} mb={3} color="primary.main">
-              📋 Feedback Questions
-            </Typography>
+            <Typography variant="h6" fontWeight={600} mb={3} color="primary.main"><UiText text="📋 Feedback Questions"/></Typography>
 
             {feedback.questions.map((question, index) => (
               <Paper 
@@ -247,7 +245,7 @@ export default function FeedbackFillResponse() {
                   </Typography>
                   {question.isrequired && (
                     <Chip 
-                      label="Required" 
+                      label={<UiText text="Required"/>}  
                       size="small" 
                       color="error" 
                       sx={{ fontSize: '0.7rem' }}
@@ -256,7 +254,7 @@ export default function FeedbackFillResponse() {
                 </Box>
 
                 {question.questiontype === 'text' && (
-                  <TextField
+                  <Localized  fields={["placeholder"]} element={<TextField
                     fullWidth
                     placeholder="Enter your answer..."
                     value={responses[question._id] || ""}
@@ -267,11 +265,11 @@ export default function FeedbackFillResponse() {
                         backgroundColor: 'white'
                       } 
                     }}
-                  />
+                  />}/>
                 )}
 
                 {question.questiontype === 'textarea' && (
-                  <TextField
+                  <Localized  fields={["placeholder"]} element={<TextField
                     fullWidth
                     multiline
                     rows={4}
@@ -284,7 +282,7 @@ export default function FeedbackFillResponse() {
                         backgroundColor: 'white'
                       } 
                     }}
-                  />
+                  />}/>
                 )}
 
                 {question.questiontype === 'rating' && (
@@ -306,16 +304,11 @@ export default function FeedbackFillResponse() {
                       }}
                     />
                     <Box display="flex" justifyContent="space-between" mt={1}>
-                      <Typography variant="caption" color="text.secondary">
-                        1 = Poor
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        5 = Excellent
-                      </Typography>
+                      <Typography variant="caption" color="text.secondary"><UiText text="1 = Poor"/></Typography>
+                      <Typography variant="caption" color="text.secondary"><UiText text="5 = Excellent"/></Typography>
                     </Box>
                     {responses[question._id] && (
-                      <Typography variant="body2" color="primary" mt={1} fontWeight={600}>
-                        ⭐ You rated: {responses[question._id]} star{responses[question._id] > 1 ? 's' : ''}
+                      <Typography variant="body2" color="primary" mt={1} fontWeight={600}><UiText text="⭐ You rated: "/>{responses[question._id]}<UiText text=" star "/><UiText text={responses[question._id] > 1 ? 's' : ''}/>
                       </Typography>
                     )}
                   </Box>
@@ -338,12 +331,10 @@ export default function FeedbackFillResponse() {
                   minWidth: 200
                 }}
               >
-                {loading ? "Submitting..." : "Submit Feedback"}
+                <UiText text={loading ? "Submitting..." : "Submit Feedback"}/>
               </Button>
               
-              <Typography variant="caption" display="block" mt={2} color="text.secondary">
-                📧 You will receive a confirmation email after submission
-              </Typography>
+              <Typography variant="caption" display="block" mt={2} color="text.secondary"><UiText text="📧 You will receive a confirmation email after submission"/></Typography>
             </Box>
           </Box>
         </CardContent>
@@ -358,7 +349,7 @@ export default function FeedbackFillResponse() {
           severity={snackbar.severity}
           onClose={() => setSnackbar({ ...snackbar, open: false })}
         >
-          {snackbar.message}
+          <UiText text={snackbar.message}/>
         </Alert>
       </Snackbar>
     </Container>

@@ -1,3 +1,8 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -147,52 +152,52 @@ export default function NepLmsTimetableCreatorFilteredPage() {
       <Container maxWidth="xl" sx={{ py: 3 }}>
         <Stack spacing={2}>
           <Box>
-            <Typography variant="h5" fontWeight={900}>Filtered Timetable Creator</Typography>
-            <Typography variant="body2" color="text.secondary">Generate timetable only for selected regulation, programs and semesters.</Typography>
+            <Typography variant="h5" fontWeight={900}><UiText text="Filtered Timetable Creator"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Generate timetable only for selected regulation, programs and semesters."/></Typography>
           </Box>
           {loading && <LinearProgress />}
-          {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
-          {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
-          {!!shortages.length && <Alert severity="warning">{shortages.map((item) => <Typography key={item.programcode}>{item.programcode}: required {item.required}, available {item.available}</Typography>)}</Alert>}
+          {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+          {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
+          {!!shortages.length && <Alert severity="warning"><UiText text={shortages.map((item) => <Typography key={item.programcode}>{item.programcode}<UiText text=": required "/>{item.required}<UiText text=", available "/>{item.available}</Typography>)}/></Alert>}
           <Paper sx={{ p: 2 }}>
             <Grid container spacing={2}>
               <Grid item xs={12} md={2}>
-                <FormControl fullWidth><InputLabel>Academic Year</InputLabel><Select label="Academic Year" value={form.academicyear} onChange={(e) => setField("academicyear", e.target.value)}>{yearOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select></FormControl>
+                <FormControl fullWidth><InputLabel><UiText text="Academic Year"/></InputLabel><Localized  fields={["label"]} element={<Select label="Academic Year" value={form.academicyear} onChange={(e) => setField("academicyear", e.target.value)}>{yearOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select>}/></FormControl>
               </Grid>
               <Grid item xs={12} md={2}>
-                <Autocomplete freeSolo options={options.regulations || []} value={form.regulation || ""} onInputChange={(_, value) => setField("regulation", value)} renderInput={(params) => <TextField {...params} label="Regulation" />} />
+                <Autocomplete freeSolo options={options.regulations || []} value={form.regulation || ""} onInputChange={(_, value) => setField("regulation", value)} renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Regulation"/>}  />}/>} />
               </Grid>
               <Grid item xs={12} md={4}>
-                <Autocomplete multiple disableCloseOnSelect options={options.programs || []} getOptionLabel={(item) => `${item.program || ""} (${item.programcode || ""})`} value={(options.programs || []).filter((item) => form.programcodes.includes(item.programcode))} onChange={(_, values) => setField("programcodes", values.map((item) => item.programcode))} renderOption={(props, option, { selected }) => <li {...props}><Checkbox checked={selected} />{`${option.program || ""} (${option.programcode || ""})`}</li>} renderInput={(params) => <TextField {...params} label="Programs" />} />
+                <Autocomplete multiple disableCloseOnSelect options={options.programs || []} getOptionLabel={(item) => `${item.program || ""} (${item.programcode || ""})`} value={(options.programs || []).filter((item) => form.programcodes.includes(item.programcode))} onChange={(_, values) => setField("programcodes", values.map((item) => item.programcode))} renderOption={(props, option, { selected }) => <li {...props}><Checkbox checked={selected} />{`${option.program || ""} (${option.programcode || ""})`}</li>} renderInput={(params) => <TextField {...params} label={<UiText text="Programs"/>}  />} />
               </Grid>
               <Grid item xs={12} md={4}>
-                <Autocomplete multiple disableCloseOnSelect options={options.semesters || []} value={form.semesters} onChange={(_, values) => setField("semesters", values)} renderOption={(props, option, { selected }) => <li {...props}><Checkbox checked={selected} />{option}</li>} renderInput={(params) => <TextField {...params} label="Semesters" />} />
+                <Autocomplete multiple disableCloseOnSelect options={options.semesters || []} value={form.semesters} onChange={(_, values) => setField("semesters", values)} renderOption={(props, option, { selected }) => <li {...props}><Checkbox checked={selected} />{option}</li>} renderInput={(params) => <TextField {...params} label={<UiText text="Semesters"/>}  />} />
               </Grid>
-              <Grid item xs={12} md={2}><TextField fullWidth type="date" label="Start Date" InputLabelProps={{ shrink: true }} value={form.startdate} onChange={(e) => setField("startdate", e.target.value)} /></Grid>
-              <Grid item xs={12} md={2}><TextField fullWidth type="date" label="End Date" InputLabelProps={{ shrink: true }} value={form.enddate} onChange={(e) => setField("enddate", e.target.value)} /></Grid>
+              <Grid item xs={12} md={2}><TextField fullWidth type="date" label={<UiText text="Start Date"/>}  InputLabelProps={{ shrink: true }} value={form.startdate} onChange={(e) => setField("startdate", e.target.value)} /></Grid>
+              <Grid item xs={12} md={2}><TextField fullWidth type="date" label={<UiText text="End Date"/>}  InputLabelProps={{ shrink: true }} value={form.enddate} onChange={(e) => setField("enddate", e.target.value)} /></Grid>
               <Grid item xs={12} md={3}>
-                <FormControl fullWidth><InputLabel>Timezone</InputLabel><Select label="Timezone" value={form.timezone} onChange={(e) => setField("timezone", e.target.value)}>{timezoneOptions.map((item) => <MenuItem key={item} value={item}>{item} ({timezoneOffsetLabel(item)})</MenuItem>)}</Select></FormControl>
+                <FormControl fullWidth><InputLabel><UiText text="Timezone"/></InputLabel><Select label="Timezone" value={form.timezone} onChange={(e) => setField("timezone", e.target.value)}>{timezoneOptions.map((item) => <MenuItem key={item} value={item}>{item} ({timezoneOffsetLabel(item)})</MenuItem>)}</Select></FormControl>
               </Grid>
               <Grid item xs={12} md={2}>
-                <FormControl fullWidth><InputLabel>AI Provider</InputLabel><Select label="AI Provider" value={form.provider} onChange={(e) => setField("provider", e.target.value)}><MenuItem value="Gemini">Gemini</MenuItem><MenuItem value="Ollama">Ollama</MenuItem></Select></FormControl>
+                <FormControl fullWidth><InputLabel><UiText text="AI Provider"/></InputLabel><Select label="AI Provider" value={form.provider} onChange={(e) => setField("provider", e.target.value)}><MenuItem value="Gemini"><UiText text="Gemini"/></MenuItem><MenuItem value="Ollama"><UiText text="Ollama"/></MenuItem></Select></FormControl>
               </Grid>
               <Grid item xs={12} md={3}>
-                {form.provider === "Gemini" ? <FormControl fullWidth><InputLabel>Gemini Model</InputLabel><Select label="Gemini Model" value={form.geminiModel} onChange={(e) => setField("geminiModel", e.target.value)}>{geminiModels.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select></FormControl> : <FormControl fullWidth><InputLabel>Ollama</InputLabel><Select label="Ollama" value={form.ollamaConfigId} onChange={(e) => setField("ollamaConfigId", e.target.value)}>{(options.ollamaConfigs || []).map((item) => <MenuItem key={item._id} value={item._id}>{item.name} - {item.modelname}</MenuItem>)}</Select></FormControl>}
+                {form.provider === "Gemini" ? <FormControl fullWidth><InputLabel><UiText text="Gemini Model"/></InputLabel><Select label="Gemini Model" value={form.geminiModel} onChange={(e) => setField("geminiModel", e.target.value)}>{geminiModels.map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}</Select></FormControl> : <FormControl fullWidth><InputLabel><UiText text="Ollama"/></InputLabel><Select label="Ollama" value={form.ollamaConfigId} onChange={(e) => setField("ollamaConfigId", e.target.value)}>{(options.ollamaConfigs || []).map((item) => <MenuItem key={item._id} value={item._id}>{item.name} - {item.modelname}</MenuItem>)}</Select></FormControl>}
               </Grid>
-              <Grid item xs={12}><TextField fullWidth multiline minRows={3} label="Additional rules for AI" value={form.rules} onChange={(e) => setField("rules", e.target.value)} /></Grid>
+              <Grid item xs={12}><TextField fullWidth multiline minRows={3} label={<UiText text="Additional rules for AI"/>}  value={form.rules} onChange={(e) => setField("rules", e.target.value)} /></Grid>
               <Grid item xs={12}>
                 <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                  <Button variant="contained" startIcon={<Refresh />} disabled={loading} onClick={() => generate(false)}>Generate</Button>
-                  <Button variant="outlined" startIcon={<AutoFixHigh />} disabled={loading || (form.provider === "Ollama" && !form.ollamaConfigId)} onClick={() => generate(true)}>Generate with {form.provider}</Button>
-                  <Button variant="contained" color="success" startIcon={<Save />} disabled={saving || !scheduled.length} onClick={saveGenerated}>Save to timetable</Button>
+                  <Button variant="contained" startIcon={<Refresh />} disabled={loading} onClick={() => generate(false)}><UiText text="Generate"/></Button>
+                  <Button variant="outlined" startIcon={<AutoFixHigh />} disabled={loading || (form.provider === "Ollama" && !form.ollamaConfigId)} onClick={() => generate(true)}><UiText text="Generate with "/>{form.provider}</Button>
+                  <Button variant="contained" color="success" startIcon={<Save />} disabled={saving || !scheduled.length} onClick={saveGenerated}><UiText text="Save to timetable"/></Button>
                 </Stack>
               </Grid>
             </Grid>
           </Paper>
-          {counts && <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap><Chip color="primary" label={`Workloads: ${counts.workloads || 0}`} /><Chip color="info" label={`Slots: ${counts.availableSlots || 0}`} /><Chip color="success" label={`Scheduled: ${counts.scheduled || 0}`} /><Chip color={counts.unscheduled ? "warning" : "success"} label={`Unscheduled: ${counts.unscheduled || 0}`} /></Stack>}
-          <Paper sx={{ p: 1, overflowX: "auto" }}><Typography variant="h6" fontWeight={900} sx={{ p: 1 }}>Generated timetable</Typography><DataGrid rows={scheduled.map((row, index) => ({ ...row, id: index + 1 }))} columns={scheduledColumns} loading={loading} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "filtered_generated_timetable" } } }} pageSizeOptions={[10, 25, 50, 100]} sx={{ minWidth: 1600 }} /></Paper>
-          {!!unscheduled.length && <Paper sx={{ p: 1, overflowX: "auto" }}><Typography variant="h6" fontWeight={900} sx={{ p: 1 }}>Could not be scheduled</Typography><DataGrid rows={unscheduled.map((row, index) => ({ ...row, id: index + 1 }))} columns={unscheduledColumns} autoHeight slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50, 100]} sx={{ minWidth: 1450 }} /></Paper>}
-          {aiResponse && <Paper sx={{ p: 2 }}><Typography variant="h6" fontWeight={900}>AI response</Typography><TextField fullWidth multiline minRows={5} value={aiResponse} InputProps={{ readOnly: true }} /></Paper>}
+          {counts && <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap><Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Workloads: __ARG_0__" values={[counts.workloads || 0]}/>}  />}/><Localized  fields={["label"]} element={<Chip color="info" label={<UiTemplate template="Slots: __ARG_0__" values={[counts.availableSlots || 0]}/>}  />}/><Localized  fields={["label"]} element={<Chip color="success" label={<UiTemplate template="Scheduled: __ARG_0__" values={[counts.scheduled || 0]}/>}  />}/><Localized  fields={["label"]} element={<Chip color={counts.unscheduled ? "warning" : "success"} label={<UiTemplate template="Unscheduled: __ARG_0__" values={[counts.unscheduled || 0]}/>}  />}/></Stack>}
+          <Paper sx={{ p: 1, overflowX: "auto" }}><Typography variant="h6" fontWeight={900} sx={{ p: 1 }}><UiText text="Generated timetable"/></Typography><Localized  fields={["columns"]} element={<DataGrid rows={scheduled.map((row, index) => ({ ...row, id: index + 1 }))} columns={scheduledColumns} loading={loading} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "filtered_generated_timetable" } } }} pageSizeOptions={[10, 25, 50, 100]} sx={{ minWidth: 1600 }} />}/></Paper>
+          {!!unscheduled.length && <Paper sx={{ p: 1, overflowX: "auto" }}><Typography variant="h6" fontWeight={900} sx={{ p: 1 }}><UiText text="Could not be scheduled"/></Typography><Localized  fields={["columns"]} element={<DataGrid rows={unscheduled.map((row, index) => ({ ...row, id: index + 1 }))} columns={unscheduledColumns} autoHeight slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50, 100]} sx={{ minWidth: 1450 }} />}/></Paper>}
+          {aiResponse && <Paper sx={{ p: 2 }}><Typography variant="h6" fontWeight={900}><UiText text="AI response"/></Typography><TextField fullWidth multiline minRows={5} value={aiResponse} InputProps={{ readOnly: true }} /></Paper>}
         </Stack>
       </Container>
     </MenuPageShell>

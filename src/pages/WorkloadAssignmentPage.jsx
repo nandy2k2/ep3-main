@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import useSemesterMaster from "./useSemesterMaster";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import {
   Alert,
@@ -81,7 +82,8 @@ const headerMap = {
   status: "status"
 };
 
-export default function WorkloadAssignmentPage() {
+export default function WorkloadAssignmentPage({semesterMaster=false}) {
+  const masterSemesters=useSemesterMaster(semesterMaster);
   const navigate = useNavigate();
   const colid = useMemo(() => global1.colid, []);
   const [rows, setRows] = useState([]);
@@ -217,7 +219,7 @@ export default function WorkloadAssignmentPage() {
   const regulationOptions = useMemo(() => uniqueSorted([...options.regulations, ...rows.map((row) => row.regulation)]), [options.regulations, rows]);
   const typeOptions = useMemo(() => uniqueSorted([...fallbackTypes, ...options.types, ...rows.map((row) => row.type)]), [options.types, rows]);
   const subjectOptions = useMemo(() => uniqueSorted([...options.subjects, form.subject]), [options.subjects, form.subject]);
-  const semesterOptions = useMemo(() => uniqueSorted([...options.semesters, ...courses.map((item) => item.semester), ...rows.map((row) => row.semester), form.semester]), [options.semesters, courses, rows, form.semester]);
+  const semesterOptions = useMemo(() => semesterMaster?masterSemesters:uniqueSorted([...options.semesters, ...courses.map((item) => item.semester), ...rows.map((row) => row.semester), form.semester]), [options.semesters, courses, rows, form.semester,semesterMaster,masterSemesters]);
   const departmentOptions = useMemo(() => uniqueSorted([...options.departments, ...rows.map((row) => row.facultydepartment), ...faculty.map((item) => item.department)]), [options.departments, rows, faculty]);
   const moduleOptionsForSelectedCourses = (coursecodes = selectedCourseCodes) => {
     const selectedSet = new Set(coursecodes);
@@ -604,11 +606,11 @@ export default function WorkloadAssignmentPage() {
   );
 
   return (
-    <MenuPageShell title="Workload Assignment">
+    <MenuPageShell title={semesterMaster?"Workload Assignment Semester Master":"Workload Assignment"}>
     <Container maxWidth="xl" sx={{ py: 3 }}>
       <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5" fontWeight={700}>Workload Assignment</Typography>
+          <Typography variant="h5" fontWeight={700}>{semesterMaster?"Workload Assignment Semester Master":"Workload Assignment"}</Typography>
           <Typography variant="body2" color="text.secondary">Assign mapped courses to faculty members.</Typography>
         </Box>
         <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
@@ -624,7 +626,7 @@ export default function WorkloadAssignmentPage() {
           <Grid item xs={12} md={3}><FormControl fullWidth required><InputLabel>Program</InputLabel><Select label="Program" value={form.programcode} onChange={(e) => selectProgram(e.target.value)}>{programOptions.map((item) => <MenuItem key={item.programcode} value={item.programcode}>{item.programcode}{item.program ? ` - ${item.program}` : ""}</MenuItem>)}</Select></FormControl></Grid>
           <Grid item xs={12} md={2}><FormControl fullWidth required><InputLabel>Type</InputLabel><Select label="Type" value={form.type} onChange={(e) => updateFormValue("type", e.target.value)}>{typeOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select></FormControl></Grid>
           <Grid item xs={12} md={3}><FormControl fullWidth required><InputLabel>Subject</InputLabel><Select label="Subject" value={form.subject} onChange={(e) => updateFormValue("subject", e.target.value)} disabled={!form.programcode || !form.type}>{subjectOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select></FormControl></Grid>
-          <Grid item xs={12} md={2}><FormControl fullWidth required><InputLabel>Semester</InputLabel><Select label="Semester" value={form.semester} onChange={(e) => updateFormValue("semester", e.target.value)} disabled={!form.subject}>{semesterOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select></FormControl></Grid>
+          <Grid item xs={12} md={2}>{semesterMaster?<Autocomplete fullWidth options={semesterOptions} value={form.semester||null} disabled={!form.subject} onChange={(_,value)=>updateFormValue("semester",value||"")} renderInput={params=><TextField {...params} required label="Semester"/>}/>:<FormControl fullWidth required><InputLabel>Semester</InputLabel><Select label="Semester" value={form.semester} onChange={(e) => updateFormValue("semester", e.target.value)} disabled={!form.subject}>{semesterOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select></FormControl>}</Grid>
           <Grid item xs={12} md={5}>
             <FormControl fullWidth required>
               <InputLabel>Courses</InputLabel>

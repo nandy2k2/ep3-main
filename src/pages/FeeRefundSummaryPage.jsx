@@ -1,3 +1,9 @@
+/* localized dynamic presentation */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -75,7 +81,7 @@ const preferredColumns = [
   "refundmode", "refundrefno", "refundcomments", "bankname", "accountholdername", "accountnumber", "ifsccode", "status"
 ];
 
-export default function FeeRefundSummaryPage() {
+export default function FeeRefundSummaryPage() {useUiLocale();
   const colid = useMemo(() => global1.colid, []);
   const [rows, setRows] = useState([]);
   const [fields, setFields] = useState([]);
@@ -185,7 +191,7 @@ export default function FeeRefundSummaryPage() {
   };
 
   const deleteRow = async (row) => {
-    if (!window.confirm("Delete this refund record?")) return;
+    if (!window.confirm(translateUi("Delete this refund record?"))) return;
     setSaving(true);
     try {
       await ep1.post("/api/v2/feerefund/delete", { colid, id: row._id });
@@ -251,8 +257,8 @@ export default function FeeRefundSummaryPage() {
       filterable: false,
       renderCell: (params) => (
         <Stack direction="row" spacing={0.5}>
-          <Tooltip title="Edit"><IconButton size="small" color="primary" onClick={() => editRow(params.row)}><EditIcon fontSize="small" /></IconButton></Tooltip>
-          <Tooltip title="Delete"><IconButton size="small" color="error" onClick={() => deleteRow(params.row)}><DeleteIcon fontSize="small" /></IconButton></Tooltip>
+          <Localized  fields={["title"]} element={<Tooltip title="Edit"><IconButton size="small" color="primary" onClick={() => editRow(params.row)}><EditIcon fontSize="small" /></IconButton></Tooltip>}/>
+          <Localized  fields={["title"]} element={<Tooltip title="Delete"><IconButton size="small" color="error" onClick={() => deleteRow(params.row)}><DeleteIcon fontSize="small" /></IconButton></Tooltip>}/>
         </Stack>
       )
     }
@@ -264,16 +270,16 @@ export default function FeeRefundSummaryPage() {
         <Stack spacing={2.5}>
           <Box>
             <Breadcrumbs sx={{ mb: 1 }}>
-              <Link component={RouterLink} to="/dashdashfacnew" color="inherit" underline="hover">Dashboard</Link>
-              <Typography color="text.primary">Fees</Typography>
-              <Typography color="text.primary">Fee refund summary</Typography>
+              <Link component={RouterLink} to="/dashdashfacnew" color="inherit" underline="hover"><UiText text="Dashboard"/></Link>
+              <Typography color="text.primary"><UiText text="Fees"/></Typography>
+              <Typography color="text.primary"><UiText text="Fee refund summary"/></Typography>
             </Breadcrumbs>
-            <Typography variant="h4" fontWeight={900}>Fee Refund Summary</Typography>
-            <Typography color="text.secondary">Maintain refund records, analyze payments, and export detailed refund history.</Typography>
+            <Typography variant="h4" fontWeight={900}><UiText text="Fee Refund Summary"/></Typography>
+            <Typography color="text.secondary"><UiText text="Maintain refund records, analyze payments, and export detailed refund history."/></Typography>
           </Box>
 
-          {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
-          {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
+          {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+          {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
           {(loading || saving) && <LinearProgress />}
 
           <Grid container spacing={2}>
@@ -293,14 +299,14 @@ export default function FeeRefundSummaryPage() {
           <Grid container spacing={2}>
             <Grid item xs={12} md={7}>
               <Paper elevation={0} sx={{ p: 2, borderRadius: 3, border: "1px solid #e5e7eb", height: 340 }}>
-                <Typography fontWeight={800}>Programwise refund</Typography>
+                <Typography fontWeight={800}><UiText text="Programwise refund"/></Typography>
                 <ResponsiveContainer width="100%" height="90%">
                   <BarChart data={programChart}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="name" />
                     <YAxis />
                     <ChartTooltip />
-                    <Bar dataKey="refundedamount" name="Refunded amount">
+                    <Bar dataKey="refundedamount" name={translateUi("Refunded amount")}>
                       {programChart.map((_, index) => <Cell key={index} fill={colors[index % colors.length]} />)}
                     </Bar>
                   </BarChart>
@@ -309,7 +315,7 @@ export default function FeeRefundSummaryPage() {
             </Grid>
             <Grid item xs={12} md={5}>
               <Paper elevation={0} sx={{ p: 2, borderRadius: 3, border: "1px solid #e5e7eb", height: 340 }}>
-                <Typography fontWeight={800}>Refund mode mix</Typography>
+                <Typography fontWeight={800}><UiText text="Refund mode mix"/></Typography>
                 <ResponsiveContainer width="100%" height="90%">
                   <PieChart>
                     <Pie data={modeChart} dataKey="value" nameKey="name" outerRadius={105} label>
@@ -324,19 +330,17 @@ export default function FeeRefundSummaryPage() {
 
           <Paper elevation={0} sx={{ p: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
             <Stack direction="row" justifyContent="space-between" sx={{ mb: 2 }}>
-              <Typography variant="h6" fontWeight={800}>{form.id ? "Edit refund record" : "Add refund record"}</Typography>
+              <Typography variant="h6" fontWeight={800}><UiText text={form.id ? "Edit refund record" : "Add refund record"}/></Typography>
               <Stack direction="row" spacing={1}>
-                <Button startIcon={<DownloadIcon />} onClick={downloadTemplate}>Template</Button>
-                <Button component="label" startIcon={<UploadFileIcon />}>
-                  Bulk Upload
-                  <input hidden type="file" accept=".xlsx,.xls,.csv" onChange={bulkUpload} />
+                <Button startIcon={<DownloadIcon />} onClick={downloadTemplate}><UiText text="Template"/></Button>
+                <Button component="label" startIcon={<UploadFileIcon />}><UiText text="Bulk Upload"/><input hidden type="file" accept=".xlsx,.xls,.csv" onChange={bulkUpload} />
                 </Button>
               </Stack>
             </Stack>
             <Grid container spacing={1.5}>
               {orderedEditable.filter((field) => preferredColumns.includes(field) || ["ledgerid", "bankattachmenturl"].includes(field)).map((field) => (
                 <Grid item xs={12} sm={6} md={numberFields.includes(field) ? 2 : 3} key={field}>
-                  <TextField
+                  <Localized  fields={["label"]} element={<TextField
                     fullWidth
                     size="small"
                     label={field}
@@ -345,13 +349,13 @@ export default function FeeRefundSummaryPage() {
                     value={form[field] ?? ""}
                     onChange={(e) => setField(field, e.target.value)}
                     onKeyDown={(e) => e.stopPropagation()}
-                  />
+                  />}/>
                 </Grid>
               ))}
               <Grid item xs={12}>
                 <Stack direction="row" spacing={1} justifyContent="flex-end">
-                  <Button onClick={resetForm}>Clear</Button>
-                  <Button variant="contained" startIcon={form.id ? <SaveIcon /> : <AddIcon />} disabled={saving} onClick={save}>{form.id ? "Update" : "Save"}</Button>
+                  <Button onClick={resetForm}><UiText text="Clear"/></Button>
+                  <Button variant="contained" startIcon={form.id ? <SaveIcon /> : <AddIcon />} disabled={saving} onClick={save}><UiText text={form.id ? "Update" : "Save"}/></Button>
                 </Stack>
               </Grid>
             </Grid>
@@ -360,10 +364,10 @@ export default function FeeRefundSummaryPage() {
           <Paper elevation={0} sx={{ p: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
             <Stack spacing={1.5} sx={{ mb: 2 }}>
               <Stack direction="row" spacing={1} justifyContent="space-between">
-                <Typography variant="h6" fontWeight={800}>Dynamic filters</Typography>
+                <Typography variant="h6" fontWeight={800}><UiText text="Dynamic filters"/></Typography>
                 <Stack direction="row" spacing={1}>
-                  <Button startIcon={<AddIcon />} onClick={addFilter}>Add Filter</Button>
-                  <Button variant="contained" startIcon={<RefreshIcon />} onClick={loadRows}>Apply</Button>
+                  <Button startIcon={<AddIcon />} onClick={addFilter}><UiText text="Add Filter"/></Button>
+                  <Button variant="contained" startIcon={<RefreshIcon />} onClick={loadRows}><UiText text="Apply"/></Button>
                 </Stack>
               </Stack>
               <Grid container spacing={1.5}>
@@ -372,17 +376,17 @@ export default function FeeRefundSummaryPage() {
                   return (
                     <Grid item xs={12} md={4} key={filter.id}>
                       <Stack direction="row" spacing={1}>
-                        <TextField select size="small" label="Field" value={filter.field} sx={{ minWidth: 150 }} onChange={(e) => updateFilter(filter.id, { field: e.target.value, value: "" })}>
-                          <MenuItem value="">Select</MenuItem>
+                        <TextField select size="small" label={<UiText text="Field"/>}  value={filter.field} sx={{ minWidth: 150 }} onChange={(e) => updateFilter(filter.id, { field: e.target.value, value: "" })}>
+                          <MenuItem value=""><UiText text="Select"/></MenuItem>
                           {(fields || []).filter((field) => !["__v"].includes(field)).map((field) => <MenuItem key={field} value={field}>{field}</MenuItem>)}
                         </TextField>
                         {values.length && !dateFields.includes(filter.field) && !numberFields.includes(filter.field) ? (
-                          <TextField select fullWidth size="small" label="Value" value={filter.value} onChange={(e) => updateFilter(filter.id, { value: e.target.value })}>
-                            <MenuItem value="">All</MenuItem>
+                          <TextField select fullWidth size="small" label={<UiText text="Value"/>}  value={filter.value} onChange={(e) => updateFilter(filter.id, { value: e.target.value })}>
+                            <MenuItem value=""><UiText text="All"/></MenuItem>
                             {values.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                           </TextField>
                         ) : (
-                          <TextField fullWidth size="small" label="Value" type={dateFields.includes(filter.field) ? "date" : numberFields.includes(filter.field) ? "number" : "text"} InputLabelProps={dateFields.includes(filter.field) ? { shrink: true } : undefined} value={filter.value} onChange={(e) => updateFilter(filter.id, { value: e.target.value })} />
+                          <TextField fullWidth size="small" label={<UiText text="Value"/>}  type={dateFields.includes(filter.field) ? "date" : numberFields.includes(filter.field) ? "number" : "text"} InputLabelProps={dateFields.includes(filter.field) ? { shrink: true } : undefined} value={filter.value} onChange={(e) => updateFilter(filter.id, { value: e.target.value })} />
                         )}
                         <IconButton color="error" onClick={() => removeFilter(filter.id)}><DeleteIcon /></IconButton>
                       </Stack>
@@ -392,7 +396,7 @@ export default function FeeRefundSummaryPage() {
               </Grid>
             </Stack>
             <Box sx={{ height: 620, width: "100%" }}>
-              <DataGrid
+              <Localized  fields={["columns"]} element={<DataGrid
                 rows={rows}
                 columns={columns}
                 loading={loading}
@@ -401,7 +405,7 @@ export default function FeeRefundSummaryPage() {
                 pageSizeOptions={[10, 25, 50, 100]}
                 initialState={{ pagination: { paginationModel: { pageSize: 25 } } }}
                 disableRowSelectionOnClick
-              />
+              />}/>
             </Box>
           </Paper>
         </Stack>

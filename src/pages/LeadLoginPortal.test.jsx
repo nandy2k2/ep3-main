@@ -10,7 +10,24 @@ jest.mock('./Crm2ProgramsInterested', () => ({ portal }) => <div>{portal ? 'Port
 jest.mock('./Crm2Applications', () => ({ portal, lead }) => <div>{portal ? 'Own applications' : 'Staff applications'} {lead._id}</div>);
 const lead = { _id: 'lead1', colid: 42, name: 'Ann', email: 'ann@example.com', phone: '1234567890' };
 const fields = [{ field: 'name', label: 'name', group: 'Identity', type: 'String' }, { field: 'email', label: 'email', group: 'Identity', type: 'String' }];
+test('Queries tab shows unread reply total and refreshes it after reading a conversation', async () => {
+  sessionStorage.setItem('crm2LeadPortalToken', 'lead-token');
+  let unread = 3;
+  const query = { _id: 'query1', subject: 'Application query', status: 'Pending', unreadLead: true, messages: [] };
+  ep1.request.mockImplementation(async config => {
+    if (config.url.endsWith('/unread-count')) return { data: { count: unread } };
+    if (config.url.endsWith('/query1')) { unread = 0; return { data: { data: query } }; }
+    if (config.url.endsWith('/queries')) return { data: { data: [query] } };
+    return { data: { data: lead, fields } };
+  });
+  render(<MemoryRouter><LeadLoginPortal/></MemoryRouter>);
+  fireEvent.click(await screen.findByRole('tab', { name: 'Queries, 3 unread replies' }));
+  fireEvent.click(await screen.findByRole('tab', { name: 'Pending (1)' }));
+  fireEvent.click(screen.getByText('Application query'));
+  await screen.findByRole('tab', { name: 'Queries, 0 unread replies' });
+});
 beforeEach(() => {
+  Object.defineProperty(window, 'crypto', { configurable: true, value: { getRandomValues: bytes => bytes.fill(1) } });
   sessionStorage.clear();
   ep1.post.mockResolvedValue({ data: { token: 'lead-token' } });
   ep1.request.mockImplementation(async config => ({ data: { data: config.method === 'post' && config.url.endsWith('/profile') ? { ...lead, ...config.data } : lead, fields } }));

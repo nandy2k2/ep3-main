@@ -16,7 +16,7 @@ const createDeviceId = () => {
 
 export const isTwoFactorApplicable = (responseData) => {
   const role = String(responseData?.role || "").trim().toLowerCase();
-  return responseData?.status === "Success" && role && role !== "student" && responseData?.twofa?.required === true;
+  return responseData?.status === "Success" && role && role !== "student" && responseData?.twofa?.applicable !== false && (responseData?.twofa?.required === true || responseData?.twofa?.setupComplete !== true);
 };
 
 export const getAuthenticatorDeviceId = () => {
@@ -70,7 +70,7 @@ const hasTrustedAuthenticatorDevice = async (responseData) => {
       email: responseData.user || responseData.email,
       trustToken: trustedRecord.trustToken,
       deviceId: trustedRecord.deviceId
-    });
+    }, { headers: { Authorization: `Bearer ${responseData.token}` } });
     if (res.data?.trusted) return true;
     clearTrustedAuthenticatorDevice(responseData);
   } catch {

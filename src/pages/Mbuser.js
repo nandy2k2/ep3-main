@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Box, Button, Dialog, DialogTitle, DialogContent,
   DialogActions, Stack, TextField, Autocomplete, Checkbox, FormControlLabel, MenuItem
 } from "@mui/material";
 import { DataGrid, GridToolbar } from "@mui/x-data-grid";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import { Link as RouterLink, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 // import Papa from "papaparse";
 import * as XLSX from "xlsx";
 import ep1 from '../api/ep1';
@@ -14,7 +14,9 @@ import readXlsxFile from "read-excel-file";
 import MenuPageShell from "./MenuPageShell";
 import { isEmbeddedPage } from "./addableAutocompleteHelpers";
 
-const roles = ["Admin", "crm", "Faculty", "HOD", "REGISTRAR","ACCOUNTS","MANAGEMENT", "HOI"];
+const UserGrid = React.memo(function UserGrid({rows,columns,selectedIds,onSelection}) {
+  return <DataGrid rows={rows} columns={columns} getRowId={row=>row._id} autoHeight getRowHeight={()=>'auto'} checkboxSelection rowSelectionModel={selectedIds} onRowSelectionModelChange={onSelection} slots={{toolbar:GridToolbar}} sx={{'& .MuiDataGrid-cell':{whiteSpace:'normal',overflowWrap:'anywhere',py:1},'& .MuiDataGrid-cellContent':{whiteSpace:'normal',overflow:'visible',textOverflow:'clip',overflowWrap:'anywhere'}}}/>;
+});
 const generateRandomPassword = (length = 12) => {
   const size = Math.max(6, Math.min(Number(length) || 12, 64));
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?";
@@ -35,7 +37,10 @@ const emptyForm = {
   admissionyear: ""
 };
 
-export default function MbUserPage({ embedded = false, onRowsChange }) {
+function MbUserContent({ embedded = false, onRowsChange, extended = false }) {
+  const [roles,setRoles]=useState([]),[master,setMaster]=useState('');
+  const [masterRevision,setMasterRevision]=useState(0);
+  const loadRoles=()=>ep1.get('/api/v2/manage-all-users/roles',{headers:{Authorization:`Bearer ${global1.token}`}}).then(res=>setRoles(res.data.map(row=>row.name)));
   const embeddedMode = embedded || isEmbeddedPage();
   const [rows, setRows] = useState([]);
   const [open, setOpen] = useState(false);
@@ -57,6 +62,7 @@ export default function MbUserPage({ embedded = false, onRowsChange }) {
   };
 
   useEffect(() => {
+    loadRoles().catch(()=>setRoles([]));
     fetchData();
     ep1.get("/api/v2/academic-designations/options", { params: { colid } })
       .then((res) => setDesignationOptions(res.data?.designations || []))
@@ -67,7 +73,7 @@ export default function MbUserPage({ embedded = false, onRowsChange }) {
         departments: res.data?.departments || []
       }))
       .catch(() => setMasterOptions({ institutions: [], departments: [] }));
-  }, []);
+  }, [masterRevision]); // eslint-disable-line react-hooks/exhaustive-deps
 
 //   const handleSave = async () => {
 //     await ep1.post("/mbusers", {
@@ -89,6 +95,7 @@ const openAddDialog = () => {
 const openEditDialog = (row) => {
   setEditId(row._id);
   setForm({
+    ...(extended?Object.fromEntries(['address','city','state','country','pincode'].map(field=>[field,row[field]||''])):{}),
     name: row.name || "",
     email: row.email || "",
     phone: row.phone || "",
@@ -164,6 +171,7 @@ const downloadTemplate = () => {
     designation: "Assistant Professor",
     dateofjoining: "2026-07-29",
     joiningyear: "2026-27"
+    ,...(extended?{address:'Address',city:'City',state:'State',pincode:'700001',country:'India'}:{})
   }]);
   XLSX.utils.book_append_sheet(workbook, worksheet, "Users");
   XLSX.writeFile(workbook, "non_student_user_template.xlsx");
@@ -247,6 +255,7 @@ const handleFileUpload = async (e) => {
     dateofjoining: row[10],
     joiningdate: row[10],
     joiningyear: row[11],
+    ...(extended?{address:row[12]||'',city:row[13]||'',state:row[14]||'',pincode:String(row[15]||''),country:row[16]||''}:{}),
 
     // 🔑 inject here
     user: global1.user,
@@ -273,15 +282,17 @@ const handleBulkDelete = async () => {
   }
 };
 
-  const columns = [
+  const columns = useMemo(() => [
     { field: "name", headerName: "Name", flex: 1 },
     { field: "email", headerName: "Email", flex: 1 },
     { field: "password", headerName: "Password", flex: 1 },
     { field: "phone", headerName: "Phone", flex: 1 },
+    ...(extended?['address','city','state','pincode','country'].map(field=>({field,headerName:field==='pincode'?'Pin':field,minWidth:150,flex:1})):[]),
     { field: "googleemail", headerName: "Google Email", flex: 1 },
     { field: "excluded", headerName: "Excluded", flex: 1 },
     { field: "role", headerName: "Role", flex: 1 },
     { field: "designation", headerName: "Designation", flex: 1 },
+    ...(extended?['institution','department','admissionyear'].map(field=>({field,headerName:field==='admissionyear'?'Joining year':field,minWidth:160,flex:1})):[]),
     { field: "joiningdate", headerName: "Date of joining", flex: 1, valueFormatter: ({ value }) => value ? String(value).slice(0, 10) : "" },
     { field: "status", headerName: "Status", flex: 1 },
     { field: "lastlogin", headerName: "Last login", flex: 1 },
@@ -302,12 +313,12 @@ const handleBulkDelete = async () => {
         </Stack>
       )
     }
-  ];
+  ].map(column=>({...column,minWidth:column.minWidth||150})), [extended]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pageContent = (
     <Box p={3}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-        <h2>User Management</h2>
+        <h2>{extended?'Non Student User 2':'User Management'}</h2>
         {!embeddedMode && <Button
           variant="outlined"
           startIcon={<ArrowBackIcon />}
@@ -343,16 +354,7 @@ const handleBulkDelete = async () => {
       </Box>
 
 
-      <DataGrid
-        rows={rows}
-        columns={columns}
-        getRowId={(r) => r._id}
-        autoHeight
-        checkboxSelection
-        rowSelectionModel={selectedIds}
-        onRowSelectionModelChange={(model) => setSelectedIds(Array.from(model))}
-        slots={{ toolbar: GridToolbar }}
-      />
+      <UserGrid rows={rows} columns={columns} selectedIds={selectedIds} onSelection={setSelectedIds}/>
 
       {/* Dialog */}
       <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
@@ -372,6 +374,7 @@ const handleBulkDelete = async () => {
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
           />
+          {extended&&['address','city','state','pincode','country'].map(field=><TextField key={field} label={field==='pincode'?'Pin':field.charAt(0).toUpperCase()+field.slice(1)} fullWidth margin="dense" multiline={field==='address'} value={form[field]||''} onChange={e=>setForm(previous=>({...previous,[field]:e.target.value}))}/>)}
 
           <TextField label="Password" fullWidth margin="dense"
             value={form.password}
@@ -409,10 +412,10 @@ const handleBulkDelete = async () => {
           </Stack>
 
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ my: 1 }}>
-            <Button size="small" variant="outlined" component={RouterLink} to="/designation-workload-hours">Designation workload hours</Button>
-            <Button size="small" variant="outlined" component={RouterLink} to="/academic-master-institutions">Add master institution</Button>
-            <Button size="small" variant="outlined" component={RouterLink} to="/academic-master-departments">Add department</Button>
-            <Button size="small" variant="outlined" component={RouterLink} to="/academic-designations">Add designation</Button>
+            <Button size="small" variant="outlined" onClick={()=>setMaster('/designation-workload-hours')}>Designation workload hours</Button>
+            <Button size="small" variant="outlined" onClick={()=>setMaster('/academic-master-institutions')}>Add master institution</Button>
+            <Button size="small" variant="outlined" onClick={()=>setMaster('/academic-master-departments')}>Add department</Button>
+            <Button size="small" variant="outlined" onClick={()=>setMaster('/academic-designations')}>Add designation</Button>
           </Stack>
 
           <Autocomplete
@@ -463,11 +466,9 @@ const handleBulkDelete = async () => {
           />
 
           <Autocomplete
-            freeSolo
-            options={roles}
+            options={['+ Add new role',...roles]}
             value={form.role || ""}
-            onChange={(event, value) => setForm({ ...form, role: value || "" })}
-            onInputChange={(event, value) => setForm({ ...form, role: value || "" })}
+            onChange={(event, value) => value==='+ Add new role'?setMaster('/role-master'):setForm({ ...form, role: value || "" })}
             renderInput={(params) => (
               <TextField {...params} label="Role" fullWidth margin="dense" />
             )}
@@ -480,9 +481,13 @@ const handleBulkDelete = async () => {
           </Button>
         </DialogActions>
       </Dialog>
+      <Dialog open={!!master} fullWidth maxWidth="lg" onClose={()=>{setMaster('');setMasterRevision(n=>n+1);}}><DialogTitle>Master data<Button onClick={()=>{setMaster('');setMasterRevision(n=>n+1);}}>Close</Button></DialogTitle><DialogContent sx={{p:0,height:'80vh'}}>{master&&<iframe title="Add master data" src={`${master}?embedded=1`} style={{width:'100%',height:'100%',border:0}}/>}</DialogContent></Dialog>
     </Box>
   );
 
-  if (embeddedMode) return pageContent;
-  return <MenuPageShell title="User Management">{pageContent}</MenuPageShell>;
+  return pageContent;
+}
+export default function MbUserPage(props){
+  if(props.embedded||isEmbeddedPage())return <MbUserContent {...props}/>;
+  return <MenuPageShell title={props.extended?'Non Student User 2':'User Management'}><MbUserContent {...props}/></MenuPageShell>;
 }

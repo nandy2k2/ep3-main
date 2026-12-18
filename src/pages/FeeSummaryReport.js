@@ -1,3 +1,6 @@
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useState } from "react";
 import {
   Box, Grid, Card, CardContent,
@@ -79,21 +82,17 @@ export default function FeeSummaryReport() {
           textTransform: "none",
           fontWeight: 600
         }}
-      >
-        Back to Dashboard
-      </Button>
+      ><UiText text="Back to Dashboard"/></Button>
     </Box>
 
-      <Typography variant="h4" fontWeight="bold" gutterBottom>
-        Fee Summary Report
-      </Typography>
+      <Typography variant="h4" fontWeight="bold" gutterBottom><UiText text="Fee Summary Report"/></Typography>
 
       <Card sx={{ mb: 3, borderRadius: 3 }}>
         <CardContent>
           <Grid container spacing={3}>
             <Grid item xs={12} md={4}>
               <FormControl fullWidth>
-                <InputLabel>Academic Year</InputLabel>
+                <InputLabel><UiText text="Academic Year"/></InputLabel>
                 <Select value={year} onChange={(e) => setYear(e.target.value)}>
                   {years.map((y, i) => (
                     <MenuItem key={i} value={y}>{y}</MenuItem>
@@ -104,7 +103,7 @@ export default function FeeSummaryReport() {
 
             <Grid item xs={12} md={4}>
               <FormControl fullWidth>
-                <InputLabel>Program</InputLabel>
+                <InputLabel><UiText text="Program"/></InputLabel>
                 <Select value={program} onChange={(e) => setProgram(e.target.value)}>
                   {programs.map((p, i) => (
                     <MenuItem key={i} value={p}>{p}</MenuItem>
@@ -117,15 +116,15 @@ export default function FeeSummaryReport() {
       </Card>
 
       <Tabs value={tab} onChange={(e, v) => setTab(v)}>
-        <Tab label="Semester Wise" />
-        <Tab label="Program Wise" />
+        <Tab label={<UiText text="Semester Wise"/>}  />
+        <Tab label={<UiText text="Program Wise"/>}  />
       </Tabs>
 
       {tab === 0 && (
         <Card sx={{ mt: 3, borderRadius: 3 }}>
           <CardContent>
-            <Typography variant="h6">Semester Summary</Typography>
-            <DataGrid
+            <Typography variant="h6"><UiText text="Semester Summary"/></Typography>
+            <Localized  fields={["columns"]} element={<DataGrid
               autoHeight
               rows={semesterSummary.map((r, i) => ({ id: i, ...r }))}
               columns={summaryColumns}
@@ -133,7 +132,7 @@ export default function FeeSummaryReport() {
                 axios.get(`/api/fees-report/semester-details?colid=${colid}&year=${year}&program=${program}&semester=${params.row._id}`)
                   .then(res => setDetails(res.data));
               }}
-            />
+            />}/>
           </CardContent>
         </Card>
       )}
@@ -141,8 +140,8 @@ export default function FeeSummaryReport() {
       {tab === 1 && (
         <Card sx={{ mt: 3, borderRadius: 3 }}>
           <CardContent>
-            <Typography variant="h6">Program Summary</Typography>
-            <DataGrid
+            <Typography variant="h6"><UiText text="Program Summary"/></Typography>
+            <Localized  fields={["columns"]} element={<DataGrid
               autoHeight
               rows={programSummary.map((r, i) => ({ id: i, ...r }))}
               columns={summaryColumns}
@@ -150,7 +149,7 @@ export default function FeeSummaryReport() {
                 axios.get(`/api/fees-report/program-details?colid=${colid}&year=${year}&program=${params.row._id}`)
                   .then(res => setDetails(res.data));
               }}
-            />
+            />}/>
           </CardContent>
         </Card>
       )}
@@ -158,12 +157,12 @@ export default function FeeSummaryReport() {
       {details.length > 0 && (
         <Card sx={{ mt: 3, borderRadius: 3 }}>
           <CardContent>
-            <Typography variant="h6">Detailed Records</Typography>
-            <DataGrid
+            <Typography variant="h6"><UiText text="Detailed Records"/></Typography>
+            <Localized  fields={["columns"]} element={<DataGrid
               autoHeight
               rows={details.map((r, i) => ({ id: i, ...r }))}
               columns={detailColumns}
-            />
+            />}/>
           </CardContent>
         </Card>
       )}

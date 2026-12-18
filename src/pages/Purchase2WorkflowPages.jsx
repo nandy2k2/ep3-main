@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
+import {loadPrAssignmentPrintHeader} from '../utils/purchase2PrAssignmentPrint';
 import {IndentItemSearch,PrAttachments} from './Purchase2PrTools';
 import Purchase2DeadlineAlerts from './Purchase2DeadlineAlerts';
+import Purchase2PriorityNotice from './Purchase2PriorityNotice';
+import {PrCategoryAssignmentDetails} from './Purchase2PrCategoryPages';
 import Purchase2BulkPrPrintButton from './Purchase2BulkPrPrintButton';
 import {
   Alert,
@@ -14,6 +17,7 @@ import {
   ListItemText,
   MenuItem,
   Paper,
+  Snackbar,
   Stack,
   Tab,
   Tabs,
@@ -32,6 +36,7 @@ import { calculatePoLine, summarizePo } from "../utils/purchase2Amounts";
 import Purchase2PoAmountsEditor from "./Purchase2PoAmountsEditor";
 import Purchase2PoWorkbench from './Purchase2PoWorkbench';
 import { resolvePoDelivery } from '../utils/purchase2Delivery';
+import { formatTime12Hour } from '../utils/formatTime12Hour';
 
 function PoActionButton({ onClick, disabled, startIcon, children, ...props }) {
   const [busy, setBusy] = useState(false);
@@ -87,9 +92,9 @@ const loadPrintInstitution = async () => {
     return {};
   }
 };
-const printPurchase2 = async (type, data) => {
-  const institution = await loadPrintInstitution();
+const printPurchase2 = async (type, data, previewWindow = null) => {
   let header = data?.header || {};
+  if(type==='pr')header=await loadPrAssignmentPrintHeader(header);
   if (['po','localPo'].includes(type)) {
     if (!header.storeid && header.prnumber) {
       const pr = (await getRows('storeprrequestds2', [{ field: 'prnumber', value: header.prnumber }])).find(row => row.prnumber === header.prnumber);
@@ -98,7 +103,13 @@ const printPurchase2 = async (type, data) => {
     const stores = await getRows('storemasterds2');
     header = { ...header, ...resolvePoDelivery(header, stores) };
   }
-  openPurchase2PrintWindow(type, { ...(data || {}), header, institution });
+  let unit = header.storeunit;
+  if (["indent", "pr", "po", "localPo"].includes(type) && !unit?.institutionname && header.storeid) {
+    unit = await ep1.get("/api/v2/purchase2/store-unit", {params:{colid:global1.colid,storeid:header.storeid}})
+      .then(({data}) => data.data).catch(() => null);
+  }
+  const institution = unit?.institutionname ? unit : await loadPrintInstitution();
+  openPurchase2PrintWindow(type, { ...(data || {}), header, institution }, previewWindow);
 };
 const uniqueOptions = (rows = [], field) => [...new Set(rows.map((row) => text(row[field])).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 const inDateRange = (value, start, end) => {
@@ -364,8 +375,15 @@ function Page({ title, subtitle, children, message, error }) {
   );
 }
 
-function ItemsEditor({ items, setItems, showMake = false, showPrice = false, showUnit = false, disabled = false, financial = false }) {
+export function ItemsEditor({ items, setItems, showMake = false, showPrice = false, showUnit = false, disabled = false, financial = false, singleCategory = false }) {
   const [item, setItem] = useState(null);
+  const [categoryError, setCategoryError] = useState('');
+  const acceptsCategory = candidate => {
+    if (!singleCategory || !items.length || !candidate) return true;
+    if (text(candidate.category).toLowerCase() === text(items[0].category).toLowerCase()) return true;
+    setCategoryError(`This PR only accepts items in category "${text(items[0].category) || 'Uncategorized'}", matching the first item. Create a separate PR for other categories.`);
+    return false;
+  };
   const [qty, setQty] = useState(1);
   const [make, setMake] = useState("");
   const [unit, setUnit] = useState(null);
@@ -376,6 +394,7 @@ function ItemsEditor({ items, setItems, showMake = false, showPrice = false, sho
   useEffect(() => { if (showUnit) getRows("itemunitds2").then(setUnits); }, [showUnit]);
   const add = () => {
     if (!item) return;
+    if (!acceptsCategory(item)) return;
     if (showUnit && !unit) return;
     const quantity = num(qty);
     const rate = num(estimatedprice);
@@ -403,9 +422,12 @@ function ItemsEditor({ items, setItems, showMake = false, showPrice = false, sho
   };
   return (
     <Paper sx={{ p: 2 }}>
+      <Snackbar open={!!categoryError} autoHideDuration={6000} anchorOrigin={{vertical:'top',horizontal:'center'}} onClose={() => setCategoryError('')}>
+        <Alert severity="warning" variant="filled" onClose={() => setCategoryError('')} sx={{maxWidth:640,whiteSpace:'normal'}}>{categoryError}</Alert>
+      </Snackbar>
       <Grid container spacing={2} alignItems="center">
         <Grid item xs={12} md={showMake || showPrice || showUnit ? 3 : 7}>
-          <Autocomplete options={masters} filterOptions={filterItemOptions} value={item} onChange={(_, value) => setItem(value)} getOptionLabel={itemLabel} renderInput={(params) => <TextField {...params} label="Search item" size="small" />} />
+          <Autocomplete options={masters} filterOptions={filterItemOptions} value={item} onChange={(_, value) => { if (acceptsCategory(value)) { setItem(value); setCategoryError(''); } }} getOptionLabel={itemLabel} renderInput={(params) => <TextField {...params} label="Search item" size="small" />} />
         </Grid>
         <Grid item xs={12} md={2}><TextField size="small" type="number" label="Quantity" value={qty} onChange={(e) => setQty(e.target.value)} fullWidth /></Grid>
         {showUnit && <Grid item xs={12} md={2}><Autocomplete options={units} value={unit} onChange={(_, value) => setUnit(value)} getOptionLabel={(option) => `${option.unitname || ""} ${option.unitcode ? `(${option.unitcode})` : ""}`} renderInput={(params) => <TextField {...params} label="Unit" size="small" />} /></Grid>}
@@ -482,7 +504,6 @@ export function Purchase2IndentRequestPage() {
     try {
       if (!form.departmentname || !form.storeid || !items.length) throw new Error("Select department, store and at least one item");
       if (isSubmitted) throw new Error("Submitted indent cannot be edited");
-      const reqid = currentIndent?.reqid || currentIndent?.requestno || (await ep1.get("/api/v2/purchase2/prnumber/next",{params:{colid:global1.colid}})).data.prnumber;
       const dept = departments.find((row) => text(row.departmentname).toLowerCase() === text(form.departmentname).toLowerCase()) || {};
       const needsHoi = status === "Submitted" && text(form.approvalOption).toLowerCase() === "hoi approval";
       const finalStatus = needsHoi ? "Pending Approval" : status;
@@ -493,8 +514,6 @@ export function Purchase2IndentRequestPage() {
         reqstatus: finalStatus,
         approvalStatus,
         approvaltype: form.approvalOption,
-        reqid,
-        requestno: reqid,
         requestedby: currentIndent?.requestedby || currentName(),
         requestedbyemail: currentIndent?.requestedbyemail || currentUser(),
         creatoruserid: currentIndent?.creatoruserid || currentUser(),
@@ -506,6 +525,7 @@ export function Purchase2IndentRequestPage() {
         expectedapproversignature: approverSignature.signaturelink || ""
       };
       const header = currentIndent ? await updateRow("storerequisitionds2", currentIndent, headerPayload) : await saveRow("storerequisitionds2", headerPayload);
+      const reqid = header.reqid;
       await Promise.all(items.map((item) => item._id
         ? updateRow("storerequisitionitemsds2", item, { ...item, requisitionid: header._id, reqid, status: finalStatus })
         : saveRow("storerequisitionitemsds2", { ...item, requisitionid: header._id, reqid, status: finalStatus })));
@@ -517,7 +537,7 @@ export function Purchase2IndentRequestPage() {
       setPrintData({ header, items: savedItems });
       await loadDrafts();
     } catch (err) {
-      setError(err.message);
+      setError(err.response?.data?.message || err.message);
     }
   };
   const creatorDepartments = useMemo(() => {
@@ -533,7 +553,7 @@ export function Purchase2IndentRequestPage() {
         <Grid container spacing={2}>
           <Grid item xs={12} md={4}><Autocomplete options={drafts} value={currentIndent} getOptionLabel={(o) => `${o.requestno || o.reqid || o._id || ""} - ${o.reqstatus || ""}`} onChange={(_, v) => openIndent(v)} renderInput={(params) => <TextField {...params} label="Open existing indent" size="small" />} /></Grid>
           <Grid item xs={12} md={3}><Autocomplete options={creatorDepartments} getOptionLabel={(o) => o.departmentname || ""} onChange={(_, v) => setForm((p) => ({ ...p, departmentname: v?.departmentname || "", approvername: v?.hoiapprovername || "", approveruserid: v?.hoiapproveruserid || "" }))} renderInput={(params) => <TextField {...params} label="Department" size="small" helperText={!creatorDepartments.length ? "No department mapped to your creator user ID" : ""} />} /></Grid>
-          <Grid item xs={12} md={3}><Autocomplete options={stores} getOptionLabel={(o) => o.storename || o.name || ""} onChange={(_, v) => setForm((p) => ({ ...p, storeid: v?._id || v?.storeid || "", store: v?.storename || "" }))} renderInput={(params) => <TextField {...params} label="Assigned store" size="small" />} /></Grid>
+          <Grid item xs={12} md={3}><Autocomplete options={stores} getOptionLabel={(o) => o.storename || o.name || ""} onChange={(_, v) => setForm((p) => ({ ...p, storeid: v?._id || v?.storeid || "", departmentname: v?.departmentname || p.departmentname, store: v?.storename || "" }))} renderInput={(params) => <TextField {...params} label="Assigned store" size="small" />} /></Grid>
           <Grid item xs={12} md={2}><TextField size="small" label="Create date" value={currentIndent?.createdAt ? new Date(currentIndent.createdAt).toLocaleString() : 'Assigned automatically'} InputProps={{readOnly:true}} fullWidth/></Grid>
           <Grid item xs={12} md={2}><TextField select size="small" label="Approval type" value={form.approvalOption} onChange={(e) => setForm((p) => ({ ...p, approvalOption: e.target.value }))} fullWidth>{["Manual approval", "HOI approval"].map((s) => <MenuItem key={s} value={s}>{s}</MenuItem>)}</TextField></Grid>
           <Grid item xs={12} md={2}><TextField select size="small" label="Status" value={form.reqstatus} onChange={(e) => setForm((p) => ({ ...p, reqstatus: e.target.value }))} fullWidth>{statusOptions.map((s) => <MenuItem key={s} value={s}>{s}</MenuItem>)}</TextField></Grid>
@@ -683,36 +703,25 @@ export function Purchase2IndentApproverPage() {
 }
 
 export function Purchase2StoreRequestReviewPage() {
-  const { stores, basicsError } = usePurchase2Basics();
+  const [stores,setStores]=useState(null);
   const [requests, setRequests] = useState([]);
   const [selected, setSelected] = useState(null);
   const [items, setItems] = useState([]);
   const [selectedAllotItemIds, setSelectedAllotItemIds] = useState([]);
-  const [stock, setStock] = useState([]);
   const [printData, setPrintData] = useState(null);
   const [prPrintData, setPrPrintData] = useState(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const load=async()=>{try{const r=await ep1.get("/api/v2/purchase2/operations/review-requests",{headers:{Authorization:"Bearer "+global1.token}});setRequests((r.data.data||[]).filter(isIndentStoreReady));}catch(e){setError(e.response?.data?.message||e.message);}};
-  useEffect(() => { if (stores.length) load(); }, [stores.length]);
+  const load=async()=>{try{const r=await ep1.get("/api/v2/purchase2/operations/review-requests",{headers:{Authorization:"Bearer "+global1.token}});setStores(r.data.stores||[]);setRequests((r.data.data||[]).filter(isIndentStoreReady));setError("");}catch(e){setRequests([]);setSelected(null);setError(e.response?.data?.message||e.message);}};
+  useEffect(() => { load(); }, []);
   const open=async row=>{try{const r=await ep1.get("/api/v2/purchase2/operations/review/"+row._id,{headers:{Authorization:"Bearer "+global1.token}});setSelected(r.data.header);const next=r.data.rows.map(item=>({...item,assignedquantity:Math.min(item.remaining,item.available)}));setItems(next);setSelectedAllotItemIds([]);setPrintData({header:r.data.header,items:next});}catch(e){setError(e.response?.data?.message||e.message);}};
   const isAllottedItem = (item = {}) => {
     const status = text(item.status).toLowerCase();
     return !!item.transferid || num(item.issuedquantity) >= num(item.quantity) || status.includes('transferred');
   };
   const itemRowId = (item, index) => item._id || `${text(item.itemcode) || "item"}-${index}`;
-  const stockFor = (item, request = selected) => stock.find((s) => {
-    const sameStore = text(s.storeid) === text(request?.storeid)
-      || text(s.storeId) === text(request?.storeid)
-      || text(s.storename).toLowerCase() === text(request?.store || request?.storename).toLowerCase();
-    const sameItem = text(s.itemcode).toLowerCase() === text(item.itemcode).toLowerCase()
-      || text(s.itemid) === text(item.itemid)
-      || text(s.itemname).toLowerCase() === text(item.itemname).toLowerCase();
-    return sameStore && sameItem;
-  });
   const allotmentRows = items.map((item, index) => {
-    const available = stockFor(item);
-    const availableQty = num(item.available ?? available?.quantity);
+    const availableQty = num(item.available);
     const assigned = item.assignedquantity === "" || item.assignedquantity === undefined ? num(item.quantity) : num(item.assignedquantity);
     return {
       ...item,
@@ -728,7 +737,8 @@ export function Purchase2StoreRequestReviewPage() {
   const createPrFromIndent=async()=>{try{const r=await ep1.post("/api/v2/purchase2/operations/review/"+selected._id+"/shortage",{},{headers:{Authorization:"Bearer "+global1.token}});const header=r.data.data;const items=await getRows("storeprrequestitemsds2",[{field:"prnumber",value:header.prnumber}]);setPrPrintData({header,items});setMessage("Shortage PR "+header.prnumber+" ready");await open(selected);await load();}catch(e){setError(e.response?.data?.message||e.message);}};
   const transferIT=async()=>{try{const r=await ep1.post("/api/v2/purchase2/operations/review/"+selected._id+"/transfer-it",{},{headers:{Authorization:"Bearer "+global1.token}});setMessage("IT items routed to "+r.data.data.store);await open(selected);await load();}catch(e){setError(e.response?.data?.message||e.message);}};
   return (
-    <Page title="Indent Approval and Item Allotment" subtitle="Approve indent requests for assigned stores, allot available quantities, and print the allotment document." message={message} error={error || basicsError}>
+    <Page title="Indent Approval and Item Allotment" subtitle="Approve indent requests for assigned stores, allot available quantities, and print the allotment document." message={message} error={error}>
+      {stores?.length===0&&<Alert severity="info">No store is assigned to your account in Store Users.</Alert>}
       <Paper sx={{ p: 2 }}><Button startIcon={<Refresh />} onClick={load}>Refresh</Button><DataGrid sx={{ mt: 1 }} autoHeight rows={requests.map((r) => ({ ...r, id: r._id }))} columns={[{ field: "reqdate", headerName: "Date", width: 130 }, { field: "requestno", headerName: "Indent No", width: 170 }, { field: "departmentname", headerName: "Department", width: 180 }, { field: "requestedby", headerName: "Requested By", width: 180 }, { field: "store", headerName: "Store", width: 180 }, { field: "reqstatus", headerName: "Status", width: 150 }, { field: "actions", headerName: "Allot Items", width: 150, renderCell: (p) => <Button size="small" variant="contained" onClick={() => open(p.row)}>Allot items</Button> }]} slots={{ toolbar: GridToolbar }} /></Paper>
       {selected && (
         <Paper sx={{ p: 2, mt: 2 }}>
@@ -808,6 +818,7 @@ export function Purchase2StorePrRequestPage() {
   const [historyItems, setHistoryItems] = useState([]);
   const [historyHeader,setHistoryHeader]=useState(null);
   const [printData, setPrintData] = useState(null);
+  const [savingPr,setSavingPr]=useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const loadHistory = async () => {
@@ -819,25 +830,27 @@ export function Purchase2StorePrRequestPage() {
   useEffect(() => { loadMailConfigurations().then((rows) => { setMailConfigs(rows); setMailConfig(rows.find((row) => text(row.default).toLowerCase() === "yes") || rows[0] || null); }).catch(() => setMailConfigs([])); }, []);
   useEffect(() => { activePurchaseEmails("PR").then((rows) => { setRecipientConfigs(rows); setRecipientConfig(rows[0] || null); }).catch(() => setRecipientConfigs([])); }, []);
   const save = async () => {
+    if(savingPr)return;
+    setSavingPr(true);
     try {
       if (!form.storeid || !items.length) throw new Error("Select store and add items");
-      const prnumber = (await ep1.get("/api/v2/purchase2/prnumber/next",{params:{colid:global1.colid}})).data.prnumber;
       const totalamount = items.reduce((s, i) => s + num(i.estimatedtotal), 0);
-      const header = await saveRow("storeprrequestds2", { ...form, prnumber, requestedby: currentName(), requestedbyemail: currentUser(), status: "Submitted", requesttime: nowTime(), totalamount });
-      await Promise.all(items.map((item) => saveRow("storeprrequestitemsds2", { ...item, prnumber, prrequestid: header._id, estimatedtotal: num(item.quantity) * num(item.estimatedprice) })));
+      const response=await ep1.post('/api/v2/purchase2/pr-category/create',{header:form,items},{headers:{Authorization:`Bearer ${global1.token}`}});
+      const header=response.data.data;
+      const prnumber = header.prnumber;
       sendPurchase2Notification("PR Created", { prnumber, totalamount, status: "Submitted" });
       let emailNote = "";
       try {
-        const sent = await sendConfiguredPurchaseEmail(mailConfig, recipientConfig, "Purchase requisition submitted", { "PR Number": prnumber, Store: form.storename, "Requested By": currentName(), "Requested Email": currentUser(), Date: form.requestdate, Time: nowTime(), Priority: form.priority, Status: "Submitted", "Total Amount": totalamount, Remarks: form.remarks }, items);
+        const sent = await sendConfiguredPurchaseEmail(mailConfig, recipientConfig, "Purchase requisition submitted", { "PR Number": prnumber, Store: form.storename, "Requested By": currentName(), "Requested Email": currentUser(), Date: header.requestdate, Time: header.requesttime, Priority: form.priority, Status: "Submitted", "Total Amount": totalamount, Remarks: form.remarks }, items);
         emailNote = sent?.skipped ? ` Email not sent: ${sent.reason || "configuration missing"}.` : ` Email sent to ${sent.email}.`;
       } catch (mailError) {
         emailNote = ` Email failed: ${mailError.response?.data?.message || mailError.response?.data?.msg || mailError.message || "Unable to send"}.`;
       }
-      setMessage(`PR request submitted.${emailNote}`);
+      setMessage(`PR ${prnumber}: ${header.categoryapprovalstatus==='Pending'?'sent for category approval':'ready for PO assignment'}.${emailNote}`);
       setPrintData({ header, items });
       setItems([]);
       await loadHistory();
-    } catch (err) { setError(err.message); }
+    } catch (err) { setError(err.response?.data?.message || err.message); } finally {setSavingPr(false);}
   };
   const openHistory = async (row) => {
     const child = await getRows("storeprrequestitemsds2", [{ field: "prnumber", value: row.prnumber }]);
@@ -847,10 +860,11 @@ export function Purchase2StorePrRequestPage() {
   };
   return (
     <Page title="Store PR Request" subtitle="Create purchase requisition requests from assigned stores." message={message} error={error || basicsError}>
-      <Paper sx={{ p: 2, mb: 2 }}><Grid container spacing={2}><Grid item xs={12} md={2.4}><Autocomplete options={stores} getOptionLabel={(o) => o.storename || ""} onChange={(_, v) => setForm((p) => ({ ...p, storeid: v?._id || v?.storeid || "", storename: v?.storename || "" }))} renderInput={(params) => <TextField {...params} label="Assigned store" size="small" />} /></Grid><Grid item xs={12} md={1.8}><TextField size="small" label="PR date" value="Assigned automatically" InputProps={{readOnly:true}} fullWidth/></Grid><Grid item xs={12} md={1.6}><TextField select size="small" label="Priority" value={form.priority} onChange={(e) => setForm((p) => ({ ...p, priority: e.target.value }))} fullWidth>{['Normal','Urgent','Critical'].map(v=><MenuItem key={v} value={v}>{v}</MenuItem>)}</TextField></Grid><Grid item xs={12} md={2.4}><Autocomplete options={mailConfigs} value={mailConfig} getOptionLabel={mailConfigurationLabel} onChange={(_, value) => setMailConfig(value)} renderInput={(params) => <TextField {...params} label="Mail configuration" size="small" />} /></Grid><Grid item xs={12} md={2.4}><Autocomplete options={recipientConfigs} value={recipientConfig} getOptionLabel={purchaseEmailLabel} onChange={(_, value) => setRecipientConfig(value)} renderInput={(params) => <TextField {...params} label="Mail recipient" size="small" />} /></Grid><Grid item xs={12} md={1.4}><TextField size="small" label="Remarks" value={form.remarks} onChange={(e) => setForm((p) => ({ ...p, remarks: e.target.value }))} fullWidth /></Grid></Grid></Paper>
-      <Autocomplete options={departments||[]} getOptionLabel={o=>o.departmentname||''} onChange={(_,value)=>setForm(p=>({...p,departmentname:value?.departmentname||''}))} renderInput={params=><TextField {...params} label="Department"/>}/><TextField sx={{mt:2}} fullWidth multiline label="Priority quota justification (required if weekly limit is exceeded)" value={form.priorityjustification||''} onChange={e=>setForm(p=>({...p,priorityjustification:e.target.value}))}/><PrAttachments value={form.attachments||[]} onChange={attachments=>setForm(p=>({...p,attachments}))}/>
-      <ItemsEditor items={items} setItems={setItems} showMake showPrice />
-      <Button sx={{ mt: 2 }} startIcon={<Save />} variant="contained" onClick={save}>Submit PR</Button>
+      <Paper sx={{ p: 2, mb: 2 }}><Grid container spacing={2}><Grid item xs={12} md={2.4}><Autocomplete options={stores} getOptionLabel={(o) => o.storename || ""} onChange={(_, v) => setForm((p) => ({ ...p, storeid: v?._id || v?.storeid || "", departmentname: v?.departmentname || p.departmentname, storename: v?.storename || "" }))} renderInput={(params) => <TextField {...params} label="Assigned store" size="small" />} /></Grid><Grid item xs={12} md={1.8}><TextField size="small" label="PR date" value="Assigned automatically" InputProps={{readOnly:true}} fullWidth/></Grid><Grid item xs={12} md={1.6}><TextField select size="small" label="Priority" value={form.priority} onChange={(e) => setForm((p) => ({ ...p, priority: e.target.value }))} fullWidth>{['Normal','Urgent','Critical'].map(v=><MenuItem key={v} value={v}>{v}</MenuItem>)}</TextField></Grid><Grid item xs={12} md={2.4}><Autocomplete options={mailConfigs} value={mailConfig} getOptionLabel={mailConfigurationLabel} onChange={(_, value) => setMailConfig(value)} renderInput={(params) => <TextField {...params} label="Mail configuration" size="small" />} /></Grid><Grid item xs={12} md={2.4}><Autocomplete options={recipientConfigs} value={recipientConfig} getOptionLabel={purchaseEmailLabel} onChange={(_, value) => setRecipientConfig(value)} renderInput={(params) => <TextField {...params} label="Mail recipient" size="small" />} /></Grid><Grid item xs={12} md={1.4}><TextField size="small" label="Remarks" value={form.remarks} onChange={(e) => setForm((p) => ({ ...p, remarks: e.target.value }))} fullWidth /></Grid></Grid></Paper>
+      <Purchase2PriorityNotice priority={form.priority} colid={global1.colid} email={currentUser()} refreshKey={history} />
+      <Autocomplete options={departments||[]} getOptionLabel={o=>o.departmentname||''} onChange={(_,value)=>setForm(p=>({...p,departmentname:value?.departmentname||''}))} renderInput={params=><TextField {...params} label="Department"/>}/><PrAttachments value={form.attachments||[]} onChange={attachments=>setForm(p=>({...p,attachments}))}/>
+      <ItemsEditor items={items} setItems={setItems} showMake showPrice singleCategory />
+      <Button sx={{ mt: 2 }} startIcon={<Save />} variant="contained" disabled={savingPr} onClick={save}>{savingPr?'Submitting...':'Submit PR'}</Button>
       <Stack direction="row" spacing={1} sx={{ mt: 2 }}><Button startIcon={<Print />} variant="outlined" disabled={!printData} onClick={() => printPurchase2("pr", printData)}>Print PR</Button></Stack>
       <Paper sx={{ p: 2, mt: 2 }}>
         <Typography variant="h6" fontWeight={800}>My PR history</Typography>
@@ -905,7 +919,7 @@ export function Purchase2PoAssignmentPage() {
       itemMap[prnumber].push(item);
     });
     setItemsByPr(itemMap);
-    setPrs(prRows.map((row) => {
+    setPrs(prRows.filter(row=>!['status','prstatus','reqstatus'].some(field=>['completed','po generated','cancelled','canceled','closed'].includes(text(row[field]).toLowerCase()))).map((row) => {
       const assignment = assignedMap.get(row.prnumber) || {};
       const items = itemMap[row.prnumber] || [];
       return {
@@ -947,7 +961,7 @@ export function Purchase2PoAssignmentPage() {
       setPrintingId("");
     }
   };
-  const assign=async()=>{try{if(!selected.length||!assignee||!deadline)throw Error("Select approved PRs, executive and deadline date");const r=await ep1.post("/api/v2/purchase2/operations/assign",{ids:selected,email:assignee.email,deadline,remarks},{headers:{Authorization:"Bearer "+global1.token}});setMessage("Assigned "+r.data.assigned+" PRs. "+(r.data.warnings?.length?"Email warnings: "+r.data.warnings.join("; "):"Executive email notifications sent."));setSelected([]);await load();}catch(e){setError(e.response?.data?.message||e.message);}};
+  const assign=async()=>{try{if(!selected.length||!assignee||!deadline)throw Error("Select PRs, executive and deadline date");const r=await ep1.post("/api/v2/purchase2/operations/assign",{ids:selected,email:assignee.email,deadline,remarks},{headers:{Authorization:"Bearer "+global1.token}});setMessage("Approved and assigned "+r.data.assigned+" PRs. "+(r.data.warnings?.length?"Email warnings: "+r.data.warnings.join("; "):"Executive email notifications sent."));setSelected([]);setActivePr(null);await load();}catch(e){setError(e.response?.data?.message||e.message);}};
   const updatePrStatus = async (nextStatus) => {
     try {
       if (!activePr?._id) throw new Error("Select a PR from the grid");
@@ -1010,6 +1024,8 @@ export function Purchase2PoAssignmentPage() {
     { field: "assignedtime", headerName: "Assigned Time", width: 120 },
     { field: "remarks", headerName: "Remarks", flex: 1, minWidth: 220 },
     { field: "statuscomments", headerName: "Status Comments", flex: 1, minWidth: 220 },
+    { field: "categoryapprovalcomments", headerName: "Category approval comments", flex: 1, minWidth: 280 },
+    { field: "categoryapprovalstatus", headerName: "Category approval", width: 170 },
     {
       field: "print",
       headerName: "Print preview",
@@ -1029,10 +1045,10 @@ export function Purchase2PoAssignmentPage() {
     }
   ];
   return (
-    <Page title="Assign Store Requests for PO Creation" subtitle="Assign approved store PR requests to PO creators." message={message} error={error}>
+    <Page title="Assign Store Requests for PO Creation" subtitle="Assign PRs directly to purchase executives." message={message} error={error}>
       <Paper sx={{ p: 2, mb: 2 }}>
         <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
-          <Autocomplete sx={{ minWidth: 320 }} options={users} getOptionLabel={(o) => typeof o.name==='string'?o.name:o.email||''} value={assignee} onChange={(_, v) => setAssignee(v)} renderInput={(params) => <TextField {...params} label="PO creator" size="small" />} />
+          <Autocomplete sx={{ minWidth: 320 }} options={users} getOptionLabel={(o) => typeof o.name === 'string' && o.name.trim() ? o.name.trim() : o.email || ''} isOptionEqualToValue={(a,b) => a.email === b.email} value={assignee} onChange={(_, v) => setAssignee(v)} renderInput={(params) => <TextField {...params} label="Purchase Executive" size="small" />} />
           <TextField size="small" label="Remarks" value={remarks} onChange={(e) => setRemarks(e.target.value)} />
           <TextField required size="small" type="date" label="Deadline Date" InputLabelProps={{shrink:true}} value={deadline} onChange={e=>setDeadline(e.target.value)}/><Purchase2BulkPrPrintButton rows={prs.filter(pr=>selected.includes(pr._id))}/>
           <Button variant="contained" disabled={!deadline||!assignee||!selected.length} onClick={assign}>Assign</Button>
@@ -1044,7 +1060,6 @@ export function Purchase2PoAssignmentPage() {
           <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ md: "center" }}>
             <Chip color={activePr ? "primary" : "default"} label={activePr ? `Selected PR: ${activePr.prnumber || activePr._id}` : "Select a PR from grid"} />
             <TextField fullWidth size="small" label="Comments" value={statusComments} onChange={(e) => setStatusComments(e.target.value)} />
-<Button variant="contained" disabled={!activePr} onClick={()=>updatePrStatus("Approved")}>Approve PR</Button>
             <Button variant="outlined" color="warning" disabled={!activePr} onClick={() => updatePrStatus("Hold")}>Hold</Button>
             <Button variant="outlined" color="error" disabled={!activePr} onClick={() => updatePrStatus("Rejected")}>Reject</Button>
           </Stack>
@@ -1079,6 +1094,7 @@ export function Purchase2PoAssignmentPage() {
           columns={columns}
           slots={{ toolbar: GridToolbar }}
         />
+        {activePr&&<PrCategoryAssignmentDetails header={activePr} items={itemsByPr[activePr.prnumber]||[]}/>}
       </Paper>
     </Page>
   );
@@ -1106,7 +1122,6 @@ export function Purchase2LocalPoPage() {
     try {
       if (!vendor || !items.length) throw new Error("Select vendor and add items");
       if (!store) throw new Error("Select assigned store");
-      const poid = key("PO");
       const priced = await Promise.all(items.map(async (item) => {
         const rates = await getRows("vendoritemsds2", [{ field: "vendorid", value: vendor._id }, { field: "itemid", value: item.itemid }]);
         const rate = item.price ?? item.estimatedprice ?? rates[0]?.price ?? 0;
@@ -1118,7 +1133,8 @@ export function Purchase2LocalPoPage() {
       const signature = await getUserSignature();
       const storeName = store.storename || store.store || store.name || "";
       const storeId = store._id || store.storeid || "";
-      const header = await saveRow("storepoorderds2", { poid, year: "2026-27", vendor: vendor.vendorname, vendorid: vendor._id, storeid: storeId, storename: storeName, store: storeName, ...totals, poType: "Local", postatus: "Draft", approvalStatus: "Draft", deliveryType: "Physical Delivery", terms, remarks, creatorName: currentName(), creatorEmail: currentUser(), creatorSignature: signature.signaturelink || "", description: "Local PO", createdtime: nowTime() });
+      const header = await saveRow("storepoorderds2", { year: "2026-27", vendor: vendor.vendorname, vendorid: vendor._id, storeid: storeId, storename: storeName, store: storeName, ...totals, poType: "Local", postatus: "Draft", approvalStatus: "Draft", deliveryType: "Physical Delivery", terms, remarks, creatorName: currentName(), creatorEmail: currentUser(), creatorSignature: signature.signaturelink || "", description: "Local PO", createdtime: nowTime() });
+      const poid = header.poid;
       const savedItems = await Promise.all(priced.map((item) => saveRow("storepoitemsds2", { ...item, poid, vendor: vendor.vendorname, vendorid: vendor._id, storeid: storeId, storename: storeName, postatus: "Draft" })));
       sendPurchase2Notification("PO Generated", { poid, amount: total, status: "Draft" });
       setMessage("Local PO created as draft");
@@ -1128,8 +1144,53 @@ export function Purchase2LocalPoPage() {
   return <Page title="Local PO Creation" subtitle="Create local purchase orders directly from item master and one selected vendor." message={message} error={error || basicsError}><Paper sx={{ p: 2, mb: 2 }}><Grid container spacing={2}><Grid item xs={12} md={4}><Autocomplete options={vendors} getOptionLabel={(o) => o.vendorname || o.name || ""} value={vendor} onChange={(_, v) => setVendor(v)} renderInput={(params) => <TextField {...params} label="Vendor" size="small" />} /></Grid><Grid item xs={12} md={4}><Autocomplete options={stores} getOptionLabel={(o) => o.storename || o.store || o.name || ""} value={store} onChange={(_, v) => setStore(v)} renderInput={(params) => <TextField {...params} label="Assigned store" size="small" />} /></Grid><Grid item xs={12} md={4}><TextField size="small" label="Make" value={make} onChange={(e) => setMake(e.target.value)} fullWidth /></Grid><Grid item xs={12} md={3}><TextField size="small" label="Remarks" value={remarks} onChange={(e) => setRemarks(e.target.value)} fullWidth /></Grid><Grid item xs={12}><TextField size="small" label="Terms and conditions" value={terms} onChange={(e) => setTerms(e.target.value)} multiline minRows={4} fullWidth /></Grid><Grid item xs={12}><Stack direction="row" spacing={1} flexWrap="wrap"><PoActionButton variant="contained" onClick={createPo}>Create PO Draft</PoActionButton><PoActionButton startIcon={<Print />} variant="outlined" disabled={!printData} onClick={() => printPurchase2("localPo", printData)}>Print local PO</PoActionButton></Stack></Grid></Grid></Paper><ItemsEditor items={items} setItems={setItems} financial showMake showPrice showUnit /></Page>;
 }
 
+const assignedStockUrl="/api/v2/purchase2/operations/assigned-stock";
+const assignedStockAuth=()=>({headers:{Authorization:"Bearer "+global1.token}});
+function AssignedStockEditor({stores,onSave}){
+  const [store,setStore]=useState(null),[itemcode,setItemcode]=useState(""),[quantity,setQuantity]=useState(""),[upload,setUpload]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState("");
+  const selected=stores.length===1?stores[0]:stores.find(row=>row._id===store?._id)||null;
+  const save=async rows=>{
+    if(!selected||busy)return;
+    setBusy(true);setError("");
+    try{
+      const {data}=await ep1.post(assignedStockUrl,{storeid:selected._id,rows},assignedStockAuth());
+      setItemcode("");setQuantity("");setUpload([]);await onSave(data.inserted);
+    }catch(e){setError(e.response?.data?.message||e.message);}finally{setBusy(false);}
+  };
+  const read=async event=>{
+    const file=event.target.files?.[0];event.target.value="";
+    if(!file)return;
+    setUpload([]);setError("");
+    try{
+      if(file.size>5*1024*1024)throw Error("Choose a file under 5 MB");
+      const XLSX=await import("xlsx");
+      const book=XLSX.read(await file.arrayBuffer());
+      const rows=XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]],{raw:false,defval:""}).map(row=>{
+        const fields=Object.fromEntries(Object.entries(row).map(([key,value])=>[key.toLowerCase().replace(/[\s_-]+/g,""),value]));
+        return {itemcode:String(fields.itemcode??"").trim(),quantity:fields.quantity};
+      });
+      if(!rows.length||rows.length>1000||rows.some(row=>!row.itemcode||!String(row.quantity??"").trim()))throw Error("Upload 1 to 1000 rows with Item Code and Quantity columns");
+      setUpload(rows);
+    }catch(e){setError(e.message);}
+  };
+  return <Paper variant="outlined" sx={{p:2,mb:2}}><Stack spacing={2}>
+    {error&&<Alert severity="error">{error}</Alert>}
+    <Autocomplete size="small" options={stores} value={selected} disabled={busy||stores.length===1} isOptionEqualToValue={(a,b)=>a._id===b._id} getOptionLabel={row=>row.storename||""} onChange={(_,row)=>{setStore(row);setUpload([]);}} renderInput={params=><TextField {...params} label="Assigned store"/>}/>
+    <Stack direction={{xs:"column",sm:"row"}} spacing={1}>
+      <TextField size="small" label="Item Master code" value={itemcode} onChange={e=>setItemcode(e.target.value)} disabled={!selected||busy}/>
+      <TextField size="small" label="Quantity to add" type="number" inputProps={{step:"any",min:0}} value={quantity} onChange={e=>setQuantity(e.target.value)} disabled={!selected||busy}/>
+      <Button variant="contained" startIcon={<Add/>} disabled={!selected||busy||!itemcode.trim()||!(Number(quantity)>0)} onClick={()=>save([{itemcode:itemcode.trim(),quantity}])}>Add stock</Button>
+    </Stack>
+    <Stack direction={{xs:"column",sm:"row"}} spacing={1} alignItems={{sm:"center"}}>
+      <Button component="a" href={"data:text/csv;charset=utf-8,"+encodeURIComponent("Item Code,Quantity\n")} download="purchase2-stock-template.csv">Download template</Button>
+      <Button component="label" startIcon={<UploadFile/>} disabled={!selected||busy}>Choose Excel / CSV<input hidden type="file" accept=".xlsx,.xls,.csv" onChange={read}/></Button>
+      {!!upload.length&&<Button variant="contained" disabled={busy||!selected} onClick={()=>save(upload)}>Add {upload.length} stock rows</Button>}
+    </Stack>
+  </Stack></Paper>;
+}
+
 export function Purchase2StoreItemUserPage() {
-  const { stores, basicsError } = usePurchase2Basics();
+  const [stores,setStores]=useState(null);
   const [rows, setRows] = useState([]);
   const [filters, setFilters] = useState([]);
   const [draft, setDraft] = useState({ field: "storename", value: "" });
@@ -1138,19 +1199,19 @@ export function Purchase2StoreItemUserPage() {
   const fields = ["storename", "itemcode", "itemname", "category", "type", "unit", "status"];
   const load = async () => {
     try {
-      const storeIds = new Set(stores.map((s) => text(s._id || s.storeid)));
-      const storeNames = new Set(stores.map((s) => text(s.storename || s.store)));
-      const stockRows = await getRows("storeitemsds2");
-      setRows(stockRows.filter((row) => storeIds.has(text(row.storeid)) || storeNames.has(text(row.storename || row.store))));
+      const {data}=await ep1.get(assignedStockUrl,assignedStockAuth());
+      setStores(data.stores||[]);setRows(data.data||[]);setError("");
     } catch (err) {
-      setError(err.response?.data?.message || err.message || "Unable to load store items");
+      setStores(null);setRows([]);setError(err.response?.data?.message || err.message || "Unable to load store items");
     }
   };
-  useEffect(() => { if (stores.length) load(); }, [stores.length]);
+  useEffect(() => { load(); }, []);
   const filteredRows = rows.filter((row) => filters.every((filter) => text(row[filter.field]).toLowerCase().includes(text(filter.value).toLowerCase())));
   const valueOptions = Array.from(new Set(rows.map((row) => text(row[draft.field])).filter(Boolean))).sort();
   return (
-    <Page title="Store Item User" subtitle="View only the stock items available in stores assigned to the logged-in user." message={message} error={error || basicsError}>
+    <Page title="Store Item User" subtitle="Stock for your assigned stores." message={message} error={error}>
+      {stores?.length===0&&<Alert severity="info">No store is assigned to your account in Store Users.</Alert>}
+      {!!stores?.length&&<AssignedStockEditor stores={stores} onSave={async count=>{setMessage(`Added ${count} stock row(s)`);await load();}}/>}
       <Paper sx={{ p: 2, mb: 2 }}>
         <Stack direction={{ xs: "column", md: "row" }} spacing={1}>
           <Autocomplete sx={{ minWidth: 220 }} options={fields} value={draft.field} onChange={(_, value) => setDraft({ field: value || "storename", value: "" })} renderInput={(params) => <TextField {...params} label="Filter field" size="small" />} />
@@ -1612,6 +1673,7 @@ export function Purchase2PeWorkbenchPage() {
   const [mainTab, setMainTab] = useState("po");
   const [subTab, setSubTab] = useState("store");
   const [assignments, setAssignments] = useState([]);
+  const [previewSelection,setPreviewSelection]=useState([]);
   const [prs, setPrs] = useState([]);
   const [pos, setPos] = useState([]);
   const [selectedAssignment, setSelectedAssignment] = useState(null);
@@ -1636,6 +1698,7 @@ export function Purchase2PeWorkbenchPage() {
       const email = text(currentUser()).toLowerCase();
       const available = pendingPoAssignments(assignmentRows.filter((row) => sameEmail(row.assignedtoemail, email)), states);
       setAssignments(available);
+      setPreviewSelection(previous=>previous.filter(id=>available.some(row=>row._id===id)));
       if (selectedAssignment && !available.some(row => row._id === selectedAssignment._id)) { setSelectedAssignment(null); setItems([]); }
       setPrs(prRows);
       setPos(poRows.filter((row) => sameEmail(row.creatorEmail || row.user, email)));
@@ -1662,14 +1725,13 @@ export function Purchase2PeWorkbenchPage() {
       if (empty && !receivingStore) throw new Error('Select a receiving store');
       const sourceItems = items;
       if (!sourceItems.length) throw new Error("Add items or select a PR with items");
-      const poid = humanCode("PO");
       const priced = sourceItems.map((item) => calculatePoLine({ ...item, vendor: vendor.vendorname, vendorid: vendor._id, price: item.price ?? item.estimatedprice ?? item.rate ?? 0 }, true));
       const total = priced.reduce((sum, item) => sum + num(item.total), 0);
       const sig = await getUserSignature();
       let header, savedItems;
       if (empty) {
-        header = await saveRow("storepoorderds2", { poid, ...(receivingStore ? resolvePoDelivery({ storeid: receivingStore._id }, receivingStores) : {}), vendor: vendor.vendorname, vendorid: vendor._id, price: total, netprice: total, actualAmount: total, poType: "Empty", postatus: "Draft", approvalStatus: "Draft", creatorName: currentName(), creatorEmail: currentUser(), creatorSignature: sig.signaturelink || "", terms, warranty, createdtime: nowTime() });
-        savedItems = await Promise.all(priced.map(item => saveRow('storepoitemsds2', { ...item, poid, postatus: 'Draft' })));
+        header = await saveRow("storepoorderds2", { ...(receivingStore ? resolvePoDelivery({ storeid: receivingStore._id }, receivingStores) : {}), vendor: vendor.vendorname, vendorid: vendor._id, price: total, netprice: total, actualAmount: total, poType: "Empty", postatus: "Draft", approvalStatus: "Draft", creatorName: currentName(), creatorEmail: currentUser(), creatorSignature: sig.signaturelink || "", terms, warranty, createdtime: nowTime() });
+        savedItems = await Promise.all(priced.map(item => saveRow('storepoitemsds2', { ...item, poid: header.poid, postatus: 'Draft' })));
       } else {
         const result = await createPrPo(selectedAssignment, { vendorid: vendor._id, ...(receivingStore ? { storeid: receivingStore._id } : {}), creatorSignature: sig.signaturelink || '', terms, warranty, createdtime: nowTime() }, priced);
         header = result.header; savedItems = result.items;
@@ -1695,6 +1757,25 @@ export function Purchase2PeWorkbenchPage() {
     setTerms(po.terms || "");
     setWarranty(po.warranty || "");
     setPoItems(await getRows("storepoitemsds2", [{ field: "poid", value: po.poid }]));
+  };
+  const previewRow = async (type, row) => {
+    const win=window.open('', '_blank', 'width=1100,height=800');
+    try {
+      if(!win)throw Error('Allow popups to open the print preview');
+      win.document.body.textContent='Preparing print preview...';
+      const pr=type==='pr',field=pr?'prnumber':'poid',number=row[field];
+      const [headers,lines]=await Promise.all([
+        getRows(pr?'storeprrequestds2':'storepoorderds2',[{field,value:number}]),
+        getRows(pr?'storeprrequestitemsds2':'storepoitemsds2',[{field,value:number}])
+      ]);
+      const header=headers.find(item=>item[field]===number);
+      if(!header)throw Error('The selected document was not found. Refresh the workbench.');
+      const printType=pr?'pr':header.poType==='Local'?'localPo':'po';
+      await printPurchase2(printType,{header,items:lines.filter(item=>item[field]===number)},win);
+    } catch(error) {
+      if(win&&!win.closed)win.close();
+      setError(error.message||'Unable to prepare print preview');
+    }
   };
   const savePoDraft = async () => {
     if (!selectedPo?._id || text(selectedPo.postatus).toLowerCase() !== "draft") throw new Error("Open a draft PO");
@@ -1722,9 +1803,9 @@ export function Purchase2PeWorkbenchPage() {
         <Tabs value={mainTab} onChange={(_, v) => setMainTab(v)}><Tab value="po" label="PO Workflow" /><Tab value="imprest" label="Imprest Management" /></Tabs>
         {mainTab === "po" && <Box sx={{ mt: 2 }}>
           <Tabs value={subTab} onChange={(_, v) => setSubTab(v)}><Tab value="store" label="Store Requests" /><Tab value="create" label="Create PO" /><Tab value="manage" label="Manage PO" /></Tabs>
-          {subTab === "store" && <DataGrid sx={{ mt: 2 }} autoHeight rows={assignments.map((row) => ({ ...row, id: row._id }))} columns={[{ field: "prnumber", headerName: "PR", width: 170 }, { field: "assigneddate", headerName: "Assigned Date", width: 150 }, { field: "assignedby", headerName: "Assigned By", width: 180 }, { field: "status", headerName: "Status", width: 130 }, { field: "remarks", headerName: "Remarks", flex: 1 }, { field: "actions", headerName: "Select", width: 110, renderCell: (p) => <PoActionButton size="small" onClick={() => { loadAssignmentItems(p.row); setSubTab("create"); }}>Create PO</PoActionButton> }]} slots={{ toolbar: GridToolbar }} />}
+          {subTab === "store" && <Box sx={{mt:2}}><Purchase2BulkPrPrintButton label="Bulk preview" rows={assignments.filter(row=>previewSelection.includes(row._id))}/><DataGrid sx={{ mt: 1 }} autoHeight checkboxSelection disableRowSelectionOnClick rowSelectionModel={previewSelection} onRowSelectionModelChange={setPreviewSelection} rows={assignments.map((row) => ({ ...row, id: row._id }))} columns={[{ field: "prnumber", headerName: "PR", width: 170 }, { field: "assigneddate", headerName: "Assigned Date", width: 150 }, { field: "assignedby", headerName: "Assigned By", width: 180 }, { field: "status", headerName: "Status", width: 130 }, { field: "remarks", headerName: "Remarks", flex: 1 }, {field:'preview',headerName:'Print preview',width:140,sortable:false,renderCell:({row})=><PoActionButton size="small" startIcon={<Print/>} aria-label={`Preview PR ${row.prnumber}`} onClick={()=>previewRow('pr',row)}>Preview</PoActionButton>},{ field: "actions", headerName: "Select", width: 110, renderCell: (p) => <PoActionButton size="small" onClick={() => { loadAssignmentItems(p.row); setSubTab("create"); }}>Create PO</PoActionButton> }]} slots={{ toolbar: GridToolbar }} /></Box>}
           {subTab === "create" && <Box sx={{ mt: 2 }}><Grid container spacing={2}><Grid item xs={12} md={3}><Autocomplete options={assignments} value={selectedAssignment} onChange={(_, v) => loadAssignmentItems(v)} getOptionLabel={(o) => `${o.prnumber || ""} - ${o.status || ""}`} renderInput={(params) => <TextField {...params} label="Select assigned PR, optional" size="small" />} /></Grid><Grid item xs={12} md={3}><Autocomplete options={vendors} value={vendor} onChange={(_, v) => setVendor(v)} getOptionLabel={(o) => o.vendorname || o.name || ""} renderInput={(params) => <TextField {...params} label="Vendor" size="small" />} /></Grid><Grid item xs={12} md={3}><Autocomplete options={mailConfigs} value={mailConfig} onChange={(_, v) => setMailConfig(v)} getOptionLabel={mailConfigurationLabel} renderInput={(params) => <TextField {...params} label="Mail configuration" size="small" />} /></Grid><Grid item xs={12} md={3}><Autocomplete options={recipientConfigs} value={recipientConfig} onChange={(_, v) => setRecipientConfig(v)} getOptionLabel={purchaseEmailLabel} renderInput={(params) => <TextField {...params} label="Mail recipient" size="small" />} /></Grid><Grid item xs={12}><Stack direction="row" spacing={1} flexWrap="wrap"><PoActionButton variant="contained" disabled={!selectedAssignment || !items.length} onClick={() => createPo(false)}>Create PO from PR</PoActionButton><PoActionButton variant="outlined" disabled={Boolean(selectedAssignment) || !items.length} onClick={() => createPo(true)}>Create Empty PO</PoActionButton></Stack></Grid><Grid item xs={12} md={6}><TextField label="Terms" value={terms} onChange={(e) => setTerms(e.target.value)} multiline minRows={3} fullWidth /></Grid><Grid item xs={12} md={6}><TextField label="Warranty" value={warranty} onChange={(e) => setWarranty(e.target.value)} multiline minRows={3} fullWidth /></Grid></Grid><Box sx={{ mt: 2 }}><ItemsEditor items={items} setItems={setItems} financial showMake showPrice showUnit /></Box></Box>}
-          {subTab === "manage" && <Box sx={{ mt: 2 }}><Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mb: 2 }}><PoActionButton startIcon={<Refresh />} onClick={load}>Refresh</PoActionButton><PoActionButton variant="outlined" disabled={!selectedPo?._id || text(selectedPo.postatus).toLowerCase() !== "draft"} onClick={async () => { try { await savePoDraft(); setMessage("Draft PO updated"); await load(); } catch (err) { setError(err.message); } }}>Save draft changes</PoActionButton><PoActionButton variant="contained" disabled={!selectedPo?._id || text(selectedPo.postatus).toLowerCase() !== "draft"} onClick={submitPo}>Submit PO</PoActionButton><PoActionButton startIcon={<Print />} variant="outlined" disabled={!selectedPo?._id} onClick={() => printPurchase2(selectedPo.poType === "Local" ? "localPo" : "po", { header: { ...selectedPo, terms, warranty }, items: poItems })}>Print PO</PoActionButton></Stack><Grid container spacing={2}><Grid item xs={12} md={6}><TextField label="Terms" value={terms} onChange={(e) => setTerms(e.target.value)} multiline minRows={3} fullWidth /></Grid><Grid item xs={12} md={6}><TextField label="Warranty" value={warranty} onChange={(e) => setWarranty(e.target.value)} multiline minRows={3} fullWidth /></Grid></Grid><DataGrid sx={{ mt: 2 }} autoHeight rows={pos.map((row) => ({ ...row, id: row._id }))} columns={[{ field: "poid", headerName: "PO", width: 170 }, { field: "prnumber", headerName: "PR", width: 160 }, { field: "vendor", headerName: "Vendor", flex: 1 }, { field: "postatus", headerName: "PO Status", width: 140 }, { field: "approvalStatus", headerName: "Approval", width: 140 }, { field: "actualAmount", headerName: "Amount", width: 120 }, { field: "actions", headerName: "Open", width: 100, renderCell: (p) => <PoActionButton size="small" onClick={() => openPo(p.row)}>Open</PoActionButton> }]} slots={{ toolbar: GridToolbar }} />{selectedPo && <Purchase2PoAmountsEditor items={poItems} setItems={setPoItems} disabled={text(selectedPo.postatus).toLowerCase() !== "draft"} />}</Box>}
+          {subTab === "manage" && <Box sx={{ mt: 2 }}><Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mb: 2 }}><PoActionButton startIcon={<Refresh />} onClick={load}>Refresh</PoActionButton><PoActionButton variant="outlined" disabled={!selectedPo?._id || text(selectedPo.postatus).toLowerCase() !== "draft"} onClick={async () => { try { await savePoDraft(); setMessage("Draft PO updated"); await load(); } catch (err) { setError(err.message); } }}>Save draft changes</PoActionButton><PoActionButton variant="contained" disabled={!selectedPo?._id || text(selectedPo.postatus).toLowerCase() !== "draft"} onClick={submitPo}>Submit PO</PoActionButton><PoActionButton startIcon={<Print />} variant="outlined" disabled={!selectedPo?._id} onClick={() => printPurchase2(selectedPo.poType === "Local" ? "localPo" : "po", { header: { ...selectedPo, terms, warranty }, items: poItems })}>Print PO</PoActionButton></Stack><Grid container spacing={2}><Grid item xs={12} md={6}><TextField label="Terms" value={terms} onChange={(e) => setTerms(e.target.value)} multiline minRows={3} fullWidth /></Grid><Grid item xs={12} md={6}><TextField label="Warranty" value={warranty} onChange={(e) => setWarranty(e.target.value)} multiline minRows={3} fullWidth /></Grid></Grid><DataGrid sx={{ mt: 2 }} autoHeight rows={pos.map((row) => ({ ...row, id: row._id }))} columns={[{field:'preview',headerName:'Print preview',width:140,sortable:false,renderCell:({row})=><PoActionButton size="small" startIcon={<Print/>} aria-label={`Preview PO ${row.poid}`} onClick={()=>previewRow('po',row)}>Preview</PoActionButton>},{ field: "poid", headerName: "PO", width: 170 }, { field: "prnumber", headerName: "PR", width: 160 }, { field: "vendor", headerName: "Vendor", flex: 1 }, { field: "postatus", headerName: "PO Status", width: 140 }, { field: "approvalStatus", headerName: "Approval", width: 140 }, { field: "actualAmount", headerName: "Amount", width: 120 }, { field: "actions", headerName: "Open", width: 100, renderCell: (p) => <PoActionButton size="small" onClick={() => openPo(p.row)}>Open</PoActionButton> }]} slots={{ toolbar: GridToolbar }} />{selectedPo && <Purchase2PoAmountsEditor items={poItems} setItems={setPoItems} disabled={text(selectedPo.postatus).toLowerCase() !== "draft"} />}</Box>}
         </Box>}
         {mainTab === "imprest" && <Box sx={{ mt: 2 }}><ImprestPanel /></Box>}
       </Paper>
@@ -1732,18 +1813,8 @@ export function Purchase2PeWorkbenchPage() {
   );
 }
 
-const reportDate = (value) => {
-  if (!value) return "-";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return text(value) || "-";
-  return date.toLocaleDateString("en-IN");
-};
-const reportDateTime = (value) => {
-  if (!value) return "-";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return text(value) || "-";
-  return date.toLocaleString("en-IN");
-};
+const reportDate = formatTime12Hour;
+const reportDateTime = formatTime12Hour;
 const money = (value) => Number(value || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const printPoDetailReport = async ({ po = {}, poItems = [], pr = {}, prItems = [], approvals = [], stockRows = [], summary = {} }) => {
   const institution = await loadPrintInstitution();

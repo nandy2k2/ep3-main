@@ -2,6 +2,8 @@ import React from "react";
 import { calculatePoLine, summarizePo } from "../utils/purchase2Amounts";
 import * as ReactDOMServer from "react-dom/server";
 import global1 from "./global1";
+import { formatTime12Hour } from "../utils/formatTime12Hour";
+import { resolvePoDelivery } from "../utils/purchase2Delivery";
 
 const value = (input, fallback = "-") => {
   if (input === 0) return "0";
@@ -16,19 +18,8 @@ const pick = (source = {}, fields = [], fallback = "-") => {
   return fallback;
 };
 
-const formatDate = (input) => {
-  if (!input) return "-";
-  const date = new Date(input);
-  if (Number.isNaN(date.getTime())) return value(input);
-  return date.toLocaleDateString("en-IN");
-};
-
-const formatDateTime = (input) => {
-  if (!input) return "-";
-  const date = new Date(input);
-  if (Number.isNaN(date.getTime())) return value(input);
-  return date.toLocaleString("en-IN");
-};
+const formatDate = formatTime12Hour;
+const formatDateTime = formatTime12Hour;
 
 const formatQty = (input) => {
   const number = Number(input);
@@ -63,7 +54,9 @@ export const printablePoLine = item => {
   const quantity = Number(item.quantity ?? item.qty ?? 0), rawPrice = item.price ?? item.rate ?? item.unitprice ?? item.unitPrice ?? item.estimatedprice;
   const price = rawPrice !== undefined && rawPrice !== '' ? Number(String(rawPrice).replace(/,/g, '')) : quantity > 0 ? Number(item.subtotal ?? (Number(item.total || item.grandtotal || 0) - Number(item.gstamount || item.taxamount || 0) + Number(item.discountamount || 0))) / quantity : 0;
   const taxable = Number(item.taxableamount ?? (quantity * price - Number(item.discountamount || 0)));
-  return calculatePoLine({ ...item, itemname: item.itemname || item.item || item.description, unit: item.unit || item.uom, quantity, price, discount: item.discount ?? item.discountamount ?? 0, discounttype: item.discounttype || 'Amount', gst: item.gst ?? (taxable ? Number(item.gstamount || item.taxamount || 0) * 100 / taxable : 0) });
+  const storedTax = item.gstamount ?? item.taxamount;
+  const gst = pick(item, ["gst", "taxrate", "gstpercent"], storedTax != null && taxable > 0 ? Number(storedTax) * 100 / taxable : null);
+  return calculatePoLine({ ...item, itemname: item.itemname || item.item || item.description, unit: item.unit || item.uom, quantity, price, gst });
 };
 
 const defaultInstitution = (config = {}) => ({
@@ -78,12 +71,13 @@ const defaultInstitution = (config = {}) => ({
 
 
 function Header({ title, institution }) {
-  const inst = defaultInstitution(institution);
+  const inst = institution?.unitcode ? {...institution, gst:institution.gstin} : defaultInstitution(institution);
   return (
     <header className="doc-header">
       {inst.logolink && <img className="doc-logo" src={inst.logolink} alt="Institution logo" />}
       <div className="doc-inst">
         <div className="doc-inst-name">{inst.institutionname}</div>
+        {(inst.unitname || inst.departmentname) && <div>{[inst.unitname, inst.departmentname].filter(Boolean).join(" | ")}</div>}
         {inst.address && <div>{inst.address}</div>}
         <div className="doc-meta-line">
           {[inst.phone && `Phone: ${inst.phone}`, inst.email && `Email: ${inst.email}`, inst.gst && `GST: ${inst.gst}`, inst.website && `Website: ${inst.website}`].filter(Boolean).join(" | ")}
@@ -94,9 +88,9 @@ function Header({ title, institution }) {
   );
 }
 
-function InfoGrid({ items }) {
+function InfoGrid({ items, className = '' }) {
   return (
-    <section className="info-grid">
+    <section className={`info-grid ${className}`}>
       {items.filter((item) => item.value !== undefined).map((item) => (
         <div className="info-item" key={item.label}>
           <span>{item.label}</span>
@@ -160,7 +154,7 @@ function Totals({ items, header = {} }) {
           <tr><td>Sub Total</td><td>{formatCurrency(subtotal)}</td></tr>
           <tr><td>Total Tax</td><td>{formatCurrency(tax)}</td></tr>
           <tr><td>Discount</td><td>{formatCurrency(discount)}</td></tr>
-          <tr><th>Grand Total</th><th>{formatCurrency(grand)}</th></tr>
+          <tr><th>Grand Total / Net Payable</th><th>{formatCurrency(grand)}</th></tr>
         </tbody>
       </table>
     </section>
@@ -204,18 +198,21 @@ export function Purchase2IndentPrint({ header = {}, items = [], institution = {}
 }
 
 export function Purchase2PrPrint({ header = {}, items = [], institution = {} }) {
+  const assignedName=header.assignedexecutivename || (typeof header.assignedto==='string' && !/^[a-f\d]{24}$/i.test(header.assignedto.trim()) && header.assignedto!=='[object Object]' ? header.assignedto.trim() : '') || 'Unassigned';
+  const assignedDate=header.assigneddate && Number.isFinite(new Date(header.assigneddate).getTime()) ? formatDateTime(header.assigneddate) : '-';
   return (
     <PrintShell>
       <Header title="PURCHASE REQUISITION" institution={institution} />
       <PrAttachmentLinks attachments={header.attachments}/>
-      <InfoGrid items={[
+      <InfoGrid className="pr-info-grid" items={[
         { label: "PR No", value: pick(header, ["prnumber", "prno", "requestno"]) },
         { label: "PR Date", value: formatDateTime(pick(header, ["reqdate", "requestdate", "createdAt"])) },
-        { label: "Store", value: pick(header, ["storename", "store"]) },
         { label: "Department", value: pick(header, ["departmentname", "department"]) },
         { label: "Requested By", value: pick(header, ["requestedby", "name"]) },
         { label: "User Email", value: pick(header, ["requestedbyemail", "user"]) },
-        { label: "Status", value: pick(header, ["reqstatus", "status"]) }
+        { label: "Status", value: pick(header, ["reqstatus", "status"]) },
+        { label: "Assigned Executive", value: assignedName },
+        { label: "Assigned Date & Time", value: assignedDate }
       ]} />
       <Table columns={[
         { key: "sr", label: "Sr No", render: (_, i) => i + 1 },
@@ -237,6 +234,7 @@ export function Purchase2PrPrint({ header = {}, items = [], institution = {} }) 
 }
 
 function PoLikePrint({ header = {}, items = [], institution = {}, title, omitChecked = false }) {
+  const delivery = resolvePoDelivery(header);
   return (
     <PrintShell landscape>
       <Header title={title} institution={institution} />
@@ -255,11 +253,11 @@ function PoLikePrint({ header = {}, items = [], institution = {}, title, omitChe
         { label: "PR No", value: pick(header, ["prnumber", "prno"], "") },
         { label: "Store", value: pick(header, ["storename", "store"]) },
         { label: "Department", value: pick(header, ["departmentname", "department"]) },
-        { label: "Delivery Location", value: pick(header, ["deliverylocation", "deliveryLocation", "storename"]) },
+        { label: "Delivery Location", value: delivery.deliverylocation },
         { label: "Delivery address", value: header.deliveryaddress },
         { label: "Store contact", value: [header.deliverycontactperson, header.deliveryphone, header.deliveryemail].filter(Boolean).join(' | ') },
         { label: "Delivery instructions", value: header.deliveryinstructions },
-        { label: "Payment Terms", value: pick(header, ["paymentterms", "paymentTerms", "payterm"]) },
+        { label: "Payment Terms", value: pick(header, ["terms", "paymentterms", "paymentTerms", "payterm"]) },
         { label: "Delivery Schedule", value: pick(header, ["deliveryschedule", "deliveryType", "deliveryType"]) },
         { label: "Status", value: pick(header, ["postatus", "approvalStatus", "status"]) }
       ]} />
@@ -432,6 +430,9 @@ const css = `
   .info-item:nth-child(4n) { border-right: 0; }
   .info-item span { display: block; font-weight: 700; margin-bottom: 2px; }
   .info-item strong { font-size: 12px; overflow-wrap: anywhere; }
+  .pr-info-grid { break-inside: avoid; page-break-inside: avoid; }
+  .pr-info-grid .info-item { min-width: 0; }
+  .pr-info-grid .info-item span, .pr-info-grid .info-item strong { white-space: normal; overflow-wrap: anywhere; }
   .boxed { border: 1px solid #000; padding: 12px; margin: 10px 0; min-height: 86px; }
   .vendor-block { margin: 8px 0 0 36px; line-height: 1.28; }
   p { margin: 8px 0; font-size: 12px; }
@@ -472,7 +473,7 @@ export function Purchase2VendorComparisonPrint({comparison={},institution={}}){
  const {pr={},rows=[],totals=[]}=comparison;
  return <PrintShell landscape><Header title="COMPARATIVE STATEMENT (CS)" institution={institution}/><InfoGrid items={[{label:'PR Number',value:pr.prnumber},{label:'Department',value:pr.departmentname},{label:'Priority',value:pr.priority},{label:'Date',value:formatDate(new Date())}]}/><table className="item-table"><thead><tr><th>Item / code</th><th>Qty / UOM</th>{totals.map(v=><th key={v.id}>{v.vendor}</th>)}</tr></thead><tbody>{rows.map(item=><tr key={item.id}><td>{item.itemname}<br/>{item.itemcode}</td><td>{item.quantity} {item.unit}</td>{totals.map(v=>{const offer=item.offers.find(o=>o.vendorid===v.id),l1=item.l1vendors.includes(v.id);return <td key={v.id} style={{background:l1?'#e5f4e9':undefined}}>{offer?<><div>Rate: {formatCurrency(offer.price)}</div><div>Discount: {formatCurrency(offer.discountamount)}</div><div>GST {offer.gst}%: {formatCurrency(offer.gstamount)}</div><strong>Total: {formatCurrency(offer.total)} {l1?'(L1)':''}</strong></>:'Not quoted'}</td>;})}</tr>)}<tr><th colSpan={2}>Overall total</th>{totals.map(v=><td key={v.id} style={{background:v.l1?'#e5f4e9':undefined}}><strong>{v.complete?formatCurrency(v.total):'Incomplete quote'} {v.l1?'(Overall L1)':''}</strong></td>)}</tr><tr><th colSpan={2}>Payment terms</th>{totals.map(v=><td key={v.id}>{v.paymentterms||'-'}</td>)}</tr></tbody></table><Remarks>L1 includes discounts and taxes. Overall L1 considers only complete quotations. Tied lowest offers are marked L1.</Remarks><Signatures labels={['Prepared by','Reviewed by','Approved by']}/></PrintShell>;
 }
-export function Purchase2BulkPrPrint({requisitions=[],institution={}}){return <>{requisitions.map((pr,i)=><div key={pr.header?._id||i} style={{breakBefore:i?'page':'auto',pageBreakBefore:i?'always':'auto'}}><Purchase2PrPrint {...pr} institution={institution}/></div>)}</>;}
+export function Purchase2BulkPrPrint({requisitions=[],institution={}}){return <>{requisitions.map((pr,i)=><div key={pr.header?._id||i} style={{breakBefore:i?'page':'auto',pageBreakBefore:i?'always':'auto'}}><Purchase2PrPrint {...pr} institution={pr.header?.storeunit?.institutionname ? pr.header.storeunit : institution}/></div>)}</>;}
 const templates = {
   vendorComparison: Purchase2VendorComparisonPrint,
   bulkPr: Purchase2BulkPrPrint,

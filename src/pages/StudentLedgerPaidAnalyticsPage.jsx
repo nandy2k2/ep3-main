@@ -1,3 +1,11 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -79,7 +87,7 @@ function chartRows(rows) {
   }));
 }
 
-export default function StudentLedgerPaidAnalyticsPage() {
+export default function StudentLedgerPaidAnalyticsPage() {useUiLocale();
   const navigate = useNavigate();
   const [rows, setRows] = useState([]);
   const [summaries, setSummaries] = useState({ feeitem: [], feegroup: [], programcode: [], academicyear: [] });
@@ -210,9 +218,9 @@ export default function StudentLedgerPaidAnalyticsPage() {
           <YAxis tick={{ fontSize: 11 }} />
           <ChartTooltip />
           <Legend />
-          <Bar dataKey="amount" fill="#2563eb" name="Amount" />
-          <Bar dataKey="balance" fill="#f59e0b" name="Balance" />
-          <Bar dataKey="concession" fill="#16a34a" name="Concession" />
+          <Bar dataKey="amount" fill="#2563eb" name={translateUi("Amount")} />
+          <Bar dataKey="balance" fill="#f59e0b" name={translateUi("Balance")} />
+          <Bar dataKey="concession" fill="#16a34a" name={translateUi("Concession")} />
         </BarChart>
       </ResponsiveContainer>
     </Paper>
@@ -250,16 +258,16 @@ export default function StudentLedgerPaidAnalyticsPage() {
 
       <Stack className="no-print" direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5">Student Ledger Paid Date Analytics</Typography>
-          <Typography variant="body2" color="text.secondary">Paid date range totals and charts from student ledger</Typography>
+          <Typography variant="h5"><UiText text="Student Ledger Paid Date Analytics"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Paid date range totals and charts from student ledger"/></Typography>
         </Box>
         <Stack direction="row" spacing={1}>
-          <Button variant="outlined" startIcon={<PrintIcon />} onClick={printReport}>Print</Button>
-          <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate("/dashdashfacnew")}>Back</Button>
+          <Button variant="outlined" startIcon={<PrintIcon />} onClick={printReport}><UiText text="Print"/></Button>
+          <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate("/dashdashfacnew")}><UiText text="Back"/></Button>
         </Stack>
       </Stack>
 
-      {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+      {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
       <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
         <Grid container spacing={1.5} sx={{ mb: 1.5 }}>
@@ -267,7 +275,7 @@ export default function StudentLedgerPaidAnalyticsPage() {
             <TextField
               fullWidth
               size="small"
-              label="Paid Date From"
+              label={<UiText text="Paid Date From"/>} 
               type="date"
               value={dateRange.fromdate}
               onChange={(event) => setDateRange((prev) => ({ ...prev, fromdate: event.target.value }))}
@@ -278,7 +286,7 @@ export default function StudentLedgerPaidAnalyticsPage() {
             <TextField
               fullWidth
               size="small"
-              label="Paid Date To"
+              label={<UiText text="Paid Date To"/>} 
               type="date"
               value={dateRange.todate}
               onChange={(event) => setDateRange((prev) => ({ ...prev, todate: event.target.value }))}
@@ -290,13 +298,13 @@ export default function StudentLedgerPaidAnalyticsPage() {
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1.5} sx={{ mb: 1.5 }}>
           <Stack direction="row" spacing={1} alignItems="center">
             <FilterListIcon color="primary" />
-            <Typography variant="h6">Dynamic Filters</Typography>
-            <Chip size="small" label={`${rows.length} rows`} variant="outlined" />
+            <Typography variant="h6"><UiText text="Dynamic Filters"/></Typography>
+            <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="__ARG_0__ rows" values={[rows.length]}/>}  variant="outlined" />}/>
           </Stack>
           <Stack direction="row" spacing={1}>
-            <Button variant="outlined" startIcon={<AddIcon />} onClick={addFilter}>Add Filter</Button>
-            <Button variant="contained" startIcon={<RefreshIcon />} onClick={loadData}>Load</Button>
-            <Button variant="text" onClick={clearFilters}>Clear</Button>
+            <Button variant="outlined" startIcon={<AddIcon />} onClick={addFilter}><UiText text="Add Filter"/></Button>
+            <Button variant="contained" startIcon={<RefreshIcon />} onClick={loadData}><UiText text="Load"/></Button>
+            <Button variant="text" onClick={clearFilters}><UiText text="Clear"/></Button>
           </Stack>
         </Stack>
 
@@ -304,13 +312,13 @@ export default function StudentLedgerPaidAnalyticsPage() {
           {filters.map((filter, index) => (
             <Stack key={`${index}-${filter.field}`} direction={{ xs: "column", md: "row" }} spacing={1.5} alignItems={{ md: "center" }}>
               <FormControl size="small" sx={{ minWidth: 220 }}>
-                <InputLabel>Filter By</InputLabel>
+                <InputLabel><UiText text="Filter By"/></InputLabel>
                 <Select label="Filter By" value={filter.field} onChange={(event) => updateFilter(index, "field", event.target.value)}>
-                  {filterFields.map((item) => <MenuItem key={item.field} value={item.field}>{item.label}</MenuItem>)}
+                  {filterFields.map((item) => <MenuItem key={item.field} value={item.field}><UiText text={item.label}/></MenuItem>)}
                 </Select>
               </FormControl>
               <FormControl size="small" sx={{ minWidth: 280 }} disabled={!filter.field}>
-                <InputLabel>Value</InputLabel>
+                <InputLabel><UiText text="Value"/></InputLabel>
                 <Select label="Value" value={filter.value} onChange={(event) => updateFilter(index, "value", event.target.value)}>
                   {uniqueValues(rows, filter.field, options).map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
                 </Select>
@@ -342,20 +350,20 @@ export default function StudentLedgerPaidAnalyticsPage() {
       <Grid className="no-print" container spacing={2} sx={{ mb: 2 }}>
         <Grid item xs={12} lg={6}>
           <Paper sx={{ p: 1 }}>
-            <Typography variant="h6" sx={{ p: 1 }}>Fee Item Summary</Typography>
-            <DataGrid rows={summaries.feeitem} columns={summaryColumns} getRowId={(row) => row._id} autoHeight slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50]} />
+            <Typography variant="h6" sx={{ p: 1 }}><UiText text="Fee Item Summary"/></Typography>
+            <Localized  fields={["columns"]} element={<DataGrid rows={summaries.feeitem} columns={summaryColumns} getRowId={(row) => row._id} autoHeight slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50]} />}/>
           </Paper>
         </Grid>
         <Grid item xs={12} lg={6}>
           <Paper sx={{ p: 1 }}>
-            <Typography variant="h6" sx={{ p: 1 }}>Fee Group Summary</Typography>
-            <DataGrid rows={summaries.feegroup} columns={summaryColumns} getRowId={(row) => row._id} autoHeight slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50]} />
+            <Typography variant="h6" sx={{ p: 1 }}><UiText text="Fee Group Summary"/></Typography>
+            <Localized  fields={["columns"]} element={<DataGrid rows={summaries.feegroup} columns={summaryColumns} getRowId={(row) => row._id} autoHeight slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50]} />}/>
           </Paper>
         </Grid>
       </Grid>
 
       <Paper className="no-print" sx={{ p: 1, mb: 2, overflowX: "auto" }}>
-        <DataGrid
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={rows}
           columns={ledgerColumns}
           loading={loading}
@@ -365,7 +373,7 @@ export default function StudentLedgerPaidAnalyticsPage() {
           pageSizeOptions={[10, 25, 50, 100]}
           initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
           sx={{ minWidth: 1700 }}
-        />
+        />}/>
       </Paper>
 
       <Box id="student-ledger-analytics-print" sx={{ bgcolor: "white", p: 3, border: "1px solid #ddd", maxWidth: "210mm", mx: "auto", color: "#111827", "@media print": { p: 0 } }}>
@@ -373,8 +381,8 @@ export default function StudentLedgerPaidAnalyticsPage() {
           {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ width: 62, height: 62, objectFit: "contain" }} />}
           <Typography variant="h6" fontWeight={800}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
           <Typography variant="body2" sx={{ maxWidth: 680 }}>{institution?.address || ""}</Typography>
-          <Typography variant="subtitle1" fontWeight={800} sx={{ mt: 0.5 }}>Student Ledger Paid Date Analytics</Typography>
-          <Typography variant="body2"><b>Paid Date Range:</b> {dateRange.fromdate || "Start"} to {dateRange.todate || "End"}</Typography>
+          <Typography variant="subtitle1" fontWeight={800} sx={{ mt: 0.5 }}><UiText text="Student Ledger Paid Date Analytics"/></Typography>
+          <Typography variant="body2"><b><UiText text="Paid Date Range:"/></b> {dateRange.fromdate || "Start"}<UiText text=" to "/>{dateRange.todate || "End"}</Typography>
           <Typography variant="body2">{activeFilterText}</Typography>
         </Stack>
 
@@ -388,16 +396,16 @@ export default function StudentLedgerPaidAnalyticsPage() {
         <Grid container spacing={1.5} sx={{ mb: 1.5 }}>
           <Grid item xs={12}>
             <Box sx={{ height: 245, border: "1px solid #cbd5e1", p: 1 }}>
-              <Typography variant="body2" fontWeight={800}>Fee Group Analysis</Typography>
+              <Typography variant="body2" fontWeight={800}><UiText text="Fee Group Analysis"/></Typography>
               <ResponsiveContainer width="100%" height={210}>
                 <BarChart data={chartRows(summaries.feegroup)}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" tick={{ fontSize: 10 }} />
                   <YAxis tick={{ fontSize: 10 }} />
                   <ChartTooltip />
-                  <Bar dataKey="amount" fill="#2563eb" name="Amount" />
-                  <Bar dataKey="balance" fill="#f59e0b" name="Balance" />
-                  <Bar dataKey="concession" fill="#16a34a" name="Concession" />
+                  <Bar dataKey="amount" fill="#2563eb" name={translateUi("Amount")} />
+                  <Bar dataKey="balance" fill="#f59e0b" name={translateUi("Balance")} />
+                  <Bar dataKey="concession" fill="#16a34a" name={translateUi("Concession")} />
                 </BarChart>
               </ResponsiveContainer>
             </Box>
@@ -423,8 +431,8 @@ export default function StudentLedgerPaidAnalyticsPage() {
         </Grid>
 
         <Grid container spacing={6} sx={{ mt: 7 }}>
-          <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1, textAlign: "center", fontWeight: 700 }}>Checked by</Box></Grid>
-          <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1, textAlign: "center", fontWeight: 700 }}>Approved by</Box></Grid>
+          <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1, textAlign: "center", fontWeight: 700 }}><UiText text="Checked by"/></Box></Grid>
+          <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1, textAlign: "center", fontWeight: 700 }}><UiText text="Approved by"/></Box></Grid>
         </Grid>
       </Box>
     </Box>

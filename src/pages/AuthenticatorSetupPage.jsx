@@ -41,6 +41,7 @@ export default function AuthenticatorSetupPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [trustDevice, setTrustDevice] = useState(true);
+  const [loading, setLoading] = useState(true);
 
   const finishLogin = async () => {
     const destination = await applyLoginSession(responseData, options);
@@ -49,26 +50,33 @@ export default function AuthenticatorSetupPage() {
   };
 
   useEffect(() => {
+    let active = true;
     const load = async () => {
       if (!responseData) {
-        navigate("/signinpage");
+        navigate("/Login");
         return;
       }
       try {
+        setLoading(true); setError(''); setQr('');
         const res = await ep1.post("/api/v2/authenticator/setup", {
           colid: responseData.colid,
           email: responseData.user || responseData.email
-        });
+        }, { headers: { Authorization: `Bearer ${responseData.token}` } });
+        if (!active) return;
         setSecret(res.data?.secret || "");
         setTwofa(res.data?.twofa || responseData.twofa || {});
         if (res.data?.otpauth) {
-          setQr(await QRCode.toDataURL(res.data.otpauth, { margin: 1, width: 220 }));
+          const image = await QRCode.toDataURL(res.data.otpauth, { margin: 4, width: 260 });
+          if (active) setQr(image);
         }
       } catch (err) {
-        setError(err.response?.data?.message || err.message || "Unable to load authenticator setup");
+        if (active) setError(err.response?.data?.message || err.message || "Unable to load authenticator setup");
+      } finally {
+        if (active) setLoading(false);
       }
     };
     load();
+    return () => { active = false; };
   }, [navigate, responseData]);
 
   const verify = async () => {
@@ -80,7 +88,7 @@ export default function AuthenticatorSetupPage() {
         code,
         trustDevice,
         deviceId: getAuthenticatorDeviceId()
-      });
+      }, { headers: { Authorization: `Bearer ${responseData.token}` } });
       setTwofa(res.data?.twofa || {});
       if (res.data?.trustToken) {
         saveTrustedAuthenticatorDevice(responseData, res.data.trustToken, res.data.trustedUntil);
@@ -133,7 +141,7 @@ export default function AuthenticatorSetupPage() {
               Open Google Authenticator, add a new account, and scan this QR code. If scanning is not possible, enter the setup key manually.
             </Typography>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems="center">
-              {qr && <Box component="img" src={qr} alt="Authenticator QR code" sx={{ width: 220, height: 220 }} />}
+              {loading ? <Typography>Loading authenticator QR code...</Typography> : qr && <Box component="img" src={qr} alt="Authenticator QR code" sx={{ width: 260, height: 260, maxWidth: '100%', objectFit: 'contain', bgcolor: '#fff' }} />}
               <Box sx={{ wordBreak: "break-all" }}>
                 <Typography variant="caption" color="text.secondary">Setup key</Typography>
                 <Typography fontFamily="monospace" fontWeight={800}>{secret}</Typography>
@@ -160,9 +168,9 @@ export default function AuthenticatorSetupPage() {
             </Typography>
           </Box>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-            <Button variant="contained" onClick={verify} disabled={code.length !== 6}>Verify and continue</Button>
-            {skipAllowed && <Button variant="outlined" onClick={skip}>Skip for now</Button>}
-            <Button color="inherit" onClick={() => { clearPendingAuthenticatorLogin(); navigate("/signinpage"); }}>Back to login</Button>
+            <Button variant="contained" onClick={verify} disabled={loading || (!setupComplete && !secret) || code.length !== 6}>Verify and continue</Button>
+            {skipAllowed && <Button variant="outlined" disabled={loading} onClick={skip}>Skip for now</Button>}
+            <Button color="inherit" onClick={() => { clearPendingAuthenticatorLogin(); navigate("/Login"); }}>Back to login</Button>
           </Stack>
         </Stack>
       </Paper>

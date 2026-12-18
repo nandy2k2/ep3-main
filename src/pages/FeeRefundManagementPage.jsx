@@ -1,3 +1,9 @@
+/* localized enum labels */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -30,7 +36,7 @@ const money = (value) => Number(value || 0).toLocaleString("en-IN", { maximumFra
 const today = () => new Date().toISOString().slice(0, 10);
 const colors = ["#2563eb", "#16a34a", "#f97316", "#dc2626", "#7c3aed", "#0891b2"];
 
-export default function FeeRefundManagementPage() {
+export default function FeeRefundManagementPage() {useUiLocale();
   const colid = useMemo(() => global1.colid, []);
   const [rows, setRows] = useState([]);
   const [selection, setSelection] = useState([]);
@@ -134,7 +140,7 @@ export default function FeeRefundManagementPage() {
       field: "bankattachmenturl",
       headerName: "Bank Proof",
       width: 130,
-      renderCell: (params) => params.value ? <Link href={params.value} target="_blank" rel="noreferrer">Open</Link> : ""
+      renderCell: (params) => params.value ? <Link href={params.value} target="_blank" rel="noreferrer"><UiText text="Open"/></Link> : ""
     }
   ];
 
@@ -144,16 +150,16 @@ export default function FeeRefundManagementPage() {
         <Stack spacing={2.5}>
           <Box>
             <Breadcrumbs sx={{ mb: 1 }}>
-              <Link component={RouterLink} to="/dashdashfacnew" color="inherit" underline="hover">Dashboard</Link>
-              <Typography color="text.primary">Fees</Typography>
-              <Typography color="text.primary">Fee refund management</Typography>
+              <Link component={RouterLink} to="/dashdashfacnew" color="inherit" underline="hover"><UiText text="Dashboard"/></Link>
+              <Typography color="text.primary"><UiText text="Fees"/></Typography>
+              <Typography color="text.primary"><UiText text="Fee refund management"/></Typography>
             </Breadcrumbs>
-            <Typography variant="h4" fontWeight={900}>Fee Refund Management</Typography>
-            <Typography color="text.secondary">Refund paid refundable ledger items and record bank/payment details.</Typography>
+            <Typography variant="h4" fontWeight={900}><UiText text="Fee Refund Management"/></Typography>
+            <Typography color="text.secondary"><UiText text="Refund paid refundable ledger items and record bank/payment details."/></Typography>
           </Box>
 
-          {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
-          {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
+          {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+          {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
           {(loading || processing) && <LinearProgress />}
 
           <Grid container spacing={2}>
@@ -177,31 +183,31 @@ export default function FeeRefundManagementPage() {
           <Paper elevation={0} sx={{ p: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
             <Grid container spacing={2} alignItems="center">
               <Grid item xs={12} md={3}>
-                <TextField select fullWidth label="Academic Year" value={filters.academicyear} onChange={(e) => setFilters({ ...filters, academicyear: e.target.value })}>
-                  <MenuItem value="">All</MenuItem>
+                <Localized  fields={["label"]} element={<TextField select fullWidth label={<UiText text="Academic Year"/>}  value={filters.academicyear} onChange={(e) => setFilters({ ...filters, academicyear: e.target.value })}>
+                  <MenuItem value=""><UiText text="All"/></MenuItem>
                   {options.academicyears.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                </TextField>
+                </TextField>}/>
               </Grid>
               <Grid item xs={12} md={3}>
-                <TextField select fullWidth label="Regulation" value={filters.regulation} onChange={(e) => setFilters({ ...filters, regulation: e.target.value })}>
-                  <MenuItem value="">All</MenuItem>
+                <Localized  fields={["label"]} element={<TextField select fullWidth label={<UiText text="Regulation"/>}  value={filters.regulation} onChange={(e) => setFilters({ ...filters, regulation: e.target.value })}>
+                  <MenuItem value=""><UiText text="All"/></MenuItem>
                   {options.regulations.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                </TextField>
+                </TextField>}/>
               </Grid>
               <Grid item xs={12} md={3}>
-                <TextField select fullWidth label="Program Code" value={filters.programcode} onChange={(e) => setFilters({ ...filters, programcode: e.target.value })}>
-                  <MenuItem value="">All</MenuItem>
+                <Localized  fields={["label"]} element={<TextField select fullWidth label={<UiText text="Program Code"/>}  value={filters.programcode} onChange={(e) => setFilters({ ...filters, programcode: e.target.value })}>
+                  <MenuItem value=""><UiText text="All"/></MenuItem>
                   {options.programcodes.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                </TextField>
+                </TextField>}/>
               </Grid>
               <Grid item xs={12} md={3}>
-                <Button fullWidth variant="contained" startIcon={<RefreshIcon />} disabled={loading} onClick={loadRows}>Apply</Button>
+                <Button fullWidth variant="contained" startIcon={<RefreshIcon />} disabled={loading} onClick={loadRows}><UiText text="Apply"/></Button>
               </Grid>
             </Grid>
           </Paper>
 
           <Paper elevation={0} sx={{ p: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
-            <Typography variant="h6" fontWeight={800} sx={{ mb: 1 }}>Programwise refundable amount</Typography>
+            <Typography variant="h6" fontWeight={800} sx={{ mb: 1 }}><UiText text="Programwise refundable amount"/></Typography>
             <Box sx={{ height: 260 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
@@ -209,7 +215,7 @@ export default function FeeRefundManagementPage() {
                   <XAxis dataKey="name" />
                   <YAxis />
                   <Tooltip />
-                  <Bar dataKey="refundamount" name="Refund amount">
+                  <Bar dataKey="refundamount" name={translateUi("Refund amount")}>
                     {chartData.map((_, index) => <Cell key={index} fill={colors[index % colors.length]} />)}
                   </Bar>
                 </BarChart>
@@ -219,26 +225,26 @@ export default function FeeRefundManagementPage() {
 
           <Paper elevation={0} sx={{ p: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
             <Grid container spacing={2} alignItems="center">
-              <Grid item xs={12} md={2}><TextField fullWidth type="date" label="Refund Date" InputLabelProps={{ shrink: true }} value={refundForm.refunddate} onChange={(e) => setRefundForm({ ...refundForm, refunddate: e.target.value })} /></Grid>
-              <Grid item xs={12} md={2}><TextField fullWidth type="number" label="Common Refunded Amount" value={refundForm.refundedamount} onChange={(e) => setRefundForm({ ...refundForm, refundedamount: e.target.value })} helperText="Blank uses row refund amount" /></Grid>
+              <Grid item xs={12} md={2}><TextField fullWidth type="date" label={<UiText text="Refund Date"/>}  InputLabelProps={{ shrink: true }} value={refundForm.refunddate} onChange={(e) => setRefundForm({ ...refundForm, refunddate: e.target.value })} /></Grid>
+              <Grid item xs={12} md={2}><TextField fullWidth type="number" label={<UiText text="Common Refunded Amount"/>}  value={refundForm.refundedamount} onChange={(e) => setRefundForm({ ...refundForm, refundedamount: e.target.value })} helperText={<UiText text="Blank uses row refund amount"/>}  /></Grid>
               <Grid item xs={12} md={2}>
-                <TextField select fullWidth label="Refund Mode" value={refundForm.refundmode} onChange={(e) => setRefundForm({ ...refundForm, refundmode: e.target.value })}>
-                  {["Cash", "Cheque", "NEFT", "RTGS", "UPI", "Card", "Other"].map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+                <TextField select fullWidth label={<UiText text="Refund Mode"/>}  value={refundForm.refundmode} onChange={(e) => setRefundForm({ ...refundForm, refundmode: e.target.value })}>
+                  {["Cash", "Cheque", "NEFT", "RTGS", "UPI", "Card", "Other"].map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}
                 </TextField>
               </Grid>
-              <Grid item xs={12} md={2}><TextField fullWidth label="Refund Ref No" value={refundForm.refundrefno} onChange={(e) => setRefundForm({ ...refundForm, refundrefno: e.target.value })} /></Grid>
-              <Grid item xs={12} md={3}><TextField fullWidth label="Refund Comments" value={refundForm.refundcomments} onChange={(e) => setRefundForm({ ...refundForm, refundcomments: e.target.value })} /></Grid>
-              <Grid item xs={12} md={1}><Button fullWidth variant="contained" startIcon={<SaveIcon />} disabled={processing || !selection.length} onClick={processRefund}>Save</Button></Grid>
+              <Grid item xs={12} md={2}><TextField fullWidth label={<UiText text="Refund Ref No"/>}  value={refundForm.refundrefno} onChange={(e) => setRefundForm({ ...refundForm, refundrefno: e.target.value })} /></Grid>
+              <Grid item xs={12} md={3}><TextField fullWidth label={<UiText text="Refund Comments"/>}  value={refundForm.refundcomments} onChange={(e) => setRefundForm({ ...refundForm, refundcomments: e.target.value })} /></Grid>
+              <Grid item xs={12} md={1}><Button fullWidth variant="contained" startIcon={<SaveIcon />} disabled={processing || !selection.length} onClick={processRefund}><UiText text="Save"/></Button></Grid>
             </Grid>
           </Paper>
 
           <Paper elevation={0} sx={{ p: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
             <Stack direction="row" spacing={1} justifyContent="space-between" sx={{ mb: 1 }}>
-              <Typography variant="h6" fontWeight={800}>Refundable ledger entries</Typography>
-              <Button variant="outlined" startIcon={<PaymentIcon />} disabled={!selection.length || processing} onClick={processRefund}>Process selected ({selection.length})</Button>
+              <Typography variant="h6" fontWeight={800}><UiText text="Refundable ledger entries"/></Typography>
+              <Button variant="outlined" startIcon={<PaymentIcon />} disabled={!selection.length || processing} onClick={processRefund}><UiText text="Process selected ("/>{selection.length})</Button>
             </Stack>
             <Box sx={{ height: 620, width: "100%" }}>
-              <DataGrid
+              <Localized  fields={["columns"]} element={<DataGrid
                 rows={rows}
                 columns={columns}
                 checkboxSelection
@@ -250,7 +256,7 @@ export default function FeeRefundManagementPage() {
                 pageSizeOptions={[10, 25, 50, 100]}
                 initialState={{ pagination: { paginationModel: { pageSize: 25 } } }}
                 disableRowSelectionOnClick
-              />
+              />}/>
             </Box>
           </Paper>
         </Stack>

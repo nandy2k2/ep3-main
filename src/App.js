@@ -1,4 +1,12 @@
 import React, { useEffect } from 'react';
+import ExamrollPaidReportPage from './pages/ExamrollPaidReportPage';
+import ScanPagesPage from './pages/ScanPagesPage';
+import ScanAnswerbookPage from './pages/ScanAnswerbookPage';
+import ScanAnswerbookAutoPage from './pages/ScanAnswerbookAutoPage';
+import FeeRefundPage from './pages/FeeRefundPages';
+import FeeRefundReceiptPage from './pages/FeeRefundReceiptPages';
+import CounterFeePayment5Page from './pages/CounterFeePayment5Page';
+import CancelReceiptReport2Page from './pages/CancelReceiptReport2Page';
 import Crm2LeadRecordPage from './pages/Crm2LeadRecords';
 import Crm2ProgramwiseLeadSearch from './pages/Crm2ProgramwiseLeadSearch';
 import Crm2ConfigurationPage from './pages/Crm2ConfigurationPages';
@@ -893,6 +901,12 @@ import Dashmmtrialbalance2admin from './pages/Dashmmtrialbalance2admin';
 import AccountGroupPage from "./pages/AccountGroupPage";
 import AccountdsPage from "./pages/AccountdsPage";
 import Mjournal2Page from "./pages/Mjournal2Page";
+import FeeAccountingPage from "./pages/FeeAccountingPages";
+import ElectivePlanningPage from "./pages/ElectivePlanningPages";
+import EnrollmentProfilePage from "./pages/EnrollmentProfilePages";
+import OperationalHelpPage from "./pages/OperationalHelpPage";
+import {CostCenterMasterPage} from "./pages/FinanceNewPages";
+import {CostCenterLedgerPage,CostCenterProfitLossPage,ProfitLossNewPage,BalanceSheetNewPage} from "./pages/FinanceCostCenterReports";
 import BulkUploadPage from "./pages/BulkUploadPage";
 import Mjournal2ReportPage from "./pages/Mjournal2ReportPage";
 import TrialBalancePage from "./pages/TrialBalancePage";
@@ -1006,6 +1020,17 @@ import ZScoreConfigurationPage from "./pages/ZScoreConfigurationPage";
 import AcademicSubjectPage from "./pages/AcademicSubjectPage";
 import AccreditationStatusPage from "./pages/AccreditationStatusPage";
 import WorkloadAssignmentPage from "./pages/WorkloadAssignmentPage";
+import CourseDesignPage from "./pages/CourseDesignPages";
+import PracticalBatchPage from "./pages/PracticalBatchPages";
+import PracticalBatchTimetable2Page from "./pages/PracticalBatchTimetable2Page";
+import ManageAllUsers,{RoleMaster} from "./pages/ManageAllUsersPages";
+import ManageUserAccessPage from "./pages/ManageUserAccessPage";
+import InstitutionLoginPage from "./pages/InstitutionLoginPage";
+import LinkedInstitutionsPage from "./pages/LinkedInstitutionsPage";
+import LinkedInstitutionLoginPage from "./pages/LinkedInstitutionLoginPage";
+import SyllabusAyurvedaPage from "./pages/SyllabusAyurvedaPage";
+import FeeCategoryTransferPage from "./pages/FeeCategoryTransferPage";
+import UserAccessGuard from "./pages/UserAccessGuard";
 import VisualWorkloadAssignmentPage from "./pages/VisualWorkloadAssignmentPage";
 import WorkloadDynamicReportPage from "./pages/WorkloadDynamicReportPage";
 import { AcademicDesignationPage, DesignationWorkloadHoursPage, WorkloadDoctorPage } from "./pages/AcademicDesignationPages";
@@ -1046,11 +1071,38 @@ import NepLmsStudentLiveQuizPage from "./pages/NepLmsStudentLiveQuizPage";
 import NepLmsMyAttendanceSummaryPage from "./pages/NepLmsMyAttendanceSummaryPage";
 import NepLmsLoginBasedAttendancePage from "./pages/NepLmsLoginBasedAttendancePage";
 import NepLmsAssessmentPage from "./pages/NepLmsAssessmentPage";
+import NepLmsDocumentAvatarPage from "./pages/NepLmsDocumentAvatarPage";
+import HeygenSettingsPage from "./pages/HeygenSettingsPage";
+import Budget2Pages from "./pages/Budget2Pages";
+import NewBudgetAnalysis2Page from "./pages/NewBudgetAnalysis2Page";
+import PartialFeePaidReportPage from "./pages/PartialFeePaidReportPage";
+import ChangeInstitutionPage from "./pages/ChangeInstitutionPage";
+import IndirectTaxPages from "./pages/IndirectTaxPages";
+import JournalManagementPages from "./pages/JournalManagementPages";
+import BPharmAssessmentPage from './pages/BPharmAssessmentPage';
+import BPharmProcessingPage from './pages/BPharmProcessingPage';
+import BPharmMarksEntryPage from './pages/BPharmMarksEntryPage';
+import ResultProcessing3Pages from "./pages/ResultProcessing3Pages";
+import VivaResultDocumentPages from "./pages/VivaResultDocumentPages";
 import NepLmsStudentAssessmentPage from "./pages/NepLmsStudentAssessmentPage";
 import NepLmsRemedialPage from "./pages/NepLmsRemedialPage";
 import NepLmsStudentRemedialPage from "./pages/NepLmsStudentRemedialPage";
 import NepLmsStudentDashboardPage from "./pages/NepLmsStudentDashboardPage";
 import NepLmsFacultyDashboardPage from "./pages/NepLmsFacultyDashboardPage";
+import FacultyFeedbackPage from "./pages/FacultyFeedbackPages";
+import Feedback360Page from "./pages/Feedback360Pages";
+import HrAppraisalPage from "./pages/HrAppraisalPages";
+import NoDuesPage from "./pages/NoDuesPages";
+import HrManagementPage from "./pages/HrManagementPages";
+import UserManagementDemoPage from "./pages/UserManagementDemoPage";
+import AntiRaggingPage from "./pages/AntiRaggingPages";
+import OutcomeMappingPage from "./pages/OutcomeMappingPages";
+import CreditTransferPage from "./pages/CreditTransferPages";
+import StudentBiometricPage from "./pages/StudentBiometricPages";
+import StudentLeavePage from "./pages/StudentLeavePages";
+import SelfWorkloadPage from "./pages/SelfWorkloadPages";
+import HrResignationModulePage from "./pages/HrResignationPages";
+import FeesPaymentDatePage from "./pages/FeesPaymentDatePage";
 import { DashboardWidgetBuilderPage, DashboardWidgetCatalogPage, DashboardWidgetViewPage } from "./pages/DashboardWidgetPages";
 import { AcademicNewTaskPage, AcademicNewTaskReportPage, MyAcademicTasksPage } from "./pages/AcademicNewTaskPages";
 import { MeetingManagementAdminTasksPage, MeetingManagementMeetingsPage, MeetingManagementTasksPage } from "./pages/MeetingManagementPages";
@@ -1080,6 +1132,9 @@ import {
   EstateVendorContractsPage
 } from "./pages/EstateManagementPages";
 import ManagementDashboardPage from "./pages/ManagementDashboardPage";
+import ManagementOverviewDashboard from "./pages/ManagementOverviewDashboard";
+import ManualLibraryFinePage from "./pages/ManualLibraryFinePage";
+import DummyPurchaseNewDataPage from "./pages/DummyPurchaseNewDataPage";
 import InstitutionOverviewDashboardPage from "./pages/InstitutionOverviewDashboardPage";
 import { InstitutionCrudPage, InstitutionReportPage, RegistrarDashboardPage, StatuteApprovalPage, StatuteWorkflowPage, ViceChancellorDashboardPage } from "./pages/InstitutionManagementPages";
 import InstitutionMasterDetailPage from "./pages/InstitutionMasterDetailPages";
@@ -1157,6 +1212,9 @@ import { AiTicketingBotPage, McpServerSettingsPage } from "./pages/McpServerPage
 import CentralAiHelpPage, { CentralAiHelpBotPage, CentralAiTicketProcessingPage } from "./pages/CentralAiHelpPage";
 import PersonalDataAgentPage from "./pages/PersonalDataAgentPage";
 import { VisitorApprovalPage, VisitorGatePassGenerationPage, VisitorManagementPage, VisitorManagementReportPage, VisitorMeetingReportPage, VisitorMyMeetingsPage } from "./pages/VisitorManagementPages";
+import { VisitorPublicFormsPage, PublicVisitorRegistrationPage, PublicVisitorStatusPage } from './pages/VisitorPublicPages';
+import AdmissionCompetitiveExamMarksPage from './pages/AdmissionCompetitiveExamMarksPage';
+import Purchase2OpenPoReport from './pages/Purchase2OpenPoReport';
 import NepLmsMasterTimetableReportPage from "./pages/NepLmsMasterTimetableReportPage";
 import NepLmsTimetableManagerPage, { NepLmsClassGroupwiseTimetablePage, NepLmsSectionwiseTimetablePage, NepLmsTimetableManager2Page } from "./pages/NepLmsTimetableManagerPage";
 import NepLmsLessonPlan2Page, { NepLmsLessonPlan2ReportPage } from "./pages/NepLmsLessonPlan2Page";
@@ -1199,6 +1257,8 @@ import NepLmsOtpAttendancePage, { NepLmsSectionwiseOtpAttendancePage } from "./p
 import NepLmsStudentOtpAttendancePage from "./pages/NepLmsStudentOtpAttendancePage";
 import NepLmsAttendanceReviewPage from "./pages/NepLmsAttendanceReviewPage";
 import NepLmsAssessmentMarksPage from "./pages/NepLmsAssessmentMarksPage";
+import InstitutionCoordinatorDashboard from './pages/InstitutionCoordinatorDashboard';
+import InstitutionUserMapping from './pages/InstitutionUserMapping';
 import InternalMarksEntryPage, { InternalMarksEntryAdminPage } from "./pages/InternalMarksEntryPage";
 import InternalMarksEntryDatesPage from "./pages/InternalMarksEntryDatesPage";
 import { InternalMarksApprovalPage, InternalMarksApprovalWorkflowPage } from "./pages/InternalMarksApprovalPages";
@@ -1239,14 +1299,20 @@ import ConductExamBarcode5Page from "./pages/ConductExamBarcode5Page";
 import { ConductExamAutoScheduler2Page, ConductExamAutoScheduler3Page, ConductExamPopulateCoursesPage } from "./pages/ConductExamPopulateAndSchedulerPages";
 import ConductExamAtktSchedulerPage from "./pages/ConductExamAtktSchedulerPage";
 import ConductExamRollPage from "./pages/ConductExamRollPage";
+import ExamrollRecordEditPage from "./pages/ExamrollRecordEditPage";
 import ConductExamRollListReportPage from "./pages/ConductExamRollListReportPage";
 import StudentExamRegistrationPage from "./pages/StudentExamRegistrationPage";
 import ConductExamRoomPage from "./pages/ConductExamRoomPage";
 import ConductExamSeatAllocationPage from "./pages/ConductExamSeatAllocationPage";
-import ManualExamSeatAllocationPage from "./pages/ManualExamSeatAllocationPage";
+import ManualExamSeatAllocationPage, { ManualExamSeatAllocation2Page } from "./pages/ManualExamSeatAllocationPage";
 import ExamBlockAssignmentPage from "./pages/ExamBlockAssignmentPage";
 import AdmitCard4Page from "./pages/AdmitCard4Page";
+import StudentAdmitCard4bPage from "./pages/StudentAdmitCard4bPage";
+import LmsProgressReportPage from "./pages/LmsProgressReportPage";
 import SupervisorSheet2Page from "./pages/SupervisorSheet2Page";
+import DabaReportPage from "./pages/DabaReportPage";
+import RollListGeneratorPage from "./pages/RollListGeneratorPages";
+import RollListExamCoursesPage from "./pages/RollListExamCoursesPage";
 import RolewiseSignaturePage from "./pages/RolewiseSignaturePage";
 import Crm2ProgramPage from "./pages/Crm2ProgramPages";
 import Crm2ProgramReportPage from "./pages/Crm2ProgramReportPage";
@@ -1295,9 +1361,11 @@ import ConductExamSubmitQuestionPaperPage from "./pages/ConductExamSubmitQuestio
 import QuestionPaperIndentPage, { QuestionPaperIndentInvitationPage } from "./pages/QuestionPaperIndentPages";
 import Crm2Page, { Crm2InteractionsPage } from "./pages/Crm2Pages";
 import Crm2MailPage from './pages/Crm2MailPages';
-import { Crm2CampaignWizardPage, Crm2CampaignReportPage } from './pages/Crm2CampaignPages';
+import { Crm2CampaignWizardPage, Crm2CampaignReportPage, Crm2LeadCategorywiseCampaignPage } from './pages/Crm2CampaignPages';
 import EmailTrackingConfigurationPage from './pages/EmailTrackingConfigurationPage';
 import LeadLoginPortal from './pages/LeadLoginPortal';
+import { Crm2LeadMessagesPage } from './pages/Crm2LeadQueries';
+import Crm2LeadQueryReport from './pages/Crm2LeadQueryReport';
 import CounselorDashboard from './pages/CounselorDashboard';
 import Crm2UpdateInteraction from './pages/Crm2UpdateInteraction';
 import ConductExamSubmitQuestionsPatternwisePage from "./pages/ConductExamSubmitQuestionsPatternwisePage";
@@ -1347,6 +1415,8 @@ import Crm2CampusQueuePage, { CampusQueueScreen } from './pages/Crm2CampusQueueP
 import AdmissionScholarshipMasterPage from './pages/AdmissionScholarshipMasterPage';
 import ApplyAdmissionScholarshipPage from './pages/ApplyAdmissionScholarshipPage';
 import AdhocScholarshipPage from './pages/AdhocScholarshipPage';
+import AdhocScholarshipReportPage from './pages/AdhocScholarshipReportPage';
+import FeesTemplateReportPage from './pages/FeesTemplateReportPage';
 import Crm2ConfirmAdmissionPage from './pages/Crm2ConfirmAdmissionPage';
 import { PartnerPaymentConfigurationPage, PartnerPaymentReportPage } from './pages/Crm2PartnerPaymentPages';
 import HrEmployeeAttendanceMatrixPage from "./pages/HrEmployeeAttendanceMatrixPage";
@@ -1367,6 +1437,8 @@ import EmployeeDatabasePage from "./pages/EmployeeDatabasePage";
 import EmployeeDatabaseReportPage from "./pages/EmployeeDatabaseReportPage";
 import EmployeeProfileEditPage from "./pages/EmployeeProfileEditPage";
 import StudentDataUploadPage from "./pages/StudentDataUploadPage";
+import StudentDataUpload3Page from "./pages/StudentDataUpload3Page";
+import StudentDataUploadFormat1Page from "./pages/StudentDataUploadFormat1Page";
 import StudentMenuManagementPage from "./pages/StudentMenuManagementPage";
 import { GoogleEmailManagementPage, GoogleRoleRegistrationPage } from "./pages/GoogleUserAccessPages";
 import AuthenticatorSetupPage from "./pages/AuthenticatorSetupPage";
@@ -1540,6 +1612,16 @@ import AdmissionFormDocumentsPage from "./pages/AdmissionFormDocumentsPage";
 import AcademicCalendarPage from "./pages/AcademicCalendarPage";
 import AcademicCalendarAiPage from "./pages/AcademicCalendarAiPage";
 import RecruitmentManagementPage from "./pages/RecruitmentManagementPage";
+import RecruitmentConfirmationWizard from './pages/RecruitmentConfirmationWizard';
+import VisitingFacultyPage from './pages/VisitingFacultyPages';
+import TemporaryAccessPage from './pages/TemporaryAccessPage';
+import GlobalNotificationHost from './pages/GlobalNotificationHost';
+import LanguageHost from './localization/LanguageHost';
+import GoogleTranslationConfigurationPage from './pages/GoogleTranslationConfigurationPage';
+import TransferNotificationPage from './pages/UserNotifications';
+import Crm2MergeApprovalPage from './pages/Crm2MergeApprovalPage';
+import Crm2LeadFormPage,{PublicCrm2LeadForm} from './pages/Crm2LeadFormPages';
+import InstitutionDashboard from './pages/InstitutionDashboard';
 import RecruitmentInterviewPanelPage from "./pages/RecruitmentInterviewPanelPage";
 import RecruitmentPanelMembersPage from "./pages/RecruitmentPanelMembersPage";
 import RecruitmentPanelJobPage from "./pages/RecruitmentPanelJobPage";
@@ -1624,7 +1706,10 @@ import ProgramEligibilityPage from "./pages/ProgramEligibilityPage";
 import DynamicAdmissionToUserPage from "./pages/DynamicAdmissionToUserPage";
 import ProvisionalAdmissionLetterPage from "./pages/ProvisionalAdmissionLetterPage";
 import OfferLetterPage from "./pages/OfferLetterPage";
+import { AccessPasswordPage, OfferLetterTemplates2Page, GenerateOfferLetter2Page } from './pages/OfferLetter2Pages';
 import ProgramManagementPage from "./pages/ProgramManagementPage";
+import UniversitySetupPage from "./pages/UniversitySetupPages";
+import Undertaking1Page from "./pages/Undertaking1Page";
 import PayrollWizardPage from "./pages/PayrollWizardPage";
 import SchoolClassManagementPage from "./pages/SchoolClassManagementPage";
 import SchoolSyllabusYearPage from "./pages/SchoolSyllabusYearPage";
@@ -1680,6 +1765,7 @@ import UserProfileStudentApprovalPage from "./pages/UserProfileStudentApprovalPa
 import UserProfileApprovalReportPage from "./pages/UserProfileApprovalReportPage";
 import UserProfilePrintPage from "./pages/UserProfilePrintPage";
 import UserProfileAuditLogPage from "./pages/UserProfileAuditLogPage";
+import DeleteAuditLogPage from "./pages/DeleteAuditLogPage";
 import UserLocationSearchPage from "./pages/UserLocationSearchPage";
 import UserConsentContentPage from "./pages/UserConsentContentPage";
 import UserConsentPage from "./pages/UserConsentPage";
@@ -1728,6 +1814,10 @@ import StudentPromotionPage from "./pages/StudentPromotionPage";
 import { ProgramTransferLogPage, ProgramTransferPage, FeeTransferLogPage } from "./pages/ProgramTransferPages";
 import AdmissionCancellationPage from "./pages/AdmissionCancellationPage";
 import AdmissionRefundDetailsPage from "./pages/AdmissionRefundDetailsPage";
+import CancelledStudentsReportPage from './pages/CancelledStudentsReportPage';
+import {ConductExamHallTicket2aPage} from './pages/ConductExamHallTicketPage';
+import {ConductExamHallTicket2bPage,ConductExamHallTicketS1Page,ConductExamHallTicketS2Page,ConductExamHallTicketS3Page} from './pages/ConductExamHallTicketPage';
+import ExaminationCenterMasterPage from './pages/ExaminationCenterMasterPage';
 import AdmissionRefundLetterPage from "./pages/AdmissionRefundLetterPage";
 import TranscriptRecorderPage from "./pages/TranscriptRecorderPage";
 import TranscriptMeetingsCalendarPage from "./pages/TranscriptMeetingsCalendarPage";
@@ -1976,6 +2066,10 @@ import {
   StudentInstallmentRequestPage
 } from "./pages/InstallmentApprovalPages";
 import Purchase2CrudPage from "./pages/Purchase2CrudPage";
+import MessageTemplatesPage from './pages/MessageTemplatesPage';
+import Crm2MyFollowupPage,{Crm2AdminFollowupPage} from './pages/Crm2MyFollowupPage';
+import Purchase2ManagerDashboard from './pages/Purchase2ManagerDashboard';
+import {Purchase2PrCategoryWorkflowPage,Purchase2PrCategoryApprovalPage} from './pages/Purchase2PrCategoryPages';
 import {
   Purchase2GatePassPage,
   Purchase2CashApprovalPage,
@@ -2486,9 +2580,11 @@ import Dashmcashbookadmin from './pages/Dashmcashbookadmin';
 import { CashBookCrudPage, FeeBookCrudPage } from './pages/FeeCashBookCrudPages';
 import MFeesConfigPage from './pages/MFeesConfigPage';
 import FeesConfigurationWizard from './pages/FeesConfigurationWizard';
+import FeeNewMasterPage, { FeeConfigurationNewWizard } from './pages/FeeConfigurationNewPages';
 import RolewiseDashboard from './pages/RolewiseDashboard';
 import PracticalScheduling from './pages/PracticalScheduling';
 import {Purchase2PriorityLimitations} from './pages/Purchase2PrTools';
+import {Purchase2ExecutiveDashboard} from './pages/Purchase2DeadlineAlerts';
 import {Purchase2VendorCatalogPage,Purchase2VendorComparisonPage} from './pages/Purchase2VendorCatalogPages';
 import StudentOnlineFees3aPage from './pages/StudentOnlineFees3aPage';
 import Crm2LeadEditorPage from './pages/Crm2LeadEditorPage';
@@ -2557,6 +2653,8 @@ import CounterFee2ReceiptPage from './pages/CounterFee2ReceiptPage';
 import CounterFee2Receipt3Page from './pages/CounterFee2Receipt3Page';
 import CounterFee4ReceiptPage from './pages/CounterFee4ReceiptPage';
 import CounterFeeEditPage from './pages/CounterFeeEditPage';
+import CounterFeeCancellationPage from './pages/CounterFeeCancellationPage';
+import {StudentProgramwiseExamForm2aPage} from './pages/ConductExamFormPages';
 import FeesReceiptNotePage from './pages/FeesReceiptNotePage';
 import StudentOnlineFeePayment2Page from './pages/StudentOnlineFeePayment2Page';
 import StudentOnlineFees3Page from './pages/StudentOnlineFees3Page';
@@ -2605,6 +2703,7 @@ import VisitingFacultyClassPage from './pages/VisitingFacultyClassPage';
 import VisitingFacultyPayPage from './pages/VisitingFacultyPayPage';
 import UgcSeventhPayStructurePage from './pages/UgcSeventhPayStructurePage';
 import MenuAccessControlPage from './pages/MenuAccessControlPage';
+import MenuAccessControl2Page from './pages/MenuAccessControl2Page';
 import ProgramwiseAccessPage from './pages/ProgramwiseAccessPage';
 import HrResignationPage from './pages/HrResignationPage';
 import HrResignationReportPage from './pages/HrResignationReportPage';
@@ -2899,13 +2998,17 @@ function App() {
 
   return (
     <Router>
+         <GlobalNotificationHost />
+         <LanguageHost />
          <HomeRouteClass />
          <AdminNavbarGate />
-      <Routes>
+      <UserAccessGuard><Routes>
         <Route path="/skill-development-payment-link" element={<SkillDevelopmentPaymentLinkPage />} />
         {/* <Route path="/" element={<Login />} /> */}
         <Route path="/" element={<HomePage />} />
         <Route path="/lead-login" element={<LeadLoginPortal />} />
+        <Route path="/crm2-lead-messages" element={<Crm2LeadMessagesPage />} />
+        <Route path="/crm2-lead-query-report" element={<Crm2LeadQueryReport />} />
         <Route path="/counsellor-dashboard" element={<CounselorDashboard key="counselor" />} />
         <Route path="/crm2-update-interaction" element={<Crm2UpdateInteraction />} />
         <Route path="/telecaller-dashboard" element={<CounselorDashboard key="telecaller" telecaller />} />
@@ -2970,6 +3073,10 @@ function App() {
         <Route path="/itemwisepoperpage" element={<ItemWisePOPerPage />} />
 
         <Route path="/mbuser" element={<Mbuser />} />
+        <Route path="/manage-all-users" element={<ManageAllUsers />} />
+        <Route path="/manage-access" element={<ManageUserAccessPage />} />
+        <Route path="/role-master" element={<RoleMaster />} />
+        <Route path="/non-student-user-2" element={<Mbuser extended />} />
 
         <Route path="/vendorcomparisonpagecol3" element={<VendorComparisonPagecol3 />} />
         <Route path="/vendorcomparisonpagecol2" element={<VendorComparisonPagecol2 />} />
@@ -3125,6 +3232,11 @@ function App() {
         <Route path="/salarysheetapproval" element={<SalarySheetApprovalPage />} />
         <Route path="/employeeledgernew" element={<EmployeeLedgerNewPage />} />
         <Route path="/myemployeeledger" element={<EmployeeLedgerNewPage mine />} />
+        <Route path="/hr-resignation-workflow" element={<HrResignationModulePage page="workflow" />} />
+        <Route path="/hr-resignation-request" element={<HrResignationModulePage page="self" />} />
+        <Route path="/hr-resignation-manager-approval" element={<HrResignationModulePage page="manager" />} />
+        <Route path="/hr-resignation-approval" element={<HrResignationModulePage page="review" />} />
+        <Route path="/hr-resignation-settlement" element={<HrResignationModulePage page="settlement" />} />
         <Route path="/employeesalaryregister" element={<HrSalaryRegisterPage />} />
         <Route path="/mysalaryregister" element={<HrSalaryRegisterPage mine />} />
         <Route path="/hrform16" element={<HrForm16Page />} />
@@ -3138,6 +3250,7 @@ function App() {
         <Route path="/hrresignation" element={<HrResignationPage />} />
         <Route path="/hrresignationreport" element={<HrResignationReportPage />} />
         <Route path="/menuaccesscontrol" element={<MenuAccessControlPage />} />
+        <Route path="/menu-access-control-2" element={<MenuAccessControl2Page />} />
         <Route path="/usercustomfields" element={<UserCustomFieldsPage />} />
         <Route path="/userdataupload" element={<UserDataUploadPage />} />
         <Route path="/notification-settings-students" element={<StudentNotificationSettingsPage />} />
@@ -3176,6 +3289,7 @@ function App() {
         <Route path="/userprofileapprovalreport" element={<UserProfileApprovalReportPage />} />
         <Route path="/userprofileprint" element={<UserProfilePrintPage />} />
         <Route path="/userprofileauditlog" element={<UserProfileAuditLogPage />} />
+        <Route path="/delete-audit-log" element={<DeleteAuditLogPage />} />
         <Route path="/userlocationsearch" element={<UserLocationSearchPage />} />
         <Route path="/mylocationsearch" element={<UserLocationSearchPage myOnly />} />
         <Route path="/studentlocationpublish" element={<UserLocationSearchPage student />} />
@@ -3222,6 +3336,12 @@ function App() {
                                         <Route path="/BudgetApprovalds" element={<BudgetApprovalds />} />
                                         <Route path="/indbudgetapprovalroles" element={<IndBudgetApprovalRolesPage />} />
                                         <Route path="/newbudgetdepartmentworkflow" element={<NewBudgetDepartmentWorkflowPage />} />
+                                        {[
+                                          ['/budget2-master','budget'],['/budget2-categories','category'],['/budget2-subcategories','subcategory'],
+                                          ['/budget2-institution-workflow','institutionWorkflow'],['/budget2-university-workflow','universityWorkflow'],['/budget2-reapproval-workflow','reapprovalWorkflow'],
+                                          ['/budget2-requests','request'],['/budget2-institution-approval','institution'],['/budget2-university-approval','university'],['/budget2-university-bulk','bulk'],
+                                          ['/budget2-edit-requests','edit'],['/budget2-edit-approval','editReview'],['/budget2-analysis','analysis']
+                                        ].map(([path,view])=><Route key={path} path={path} element={<Budget2Pages view={view}/>} />)}
                                         <Route path="/newbudgetinstitutionworkflow" element={<NewBudgetInstitutionWorkflowPage />} />
                                         <Route path="/newbudgetcategory" element={<NewBudgetCategoryPage />} />
                                         <Route path="/newbudgetentry" element={<NewBudgetEntryPage />} />
@@ -3230,6 +3350,19 @@ function App() {
                                         <Route path="/newbudgetinstitutionapproval" element={<NewBudgetInstitutionApprovalPage />} />
                                         <Route path="/newbudgetauditlog" element={<NewBudgetAuditLogPage />} />
                                         <Route path="/newbudgetanalysis" element={<NewBudgetAnalysisPage />} />
+                                        <Route path="/newbudgetanalysis2" element={<NewBudgetAnalysis2Page />} />
+                                        <Route path="/partial-fee-paid-report" element={<PartialFeePaidReportPage />} />
+                                        <Route path="/change-institution" element={<ChangeInstitutionPage />} />
+                                        <Route path="/gst/:view" element={<IndirectTaxPages />} />
+                                        <Route path="/journal-management/:view" element={<JournalManagementPages />} />
+                                        <Route path="/b-pharm-assessment/setup" element={<BPharmAssessmentPage />} />
+                                        <Route path="/b-pharm-assessment/marks-entry" element={<BPharmMarksEntryPage />} />
+                                        <Route path="/b-pharm-assessment/processing" element={<BPharmProcessingPage />} />
+                                        <Route path="/result-processing-3/:view" element={<ResultProcessing3Pages />} />
+                                        <Route path="/result2-provisional-grade-card" element={<VivaResultDocumentPages kind="grade" />} />
+                                        <Route path="/result2-provisional-certificate" element={<VivaResultDocumentPages kind="certificate" />} />
+                                        <Route path="/result2-coe-grade-card" element={<VivaResultDocumentPages kind="office" />} />
+                                        <Route path="/additional-reports/:view" element={<IndirectTaxPages area="additional" />} />
                                         <Route path="/newbudgetdepartmentreport" element={<NewBudgetDepartmentReportPage />} />
                                         <Route path="/newbudgetblockchain" element={<NewBudgetBlockchainPage />} />
                                         <Route path="/verify-budget-blockchain" element={<NewBudgetBlockchainVerifyPage />} />
@@ -3770,10 +3903,18 @@ function App() {
         <Route path="/purchase2-store-request-review" element={<Purchase2StoreRequestReviewPage />} />
         <Route path="/purchase2-store-pr-request" element={<Purchase2StorePrRequestPage />} />
         <Route path="/purchase2-priority-limitations" element={<Purchase2PriorityLimitations />} />
+        <Route path="/purchase2-unit-configuration" element={<Purchase2CrudPage unitConfig />} />
         <Route path="/purchase2-vendor-item-catalog" element={<Purchase2VendorCatalogPage />} />
         <Route path="/purchase2-vendor-comparison" element={<Purchase2VendorComparisonPage />} />
         <Route path="/purchase2-store-item-user" element={<Purchase2StoreItemUserPage />} />
         <Route path="/purchase2-po-assignment" element={<Purchase2PoAssignmentPage />} />
+        <Route path="/purchase2-pr-category-workflow" element={<Purchase2PrCategoryWorkflowPage />} />
+        <Route path="/message-templates" element={<MessageTemplatesPage />} />
+        <Route path="/crm2-my-followup" element={<Crm2MyFollowupPage />} />
+        <Route path="/crm2-admin-followup" element={<Crm2AdminFollowupPage />} />
+        <Route path="/purchase2-manager-dashboard" element={<Purchase2ManagerDashboard />} />
+        <Route path="/purchase2-pr-category-approval" element={<Purchase2PrCategoryApprovalPage />} />
+        <Route path="/purchase2-executive-dashboard" element={<Purchase2ExecutiveDashboard />} />
         <Route path="/purchase2-local-po" element={<Purchase2LocalPoPage />} />
         <Route path="/purchase2-cash-approval" element={<Purchase2CashApprovalPage />} />
         <Route path="/purchase2-cash-approval-review" element={<Purchase2CashApprovalReviewPage />} />
@@ -3783,6 +3924,7 @@ function App() {
         <Route path="/purchase2-manage-po-admin" element={<Purchase2ManagePoAdminPage />} />
         <Route path="/purchase2-manage-po-creator" element={<Purchase2ManagePoCreatorPage />} />
         <Route path="/purchase2-po-detail-report" element={<Purchase2PoDetailReportPage />} />
+        <Route path="/purchase2-open-po-report" element={<Purchase2OpenPoReport />} />
         <Route path="/purchase2-gate-pass" element={<Purchase2GatePassPage />} />
         <Route path="/purchase2-quality-check" element={<Purchase2QualityCheckPage />} />
         <Route path="/purchase2-grn-creation" element={<Purchase2GrnCreationPage />} />
@@ -4065,6 +4207,14 @@ function App() {
         <Route path="/academicsubjects" element={<AcademicSubjectPage />} />
         <Route path="/accreditationstatus" element={<AccreditationStatusPage />} />
         <Route path="/workloadassignment" element={<WorkloadAssignmentPage />} />
+        <Route path="/add-my-workload" element={<SelfWorkloadPage page="self" />} />
+        <Route path="/workload-approval-workflow" element={<SelfWorkloadPage page="workflow" />} />
+        <Route path="/workload-approvals" element={<SelfWorkloadPage page="review" />} />
+        <Route path="/workload-design" element={<CourseDesignPage page="assignments" />} />
+        <Route path="/course-design-workflow" element={<CourseDesignPage page="workflow" />} />
+        <Route path="/course-design" element={<CourseDesignPage />} />
+        <Route path="/course-design-approvals" element={<CourseDesignPage page="review" />} />
+        <Route path="/workload-assignment-semester-master" element={<WorkloadAssignmentPage semesterMaster />} />
         <Route path="/visual-workload-assignment" element={<VisualWorkloadAssignmentPage />} />
         <Route path="/workloaddynamicreport" element={<WorkloadDynamicReportPage />} />
         <Route path="/academic-designations" element={<AcademicDesignationPage />} />
@@ -4096,6 +4246,8 @@ function App() {
         <Route path="/neplmsclassgroups" element={<NepLmsClassGroupsPage />} />
         <Route path="/neplmsclassgroupsadmin" element={<NepLmsClassGroupsAdminPage />} />
         <Route path="/neplmsassessment" element={<NepLmsAssessmentPage />} />
+        <Route path="/neplms-document-avatar" element={<NepLmsDocumentAvatarPage />} />
+        <Route path="/settings-heygen" element={<HeygenSettingsPage />} />
         <Route path="/studentneplmsassessment" element={<NepLmsStudentAssessmentPage />} />
         <Route path="/neplmsremedial" element={<NepLmsRemedialPage />} />
         <Route path="/studentneplmsremedial" element={<NepLmsStudentRemedialPage />} />
@@ -4125,6 +4277,7 @@ function App() {
         <Route path="/neplmsotpattendanceconfiguration" element={<NepLmsOtpAttendanceConfigurationPage />} />
         <Route path="/neplmsattendanceauditagent" element={<NepLmsAttendanceAuditAgentPage />} />
         <Route path="/neplmssectionwiseattendance" element={<NepLmsSectionwiseAttendancePage />} />
+        <Route path="/sectionwise-attendance-semester-master" element={<NepLmsAttendancePage sectionMode semesterMaster pageTitle="Sectionwise Attendance Semester Master" />} />
         <Route path="/neplmsproxyfaculty" element={<NepLmsProxyFacultyPage />} />
         <Route path="/neplmsproxyattendance" element={<NepLmsProxyAttendancePage />} />
         <Route path="/neplmsenrollmentgroup" element={<NepLmsEnrollmentGroupPage />} />
@@ -4162,6 +4315,8 @@ function App() {
         <Route path="/neplmssupplementaryattendanceapproval" element={<SupplementaryAttendanceApprovalPage />} />
         <Route path="/neplmssupplementaryattendancereport" element={<SupplementaryAttendanceReportPage />} />
         <Route path="/neplmsassessmentmarks" element={<NepLmsAssessmentMarksPage />} />
+        <Route path="/internal-marks-entry-faculty" element={<InternalMarksEntryPage facultyScoped />} />
+        <Route path="/internal-marks-entry-dates-faculty" element={<InternalMarksEntryDatesPage facultyScoped />} />
         <Route path="/internal-marks-entry" element={<InternalMarksEntryPage />} />
         <Route path="/internal-marks-entry-elective" element={<InternalMarksEntryPage elective />} />
         <Route path="/internal-marks-entry-elective-admin" element={<InternalMarksEntryPage elective admin />} />
@@ -4228,6 +4383,82 @@ function App() {
         <Route path="/configurationdoctor" element={<ConfigurationDoctorPage />} />
         <Route path="/neplmscourseprogression" element={<NepLmsCourseProgressionPage />} />
         <Route path="/facultydashboard" element={<NepLmsFacultyDashboardPage />} />
+        <Route path="/facultydashboard2" element={<NepLmsFacultyDashboardPage research />} />
+        <Route path="/institution-dashboard" element={<InstitutionDashboard />} />
+        <Route path="/institution-login" element={<InstitutionLoginPage />} />
+        <Route path="/linked-institution-login" element={<LinkedInstitutionLoginPage />} />
+        <Route path="/linked-institutions" element={<LinkedInstitutionsPage />} />
+        <Route path="/syllabus-ayurveda" element={<SyllabusAyurvedaPage />} />
+        <Route path="/fee-category-transfer" element={<FeeCategoryTransferPage />} />
+        <Route path="/fees-payment-date" element={<FeesPaymentDatePage />} />
+        <Route path="/faculty-feedback-forms" element={<FacultyFeedbackPage page="forms" />} />
+        <Route path="/feedback-360-master" element={<Feedback360Page page="master" />} />
+        <Route path="/hr-appraisal-cycles" element={<HrAppraisalPage page="cycles" />} />
+        {[
+          ['/hr-service-records','service'],
+          ['/hr-employee-no-dues-workflow','ndWorkflow'],
+          ['/hr-employee-no-dues-request','ndRequest'],
+          ['/hr-employee-no-dues-approvals','ndReview'],
+          ['/hr-employee-no-dues-track','ndTrack'],
+          ['/hr-employee-no-dues-certificates','ndAdmin'],
+          ['/hr-employee-no-dues-report','ndReport'],
+          ['/hr-disciplinary-workflow','discWorkflow'],
+          ['/hr-disciplinary-initiate','discInitiate'],
+          ['/hr-disciplinary-my-actions','discMine'],
+          ['/hr-disciplinary-approvals','discReview'],
+          ['/hr-disciplinary-action-taken','discActions'],
+          ['/hr-disciplinary-report','discReport']
+        ].map(([path,page])=><Route key={path} path={path} element={<HrManagementPage page={page}/>}/>)}
+        <Route path="/no-dues-fees" element={<NoDuesPage page="fees" />} />
+        <Route path="/no-dues-library" element={<NoDuesPage page="library" />} />
+        <Route path="/no-dues-hostel" element={<NoDuesPage page="hostel" />} />
+        <Route path="/no-dues-hod" element={<NoDuesPage page="hod" />} />
+        <Route path="/no-dues-admin" element={<NoDuesPage page="admin" />} />
+        <Route path="/no-dues-certificates" element={<NoDuesPage page="certificate" />} />
+        <Route path="/student-no-dues" element={<NoDuesPage page="student" />} />
+        <Route path="/student-anti-ragging-undertaking" element={<AntiRaggingPage page="studentUndertaking" />} />
+        <Route path="/student-credit-transfer" element={<CreditTransferPage page="student" />} />
+        <Route path="/credit-transfer-workflow" element={<CreditTransferPage page="workflow" />} />
+        <Route path="/credit-transfer-approvals" element={<CreditTransferPage page="review" />} />
+        <Route path="/credit-transfer-action" element={<CreditTransferPage page="transfer" />} />
+        <Route path="/credit-transfer-report" element={<CreditTransferPage page="report" />} />
+        <Route path="/student-biometric-mapping" element={<StudentBiometricPage page="mapping" />} />
+        <Route path="/student-biometric-upload" element={<StudentBiometricPage page="upload" />} />
+        <Route path="/student-biometric-report" element={<StudentBiometricPage page="report" />} />
+        <Route path="/student-attendance-audit" element={<StudentBiometricPage page="audit" />} />
+        <Route path="/student-leave-application" element={<StudentLeavePage page="student" />} />
+        <Route path="/student-leave-workflow" element={<StudentLeavePage page="workflow" />} />
+        <Route path="/student-leave-approvals" element={<StudentLeavePage page="review" />} />
+        <Route path="/student-leave-report" element={<StudentLeavePage page="report" />} />
+        <Route path="/student-anti-ragging-requests" element={<AntiRaggingPage page="studentRequests" />} />
+        <Route path="/anti-ragging-undertakings" element={<AntiRaggingPage page="undertakings" />} />
+        <Route path="/anti-ragging-undertaking-report" element={<AntiRaggingPage page="undertakingReport" />} />
+        <Route path="/anti-ragging-workflow" element={<AntiRaggingPage page="workflow" />} />
+        <Route path="/anti-ragging-approvals" element={<AntiRaggingPage page="review" />} />
+        <Route path="/anti-ragging-action-taken" element={<AntiRaggingPage page="actions" />} />
+        <Route path="/anti-ragging-request-report" element={<AntiRaggingPage page="requestReport" />} />
+        <Route path="/anti-ragging-action-report" element={<AntiRaggingPage page="actionReport" />} />
+        <Route path="/student-no-dues-certificates" element={<NoDuesPage page="studentcertificates" />} />
+        <Route path="/hr-appraisal-questionnaire" element={<HrAppraisalPage page="questions" />} />
+        <Route path="/hr-appraisal-dates" element={<HrAppraisalPage page="dates" />} />
+        <Route path="/hr-appraisal-workflow" element={<HrAppraisalPage page="workflow" />} />
+        <Route path="/hr-self-appraisal" element={<HrAppraisalPage page="self" />} />
+        <Route path="/hr-appraisal-approvals" element={<HrAppraisalPage page="review" />} />
+        <Route path="/hr-appraisal-user-report" element={<HrAppraisalPage page="userreport" />} />
+        <Route path="/hr-appraisal-report" element={<HrAppraisalPage page="report" />} />
+        <Route path="/hr-increment-report" element={<HrAppraisalPage page="increments" />} />
+        <Route path="/feedback-360-questionnaire" element={<Feedback360Page page="questions" />} />
+        <Route path="/feedback-360-self" element={<Feedback360Page page="Self" />} />
+        <Route path="/feedback-360-peer" element={<Feedback360Page page="Peer" />} />
+        <Route path="/feedback-360-manager" element={<Feedback360Page page="Manager" />} />
+        <Route path="/feedback-360-reportee" element={<Feedback360Page page="Reportee" />} />
+        <Route path="/student-feedback-360" element={<Feedback360Page page="Students" />} />
+        <Route path="/feedback-360-comparison" element={<Feedback360Page page="report" />} />
+        <Route path="/faculty-feedback-student" element={<FacultyFeedbackPage page="student" />} />
+        <Route path="/faculty-feedback-admin" element={<FacultyFeedbackPage page="admin" />} />
+        <Route path="/faculty-feedback-ranking" element={<FacultyFeedbackPage page="ranking" />} />
+        <Route path="/faculty-feedback-courses" element={<FacultyFeedbackPage page="courses" />} />
+        <Route path="/faculty-feedback-mine" element={<FacultyFeedbackPage page="mine" />} />
         <Route path="/studentdashboard" element={<NepLmsStudentDashboardPage />} />
         <Route path="/academic-new-tasks" element={<AcademicNewTaskPage />} />
         <Route path="/my-academic-tasks" element={<MyAcademicTasksPage />} />
@@ -4342,6 +4573,7 @@ function App() {
         <Route path="/admission-entrance-scores" element={<AdmissionEntranceScoresPage />} />
         <Route path="/admission-entrance-components" element={<AdmissionEntranceAssessmentComponentsPage />} />
         <Route path="/admission-entrance-marks" element={<AdmissionEntranceMarksEntryPage />} />
+        <Route path="/admission-competitive-exam-marks" element={<AdmissionCompetitiveExamMarksPage />} />
         <Route path="/admission-entrance-report" element={<AdmissionEntranceReportPage />} />
         <Route path="/student-course-group-exam" element={<StudentCourseGroupExamPage />} />
         <Route path="/crm-management" element={<CrmManagementPage />} />
@@ -4350,6 +4582,7 @@ function App() {
         <Route path="/crm2-email-lead-intake" element={<Crm2MailPage />} />
         <Route path="/crm2-email-lead-intake-2" element={<Crm2MailPage key="email-intake-2" criteriaChoice />} />
         <Route path="/crm2-campaign-wizard" element={<Crm2CampaignWizardPage />} />
+        <Route path="/crm2-lead-categorywise-campaign" element={<Crm2LeadCategorywiseCampaignPage />} />
         <Route path="/crm2-my-campaigns" element={<Crm2CampaignWizardPage counsellor />} />
         <Route path="/crm2-campaign-report" element={<Crm2CampaignReportPage />} />
         <Route path="/crm2-lead-input-history" element={<Crm2MailPage history />} />
@@ -4368,6 +4601,7 @@ function App() {
         <Route path="/crm2-programwise-lead-search" element={<Crm2ProgramwiseLeadSearch />} />
         <Route path="/crm2-address-master" element={<Crm2ConfigurationPage key="address" kind="address" />} />
         <Route path="/crm2-my-leads" element={<Crm2Page entity="leads" mode="my" />} />
+        <Route path="/crm2-utmsource-master" element={<Crm2Page entity="utmsource" />} />
         <Route path="/crm2-agent-lead-add" element={<Crm2Page entity="leads" mode="agent" />} />
         <Route path="/crm2-merge-leads" element={<Crm2MergeLeadsPage />} />
         <Route path="/crm2-merge-lead-wizard" element={<Crm2MergeLeadWizard />} />
@@ -4383,6 +4617,12 @@ function App() {
         <Route path="/admission-scholarship-master" element={<AdmissionScholarshipMasterPage />} />
         <Route path="/admission-scholarship-apply" element={<ApplyAdmissionScholarshipPage />} />
         <Route path="/admission-scholarship-adhoc" element={<AdhocScholarshipPage />} />
+        <Route path="/admission-scholarship-adhoc-report" element={<AdhocScholarshipReportPage />} />
+        <Route path="/admission-scholarship-integrated-report" element={<AdhocScholarshipReportPage integrated />} />
+        <Route path="/daily-fee-collection-student-summary" element={<FeesTemplateReportPage kind="daily-student" />} />
+        <Route path="/daily-fee-collection-user-summary" element={<FeesTemplateReportPage kind="daily-user" />} />
+        <Route path="/admission-year-wise-scholarship-report" element={<FeesTemplateReportPage kind="admission-scholarship" />} />
+        <Route path="/admission-year-wise-fees-structure-report" element={<FeesTemplateReportPage kind="admission-structure" />} />
         <Route path="/crm2-mediumofinstruction-master" element={<Crm2Page key="mediumofinstruction" entity="mediumofinstruction" />} />
         <Route path="/crm2-quota-master" element={<Crm2Page key="quota" entity="quota" />} />
         <Route path="/crm2-document-master" element={<Crm2Page key="document" entity="document" />} />
@@ -4446,6 +4686,9 @@ function App() {
         <Route path="/personal-data-agent" element={<PersonalDataAgentPage />} />
         <Route path="/vac-compliance-agent" element={<VacComplianceAgentPage />} />
         <Route path="/visitor-management" element={<VisitorManagementPage />} />
+        <Route path="/visitor-public-forms" element={<VisitorPublicFormsPage />} />
+        <Route path="/visitor-register/:key" element={<PublicVisitorRegistrationPage />} />
+        <Route path="/visitor-visit/:token" element={<PublicVisitorStatusPage />} />
         <Route path="/visitor-approval" element={<VisitorApprovalPage />} />
         <Route path="/visitor-gate-pass-generation" element={<VisitorGatePassGenerationPage />} />
         <Route path="/visitor-my-meetings" element={<VisitorMyMeetingsPage />} />
@@ -4494,9 +4737,13 @@ function App() {
         <Route path="/hrhelp" element={<HrHelpPage />} />
         <Route path="/helpmenu" element={<MenuManagementHelpPage />} />
         <Route path="/helpfees" element={<FeesHelpPage />} />
+        <Route path="/help-fee-accounting" element={<OperationalHelpPage key="fee-accounting-help" mode="feeAccounting" />} />
+        <Route path="/help-electives" element={<OperationalHelpPage key="electives-help" mode="electives" />} />
+        <Route path="/help-purchase-new" element={<OperationalHelpPage key="purchase-new-help" mode="purchaseNew" />} />
         <Route path="/helpexamination" element={<ExaminationHelpPage />} />
         <Route path="/helpprofile" element={<ProfileHelpPage />} />
         <Route path="/helpusermanagement" element={<UserManagementHelpPage />} />
+        <Route path="/user-management-demo" element={<UserManagementDemoPage />} />
         <Route path="/helpacademicconfiguration" element={<AcademicConfigurationHelpPage />} />
         <Route path="/helpadmission" element={<AdmissionHelpPage />} />
         <Route path="/helpneplms" element={<NepLmsHelpPage />} />
@@ -4519,6 +4766,15 @@ function App() {
         <Route path="/employeedatabasereport" element={<EmployeeDatabaseReportPage />} />
         <Route path="/employeeprofileedit" element={<EmployeeProfileEditPage />} />
         <Route path="/studentdataupload" element={<StudentDataUploadPage />} />
+        <Route path="/enrollment-student-data-upload" element={<EnrollmentProfilePage key="enrollment-upload" mode="upload" />} />
+        <Route path="/enrollment-program-documents" element={<EnrollmentProfilePage key="enrollment-documents" mode="documents" />} />
+        <Route path="/enrollment-profile-preferences" element={<EnrollmentProfilePage key="enrollment-preferences" mode="preferences" />} />
+        <Route path="/enrollment-profile-workflow" element={<EnrollmentProfilePage key="enrollment-workflows" mode="workflows" />} />
+        <Route path="/enrollment-my-profile" element={<EnrollmentProfilePage key="enrollment-self" mode="self" />} />
+        <Route path="/student-profile-edit-enrollment" element={<EnrollmentProfilePage key="student-enrollment-self" mode="self" />} />
+        <Route path="/enrollment-profile-approvals" element={<EnrollmentProfilePage key="enrollment-review" mode="review" />} />
+        <Route path="/student-data-upload-3" element={<StudentDataUpload3Page />} />
+        <Route path="/student-data-upload-format-1" element={<StudentDataUploadFormat1Page />} />
         <Route path="/studentmenumanagement" element={<StudentMenuManagementPage />} />
         <Route path="/programwiseaccess" element={<ProgramwiseAccessPage />} />
         <Route path="/specializationassignment" element={<SpecializationAssignmentPage />} />
@@ -4531,8 +4787,20 @@ function App() {
         <Route path="/studentemailmessage" element={<StudentEmailMessagePage />} />
         <Route path="/mfeesconfig" element={withMenu("Fee configuration regulation", <MFeesConfigPage />)} />
         <Route path="/fees-configuration-wizard" element={<FeesConfigurationWizard />} />
+        <Route path="/fee-configuration-new-categories" element={<FeeNewMasterPage kind="categories" />} />
+        <Route path="/fee-configuration-new-items" element={<FeeNewMasterPage kind="items" />} />
+        <Route path="/fee-configuration-new-quotas" element={<FeeNewMasterPage kind="quotas" />} />
+        <Route path="/fee-configuration-new-semesters" element={<FeeNewMasterPage kind="semesters" />} />
+        <Route path="/fee-configuration-new-wizard" element={<FeeConfigurationNewWizard />} />
+        <Route path="/institution-coordinator-dashboard" element={<InstitutionCoordinatorDashboard />} />
+        <Route path="/institution-user-mapping" element={<InstitutionUserMapping />} />
         <Route path="/rolewise-dashboard" element={<RolewiseDashboard />} />
         <Route path="/conduct-exam-practical-scheduling" element={<PracticalScheduling />} />
+        <Route path="/conduct-exam-practical-batch" element={<PracticalBatchPage />} />
+        <Route path="/conduct-exam-practical-batch-assign" element={<PracticalBatchPage page="assign" />} />
+        <Route path="/conduct-exam-practical-batch-timetable" element={<PracticalBatchPage page="timetable" />} />
+        <Route path="/conduct-exam-practical-batch-timetable-2" element={<PracticalBatchTimetable2Page />} />
+        <Route path="/conduct-exam-practical-batch-timetable-edit" element={<PracticalBatchPage page="edit" />} />
         <Route path="/conduct-exam-practical-scheduling-from-examroll" element={<PracticalScheduling fromExamroll />} />
         <Route path="/crm2-lead-editor" element={<Crm2LeadEditorPage />} />
         <Route path="/feeapproval" element={withMenu("Fee Approval", <FeeApprovalPage />)} />
@@ -4562,6 +4830,7 @@ function App() {
         <Route path="/feespaidreport" element={<FeesPaidReportPage />} />
         <Route path="/feespaidreport2" element={<FeesPaidReport2Page />} />
         <Route path="/feespaidreport3" element={<FeesPaidReport3Page />} />
+        <Route path="/exam-fees-report" element={<FeesPaidReportPage report2 examFees />} />
         <Route path="/match-regno-from-ledger" element={<MatchRegnoFromLedgerPage />} />
         <Route path="/user-to-ledger-regno" element={<UserToLedgerRegnoPage />} />
         <Route path="/ledger-to-user-regno" element={<LedgerToUserRegnoPage />} />
@@ -4603,6 +4872,10 @@ function App() {
         <Route path="/counterfee2receipt3" element={<CounterFee2Receipt3Page />} />
         <Route path="/counterfeereceipt" element={<CounterFee4ReceiptPage />} />
         <Route path="/counterfeeedit" element={<CounterFeeEditPage />} />
+        <Route path="/counter-fee-receipt-cancellation" element={<CounterFeeCancellationPage />} />
+        <Route path="/cancel-receipt-report" element={<CounterFeeCancellationPage report />} />
+        <Route path="/counter-fee-payment-5" element={<CounterFeePayment5Page />} />
+        <Route path="/cancel-receipt-report-2" element={<CancelReceiptReport2Page />} />
         <Route path="/chequepaymentdetails" element={<ChequePaymentDetailsPage />} />
         <Route path="/miscellaneousamounts" element={<MiscellaneousAmountPage />} />
         <Route path="/miscellaneousfeecollection" element={<MiscellaneousFeeCollectionPage />} />
@@ -4662,6 +4935,9 @@ function App() {
         <Route path="/recruitment-interview-profile" element={<RecruitmentInterviewProfilePage />} />
         <Route path="/recruitment-apply" element={<PublicRecruitmentApplyPage />} />
         <Route path="/recruitment-offer-templates" element={<RecruitmentOfferTemplatesPage />} />
+        <Route path="/settings-access-password" element={<AccessPasswordPage />} />
+        <Route path="/recruitment-offer-templates-2" element={<OfferLetterTemplates2Page />} />
+        <Route path="/recruitment-offer-letter-2" element={<GenerateOfferLetter2Page />} />
         <Route path="/recruitment-onboarding-steps" element={<RecruitmentOnboardingStepsPage />} />
         <Route path="/recruitment-offer-letter" element={<RecruitmentOfferLetterPage />} />
         <Route path="/recruitment-candidates-to-user" element={<RecruitmentCandidatesToUserPage />} />
@@ -4728,11 +5004,42 @@ function App() {
         <Route path="/provisional-admission-letter" element={withMenu("Provisional Admission Letter", <ProvisionalAdmissionLetterPage />)} />
         <Route path="/offer-letter" element={<OfferLetterPage />} />
         <Route path="/programmanagement" element={<ProgramManagementPage />} />
+        <Route path="/university-institute-program" element={<UniversitySetupPage kind="programs" />} />
+        <Route path="/university-officer-list" element={<UniversitySetupPage kind="officers" />} />
+        <Route path="/university-mis-coordinators" element={<UniversitySetupPage kind="mis" />} />
+        <Route path="/undertaking-1" element={<Undertaking1Page />} />
         <Route path="/payroll-wizard" element={<PayrollWizardPage />} />
+        <Route path="/recruitment-confirmation-wizard" element={<RecruitmentConfirmationWizard />} />
+        <Route path="/visiting-faculty-requirements" element={<VisitingFacultyPage page="requirements" />} />
+        <Route path="/visiting-faculty-workflow" element={<VisitingFacultyPage page="workflow" />} />
+        <Route path="/visiting-faculty-approvals" element={<VisitingFacultyPage page="approvals" />} />
+        <Route path="/visiting-faculty-appointments" element={<VisitingFacultyPage page="appointments" />} />
+        <Route path="/temporary-access-request" element={<TemporaryAccessPage page="request" />} />
+        <Route path="/temporary-access-approvals" element={<TemporaryAccessPage page="approvals" />} />
+        <Route path="/temporary-access-workflow" element={<TemporaryAccessPage page="workflow" />} />
+        <Route path="/temporary-access-grant" element={<TemporaryAccessPage page="grant" />} />
+        <Route path="/crm2-transfer-lead-workflow" element={<TransferNotificationPage page="workflow" />} />
+        <Route path="/crm2-merge-approval-workflow" element={<Crm2MergeApprovalPage workflow />} />
+        <Route path="/crm2-approve-merge-lead" element={<Crm2MergeApprovalPage />} />
+        <Route path="/crm2-lead-form" element={<Crm2LeadFormPage />} />
+        <Route path="/crm2-campus-visit-form" element={<Crm2LeadFormPage campus />} />
+        <Route path="/crm2-campus-walkin-leads" element={<Crm2Page campusWalkin />} />
+        <Route path="/crm2-public-lead-form/:key" element={<PublicCrm2LeadForm />} />
+        <Route path="/crm2-performance-report" element={<Crm2LeadFormPage report />} />
+        <Route path="/crm2-transfer-lead-approvals" element={<TransferNotificationPage page="requests" />} />
+        <Route path="/add-user-notification" element={<TransferNotificationPage page="notify" />} />
         <Route path="/academic-master-institutions" element={<AcademicMasterPage kind="institution" />} />
+        <Route path="/semester-master" element={<AcademicMasterPage kind="semester" />} />
         <Route path="/academic-master-faculties" element={<AcademicMasterPage kind="faculty" />} />
         <Route path="/academic-master-departments" element={<AcademicMasterPage kind="department" />} />
         <Route path="/program-outcomes" element={<ProgramOutcomePage />} />
+        <Route path="/university-vision" element={<OutcomeMappingPage page="vision" />} />
+        <Route path="/university-mission" element={<OutcomeMappingPage page="mission" />} />
+        <Route path="/programwise-peo" element={<OutcomeMappingPage page="PEO" />} />
+        <Route path="/programwise-pso" element={<OutcomeMappingPage page="PSO" />} />
+        <Route path="/co-po-mapping" element={<OutcomeMappingPage page="POMap" />} />
+        <Route path="/peo-co-mapping" element={<OutcomeMappingPage page="PEOMap" />} />
+        <Route path="/pso-co-mapping" element={<OutcomeMappingPage page="PSOMap" />} />
         <Route path="/my-program-students" element={<MyProgramStudentsPage />} />
         <Route path="/schoolclassmanagement" element={<SchoolClassManagementPage />} />
         <Route path="/schoolsyllabusyear" element={<SchoolSyllabusYearPage />} />
@@ -4743,6 +5050,7 @@ function App() {
         <Route path="/ollamaconfiguration" element={<OllamaConfigurationPage />} />
         <Route path="/epaathsala-ai" element={<EpaathsalaAiPage />} />
         <Route path="/ping-whatsapp-configuration" element={<PingWhatsappConfigurationPage />} />
+        <Route path="/google-translation-configuration" element={<GoogleTranslationConfigurationPage />} />
         <Route path="/colour-scheme" element={<ColourSchemePage />} />
         <Route path="/ai-coding-page-builder" element={<AiCodingPageBuilder />} />
         <Route path="/my-ai-coding" element={<MyAiCodingPage />} />
@@ -4791,6 +5099,8 @@ function App() {
         <Route path="/programtransferlog" element={<ProgramTransferLogPage />} />
         <Route path="/admissioncancellation" element={<AdmissionCancellationPage />} />
         <Route path="/admissionrefunddetails" element={<AdmissionRefundDetailsPage />} />
+        <Route path="/cancelled-students-report" element={<CancelledStudentsReportPage />} />
+        <Route path="/scan-pages" element={<ScanPagesPage />} />
         <Route path="/admissionrefundletter" element={<AdmissionRefundLetterPage />} />
         <Route path="/studentactivities" element={<StudentActivitiesPage />} />
         <Route path="/conduct-exam-master" element={<ConductExamMasterPage />} />
@@ -4831,6 +5141,9 @@ function App() {
         <Route path="/conduct-exam-auto-scheduler-3" element={<ConductExamAutoScheduler3Page />} />
         <Route path="/conduct-exam-atkt-scheduler" element={<ConductExamAtktSchedulerPage />} />
         <Route path="/examroll" element={<ConductExamRollPage />} />
+        <Route path="/examroll-2" element={<ConductExamRollPage typeAware />} />
+        <Route path="/examroll-edit" element={<ConductExamRollPage courseEdit />} />
+        <Route path="/examroll-edit/record/:id" element={<ExamrollRecordEditPage />} />
         <Route path="/conduct-exam-roll-list-report" element={<ConductExamRollListReportPage />} />
         <Route path="/examrollrulescheck" element={<ExamrollRulesCheckPage />} />
         <Route path="/pre-exam-eligibility" element={<PreExamEligibilityPage />} />
@@ -4841,13 +5154,35 @@ function App() {
         <Route path="/conduct-exam-hall-ticket" element={<ConductExamHallTicketPage />} />
         <Route path="/conduct-exam-hall-ticket-1" element={<ConductExamHallTicket1Page />} />
         <Route path="/conduct-exam-hall-ticket-2" element={<ConductExamHallTicket2Page />} />
+        <Route path="/conduct-exam-hall-ticket-2a" element={<ConductExamHallTicket2aPage />} />
+        <Route path="/conduct-exam-hall-ticket-2b" element={<ConductExamHallTicket2bPage />} />
+        <Route path="/conduct-exam-hall-ticket-s1" element={<ConductExamHallTicketS1Page />} />
+        <Route path="/conduct-exam-hall-ticket-s2" element={<ConductExamHallTicketS2Page />} />
+        <Route path="/conduct-exam-hall-ticket-s3" element={<ConductExamHallTicketS3Page />} />
+        <Route path="/conduct-exam-examination-center-master" element={<ExaminationCenterMasterPage />} />
         <Route path="/conduct-exam-hall-ticket-3" element={<ConductExamHallTicket3Page />} />
         <Route path="/conduct-exam-admit-card-4" element={<AdmitCard4Page />} />
         <Route path="/conduct-exam-admit-card-4a" element={<AdmitCard4Page variant="4a" />} />
         <Route path="/conduct-exam-admit-card-4b" element={<AdmitCard4Page variant="4b" />} />
+        <Route path="/student-admit-card-4b" element={<StudentAdmitCard4bPage />} />
+        <Route path="/lms-progress-report" element={<LmsProgressReportPage />} />
         <Route path="/conduct-exam-admit-card-4c" element={<AdmitCard4Page variant="4c" />} />
         <Route path="/conduct-exam-supervisor-sheet-2" element={<SupervisorSheet2Page />} />
+        <Route path="/roll-list-upload" element={<RollListGeneratorPage />} />
+        <Route path="/roll-list-exam-courselist" element={<RollListExamCoursesPage />} />
+        <Route path="/roll-list-generate" element={<RollListGeneratorPage downloadMode />} />
+        <Route path="/conduct-exam-supervisor-sheet-2a" element={<SupervisorSheet2Page variant="2a" />} />
+        <Route path="/conduct-exam-supervisor-sheet-practical" element={<SupervisorSheet2Page variant="practical" />} />
+        <Route path="/conduct-exam-examroll-paid-report" element={<ExamrollPaidReportPage />} />
+        <Route path="/conduct-exam-supervisor-sheet-2b" element={<SupervisorSheet2Page variant="2b" />} />
         <Route path="/conduct-exam-supervisor-sheet-3" element={<SupervisorSheet2Page variant="3" />} />
+        <Route path="/conduct-exam-daba-report-new" element={<DabaReportPage />} />
+        <Route path="/conduct-exam-daba-report-new-1" element={<DabaReportPage new1 />} />
+        <Route path="/conduct-exam-daba-report-new-2" element={<DabaReportPage new2 />} />
+        <Route path="/conduct-exam-daba-report-new-2a" element={<DabaReportPage new2a />} />
+        <Route path="/conduct-exam-daba-report-new-2b" element={<DabaReportPage new2b />} />
+        <Route path="/conduct-exam-daba-report-new-2c" element={<DabaReportPage new2c />} />
+        <Route path="/conduct-exam-daba-report-new-2c1" element={<DabaReportPage new2c1 />} />
         <Route path="/student-view-control" element={<StudentViewControlPage />} />
         <Route path="/student-admit-card-new" element={<StudentAdmitCardNewPage />} />
         <Route path="/student-admit-card-3" element={<StudentAdmitCard3Page />} />
@@ -4859,6 +5194,7 @@ function App() {
         <Route path="/student-exam-form-3" element={<StudentExamDynamicFormPage puPrintMode programwiseMode formActiveOnly examForm3 />} />
         <Route path="/student-programwise-exam-form" element={<StudentProgramwiseExamFormPage />} />
         <Route path="/student-programwise-exam-form-2" element={<StudentProgramwiseExamForm2Page />} />
+        <Route path="/student-programwise-exam-form-2a" element={<StudentProgramwiseExamForm2aPage />} />
         <Route path="/student-programwise-mastercode" element={<StudentProgramwiseMastercodePage />} />
         <Route path="/change-academic-year" element={<ChangeAcademicYearPage />} />
         <Route path="/student-atkt-form" element={<StudentAtktFormPage />} />
@@ -4902,6 +5238,7 @@ function App() {
         <Route path="/student-phd-noc" element={<StudentPhdNocDownloadPage />} />
         <Route path="/conduct-exam-seat-allocation" element={<ConductExamSeatAllocationPage />} />
         <Route path="/conduct-exam-manual-seat-allocation" element={<ManualExamSeatAllocationPage />} />
+        <Route path="/conduct-exam-manual-seat-allocation-2" element={<ManualExamSeatAllocation2Page />} />
         <Route path="/conduct-exam-block-allocation" element={<ExamBlockAssignmentPage />} />
         <Route path="/conduct-exam-invigilation" element={<ConductExamInvigilationPage />} />
         <Route path="/conduct-exam-invigilator-allocation" element={<ConductExamInvigilatorAllocationPage />} />
@@ -4909,6 +5246,17 @@ function App() {
         <Route path="/conduct-exam-invigilator-payment" element={<ConductExamInvigilatorPaymentPage />} />
         <Route path="/conduct-exam-student-attendance" element={<ConductExamStudentAttendancePage />} />
         <Route path="/conduct-exam-scanning-assignment" element={<ConductExamScanningAssignmentPage />} />
+        <Route path="/conduct-exam-scan-answerbook" element={<ScanAnswerbookPage />} />
+        <Route path="/conduct-exam-scan-answerbook-auto" element={<ScanAnswerbookAutoPage />} />
+        <Route path="/fee-refund-books" element={<FeeRefundPage key="refund-books" mode="books" />} />
+        <Route path="/fee-refund-workflow" element={<FeeRefundPage key="refund-workflow" mode="workflow" />} />
+        <Route path="/fee-refund-requests" element={<FeeRefundPage key="refund-requests" mode="requests" />} />
+        <Route path="/fee-refund-approvals" element={<FeeRefundPage key="refund-approvals" mode="approvals" />} />
+        <Route path="/fee-refund-payments" element={<FeeRefundPage key="refund-payments" mode="payments" />} />
+        <Route path="/fee-refund-report" element={<FeeRefundPage key="refund-report" mode="report" />} />
+        <Route path="/fee-refund-receipts" element={<FeeRefundReceiptPage key="refund-receipts" mode="receipts" />} />
+        <Route path="/fee-refund-cancellation" element={<FeeRefundReceiptPage key="refund-cancellation" mode="cancellation" />} />
+        <Route path="/fee-refund-cancellation-report" element={<FeeRefundReceiptPage key="refund-cancellation-report" mode="cancellation-report" />} />
         <Route path="/conduct-exam-scanner-upload" element={<ConductExamScannerUploadPage />} />
         <Route path="/conduct-exam-scanning-report" element={<ConductExamScanningProgressReportPage />} />
         <Route path="/conduct-exam-scanner-report" element={<ConductExamScannerReportPage />} />
@@ -5010,7 +5358,20 @@ function App() {
         <Route path="/accountgroup" element={<AccountGroupPage />} />
         <Route path="/accountds" element={<AccountdsPage />} />
         <Route path="/mjournal2" element={<Mjournal2Page />} />
+        <Route path="/fee-accounting-mapping" element={<FeeAccountingPage key="fee-mapping" mode="mapping" />} />
+        <Route path="/elective-requirements" element={<ElectivePlanningPage key="elective-requirements" mode="requirements" />} />
+        <Route path="/elective-master" element={<ElectivePlanningPage key="elective-master" mode="offerings" />} />
+        <Route path="/elective-availability-check" element={<ElectivePlanningPage key="elective-availability" mode="availability" />} />
+        <Route path="/elective-seat-capacity-check" element={<ElectivePlanningPage key="elective-capacity" mode="capacity" />} />
+        <Route path="/fee-accounting-posting" element={<FeeAccountingPage key="fee-posting" mode="posting" />} />
+        <Route path="/fee-accounting-reconciliation" element={<FeeAccountingPage key="fee-reconciliation" mode="reconciliation" />} />
+        <Route path="/fee-accounting-log" element={<FeeAccountingPage key="fee-log" mode="log" />} />
         <Route path="/finance-journal-new" element={<JournalEntryNewPage />} />
+        <Route path="/finance-cost-center-master" element={<CostCenterMasterPage />} />
+        <Route path="/finance-cost-center-report" element={<CostCenterLedgerPage />} />
+        <Route path="/finance-cost-center-profit-loss" element={<CostCenterProfitLossPage />} />
+        <Route path="/finance-profit-loss-new" element={<ProfitLossNewPage />} />
+        <Route path="/finance-balance-sheet-new" element={<BalanceSheetNewPage />} />
         <Route path="/finance-account-groups" element={<FinanceAccountGroupNewPage />} />
         <Route path="/finance-accounts" element={<FinanceAccountNewPage />} />
         <Route path="/fees-cheque-reconciliation" element={<FeesChequeReconciliationPage />} />
@@ -5236,6 +5597,9 @@ function App() {
         <Route path="/estate-meeting-rooms" element={<EstateMeetingRoomsPage />} />
         <Route path="/estate-meeting-room-planner" element={<EstateMeetingRoomPlannerPage />} />
         <Route path="/management-dashboard" element={<ManagementDashboardPage />} />
+        <Route path="/management-overview-dashboard" element={<ManagementOverviewDashboard />} />
+        <Route path="/fees-library-fine" element={<ManualLibraryFinePage />} />
+        <Route path="/settings-dummy-purchase-new-data" element={<DummyPurchaseNewDataPage />} />
         <Route path="/crm-admin-dashboard" element={<CrmAdminDashboardPage />} />
         <Route path="/institution-overview" element={<InstitutionOverviewDashboardPage />} />
         <Route path="/vice-chancellor-dashboard" element={<ViceChancellorDashboardPage />} />
@@ -5981,7 +6345,7 @@ function App() {
 
 
         
-      </Routes>
+      </Routes></UserAccessGuard>
     </Router>
   );
 }

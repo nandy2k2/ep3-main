@@ -1,3 +1,9 @@
+/* localized enum labels */
+/* localized dynamic presentation */
+/* localized report labels */
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useState } from "react";
 import { Alert, Box, Button, FormControl, Grid, InputLabel, MenuItem, Paper, Select, Stack, TextField, Typography } from "@mui/material";
 import { DataGrid, GridToolbar } from "@mui/x-data-grid";
@@ -49,7 +55,7 @@ export default function FeesReceiptNotePage() {
   };
 
   const deleteRow = async (row) => {
-    if (!window.confirm("Delete this fees receipt note?")) return;
+    if (!window.confirm(translateUi("Delete this fees receipt note?"))) return;
     try {
       await ep1.post("/api/v2/fees-receipt-note/delete", { colid: global1.colid, id: row._id });
       await loadRows();
@@ -69,8 +75,8 @@ export default function FeesReceiptNotePage() {
       sortable: false,
       renderCell: (params) => (
         <Stack direction="row" spacing={1}>
-          <Button size="small" onClick={() => setForm({ _id: params.row._id, title: params.row.title || "", note: params.row.note || "", isactive: params.row.isactive || "Yes" })}>Edit</Button>
-          <Button size="small" color="error" onClick={() => deleteRow(params.row)}>Delete</Button>
+          <Button size="small" onClick={() => setForm({ _id: params.row._id, title: params.row.title || "", note: params.row.note || "", isactive: params.row.isactive || "Yes" })}><UiText text="Edit"/></Button>
+          <Button size="small" color="error" onClick={() => deleteRow(params.row)}><UiText text="Delete"/></Button>
         </Stack>
       )
     }
@@ -79,32 +85,32 @@ export default function FeesReceiptNotePage() {
   return (
     <MenuPageShell title="Fees receipt note">
       <Box sx={{ p: 3 }}>
-        <Typography variant="h5" fontWeight={900} sx={{ mb: 0.5 }}>Fees Receipt Note</Typography>
-        <Typography color="text.secondary" sx={{ mb: 2 }}>Active note will appear above signatures in fees receipts.</Typography>
-        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        <Typography variant="h5" fontWeight={900} sx={{ mb: 0.5 }}><UiText text="Fees Receipt Note"/></Typography>
+        <Typography color="text.secondary" sx={{ mb: 2 }}><UiText text="Active note will appear above signatures in fees receipts."/></Typography>
+        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
         <Paper sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={2}>
-            <Grid item xs={12} md={4}><TextField fullWidth size="small" label="Title" value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} /></Grid>
+            <Grid item xs={12} md={4}><TextField fullWidth size="small" label={<UiText text="Title"/>}  value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} /></Grid>
             <Grid item xs={12} md={2}>
               <FormControl fullWidth size="small">
-                <InputLabel>Active</InputLabel>
-                <Select label="Active" value={form.isactive} onChange={(e) => setForm((p) => ({ ...p, isactive: e.target.value }))}>
-                  {["Yes", "No"].map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                </Select>
+                <InputLabel><UiText text="Active"/></InputLabel>
+                <Localized  fields={["label"]} element={<Select label="Active" value={form.isactive} onChange={(e) => setForm((p) => ({ ...p, isactive: e.target.value }))}>
+                  {["Yes", "No"].map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}
+                </Select>}/>
               </FormControl>
             </Grid>
-            <Grid item xs={12}><TextField fullWidth multiline minRows={4} label="Note" value={form.note} onChange={(e) => setForm((p) => ({ ...p, note: e.target.value }))} /></Grid>
+            <Grid item xs={12}><TextField fullWidth multiline minRows={4} label={<UiText text="Note"/>}  value={form.note} onChange={(e) => setForm((p) => ({ ...p, note: e.target.value }))} /></Grid>
             <Grid item xs={12}>
               <Stack direction="row" spacing={1}>
-                <Button variant="contained" onClick={save} disabled={busy}>{busy ? "Saving..." : "Save"}</Button>
-                <Button variant="outlined" onClick={() => setForm(emptyForm)}>Clear</Button>
+                <Button variant="contained" onClick={save} disabled={busy}><UiText text={busy ? "Saving..." : "Save"}/></Button>
+                <Button variant="outlined" onClick={() => setForm(emptyForm)}><UiText text="Clear"/></Button>
               </Stack>
             </Grid>
           </Grid>
         </Paper>
         <Paper sx={{ height: 520 }}>
-          <DataGrid rows={rows} columns={columns} loading={loading} slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 10 } } }} />
+          <Localized  fields={["columns"]} element={<DataGrid rows={rows} columns={columns} loading={loading} slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 10 } } }} />}/>
         </Paper>
       </Box>
     </MenuPageShell>

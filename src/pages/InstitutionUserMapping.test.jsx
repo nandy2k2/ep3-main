@@ -1,0 +1,27 @@
+import React from 'react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import Page from './InstitutionUserMapping';
+import api from '../api/ep1';
+let mockGridUpdates = 0;
+let mockShellUpdates = 0;
+jest.mock('../api/ep1', () => ({ get: jest.fn(), post: jest.fn() }));
+jest.mock('./MenuPageShell', () => ({ children }) => { mockShellUpdates++; return <div>{children}</div>; });
+jest.mock('@mui/x-data-grid', () => ({ GridToolbar: () => null, DataGrid: ({ rows, columns }) => { mockGridUpdates++; return <div>{rows.map(row => <div key={row._id}>{columns[0].renderCell({ row })}{row.username}</div>)}</div>; } }));
+test('search typing leaves shell and populated grid unchanged; edit, latest save and clear work', async () => {
+  const institution = { _id: 'I', institution: 'College' };
+  const row = { _id: 'M', institutionid: 'I', userid: 'U', username: 'Alice', useremail: 'alice@test', institution: 'College' };
+  api.get.mockImplementation(async url => ({ data: url.endsWith('/options') ? { institutions: [institution] } : url.endsWith('/users') ? { data: [{ _id: 'U', name: 'Alice', email: 'alice@test' }] } : { data: [row] } }));
+  api.post.mockResolvedValue({ data: { success: true } });
+  render(<Page />);
+  await screen.findByText('Alice');
+  const gridCount = mockGridUpdates, shellCount = mockShellUpdates;
+  fireEvent.change(screen.getByLabelText(/^User \*/i), { target: { value: 'Ali' } });
+  expect(mockGridUpdates).toBe(gridCount); expect(mockShellUpdates).toBe(shellCount);
+  fireEvent.click(screen.getByLabelText('Edit mapping'));
+  expect(screen.getByLabelText('User email').value).toBe('alice@test');
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(api.post).toHaveBeenCalledWith(expect.stringContaining('/save'), { id: 'M', institutionid: 'I', userid: 'U' }, expect.anything()));
+  await screen.findByText('Institution user mapping saved');
+  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+  expect(screen.getByLabelText('User email').value).toBe('');
+});

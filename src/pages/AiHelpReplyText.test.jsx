@@ -1,0 +1,5 @@
+import React from 'react';
+import {render,screen} from '@testing-library/react';
+import Reply,{safeHelpPath} from './AiHelpReplyText';
+test('renders exact local page links and preserves normal reply text',()=>{render(<Reply text={'Open [Cancelled students report](/cancelled-students-report).\nStatus=1 is not undo cancellation.'}/>);expect(screen.getByRole('link',{name:'Cancelled students report'})).toHaveAttribute('href','/cancelled-students-report');expect(screen.getByText(/Status=1 is not undo/)).toBeInTheDocument();});
+test('rejects external, protocol-relative, script and malformed links without rendering HTML',()=>{const unsafe=['javascript','alert(1)'].join(':');for(const path of ['//evil.test',unsafe,'/\\evil','/page?<script>'])expect(safeHelpPath(path)).toBe(false);render(<Reply text={'<script>bad</script> [bad](//evil.test) [outside](https://evil.test)'}/>);expect(screen.queryByRole('link')).not.toBeInTheDocument();expect(screen.getByText(/<script>bad<\/script>/)).toBeInTheDocument();});

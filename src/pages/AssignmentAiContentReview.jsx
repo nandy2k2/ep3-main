@@ -3,6 +3,7 @@ import { Alert, Autocomplete, Box, Button, Checkbox, Dialog, DialogContent, Dial
 import { AutoFixHigh, HelpOutline } from '@mui/icons-material';
 import ep1 from '../api/ep1';
 import global1 from './global1';
+import { PlagiarismCheckbox, PlagiarismReport } from './AssignmentPlagiarismReview';
 
 export function AiContentCheckbox({ checked, onChange, disabled }) {
   const [help,setHelp] = useState(false);
@@ -27,7 +28,7 @@ export function AiContentReport({ report }) {
 const models = { Gemini: ['gemini-2.5-flash','gemini-2.5-pro'], ChatGPT: ['gpt-4o-mini','gpt-4.1','gpt-5'], Claude: ['claude-3-5-haiku-latest','claude-sonnet-4-5'] };
 export function AssignmentEvaluationPanel({ submission, fullmarks, ollamaConfigs = [], onEvaluated }) {
   const [provider,setProvider] = useState('Gemini'), [model,setModel] = useState('gemini-2.5-flash'), [ollama,setOllama] = useState(null);
-  const [check,setCheck] = useState(false), [busy,setBusy] = useState(false), [notice,setNotice] = useState(null);
+  const [check,setCheck] = useState(false), [checkPlagiarism,setCheckPlagiarism] = useState(false), [busy,setBusy] = useState(false), [notice,setNotice] = useState(null);
   const [configOpen,setConfigOpen] = useState(false), [frameLoading,setFrameLoading] = useState(false), [extraConfigs,setExtraConfigs] = useState([]);
   const configOptions = [...new Map([...ollamaConfigs,...extraConfigs].map(row=>[row._id,row])).values()];
   const closeConfig = async () => {
@@ -38,7 +39,7 @@ export function AssignmentEvaluationPanel({ submission, fullmarks, ollamaConfigs
   const evaluate = async () => {
     setBusy(true);
     try {
-      const {data} = await ep1.post('/api/v2/neplms/assignment-submissions/ai-evaluate',{ colid:global1.colid,id:submission._id,fullmarks,provider,model,ollamaConfigId:ollama?._id || '',checkAiContent:check,gradedby:global1.name || global1.user,user:global1.user });
+      const {data} = await ep1.post('/api/v2/neplms/assignment-submissions/ai-evaluate',{ colid:global1.colid,id:submission._id,fullmarks,provider,model,ollamaConfigId:ollama?._id || '',checkAiContent:check,checkPlagiarism,gradedby:global1.name || global1.user,user:global1.user },{headers:{Authorization:'Bearer '+global1.token}});
       onEvaluated(data.data);setNotice({text:'AI evaluation saved. Review marks and any content assessment before finalizing.',severity:'success'});
     } catch(error) {setNotice({text:error.response?.data?.message || error.message,severity:'error'});}
     finally {setBusy(false);}
@@ -46,7 +47,7 @@ export function AssignmentEvaluationPanel({ submission, fullmarks, ollamaConfigs
   return <Stack spacing={1} sx={{mt:2}}>{busy && <LinearProgress/>}<Grid container spacing={2} alignItems="center">
     <Grid item xs={12} md={3}><Autocomplete disabled={busy} options={['Gemini','ChatGPT','Claude','Ollama']} value={provider} onChange={(_,value)=>{if(value){setProvider(value);setModel(models[value]?.[0] || '');}}} renderInput={params=><TextField {...params} label="AI provider"/>}/></Grid>
     <Grid item xs={12} md={4}>{provider==='Ollama' ? <Autocomplete disabled={busy} options={[{_id:'__add',name:'+ Add Ollama configuration'},...configOptions]} value={ollama} getOptionLabel={row=>row._id==='__add'?row.name:`${row.name} - ${row.modelname}`} onChange={(_,value)=>{if(value?._id==='__add'){setFrameLoading(true);setConfigOpen(true);}else setOllama(value);}} renderInput={params=><TextField {...params} label="Ollama configuration"/>}/> : <Autocomplete disabled={busy} freeSolo options={models[provider] || []} inputValue={model} onInputChange={(_,value)=>setModel(value)} renderInput={params=><TextField {...params} label="AI model"/>}/>}</Grid>
-    <Grid item xs={12} md={5}><AiContentCheckbox checked={check} disabled={busy} onChange={setCheck}/></Grid>
+    <Grid item xs={12} md={5}><AiContentCheckbox checked={check} disabled={busy} onChange={setCheck}/><PlagiarismCheckbox checked={checkPlagiarism} disabled={busy} onChange={setCheckPlagiarism}/></Grid>
     <Grid item xs={12}><Button variant="outlined" startIcon={<AutoFixHigh/>} disabled={busy || !submission || !Number(fullmarks) || (provider==='Ollama' ? !ollama : !model.trim())} onClick={evaluate}>{busy?'Evaluating…':'AI evaluate submission'}</Button></Grid>
-  </Grid><AiContentReport report={submission.aicontentreview}/><Dialog fullWidth maxWidth="lg" open={configOpen} onClose={closeConfig}><DialogTitle>Ollama configuration</DialogTitle><DialogContent>{frameLoading && <LinearProgress/>}{configOpen && <Box component="iframe" title="Ollama configuration" src="/ollamaconfiguration?embedded=1" onLoad={()=>setFrameLoading(false)} sx={{width:'100%',height:'70vh',border:0}}/>}<Button onClick={closeConfig}>Close</Button></DialogContent></Dialog><Snackbar open={!!notice} autoHideDuration={8000} onClose={()=>setNotice(null)} anchorOrigin={{vertical:'top',horizontal:'center'}}><Alert variant="filled" severity={notice?.severity || 'success'} onClose={()=>setNotice(null)}>{notice?.text}</Alert></Snackbar></Stack>;
+  </Grid><AiContentReport report={submission.aicontentreview}/><PlagiarismReport report={submission.plagiarismreview} percentage={submission.plagiarismpercentage}/><Dialog fullWidth maxWidth="lg" open={configOpen} onClose={closeConfig}><DialogTitle>Ollama configuration</DialogTitle><DialogContent>{frameLoading && <LinearProgress/>}{configOpen && <Box component="iframe" title="Ollama configuration" src="/ollamaconfiguration?embedded=1" onLoad={()=>setFrameLoading(false)} sx={{width:'100%',height:'70vh',border:0}}/>}<Button onClick={closeConfig}>Close</Button></DialogContent></Dialog><Snackbar open={!!notice} autoHideDuration={8000} onClose={()=>setNotice(null)} anchorOrigin={{vertical:'top',horizontal:'center'}}><Alert variant="filled" severity={notice?.severity || 'success'} onClose={()=>setNotice(null)}>{notice?.text}</Alert></Snackbar></Stack>;
 }

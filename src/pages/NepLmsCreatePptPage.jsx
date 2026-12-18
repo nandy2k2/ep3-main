@@ -1,3 +1,9 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -241,15 +247,15 @@ export default function NepLmsCreatePptPage() {
           <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3, border: "1px solid #e5e7eb" }}>
             <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} justifyContent="space-between" alignItems={{ xs: "flex-start", md: "center" }}>
               <Box>
-                <Typography variant="h4" fontWeight={950}>Create PPT</Typography>
-                <Typography color="text.secondary">Generate a presentation from selected syllabus modules/topics and save it as course material.</Typography>
+                <Typography variant="h4" fontWeight={950}><UiText text="Create PPT"/></Typography>
+                <Typography color="text.secondary"><UiText text="Generate a presentation from selected syllabus modules/topics and save it as course material."/></Typography>
               </Box>
-              <Button variant="outlined" startIcon={<RefreshIcon />} onClick={loadContext} disabled={loading}>Refresh</Button>
+              <Button variant="outlined" startIcon={<RefreshIcon />} onClick={loadContext} disabled={loading}><UiText text="Refresh"/></Button>
             </Stack>
           </Paper>
 
-          {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
-          {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
+          {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
+          {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
 
           <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3, border: "1px solid #e5e7eb" }}>
             {loading && <LinearStrip />}
@@ -262,7 +268,7 @@ export default function NepLmsCreatePptPage() {
                     setFilters((prev) => ({ ...prev, academicyear: value || "" }));
                     setSelectedCourse(null);
                   }}
-                  renderInput={(params) => <TextField {...params} label="Academic Year" />}
+                  renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Academic Year"/>}  />}/>}
                 />
               </Grid>
               <Grid item xs={12} md={3}>
@@ -273,7 +279,7 @@ export default function NepLmsCreatePptPage() {
                     setFilters((prev) => ({ ...prev, semester: value || "" }));
                     setSelectedCourse(null);
                   }}
-                  renderInput={(params) => <TextField {...params} label="Semester" />}
+                  renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Semester"/>}  />}/>}
                 />
               </Grid>
               <Grid item xs={12} md={6}>
@@ -283,25 +289,25 @@ export default function NepLmsCreatePptPage() {
                   onChange={(_, value) => setSelectedCourse(value)}
                   getOptionLabel={optionLabel}
                   isOptionEqualToValue={(option, value) => option._id === value._id}
-                  renderInput={(params) => <TextField {...params} label="Course allotted to user" placeholder="Search course / code / program" />}
+                  renderInput={(params) => <Localized  fields={["placeholder"]} element={<TextField {...params} label={<UiText text="Course allotted to user"/>}  placeholder="Search course / code / program" />}/>}
                 />
               </Grid>
 
               {selectedCourse && (
                 <Grid item xs={12}>
                   <Stack direction="row" flexWrap="wrap" useFlexGap spacing={1}>
-                    <Chip label={`Program: ${selectedCourse.program || ""}`} />
-                    <Chip label={`Program Code: ${selectedCourse.programcode || ""}`} />
-                    <Chip label={`Regulation: ${selectedCourse.regulation || ""}`} />
-                    <Chip label={`Course Code: ${selectedCourse.coursecode || ""}`} />
-                    <Chip label={`Faculty: ${selectedCourse.facultyname || global1.name || ""}`} />
+                    <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Program: __ARG_0__" values={[selectedCourse.program || ""]}/>}  />}/>
+                    <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Program Code: __ARG_0__" values={[selectedCourse.programcode || ""]}/>}  />}/>
+                    <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Regulation: __ARG_0__" values={[selectedCourse.regulation || ""]}/>}  />}/>
+                    <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Course Code: __ARG_0__" values={[selectedCourse.coursecode || ""]}/>}  />}/>
+                    <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Faculty: __ARG_0__" values={[selectedCourse.facultyname || global1.name || ""]}/>}  />}/>
                   </Stack>
                 </Grid>
               )}
 
               <Grid item xs={12} md={4}>
                 <FormControl fullWidth>
-                  <InputLabel>Module</InputLabel>
+                  <InputLabel><UiText text="Module"/></InputLabel>
                   <Select
                     multiple
                     label="Module"
@@ -320,7 +326,7 @@ export default function NepLmsCreatePptPage() {
               </Grid>
               <Grid item xs={12} md={5}>
                 <FormControl fullWidth>
-                  <InputLabel>Topic</InputLabel>
+                  <InputLabel><UiText text="Topic"/></InputLabel>
                   <Select
                     multiple
                     label="Topic"
@@ -338,50 +344,50 @@ export default function NepLmsCreatePptPage() {
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={3}>
-                <TextField fullWidth label="PPT title" value={form.title} onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))} />
+                <TextField fullWidth label={<UiText text="PPT title"/>}  value={form.title} onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))} />
               </Grid>
               <Grid item xs={12} md={2}>
-                <TextField fullWidth type="number" label="Course material order" value={form.order} onChange={(e) => setForm((prev) => ({ ...prev, order: e.target.value }))} />
+                <TextField fullWidth type="number" label={<UiText text="Course material order"/>}  value={form.order} onChange={(e) => setForm((prev) => ({ ...prev, order: e.target.value }))} />
               </Grid>
               <Grid item xs={12} md={2}>
-                <TextField select fullWidth label="AI provider" value={form.provider} onChange={(e) => setForm((prev) => ({ ...prev, provider: e.target.value }))}>
-                  <MenuItem value="Gemini">Gemini</MenuItem>
-                  <MenuItem value="Ollama">Ollama</MenuItem>
+                <TextField select fullWidth label={<UiText text="AI provider"/>}  value={form.provider} onChange={(e) => setForm((prev) => ({ ...prev, provider: e.target.value }))}>
+                  <MenuItem value="Gemini"><UiText text="Gemini"/></MenuItem>
+                  <MenuItem value="Ollama"><UiText text="Ollama"/></MenuItem>
                 </TextField>
               </Grid>
               {form.provider === "Gemini" ? (
                 <Grid item xs={12} md={3}>
-                  <TextField select fullWidth label="Gemini model" value={form.geminiModel} onChange={(e) => setForm((prev) => ({ ...prev, geminiModel: e.target.value }))}>
-                    {geminiModels.map((model) => <MenuItem key={model} value={model}>{model}</MenuItem>)}
+                  <TextField select fullWidth label={<UiText text="Gemini model"/>}  value={form.geminiModel} onChange={(e) => setForm((prev) => ({ ...prev, geminiModel: e.target.value }))}>
+                    {geminiModels.map((model) => <MenuItem key={model} value={model}><UiText text={model}/></MenuItem>)}
                   </TextField>
                 </Grid>
               ) : (
                 <Grid item xs={12} md={3}>
-                  <TextField select fullWidth label="Ollama" value={form.ollamaConfigId} onChange={(e) => setForm((prev) => ({ ...prev, ollamaConfigId: e.target.value }))}>
+                  <TextField select fullWidth label={<UiText text="Ollama"/>}  value={form.ollamaConfigId} onChange={(e) => setForm((prev) => ({ ...prev, ollamaConfigId: e.target.value }))}>
                     {ollamaConfigs.map((item) => <MenuItem key={item._id} value={item._id}>{item.name || item.modelname} - {item.modelname}</MenuItem>)}
                   </TextField>
                 </Grid>
               )}
               <Grid item xs={12} md={2}>
-                <TextField select fullWidth label="Language" value={form.language} onChange={(e) => setForm((prev) => ({ ...prev, language: e.target.value }))}>
-                  {languages.map((language) => <MenuItem key={language} value={language}>{language}</MenuItem>)}
-                </TextField>
+                <Localized  fields={["label"]} element={<TextField select fullWidth label={<UiText text="Language"/>}  value={form.language} onChange={(e) => setForm((prev) => ({ ...prev, language: e.target.value }))}>
+                  {languages.map((language) => <MenuItem key={language} value={language}><UiText text={language}/></MenuItem>)}
+                </TextField>}/>
               </Grid>
               <Grid item xs={12} md={3}>
-                <TextField select fullWidth label="Difficulty" value={form.difficulty} onChange={(e) => setForm((prev) => ({ ...prev, difficulty: e.target.value }))}>
-                  {["Easy", "Medium", "Hard", "Advanced"].map((level) => <MenuItem key={level} value={level}>{level}</MenuItem>)}
+                <TextField select fullWidth label={<UiText text="Difficulty"/>}  value={form.difficulty} onChange={(e) => setForm((prev) => ({ ...prev, difficulty: e.target.value }))}>
+                  {["Easy", "Medium", "Hard", "Advanced"].map((level) => <MenuItem key={level} value={level}><UiText text={level}/></MenuItem>)}
                 </TextField>
               </Grid>
               <Grid item xs={12}>
-                <TextField
+                <Localized  fields={["placeholder"]} element={<TextField
                   fullWidth
                   multiline
                   minRows={4}
-                  label="Additional prompt / content"
+                  label={<UiText text="Additional prompt / content"/>} 
                   value={form.additionalprompt}
                   onChange={(e) => setForm((prev) => ({ ...prev, additionalprompt: e.target.value }))}
                   placeholder="Example: Create a clinical case-based deck with diagrams, stepwise explanation, classroom discussion prompts, and a recap quiz."
-                />
+                />}/>
               </Grid>
               <Grid item xs={12}>
                 <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
@@ -392,12 +398,10 @@ export default function NepLmsCreatePptPage() {
                     disabled={generating || !selectedCourse || !selectedModules.length || !selectedTopics.length}
                     onClick={generatePpt}
                   >
-                    {generating ? "Creating PPT..." : "Create, Upload and Download PPT"}
+                    <UiText text={generating ? "Creating PPT..." : "Create, Upload and Download PPT"}/>
                   </Button>
                   {generated?.url && (
-                    <Button variant="outlined" size="large" startIcon={<DownloadIcon />} onClick={() => downloadUrl(generated.url, generated.originalname || generated.filename)}>
-                      Download again
-                    </Button>
+                    <Button variant="outlined" size="large" startIcon={<DownloadIcon />} onClick={() => downloadUrl(generated.url, generated.originalname || generated.filename)}><UiText text="Download again"/></Button>
                   )}
                 </Stack>
               </Grid>
@@ -425,7 +429,7 @@ function LinearStrip() {
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
       <CircularProgress size={18} />
-      <Typography variant="body2" color="text.secondary">Loading assigned courses...</Typography>
+      <Typography variant="body2" color="text.secondary"><UiText text="Loading assigned courses..."/></Typography>
     </Box>
   );
 }

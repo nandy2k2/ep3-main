@@ -16,6 +16,7 @@ import {
 import EmbeddedWizardShell from "./EmbeddedWizardShell";
 
 const steps = [
+  {title:"Semester Master",path:"/semester-master",icon:<School/>,description:"Configure semester values."},
   {
     title: "Master institution list",
     path: "/academic-master-institutions",

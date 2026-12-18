@@ -1,3 +1,4 @@
+import Localized, {UiText} from '../localization/Localized';
 import React, { useState, useRef, useContext, useEffect }  from 'react';
 import { TextField, Button, Grid, Typography, Box, IconButton, InputAdornment } from '@mui/material';
 import GoogleIcon from '@mui/icons-material/Google';
@@ -9,6 +10,7 @@ import ep1 from '../api/ep1';
 import { configureCountryTerminology } from '../utils/countryTerminology';
 import GoogleCredentialButton from '../components/GoogleCredentialButton';
 import { continueAfterPrimaryLogin } from '../utils/twoFactorLogin';
+import LanguageSelect from '../localization/LanguageSelect';
 
 const orthintelLogoUrl = "https://epaathsalagenai.s3.ap-southeast-2.amazonaws.com/orthintellogo.jpeg";
 
@@ -130,6 +132,7 @@ const Signup = () => {
               width: '100%',
             }}
           >
+            <Box sx={{display:'flex',justifyContent:'flex-end'}}><LanguageSelect login/></Box>
             <div style={{ alignItems: 'center', width: 300, marginLeft: 100}}>
              {isOrthintelDomain ? (
               <Box
@@ -176,21 +179,21 @@ const Signup = () => {
                   />
                 </Grid> */}
                 <Grid item xs={12}>
-                  <TextField
+                  <Localized  fields={["label"]} element={<TextField
                     fullWidth
-                    label="Email"
+                    label={<UiText text="Email"/>} 
                     variant="outlined"
                     type="email"
                     size="small"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                  />
+                  />}/>
                 </Grid>
                 <Grid item xs={12}>
-                  <TextField
+                  <Localized  fields={["label"]} element={<TextField
                     fullWidth
-                    label="Password"
+                    label={<UiText text="Password"/>} 
                     variant="outlined"
                     type={showPassword ? "text" : "password"}
                     size="small"
@@ -211,7 +214,7 @@ const Signup = () => {
                         </InputAdornment>
                       )
                     }}
-                  />
+                  />}/>
                 </Grid>
                 {/* <Grid item xs={12}>
                   <TextField
@@ -231,19 +234,16 @@ const Signup = () => {
                     fullWidth
                     sx={{ padding: 1.5 }}
                     onClick={searchapi}
-                  >
-                    Login
-                  </Button>
+                  ><UiText text="Login"/></Button>
                 </Grid>
                 <Grid item xs={12}>
                   <GoogleCredentialButton onCredential={handleGoogleLogin} text="Login with Google" />
                 </Grid>
                 <Grid item xs={12}>
-                  <Typography variant="body1" align="center" color='black' sx={{ mt: 2, mb: 1 }}>
-                    Don't have an account? <a href="/signuppage">Sign up</a>
+                  <Typography variant="body1" align="center" color='black' sx={{ mt: 2, mb: 1 }}><UiText text="Don't have an account? "/><a href="/signuppage"><UiText text="Sign up"/></a>
                   </Typography>
                   <Typography variant="body1" align="center" color='black' sx={{ mt: 2, mb: 1 }}>
-                    <a href="/forgotpassword">Forgot password</a>
+                    <a href="/forgotpassword"><UiText text="Forgot password"/></a>
                   </Typography>
                 </Grid>
                 {/* <Grid item xs={12}>
@@ -274,9 +274,7 @@ const Signup = () => {
           textAlign: { xs: "center", md: "right" }, 
           padding: { xs: 2, md: 0 } 
         }}>
-          <Typography variant='h2' fontWeight="bold" fontSize={{ xs: '1.5rem', sm: '2.5rem', md: '3rem' }} textTransform="uppercase" display={{xs:"none",md:"block"}}>
-            AI enabled ERP, LMS and Accreditation Management Software
-          </Typography>
+          <Typography variant='h2' fontWeight="bold" fontSize={{ xs: '1.5rem', sm: '2.5rem', md: '3rem' }} textTransform="uppercase" display={{xs:"none",md:"block"}}><UiText text="AI enabled ERP, LMS and Accreditation Management Software"/></Typography>
         </Box>
       </Box>
     </Box>

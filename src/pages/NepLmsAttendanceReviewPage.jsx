@@ -1,3 +1,8 @@
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -119,8 +124,8 @@ export default function NepLmsAttendanceReviewPage() {
           value={Number(getEdit(params.row._id, "attendance", params.row.attendance))}
           onChange={(event) => setEdit(params.row._id, "attendance", Number(event.target.value))}
         >
-          <MenuItem value={1}>Present</MenuItem>
-          <MenuItem value={0}>Absent</MenuItem>
+          <MenuItem value={1}><UiText text="Present"/></MenuItem>
+          <MenuItem value={0}><UiText text="Absent"/></MenuItem>
         </TextField>
       )
     },
@@ -130,14 +135,14 @@ export default function NepLmsAttendanceReviewPage() {
       minWidth: 280,
       flex: 1,
       renderCell: (params) => (
-        <TextField
+        <Localized  fields={["placeholder"]} element={<TextField
           size="small"
           fullWidth
           placeholder="Required before save"
           value={getEdit(params.row._id, "reason", params.row.reason || "")}
           onChange={(event) => setEdit(params.row._id, "reason", event.target.value)}
           onKeyDown={(event) => event.stopPropagation()}
-        />
+        />}/>
       )
     },
     {
@@ -146,7 +151,7 @@ export default function NepLmsAttendanceReviewPage() {
       minWidth: 150,
       renderCell: (params) => (
         <Button size="small" variant="contained" startIcon={<Save />} disabled={savingId === params.row._id} onClick={() => saveChange(params.row)}>
-          {savingId === params.row._id ? "Saving..." : "Save"}
+          <UiText text={savingId === params.row._id ? "Saving..." : "Save"}/>
         </Button>
       )
     }
@@ -156,8 +161,8 @@ export default function NepLmsAttendanceReviewPage() {
     <MenuPageShell title="Attendance Review">
       <Box sx={{ p: 3 }}>
         <Stack spacing={2}>
-          {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
-          {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
+          {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+          {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
 
           <NepLmsFacultyClassSelector
             title="Select Class for Attendance Review"
@@ -168,22 +173,22 @@ export default function NepLmsAttendanceReviewPage() {
           <Paper sx={{ p: 2 }}>
             <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
               <Box>
-                <Typography variant="h6" fontWeight={800}>Students Attendance Status</Typography>
+                <Typography variant="h6" fontWeight={800}><UiText text="Students Attendance Status"/></Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {selectedClass ? classLabel(selectedClass) : "Select a class to view students."}
+                  <UiText text={selectedClass ? classLabel(selectedClass) : "Select a class to view students."}/>
                 </Typography>
               </Box>
               <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-                <TextField select label="Attendance Type" value={attendanceType} onChange={(event) => setAttendanceType(event.target.value)} sx={{ minWidth: 190 }}>
-                  <MenuItem value="Regular">Regular</MenuItem>
-                  <MenuItem value="Supplementary">Supplementary</MenuItem>
+                <TextField select label={<UiText text="Attendance Type"/>}  value={attendanceType} onChange={(event) => setAttendanceType(event.target.value)} sx={{ minWidth: 190 }}>
+                  <MenuItem value="Regular"><UiText text="Regular"/></MenuItem>
+                  <MenuItem value="Supplementary"><UiText text="Supplementary"/></MenuItem>
                 </TextField>
-                <Button variant="outlined" onClick={loadStudents} disabled={!selectedClass || loading}>Reload</Button>
+                <Button variant="outlined" onClick={loadStudents} disabled={!selectedClass || loading}><UiText text="Reload"/></Button>
               </Stack>
             </Stack>
             {loading && <LinearProgress sx={{ mb: 2 }} />}
             <Box sx={{ height: 540 }}>
-              <DataGrid
+              <Localized  fields={["columns"]} element={<DataGrid
                 rows={rows}
                 columns={columns}
                 getRowId={(row) => row._id}
@@ -193,7 +198,7 @@ export default function NepLmsAttendanceReviewPage() {
                 initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }}
                 slots={{ toolbar: GridToolbar }}
                 slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "attendance_review" } } }}
-              />
+              />}/>
             </Box>
           </Paper>
         </Stack>

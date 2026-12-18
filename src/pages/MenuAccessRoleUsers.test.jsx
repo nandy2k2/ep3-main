@@ -1,0 +1,32 @@
+import React from 'react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import Users from './MenuAccessRoleUsers';
+import { managementRequest } from './ManageAllUsersPages';
+import { DataGrid } from '@mui/x-data-grid';
+jest.mock('./ManageAllUsersPages', () => ({ managementRequest:jest.fn() }));
+jest.mock('@mui/x-data-grid', () => ({ GridToolbar:()=>null, DataGrid:jest.fn() }));
+const row = { _id:'u1',name:'Faculty One',email:'one@example.com',password:'visible-password',role:'Faculty',phone:'9000000000',designation:'Professor',status:1 };
+const MockGrid = ({ rows, columns }) => <div><span>{rows.length} users loaded</span>{rows[0] && <><span>{rows[0].password}</span>{columns[1].renderCell({row:rows[0]})}</>}</div>;
+beforeEach(() => {
+  DataGrid.mockImplementation(MockGrid);
+  managementRequest.mockImplementation((url, body) => Promise.resolve(body ? {...row,...body.changes} : [row,...Array.from({length:999},(_,i)=>({...row,_id:String(i)}))]));
+});
+test('role users include passwords; editing stays local and email is read-only', async () => {
+  render(<Users role="Faculty" />);
+  await screen.findByText('1000 users loaded');
+  expect(screen.getByText('visible-password')).toBeTruthy();
+  expect(managementRequest).toHaveBeenCalledWith('/menu2/users?role=Faculty',undefined,expect.anything());
+  fireEvent.click(screen.getByRole('button',{name:'Edit user one@example.com'}));
+  expect(screen.getByLabelText('Email / Username')).toHaveAttribute('readonly');
+  expect(screen.getByLabelText('Role')).toHaveAttribute('readonly');
+  const grids=DataGrid.mock.calls.length,requests=managementRequest.mock.calls.length;
+  fireEvent.change(screen.getByLabelText('Name'),{target:{value:'Latest name'}});
+  fireEvent.change(screen.getByLabelText('Password'),{target:{value:'new-password'}});
+  expect(DataGrid.mock.calls.length).toBe(grids);expect(managementRequest.mock.calls.length).toBe(requests);
+  fireEvent.click(screen.getByRole('button',{name:'Save user details'}));
+  await waitFor(()=>expect(managementRequest).toHaveBeenCalledWith('/menu2/users/update',{role:'Faculty',id:'u1',changes:{name:'Latest name',password:'new-password'}}));
+  await screen.findByText('new-password');
+  await waitFor(()=>expect(screen.queryByRole('dialog')).toBeNull());
+  fireEvent.click(screen.getByRole('button',{name:'Edit user one@example.com'}));
+  expect(screen.getByLabelText('Name')).toHaveValue('Latest name');
+});

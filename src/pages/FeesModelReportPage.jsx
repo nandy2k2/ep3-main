@@ -1,3 +1,9 @@
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -53,7 +59,7 @@ function money(value) {
   return (Number.isNaN(parsed) ? 0 : parsed).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 }
 
-export default function FeesModelReportPage() {
+export default function FeesModelReportPage() {useUiLocale();
   const navigate = useNavigate();
   const [filters, setFilters] = useState(filterConfig.reduce((acc, item) => ({ ...acc, [item.key]: [] }), {}));
   const [options, setOptions] = useState({});
@@ -142,16 +148,16 @@ export default function FeesModelReportPage() {
 
       <Stack className="no-print" direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5">Fees Model Report</Typography>
-          <Typography variant="body2" color="text.secondary">Filter configured fees and generate summary, charts, details and print view</Typography>
+          <Typography variant="h5"><UiText text="Fees Model Report"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Filter configured fees and generate summary, charts, details and print view"/></Typography>
         </Box>
         <Stack direction="row" spacing={1}>
-          <Button variant="outlined" startIcon={<PrintIcon />} onClick={() => window.print()} disabled={!rows.length}>Print</Button>
-          <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate("/dashdashfacnew")}>Back</Button>
+          <Button variant="outlined" startIcon={<PrintIcon />} onClick={() => window.print()} disabled={!rows.length}><UiText text="Print"/></Button>
+          <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate("/dashdashfacnew")}><UiText text="Back"/></Button>
         </Stack>
       </Stack>
 
-      {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+      {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
       <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
         <Grid container spacing={2}>
@@ -170,36 +176,36 @@ export default function FeesModelReportPage() {
                   </li>
                 )}
                 renderTags={(value, getTagProps) => value.map((option, index) => (
-                  <Chip size="small" label={option} {...getTagProps({ index })} />
+                  <Localized  fields={["label"]} element={<Chip size="small" label={option} {...getTagProps({ index })} />}/>
                 ))}
-                renderInput={(params) => <TextField {...params} label={item.label} size="small" />}
+                renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={item.label} size="small" />}/>}
               />
             </Grid>
           ))}
         </Grid>
         <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
-          <Button variant="contained" startIcon={<RefreshIcon />} onClick={loadReport}>Load Report</Button>
-          <Button variant="text" onClick={() => setFilters(filterConfig.reduce((acc, item) => ({ ...acc, [item.key]: [] }), {}))}>Clear</Button>
+          <Button variant="contained" startIcon={<RefreshIcon />} onClick={loadReport}><UiText text="Load Report"/></Button>
+          <Button variant="text" onClick={() => setFilters(filterConfig.reduce((acc, item) => ({ ...acc, [item.key]: [] }), {}))}><UiText text="Clear"/></Button>
         </Stack>
       </Paper>
 
       <Grid className="no-print" container spacing={2} sx={{ mb: 2 }}>
         <Grid item xs={12} md={4}>
           <Paper sx={{ p: 2 }}>
-            <Typography variant="body2" color="text.secondary">Total Items</Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Total Items"/></Typography>
             <Typography variant="h5">{summary.totalItems || 0}</Typography>
           </Paper>
         </Grid>
         <Grid item xs={12} md={4}>
           <Paper sx={{ p: 2 }}>
-            <Typography variant="body2" color="text.secondary">Total Amount</Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Total Amount"/></Typography>
             <Typography variant="h5">{money(summary.totalAmount)}</Typography>
           </Paper>
         </Grid>
         <Grid item xs={12} md={4}>
           <Paper sx={{ p: 2 }}>
-            <Typography variant="body2" color="text.secondary">Selected Filters</Typography>
-            <Typography variant="body2" noWrap title={selectedFilterText}>{selectedFilterText}</Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Selected Filters"/></Typography>
+            <Localized  fields={["title"]} element={<Typography variant="body2" noWrap title={selectedFilterText}>{selectedFilterText}</Typography>}/>
           </Paper>
         </Grid>
       </Grid>
@@ -207,7 +213,7 @@ export default function FeesModelReportPage() {
       <Grid className="no-print" container spacing={2} sx={{ mb: 2 }}>
         <Grid item xs={12} md={6}>
           <Paper sx={{ p: 2, height: 340 }}>
-            <Typography variant="h6" sx={{ mb: 1 }}>Fee Group Amount</Typography>
+            <Typography variant="h6" sx={{ mb: 1 }}><UiText text="Fee Group Amount"/></Typography>
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={summary.byFeeGroup || []}>
                 <CartesianGrid strokeDasharray="3 3" />
@@ -215,14 +221,14 @@ export default function FeesModelReportPage() {
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="amount" name="Amount" fill="#2563eb" />
+                <Bar dataKey="amount" name={translateUi("Amount")} fill="#2563eb" />
               </BarChart>
             </ResponsiveContainer>
           </Paper>
         </Grid>
         <Grid item xs={12} md={6}>
           <Paper sx={{ p: 2, height: 340 }}>
-            <Typography variant="h6" sx={{ mb: 1 }}>Program Distribution</Typography>
+            <Typography variant="h6" sx={{ mb: 1 }}><UiText text="Program Distribution"/></Typography>
             <ResponsiveContainer width="100%" height={260}>
               <PieChart>
                 <Pie data={summary.byProgram || []} dataKey="amount" nameKey="name" outerRadius={95} label>
@@ -237,7 +243,7 @@ export default function FeesModelReportPage() {
       </Grid>
 
       <Paper className="no-print" sx={{ p: 1, mb: 2, overflowX: "auto" }}>
-        <DataGrid
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={rows}
           columns={columns}
           loading={loading}
@@ -247,7 +253,7 @@ export default function FeesModelReportPage() {
           pageSizeOptions={[10, 25, 50, 100]}
           initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
           sx={{ minWidth: 2100 }}
-        />
+        />}/>
       </Paper>
 
       <Box id="fees-model-print" sx={{ bgcolor: "white", p: 3, maxWidth: "210mm", mx: "auto", border: "1px solid #ddd", color: "#111827", "@media print": { p: 0 } }}>
@@ -255,18 +261,18 @@ export default function FeesModelReportPage() {
           {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ width: 64, height: 64, objectFit: "contain" }} />}
           <Typography variant="h6" fontWeight={800}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
           <Typography variant="body2">{institution?.address || ""}</Typography>
-          <Typography variant="subtitle1" fontWeight={800}>Fees Model Report</Typography>
+          <Typography variant="subtitle1" fontWeight={800}><UiText text="Fees Model Report"/></Typography>
         </Stack>
 
-        <Typography variant="body2" sx={{ mb: 1 }}><b>Selected:</b> {selectedFilterText}</Typography>
+        <Typography variant="body2" sx={{ mb: 1 }}><b><UiText text="Selected:"/></b> {selectedFilterText}</Typography>
         <Grid container spacing={1} sx={{ mb: 1.5 }}>
-          <Grid item xs={6}><Paper variant="outlined" sx={{ p: 1 }}><b>Total Items:</b> {summary.totalItems || 0}</Paper></Grid>
-          <Grid item xs={6}><Paper variant="outlined" sx={{ p: 1 }}><b>Total Amount:</b> {money(summary.totalAmount)}</Paper></Grid>
+          <Grid item xs={6}><Paper variant="outlined" sx={{ p: 1 }}><b><UiText text="Total Items:"/></b> {summary.totalItems || 0}</Paper></Grid>
+          <Grid item xs={6}><Paper variant="outlined" sx={{ p: 1 }}><b><UiText text="Total Amount:"/></b> {money(summary.totalAmount)}</Paper></Grid>
         </Grid>
 
         <Grid container spacing={1.5} sx={{ mb: 1.5 }}>
           <Grid item xs={6}>
-            <Typography variant="subtitle2">Fee Group Summary</Typography>
+            <Typography variant="subtitle2"><UiText text="Fee Group Summary"/></Typography>
             {(summary.byFeeGroup || []).slice(0, 8).map((item) => (
               <Stack key={item.name} direction="row" justifyContent="space-between" sx={{ borderBottom: "1px solid #e5e7eb", py: 0.5 }}>
                 <Typography variant="body2">{item.name}</Typography>
@@ -275,7 +281,7 @@ export default function FeesModelReportPage() {
             ))}
           </Grid>
           <Grid item xs={6}>
-            <Typography variant="subtitle2">Program Summary</Typography>
+            <Typography variant="subtitle2"><UiText text="Program Summary"/></Typography>
             {(summary.byProgram || []).slice(0, 8).map((item) => (
               <Stack key={item.name} direction="row" justifyContent="space-between" sx={{ borderBottom: "1px solid #e5e7eb", py: 0.5 }}>
                 <Typography variant="body2">{item.name}</Typography>
@@ -304,7 +310,7 @@ export default function FeesModelReportPage() {
             </React.Fragment>
           ))}
         </Grid>
-        {rows.length > printRows.length && <Typography variant="caption" sx={{ display: "block", mt: 1 }}>Showing first {printRows.length} detail rows in print preview. Full data is available in export.</Typography>}
+        {rows.length > printRows.length && <Typography variant="caption" sx={{ display: "block", mt: 1 }}><UiText text="Showing first "/>{printRows.length}<UiText text=" detail rows in print preview. Full data is available in export."/></Typography>}
       </Box>
     </Box>
   );

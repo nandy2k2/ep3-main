@@ -1,3 +1,10 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import {
@@ -97,7 +104,7 @@ function ChartCard({ title, children }) {
   );
 }
 
-export default function NepLmsStudentLearningProfilePage() {
+export default function NepLmsStudentLearningProfilePage() {useUiLocale();
   const navigate = useNavigate();
   const printRef = useRef(null);
   const [options, setOptions] = useState({ fields: [], options: {} });
@@ -193,7 +200,7 @@ export default function NepLmsStudentLearningProfilePage() {
       sortable: false,
       filterable: false,
       renderCell: (params) => (
-        <Button size="small" variant="contained" onClick={() => loadProfile(params.row)}>View</Button>
+        <Button size="small" variant="contained" onClick={() => loadProfile(params.row)}><UiText text="View"/></Button>
       )
     }
   ];
@@ -256,33 +263,33 @@ export default function NepLmsStudentLearningProfilePage() {
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} className="no-print">
             <Box>
               <Breadcrumbs sx={{ mb: 1 }}>
-                <RouterLink to="/dashdashfacnew" style={{ color: "inherit", textDecoration: "none" }}>Dashboard</RouterLink>
-                <Typography color="text.primary">NEP LMS</Typography>
-                <Typography color="text.primary">Student Learning Profile</Typography>
+                <RouterLink to="/dashdashfacnew" style={{ color: "inherit", textDecoration: "none" }}><UiText text="Dashboard"/></RouterLink>
+                <Typography color="text.primary"><UiText text="NEP LMS"/></Typography>
+                <Typography color="text.primary"><UiText text="Student Learning Profile"/></Typography>
               </Breadcrumbs>
-              <Typography variant="h4" fontWeight={800}>Student Learning Profile</Typography>
-              <Typography color="text.secondary">Search a student and generate a consolidated academic learning profile.</Typography>
+              <Typography variant="h4" fontWeight={800}><UiText text="Student Learning Profile"/></Typography>
+              <Typography color="text.secondary"><UiText text="Search a student and generate a consolidated academic learning profile."/></Typography>
             </Box>
             <Stack direction="row" spacing={1}>
-              <Button variant="outlined" startIcon={<PrintIcon />} disabled={!profile} onClick={printProfile}>Print</Button>
-              <Button variant="outlined" color="inherit" startIcon={<LogoutIcon />} onClick={() => navigate("/")}>Logout</Button>
+              <Button variant="outlined" startIcon={<PrintIcon />} disabled={!profile} onClick={printProfile}><UiText text="Print"/></Button>
+              <Button variant="outlined" color="inherit" startIcon={<LogoutIcon />} onClick={() => navigate("/")}><UiText text="Logout"/></Button>
             </Stack>
           </Stack>
 
-          {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
+          {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
           {(loadingOptions || searching || loadingProfile) && <LinearProgress />}
 
           <Paper sx={{ p: 2, borderRadius: 2 }} className="no-print">
             <Stack spacing={2}>
               <Stack direction="row" justifyContent="space-between" alignItems="center">
-                <Typography variant="h6" fontWeight={700}>Dynamic student filters</Typography>
-                <Button startIcon={<AddIcon />} onClick={addFilter}>Add filter</Button>
+                <Typography variant="h6" fontWeight={700}><UiText text="Dynamic student filters"/></Typography>
+                <Button startIcon={<AddIcon />} onClick={addFilter}><UiText text="Add filter"/></Button>
               </Stack>
               <Grid container spacing={2}>
                 {filters.map((filter, index) => (
                   <React.Fragment key={`${filter.field}-${index}`}>
                     <Grid item xs={12} md={3}>
-                      <TextField select fullWidth label="Field" value={filter.field} onChange={(event) => updateFilter(index, "field", event.target.value)}>
+                      <TextField select fullWidth label={<UiText text="Field"/>}  value={filter.field} onChange={(event) => updateFilter(index, "field", event.target.value)}>
                         {(options.fields || []).map((field) => (
                           <MenuItem key={field} value={field}>{filterLabels[field] || field}</MenuItem>
                         ))}
@@ -292,7 +299,7 @@ export default function NepLmsStudentLearningProfilePage() {
                       {["name", "email", "phone", "regno"].includes(filter.field) ? (
                         <TextField
                           fullWidth
-                          label="Value"
+                          label={<UiText text="Value"/>} 
                           value={filter.value}
                           onChange={(event) => updateFilter(index, "value", event.target.value)}
                         />
@@ -300,7 +307,7 @@ export default function NepLmsStudentLearningProfilePage() {
                         <TextField
                           select
                           fullWidth
-                          label="Value"
+                          label={<UiText text="Value"/>} 
                           value={filter.value}
                           onChange={(event) => updateFilter(index, "value", event.target.value)}
                         >
@@ -319,7 +326,7 @@ export default function NepLmsStudentLearningProfilePage() {
                 ))}
                 <Grid item xs={12} md={3}>
                   <Button fullWidth variant="contained" startIcon={<SearchIcon />} onClick={searchStudents} disabled={searching} sx={{ height: 56 }}>
-                    {searching ? "Searching..." : "Apply"}
+                    <UiText text={searching ? "Searching..." : "Apply"}/>
                   </Button>
                 </Grid>
               </Grid>
@@ -327,7 +334,7 @@ export default function NepLmsStudentLearningProfilePage() {
           </Paper>
 
           <Paper sx={{ p: 1, borderRadius: 2, overflowX: "auto" }} className="no-print">
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={students}
               columns={studentColumns}
               getRowId={(row) => row._id}
@@ -340,7 +347,7 @@ export default function NepLmsStudentLearningProfilePage() {
               rowSelectionModel={selectedStudentId ? [selectedStudentId] : []}
               onRowClick={(params) => loadProfile(params.row)}
               sx={{ minWidth: 1450 }}
-            />
+            />}/>
           </Paper>
 
           {profile && (
@@ -361,11 +368,11 @@ export default function NepLmsStudentLearningProfilePage() {
                     <Divider sx={{ my: 2 }} />
                     <Typography variant="h4" fontWeight={900}>{selectedStudent.name}</Typography>
                     <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
-                      <Chip label={`Reg no: ${selectedStudent.regno || "NA"}`} />
-                      <Chip label={`Program: ${selectedStudent.program || "NA"}`} />
-                      <Chip label={`Semester: ${selectedStudent.semester || "NA"}`} />
-                      <Chip label={`Section: ${selectedStudent.section || "NA"}`} />
-                      <Chip label={`Academic year: ${selectedStudent.academicyear || "NA"}`} />
+                      <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Reg no: __ARG_0__" values={[selectedStudent.regno || "NA"]}/>}  />}/>
+                      <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Program: __ARG_0__" values={[selectedStudent.program || "NA"]}/>}  />}/>
+                      <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Semester: __ARG_0__" values={[selectedStudent.semester || "NA"]}/>}  />}/>
+                      <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Section: __ARG_0__" values={[selectedStudent.section || "NA"]}/>}  />}/>
+                      <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Academic year: __ARG_0__" values={[selectedStudent.academicyear || "NA"]}/>}  />}/>
                     </Stack>
                   </Box>
                 </Stack>
@@ -373,8 +380,8 @@ export default function NepLmsStudentLearningProfilePage() {
 
               <Grid container spacing={2} sx={{ mt: 2 }}>
                 <Grid item xs={6} md={2}><StatCard label="Courses" value={profile.summary.courses} /></Grid>
-                <Grid item xs={6} md={2}><StatCard label="Attendance" value={`${profile.summary.attendancePercentage}%`} color="#1A9B6C" /></Grid>
-                <Grid item xs={6} md={2}><StatCard label="Assignments" value={profile.summary.assignments} color="#6F42C1" /></Grid>
+                <Grid item xs={6} md={2}><Localized  fields={["label"]} element={<StatCard label="Attendance" value={`${profile.summary.attendancePercentage}%`} color="#1A9B6C" />}/></Grid>
+                <Grid item xs={6} md={2}><Localized  fields={["label"]} element={<StatCard label="Assignments" value={profile.summary.assignments} color="#6F42C1" />}/></Grid>
                 <Grid item xs={6} md={2}><StatCard label="Quizzes" value={profile.summary.quizzes} color="#F5A623" /></Grid>
                 <Grid item xs={6} md={2}><StatCard label="CGPA" value={profile.summary.cgpa || 0} color="#00A7C8" /></Grid>
                 <Grid item xs={6} md={2}><StatCard label="Mentoring" value={profile.summary.mentoringMessages} color="#D64545" /></Grid>
@@ -389,7 +396,7 @@ export default function NepLmsStudentLearningProfilePage() {
                         <XAxis dataKey="semester" />
                         <YAxis domain={[0, 100]} />
                         <Tooltip />
-                        <Bar dataKey="percentage" fill="#1A9B6C" />
+                        <Bar name={translateUi("percentage")} dataKey="percentage" fill="#1A9B6C" />
                       </BarChart>
                     </ResponsiveContainer>
                   </ChartCard>
@@ -403,9 +410,9 @@ export default function NepLmsStudentLearningProfilePage() {
                         <YAxis />
                         <Tooltip />
                         <Legend />
-                        <Bar dataKey="assignments" fill="#6F42C1" />
-                        <Bar dataKey="quizzes" fill="#F5A623" />
-                        <Bar dataKey="assessments" fill="#0F6CBD" />
+                        <Bar name={translateUi("assignments")} dataKey="assignments" fill="#6F42C1" />
+                        <Bar name={translateUi("quizzes")} dataKey="quizzes" fill="#F5A623" />
+                        <Bar name={translateUi("assessments")} dataKey="assessments" fill="#0F6CBD" />
                       </BarChart>
                     </ResponsiveContainer>
                   </ChartCard>
@@ -418,7 +425,7 @@ export default function NepLmsStudentLearningProfilePage() {
                         <XAxis dataKey="semester" />
                         <YAxis domain={[0, 10]} />
                         <Tooltip />
-                        <Line type="monotone" dataKey="sgpa" stroke="#0F6CBD" strokeWidth={3} />
+                        <Line name={translateUi("sgpa")} type="monotone" dataKey="sgpa" stroke="#0F6CBD" strokeWidth={3} />
                       </LineChart>
                     </ResponsiveContainer>
                   </ChartCard>
@@ -439,7 +446,7 @@ export default function NepLmsStudentLearningProfilePage() {
                 <Grid item xs={12} md={8}>
                   <Card sx={{ height: "100%", borderRadius: 2, border: "1px solid #e5e7eb", boxShadow: "none" }}>
                     <CardContent>
-                      <Typography variant="h6" fontWeight={700} sx={{ mb: 1 }}>Student data</Typography>
+                      <Typography variant="h6" fontWeight={700} sx={{ mb: 1 }}><UiText text="Student data"/></Typography>
                       <Grid container spacing={1.5}>
                         {[
                           ["Email", selectedStudent.email],
@@ -466,8 +473,8 @@ export default function NepLmsStudentLearningProfilePage() {
               </Grid>
 
               <Paper sx={{ mt: 2, p: 1, borderRadius: 2, overflowX: "auto" }}>
-                <Typography variant="h6" fontWeight={700} sx={{ p: 1 }}>Courses attended semesterwise</Typography>
-                <DataGrid
+                <Typography variant="h6" fontWeight={700} sx={{ p: 1 }}><UiText text="Courses attended semesterwise"/></Typography>
+                <Localized  fields={["columns"]} element={<DataGrid
                   rows={profile.courses || []}
                   columns={courseColumns}
                   getRowId={(row) => `${row.academicyear}-${row.semester}-${row.coursecode}-${row.course}`}
@@ -477,12 +484,12 @@ export default function NepLmsStudentLearningProfilePage() {
                   pageSizeOptions={[10, 25, 50, 100]}
                   initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
                   sx={{ minWidth: 1320 }}
-                />
+                />}/>
               </Paper>
 
               <Paper sx={{ mt: 2, p: 1, borderRadius: 2, overflowX: "auto" }}>
-                <Typography variant="h6" fontWeight={700} sx={{ p: 1 }}>Exam final marks, SGPA and CGPA data</Typography>
-                <DataGrid
+                <Typography variant="h6" fontWeight={700} sx={{ p: 1 }}><UiText text="Exam final marks, SGPA and CGPA data"/></Typography>
+                <Localized  fields={["columns"]} element={<DataGrid
                   rows={profile.finalMarks || []}
                   columns={finalColumns}
                   getRowId={(row) => row._id}
@@ -492,18 +499,18 @@ export default function NepLmsStudentLearningProfilePage() {
                   pageSizeOptions={[10, 25, 50, 100]}
                   initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
                   sx={{ minWidth: 1220 }}
-                />
+                />}/>
               </Paper>
 
               <Grid container spacing={2} sx={{ mt: 0 }}>
                 <Grid item xs={12} md={6}>
                   <Paper sx={{ p: 2, borderRadius: 2 }}>
-                    <Typography variant="h6" fontWeight={700} sx={{ mb: 1 }}>Semester result summary</Typography>
+                    <Typography variant="h6" fontWeight={700} sx={{ mb: 1 }}><UiText text="Semester result summary"/></Typography>
                     <Stack spacing={1}>
                       {(profile.semesterResults || []).map((item) => (
                         <Stack key={item.semester} direction="row" justifyContent="space-between" sx={{ p: 1.25, border: "1px solid #e5e7eb", borderRadius: 1 }}>
-                          <Typography fontWeight={700}>Semester {item.semester}</Typography>
-                          <Typography>SGPA {item.sgpa} | Credits {item.credits} | Pass {item.passed} | Fail {item.failed}</Typography>
+                          <Typography fontWeight={700}><UiText text="Semester "/>{item.semester}</Typography>
+                          <Typography><UiText text="SGPA "/>{item.sgpa}<UiText text="| Credits "/>{item.credits}<UiText text="| Pass "/>{item.passed}<UiText text="| Fail "/>{item.failed}</Typography>
                         </Stack>
                       ))}
                     </Stack>
@@ -511,13 +518,13 @@ export default function NepLmsStudentLearningProfilePage() {
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <Paper sx={{ p: 2, borderRadius: 2 }}>
-                    <Typography variant="h6" fontWeight={700} sx={{ mb: 1 }}>Mentoring conversation summary</Typography>
+                    <Typography variant="h6" fontWeight={700} sx={{ mb: 1 }}><UiText text="Mentoring conversation summary"/></Typography>
                     <Stack spacing={1.25}>
-                      {(profile.mentoring || []).length === 0 && <Alert severity="info">No mentoring workspace found for this student.</Alert>}
+                      {(profile.mentoring || []).length === 0 && <Alert severity="info"><UiText text="No mentoring workspace found for this student."/></Alert>}
                       {(profile.mentoring || []).map((item) => (
                         <Box key={item.id} sx={{ p: 1.5, border: "1px solid #e5e7eb", borderRadius: 2 }}>
                           <Typography fontWeight={800}>{item.groupname}</Typography>
-                          <Typography variant="body2" color="text.secondary">Faculty: {item.facultyname || "NA"} | Messages: {item.totalMessages} | Documents: {item.documents} | Links: {item.links}</Typography>
+                          <Typography variant="body2" color="text.secondary"><UiText text="Faculty: "/>{item.facultyname || "NA"}<UiText text="| Messages: "/>{item.totalMessages}<UiText text="| Documents: "/>{item.documents}<UiText text="| Links: "/>{item.links}</Typography>
                           <Typography sx={{ mt: 1 }}>{item.summary}</Typography>
                           {item.recent?.slice(0, 2).map((msg, idx) => (
                             <Typography key={idx} variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
@@ -532,9 +539,9 @@ export default function NepLmsStudentLearningProfilePage() {
               </Grid>
 
               <Stack direction="row" justifyContent="space-between" sx={{ mt: 4, mb: 2, px: 1 }}>
-                <Typography>Prepared by: __________________</Typography>
-                <Typography>Checked by: __________________</Typography>
-                <Typography>Approved by: __________________</Typography>
+                <Typography><UiText text="Prepared by: __________________"/></Typography>
+                <Typography><UiText text="Checked by: __________________"/></Typography>
+                <Typography><UiText text="Approved by: __________________"/></Typography>
               </Stack>
             </Box>
           )}

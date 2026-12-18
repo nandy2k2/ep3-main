@@ -1,3 +1,8 @@
+/* localized enum labels */
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useState } from "react";
 import {
   Alert,
@@ -123,9 +128,7 @@ export default function CounterFee2ReceiptPage() {
       sortable: false,
       filterable: false,
       renderCell: (params) => (
-        <Button size="small" variant="contained" startIcon={<ReceiptIcon />} onClick={() => loadReceipt(params.row.transactionid)}>
-          View
-        </Button>
+        <Button size="small" variant="contained" startIcon={<ReceiptIcon />} onClick={() => loadReceipt(params.row.transactionid)}><UiText text="View"/></Button>
       )
     }
   ];
@@ -135,42 +138,42 @@ export default function CounterFee2ReceiptPage() {
       <Box p={3}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={800}>Counter Fee 2 Receipt</Typography>
-            <Typography variant="body2" color="text.secondary">Search a transaction and generate the receipt again.</Typography>
+            <Typography variant="h5" fontWeight={800}><UiText text="Counter Fee 2 Receipt"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Search a transaction and generate the receipt again."/></Typography>
           </Box>
-          <Button variant="outlined" onClick={() => window.location.assign("/dashdashfacnew")}>Back</Button>
+          <Button variant="outlined" onClick={() => window.location.assign("/dashdashfacnew")}><UiText text="Back"/></Button>
         </Stack>
 
-        {message && <Alert severity="info" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="info" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Paper sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={1.5} alignItems="center">
             <Grid item xs={12} md={3}>
-              <TextField fullWidth size="small" label="From Paid Date" type="date" value={fromdate} onChange={(event) => setFromdate(event.target.value)} InputLabelProps={{ shrink: true }} />
+              <TextField fullWidth size="small" label={<UiText text="From Paid Date"/>}  type="date" value={fromdate} onChange={(event) => setFromdate(event.target.value)} InputLabelProps={{ shrink: true }} />
             </Grid>
             <Grid item xs={12} md={3}>
-              <TextField fullWidth size="small" label="To Paid Date" type="date" value={todate} onChange={(event) => setTodate(event.target.value)} InputLabelProps={{ shrink: true }} />
+              <TextField fullWidth size="small" label={<UiText text="To Paid Date"/>}  type="date" value={todate} onChange={(event) => setTodate(event.target.value)} InputLabelProps={{ shrink: true }} />
             </Grid>
             <Grid item xs={12} md={6}>
               <Stack direction="row" spacing={1} justifyContent={{ xs: "flex-start", md: "flex-end" }}>
-                <Button variant="outlined" startIcon={<AddIcon />} onClick={addFilter}>Add Filter</Button>
-                <Button variant="contained" startIcon={<RefreshIcon />} onClick={loadTransactions} disabled={loading}>Load</Button>
+                <Button variant="outlined" startIcon={<AddIcon />} onClick={addFilter}><UiText text="Add Filter"/></Button>
+                <Button variant="contained" startIcon={<RefreshIcon />} onClick={loadTransactions} disabled={loading}><UiText text="Load"/></Button>
               </Stack>
             </Grid>
             {filters.map((filter, index) => (
               <React.Fragment key={`${index}-${filter.field}`}>
                 <Grid item xs={12} md={3}>
                   <FormControl fullWidth size="small">
-                    <InputLabel>Filter By</InputLabel>
+                    <InputLabel><UiText text="Filter By"/></InputLabel>
                     <Select label="Filter By" value={filter.field} onChange={(event) => updateFilter(index, "field", event.target.value)}>
-                      {filterFields.map((item) => <MenuItem key={item.field} value={item.field}>{item.label}</MenuItem>)}
+                      {filterFields.map((item) => <MenuItem key={item.field} value={item.field}><UiText text={item.label}/></MenuItem>)}
                     </Select>
                   </FormControl>
                 </Grid>
                 <Grid item xs={12} md={8}>
                   <FormControl fullWidth size="small" disabled={!filter.field}>
-                    <InputLabel>Value</InputLabel>
+                    <InputLabel><UiText text="Value"/></InputLabel>
                     <Select label="Value" value={filter.value} onChange={(event) => updateFilter(index, "value", event.target.value)}>
                       {uniqueValues(rows, filter.field, options).map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
                     </Select>
@@ -188,10 +191,10 @@ export default function CounterFee2ReceiptPage() {
 
         <Paper sx={{ p: 1, mb: 3, overflowX: "auto" }}>
           <Stack direction="row" spacing={1} alignItems="center" sx={{ p: 1 }}>
-            <Typography fontWeight={800}>Transactions</Typography>
-            <Chip size="small" label={rows.length} />
+            <Typography fontWeight={800}><UiText text="Transactions"/></Typography>
+            <Localized  fields={["label"]} element={<Chip size="small" label={rows.length} />}/>
           </Stack>
-          <DataGrid
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={rows}
             columns={columns}
             loading={loading}
@@ -202,7 +205,7 @@ export default function CounterFee2ReceiptPage() {
             initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
             onRowClick={(params) => loadReceipt(params.row.transactionid)}
             sx={{ minWidth: 1350, cursor: "pointer" }}
-          />
+          />}/>
         </Paper>
 
         {receipt && <CounterFee2ReceiptView receipt={receipt} institution={institution} note={receiptNote} />}

@@ -74,6 +74,7 @@ const DrawerStyled = styled(Drawer, {
 
 const emptyForm = {
   institutionname: '',
+  university: '',
   logolink: '',
   address: '',
   presidentname: '',
@@ -87,6 +88,7 @@ const emptyForm = {
 
 const fields = [
   { field: 'institutionname', label: 'Institution name', md: 4 },
+  { field: 'university', label: 'University', md: 4 },
   { field: 'logolink', label: 'Logo link', md: 4 },
   { field: 'address', label: 'Address', md: 4 },
   { field: 'presidentname', label: 'President name', md: 4 },
@@ -145,6 +147,7 @@ export default function InstitutionPage() {
 
   const columns = [
     { field: 'institutionname', headerName: 'Institution', minWidth: 220, flex: 1 },
+    { field: 'university', headerName: 'University', minWidth: 220, flex: 1 },
     { field: 'address', headerName: 'Address', minWidth: 220, flex: 1 },
     { field: 'presidentname', headerName: 'President', width: 150 },
     { field: 'vcname', headerName: 'VC', width: 150 },

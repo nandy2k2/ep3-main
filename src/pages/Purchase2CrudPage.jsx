@@ -131,6 +131,7 @@ const configs = {
     fields: [
       ...commonFields,
       { field: "storename", label: "Store Name" },
+      { field: "institutionid", label: "PR Institution" },
       { field: "location", label: "Location" },
       { field: "address", label: "Physical address" },
       { field: "email", label: "Email" },
@@ -666,11 +667,17 @@ const preparePayload = (form, fields, colid, currentName, currentUser) => {
   return payload;
 };
 
-export default function Purchase2CrudPage() {
-  const { modelKey } = useParams();
+const unitFields = [
+  ...commonFields,
+  ...Object.entries({storename:"Purchase 2 Store", legacystoreid:"Legacy store", institutionid:"Institution", departmentname:"Department", unitname:"College unit", campusaddress:"Official campus address", campusphone:"Phone", campusemail:"Email", gstin:"GSTIN", website:"Website", logolink:"Logo link"}).map(([field,label]) => ({field,label}))
+];
+
+export default function Purchase2CrudPage({ unitConfig = false }) {
+  const params = useParams();
+  const modelKey = unitConfig ? "storemasterds2" : params.modelKey;
   const navigate = useNavigate();
-  const config = configs[modelKey] || configs.storemasterds2;
-  const fields = config.fields;
+  const config = unitConfig ? {title:"Institution / Unit Configuration"} : configs[modelKey] || configs.storemasterds2;
+  const fields = unitConfig ? unitFields : config.fields;
   const colid = useMemo(() => global1.colid, []);
   const currentUser = useMemo(() => global1.user, []);
   const currentName = useMemo(() => global1.name || global1.user || "NA", []);
@@ -682,6 +689,20 @@ export default function Purchase2CrudPage() {
   const [bulkEdit, setBulkEdit] = useState({ field: fields[0]?.field || "", value: "" });
   const [lookupUsers, setLookupUsers] = useState([]);
   const [lookupStores, setLookupStores] = useState([]);
+  const [lookupInstitutions, setLookupInstitutions] = useState([]);
+  const [legacyStores, setLegacyStores] = useState([]);
+  useEffect(() => {
+    if (!unitConfig || !colid) return;
+    ep1.get("/api/v2/purchase2/unit-stores", { params: { colid } }).then(({data}) => setLegacyStores(data.data || [])).catch(() => setLegacyStores([]));
+  }, [unitConfig, colid]);
+  useEffect(() => {
+    if (!colid || modelKey !== "storemasterds2") return;
+    let active = true;
+    ep1.get("/api/v2/purchase2/pr-institutions", { params: { colid } })
+      .then(({ data }) => { if (active) setLookupInstitutions(data.data || []); })
+      .catch(() => { if (active) setLookupInstitutions([]); });
+    return () => { active = false; };
+  }, [colid, modelKey]);
   const [lookupItemTypes, setLookupItemTypes] = useState([]);
   const [lookupItemCategories, setLookupItemCategories] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -932,6 +953,16 @@ export default function Purchase2CrudPage() {
       <Paper sx={{ p: 2, mb: 2 }}>
         <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(4, minmax(0, 1fr))" }, gap: 2 }}>
           {fields.map((field) => {
+            if (unitConfig && field.field === "institutionid") {
+              const institution = lookupInstitutions.find(row => row._id === form.institutionid);
+              return <React.Fragment key={field.field}><Autocomplete options={lookupInstitutions} value={institution || null} getOptionLabel={row => row.institution || ""} onChange={(_, row) => setForm(prev => ({...prev, institutionid: row?._id || ""}))} renderInput={params => <TextField {...params} label="Institution" size="small" />} /><TextField label="Short code" size="small" value={institution?.shortname || ""} InputProps={{readOnly:true}} /></React.Fragment>;
+            }
+            if (field.field === "legacystoreid") {
+              return <Autocomplete key={field.field} options={legacyStores} value={legacyStores.find(row => row._id === form.legacystoreid) || null} getOptionLabel={row => row.store || ""} onChange={(_, row) => setForm(prev => ({...prev, legacystoreid: row?._id || "", storename: prev.storename || row?.store || ""}))} renderInput={params => <TextField {...params} label="Legacy store" size="small" />} />;
+            }
+            if (modelKey === "storemasterds2" && field.field === "institutionid") {
+              return <Autocomplete key={field.field} options={lookupInstitutions} value={lookupInstitutions.find((row) => row._id === form.institutionid) || null} getOptionLabel={(row) => [row.institution, row.shortname].filter(Boolean).join(" - ")} onChange={(_, row) => setForm((prev) => ({ ...prev, institutionid: row?._id || "" }))} renderInput={(params) => <TextField {...params} label="PR Institution" size="small" />} />;
+            }
             if (isStoreUsers && ["name", "user"].includes(field.field)) return null;
             if (isGlobalManaged && ["name", "user"].includes(field.field)) return null;
             if (isStoreUsers && field.field === "storeuser") {

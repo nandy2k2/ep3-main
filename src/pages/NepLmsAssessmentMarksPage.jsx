@@ -1,3 +1,7 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -288,47 +292,47 @@ export default function NepLmsAssessmentMarksPage() {
     <Box p={3}>
       <Stack direction={{ xs: "column", md: "row" }} spacing={2} justifyContent="space-between" sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5" fontWeight={700}>Assessment Marks Entry</Typography>
-          <Typography variant="body2" color="text.secondary">Enter marks for assigned courses and active course assessment schemes.</Typography>
+          <Typography variant="h5" fontWeight={700}><UiText text="Assessment Marks Entry"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Enter marks for assigned courses and active course assessment schemes."/></Typography>
         </Box>
         <Stack direction="row" spacing={1}>
-          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
-          <Button variant="outlined" startIcon={<Refresh />} onClick={loadCourses}>Reload</Button>
+          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
+          <Button variant="outlined" startIcon={<Refresh />} onClick={loadCourses}><UiText text="Reload"/></Button>
         </Stack>
       </Stack>
 
-      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
       <Paper sx={{ p: 2, mb: 2 }}>
         <Grid container spacing={2}>
           <Grid item xs={12} md={3}>
             <FormControl fullWidth>
-              <InputLabel>Academic Year</InputLabel>
-              <Select label="Academic Year" value={academicYear} onChange={(event) => changeYear(event.target.value)}>
+              <InputLabel><UiText text="Academic Year"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Academic Year" value={academicYear} onChange={(event) => changeYear(event.target.value)}>
                 {years.map((year) => <MenuItem key={year} value={year}>{year}</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={3}>
             <FormControl fullWidth>
-              <InputLabel>Regulation</InputLabel>
-              <Select label="Regulation" value={regulation} onChange={(event) => changeRegulation(event.target.value)}>
+              <InputLabel><UiText text="Regulation"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Regulation" value={regulation} onChange={(event) => changeRegulation(event.target.value)}>
                 {regulations.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={3}>
             <FormControl fullWidth>
-              <InputLabel>Semester</InputLabel>
-              <Select label="Semester" value={semester} onChange={(event) => changeSemester(event.target.value)}>
+              <InputLabel><UiText text="Semester"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Semester" value={semester} onChange={(event) => changeSemester(event.target.value)}>
                 {semesters.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={3}>
             <FormControl fullWidth>
-              <InputLabel>Assigned Course</InputLabel>
+              <InputLabel><UiText text="Assigned Course"/></InputLabel>
               <Select label="Assigned Course" value={courseKey} onChange={(event) => setCourseKey(event.target.value)}>
                 {filteredCourses.map((row) => (
                   <MenuItem key={`${row._id}-${row.coursecode}`} value={`${row._id}-${row.coursecode}`}>
@@ -340,11 +344,11 @@ export default function NepLmsAssessmentMarksPage() {
           </Grid>
           <Grid item xs={12}>
             <FormControl fullWidth>
-              <InputLabel>Assessment Scheme</InputLabel>
+              <InputLabel><UiText text="Assessment Scheme"/></InputLabel>
               <Select label="Assessment Scheme" value={assessmentId} onChange={(event) => setAssessmentId(event.target.value)}>
                 {assessments.map((row) => (
                   <MenuItem key={row._id} value={row._id}>
-                    {row.assessmentcomponent} | {row.assessmentgroup} | {row.grouptype} | {row.scoretype} | Marks: {row.marks} | Weightage: {row.weightage}
+                    {row.assessmentcomponent} | {row.assessmentgroup} | {row.grouptype} | {row.scoretype}<UiText text="| Marks: "/>{row.marks}<UiText text="| Weightage: "/>{row.weightage}
                   </MenuItem>
                 ))}
               </Select>
@@ -353,15 +357,15 @@ export default function NepLmsAssessmentMarksPage() {
         </Grid>
         {selectedCourse && selectedAssessment && (
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 2 }}>
-            <Chip label={`Regulation: ${selectedCourse.regulation}`} />
-            <Chip label={`Program: ${selectedCourse.programcode}`} />
-            <Chip label={`Type: ${selectedCourse.type}`} />
-            <Chip label={`Subject: ${selectedCourse.subject}`} />
-            <Chip label={`Assessment Group: ${selectedAssessment.assessmentgroup || "NA"}`} />
-            <Chip label={`Group Type: ${selectedAssessment.grouptype || "NA"}`} />
-            <Chip label={`Score Type: ${selectedAssessment.scoretype || "NA"}`} />
-            <Chip color="primary" label={`Total Marks: ${totalMarks}`} />
-            <Chip color="success" label={`Weightage: ${weightage}`} />
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Regulation: __ARG_0__" values={[selectedCourse.regulation]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Program: __ARG_0__" values={[selectedCourse.programcode]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Type: __ARG_0__" values={[selectedCourse.type]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Subject: __ARG_0__" values={[selectedCourse.subject]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Assessment Group: __ARG_0__" values={[selectedAssessment.assessmentgroup || "NA"]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Group Type: __ARG_0__" values={[selectedAssessment.grouptype || "NA"]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Score Type: __ARG_0__" values={[selectedAssessment.scoretype || "NA"]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Total Marks: __ARG_0__" values={[totalMarks]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip color="success" label={<UiTemplate template="Weightage: __ARG_0__" values={[weightage]}/>}  />}/>
           </Stack>
         )}
       </Paper>
@@ -369,14 +373,12 @@ export default function NepLmsAssessmentMarksPage() {
       <Paper sx={{ p: 1, overflowX: "auto" }}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1} sx={{ p: 1 }}>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-            <Chip label={`Students: ${students.length}`} />
-            <Chip label={`Entered: ${Object.values(marksMap).filter((value) => value !== "").length}`} />
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Students: __ARG_0__" values={[students.length]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Entered: __ARG_0__" values={[Object.values(marksMap).filter((value) => value !== "").length]}/>}  />}/>
           </Stack>
-          <Button variant="contained" startIcon={<Save />} onClick={saveMarks} disabled={saving || !selectedAssessment || !students.length}>
-            Save Bulk Marks
-          </Button>
+          <Button variant="contained" startIcon={<Save />} onClick={saveMarks} disabled={saving || !selectedAssessment || !students.length}><UiText text="Save Bulk Marks"/></Button>
         </Stack>
-        <DataGrid
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={students}
           getRowId={(row) => row._id}
           columns={columns}
@@ -387,7 +389,7 @@ export default function NepLmsAssessmentMarksPage() {
           pageSizeOptions={[10, 25, 50, 100]}
           initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }}
           sx={{ minWidth: 1320 }}
-        />
+        />}/>
       </Paper>
     </Box>
   );

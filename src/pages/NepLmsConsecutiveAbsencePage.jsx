@@ -1,3 +1,10 @@
+/* localized dynamic presentation */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -71,7 +78,7 @@ const ChartCard = ({ title, children }) => (
   </Paper>
 );
 
-export default function NepLmsConsecutiveAbsencePage() {
+export default function NepLmsConsecutiveAbsencePage() {useUiLocale();
   const [filters, setFilters] = useState(defaultFilters);
   const [options, setOptions] = useState({});
   const [rows, setRows] = useState([]);
@@ -126,10 +133,10 @@ export default function NepLmsConsecutiveAbsencePage() {
 
   const optionField = (field, label, md = 2) => (
     <Grid item xs={12} sm={6} md={md}>
-      <TextField select fullWidth label={label} value={filters[field]} onChange={(e) => setFilter(field, e.target.value)}>
-        <MenuItem value="">All</MenuItem>
+      <Localized  fields={["label"]} element={<TextField select fullWidth label={label} value={filters[field]} onChange={(e) => setFilter(field, e.target.value)}>
+        <MenuItem value=""><UiText text="All"/></MenuItem>
         {(options[field] || []).map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-      </TextField>
+      </TextField>}/>
     </Grid>
   );
 
@@ -167,12 +174,12 @@ export default function NepLmsConsecutiveAbsencePage() {
         <Paper elevation={0} sx={{ p: 2.5, mb: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
           <Stack direction={{ xs: "column", lg: "row" }} justifyContent="space-between" spacing={2}>
             <Box>
-              <Typography variant="h4" fontWeight={950}>Consecutive Absence</Typography>
-              <Typography color="text.secondary">Find students absent for a selected number of consecutive days, with programwise and semesterwise analysis.</Typography>
+              <Typography variant="h4" fontWeight={950}><UiText text="Consecutive Absence"/></Typography>
+              <Typography color="text.secondary"><UiText text="Find students absent for a selected number of consecutive days, with programwise and semesterwise analysis."/></Typography>
             </Box>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-              <Button variant="outlined" startIcon={<DownloadIcon />} onClick={() => exportRows(rows, "consecutive_absence.csv")} disabled={!rows.length}>Export</Button>
-              <Button variant="contained" onClick={loadReport} disabled={loading}>{loading ? "Loading..." : "Apply"}</Button>
+              <Button variant="outlined" startIcon={<DownloadIcon />} onClick={() => exportRows(rows, "consecutive_absence.csv")} disabled={!rows.length}><UiText text="Export"/></Button>
+              <Button variant="contained" onClick={loadReport} disabled={loading}><UiText text={loading ? "Loading..." : "Apply"}/></Button>
             </Stack>
           </Stack>
           <Grid container spacing={1.5} sx={{ mt: 1.5 }}>
@@ -186,18 +193,18 @@ export default function NepLmsConsecutiveAbsencePage() {
             {optionField("coursecode", "Course Code")}
             {optionField("facultyemail", "Faculty Email")}
             <Grid item xs={12} sm={6} md={2}>
-              <TextField fullWidth type="number" label="Consecutive absent days" value={filters.days} onChange={(e) => setFilter("days", e.target.value)} inputProps={{ min: 1 }} />
+              <TextField fullWidth type="number" label={<UiText text="Consecutive absent days"/>}  value={filters.days} onChange={(e) => setFilter("days", e.target.value)} inputProps={{ min: 1 }} />
             </Grid>
             <Grid item xs={12} sm={6} md={2}>
-              <TextField fullWidth type="date" label="From class date" value={filters.fromdate} onChange={(e) => setFilter("fromdate", e.target.value)} InputLabelProps={{ shrink: true }} />
+              <TextField fullWidth type="date" label={<UiText text="From class date"/>}  value={filters.fromdate} onChange={(e) => setFilter("fromdate", e.target.value)} InputLabelProps={{ shrink: true }} />
             </Grid>
             <Grid item xs={12} sm={6} md={2}>
-              <TextField fullWidth type="date" label="To class date" value={filters.todate} onChange={(e) => setFilter("todate", e.target.value)} InputLabelProps={{ shrink: true }} />
+              <TextField fullWidth type="date" label={<UiText text="To class date"/>}  value={filters.todate} onChange={(e) => setFilter("todate", e.target.value)} InputLabelProps={{ shrink: true }} />
             </Grid>
           </Grid>
         </Paper>
 
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Grid container spacing={2} sx={{ mb: 2 }}>
           {cards.map((card) => {
@@ -227,7 +234,7 @@ export default function NepLmsConsecutiveAbsencePage() {
                   <XAxis dataKey="name" />
                   <YAxis />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#dc2626" radius={[8, 8, 0, 0]} />
+                  <Bar name={translateUi("count")} dataKey="count" fill="#dc2626" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -240,7 +247,7 @@ export default function NepLmsConsecutiveAbsencePage() {
                   <XAxis dataKey="name" />
                   <YAxis />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#2563eb" radius={[8, 8, 0, 0]} />
+                  <Bar name={translateUi("count")} dataKey="count" fill="#2563eb" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -266,7 +273,7 @@ export default function NepLmsConsecutiveAbsencePage() {
                   <XAxis dataKey="name" />
                   <YAxis />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#7c3aed" radius={[8, 8, 0, 0]} />
+                  <Bar name={translateUi("count")} dataKey="count" fill="#7c3aed" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -276,13 +283,13 @@ export default function NepLmsConsecutiveAbsencePage() {
         <Paper elevation={0} sx={{ p: 2, mt: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1} sx={{ mb: 1 }}>
             <Box>
-              <Typography variant="h6" fontWeight={900}>Student Details</Typography>
-              <Typography color="text.secondary">Students meeting the consecutive absence threshold.</Typography>
+              <Typography variant="h6" fontWeight={900}><UiText text="Student Details"/></Typography>
+              <Typography color="text.secondary"><UiText text="Students meeting the consecutive absence threshold."/></Typography>
             </Box>
-            <Button startIcon={<DownloadIcon />} onClick={() => exportRows(rows, "consecutive_absence_details.csv")} disabled={!rows.length}>Export Details</Button>
+            <Button startIcon={<DownloadIcon />} onClick={() => exportRows(rows, "consecutive_absence_details.csv")} disabled={!rows.length}><UiText text="Export Details"/></Button>
           </Stack>
           <Box sx={{ height: 620, width: "100%" }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={rows}
               columns={columns}
               loading={loading}
@@ -291,7 +298,7 @@ export default function NepLmsConsecutiveAbsencePage() {
               pageSizeOptions={[10, 25, 50, 100]}
               initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }}
               disableRowSelectionOnClick
-            />
+            />}/>
           </Box>
         </Paper>
       </Box>

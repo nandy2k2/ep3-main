@@ -1,3 +1,9 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -217,7 +223,7 @@ function BookCrudPage({ kind }) {
       filterable: false,
       renderCell: (params) => (
         <Stack direction="row" spacing={0.5}>
-          <Tooltip title="Edit">
+          <Localized  fields={["title"]} element={<Tooltip title="Edit">
             <IconButton
               size="small"
               color="primary"
@@ -236,12 +242,12 @@ function BookCrudPage({ kind }) {
             >
               <Edit fontSize="small" />
             </IconButton>
-          </Tooltip>
-          <Tooltip title="Delete">
+          </Tooltip>}/>
+          <Localized  fields={["title"]} element={<Tooltip title="Delete">
             <IconButton size="small" color="error" onClick={() => deleteRows([params.row._id])}>
               <Delete fontSize="small" />
             </IconButton>
-          </Tooltip>
+          </Tooltip>}/>
         </Stack>
       )
     }
@@ -251,60 +257,56 @@ function BookCrudPage({ kind }) {
   const uniqueLevels = Array.from(new Set([...levelOptions, ...rows.map((row) => row.level).filter(Boolean)])).sort();
 
   return (
-    <MenuPageShell title={config.title}>
+    <Localized  fields={["title"]} element={<MenuPageShell title={config.title}>
       <Box sx={{ p: { xs: 2, md: 3 } }}>
         <Stack direction={{ xs: "column", md: "row" }} alignItems={{ md: "center" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
           <Box>
             <Typography variant="h4" fontWeight={950}>{config.title}</Typography>
-            <Typography color="text.secondary">Full CRUD, bulk upload and bulk delete for {config.label.toLowerCase()} master records.</Typography>
+            <Typography color="text.secondary"><UiText text="Full CRUD, bulk upload and bulk delete for "/>{config.label.toLowerCase()}<UiText text=" master records."/></Typography>
           </Box>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-            <Button startIcon={<Refresh />} variant="outlined" onClick={() => loadRows()}>Load</Button>
-            <Button startIcon={<Download />} variant="outlined" onClick={downloadTemplate}>Template</Button>
-            <Button component="label" startIcon={<UploadFile />} variant="outlined">
-              Bulk upload
-              <input hidden type="file" accept=".xlsx,.xls,.csv" onChange={handleBulkUpload} />
+            <Button startIcon={<Refresh />} variant="outlined" onClick={() => loadRows()}><UiText text="Load"/></Button>
+            <Button startIcon={<Download />} variant="outlined" onClick={downloadTemplate}><UiText text="Template"/></Button>
+            <Button component="label" startIcon={<UploadFile />} variant="outlined"><UiText text="Bulk upload"/><input hidden type="file" accept=".xlsx,.xls,.csv" onChange={handleBulkUpload} />
             </Button>
-            <Button startIcon={<Delete />} color="error" variant="outlined" disabled={!selectedIds.length} onClick={() => deleteRows(selectedIds)}>
-              Bulk delete
-            </Button>
-            <Chip label={`${rows.length} records`} variant="outlined" />
+            <Button startIcon={<Delete />} color="error" variant="outlined" disabled={!selectedIds.length} onClick={() => deleteRows(selectedIds)}><UiText text="Bulk delete"/></Button>
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="__ARG_0__ records" values={[rows.length]}/>}  variant="outlined" />}/>
           </Stack>
         </Stack>
 
-        {message && <Alert severity="success" sx={{ mb: 2 }}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="success" sx={{ mb: 2 }}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
         {(loading || saving) && <LinearProgress sx={{ mb: 2 }} />}
 
         <Grid container spacing={2}>
           <Grid item xs={12} md={4}>
             <Paper sx={{ p: 2 }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-                <Typography variant="h6" fontWeight={900}>{editingId ? `Edit ${config.title}` : `Add ${config.title}`}</Typography>
+                <Typography variant="h6" fontWeight={900}><UiText text={editingId ? `Edit ${config.title}` : `Add ${config.title}`}/></Typography>
                 {editingId && <IconButton onClick={resetForm}><Cancel /></IconButton>}
               </Stack>
               <Box component="form" onSubmit={saveRow}>
                 <Stack spacing={1.5}>
-                  <TextField
+                  <Localized  fields={["label"]} element={<TextField
                     size="small"
                     required
                     label={config.label}
                     value={form[config.key] || ""}
                     onChange={(event) => setForm((prev) => ({ ...prev, [config.key]: event.target.value }))}
-                  />
-                  <TextField size="small" label="Description" multiline minRows={2} value={form.description || ""} onChange={(event) => setForm((prev) => ({ ...prev, description: event.target.value }))} />
-                  <TextField size="small" label="Type" value={form.type || ""} onChange={(event) => setForm((prev) => ({ ...prev, type: event.target.value }))} />
-                  <TextField select size="small" label="Level" value={form.level || ""} onChange={(event) => setForm((prev) => ({ ...prev, level: event.target.value }))}>
-                    <MenuItem value="">Select</MenuItem>
-                    {levelOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+                  />}/>
+                  <Localized  fields={["label"]} element={<TextField size="small" label={<UiText text="Description"/>}  multiline minRows={2} value={form.description || ""} onChange={(event) => setForm((prev) => ({ ...prev, description: event.target.value }))} />}/>
+                  <TextField size="small" label={<UiText text="Type"/>}  value={form.type || ""} onChange={(event) => setForm((prev) => ({ ...prev, type: event.target.value }))} />
+                  <TextField select size="small" label={<UiText text="Level"/>}  value={form.level || ""} onChange={(event) => setForm((prev) => ({ ...prev, level: event.target.value }))}>
+                    <MenuItem value=""><UiText text="Select"/></MenuItem>
+                    {levelOptions.map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}
                   </TextField>
-                  <TextField select size="small" label="Status" value={form.status1 || "Active"} onChange={(event) => setForm((prev) => ({ ...prev, status1: event.target.value }))}>
-                    {statusOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                  </TextField>
-                  <TextField size="small" label="Comments" multiline minRows={2} value={form.comments || ""} onChange={(event) => setForm((prev) => ({ ...prev, comments: event.target.value }))} />
+                  <Localized  fields={["label"]} element={<TextField select size="small" label={<UiText text="Status"/>}  value={form.status1 || "Active"} onChange={(event) => setForm((prev) => ({ ...prev, status1: event.target.value }))}>
+                    {statusOptions.map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}
+                  </TextField>}/>
+                  <TextField size="small" label={<UiText text="Comments"/>}  multiline minRows={2} value={form.comments || ""} onChange={(event) => setForm((prev) => ({ ...prev, comments: event.target.value }))} />
                   <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                    <Button type="submit" disabled={saving} variant="contained" startIcon={editingId ? <Save /> : <Add />}>{editingId ? "Update" : "Create"}</Button>
-                    <Button disabled={saving} variant="outlined" startIcon={<Cancel />} onClick={resetForm}>Clear</Button>
+                    <Button type="submit" disabled={saving} variant="contained" startIcon={editingId ? <Save /> : <Add />}><UiText text={editingId ? "Update" : "Create"}/></Button>
+                    <Button disabled={saving} variant="outlined" startIcon={<Cancel />} onClick={resetForm}><UiText text="Clear"/></Button>
                   </Stack>
                 </Stack>
               </Box>
@@ -313,22 +315,22 @@ function BookCrudPage({ kind }) {
           <Grid item xs={12} md={8}>
             <Paper sx={{ p: 2 }}>
               <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
-                <TextField select size="small" label="Type" value={filters.type} onChange={(event) => setFilters((prev) => ({ ...prev, type: event.target.value }))} sx={{ minWidth: 160 }}>
-                  <MenuItem value="">All</MenuItem>
+                <TextField select size="small" label={<UiText text="Type"/>}  value={filters.type} onChange={(event) => setFilters((prev) => ({ ...prev, type: event.target.value }))} sx={{ minWidth: 160 }}>
+                  <MenuItem value=""><UiText text="All"/></MenuItem>
                   {uniqueTypes.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                 </TextField>
-                <TextField select size="small" label="Level" value={filters.level} onChange={(event) => setFilters((prev) => ({ ...prev, level: event.target.value }))} sx={{ minWidth: 170 }}>
-                  <MenuItem value="">All</MenuItem>
+                <TextField select size="small" label={<UiText text="Level"/>}  value={filters.level} onChange={(event) => setFilters((prev) => ({ ...prev, level: event.target.value }))} sx={{ minWidth: 170 }}>
+                  <MenuItem value=""><UiText text="All"/></MenuItem>
                   {uniqueLevels.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                 </TextField>
-                <TextField select size="small" label="Status" value={filters.status1} onChange={(event) => setFilters((prev) => ({ ...prev, status1: event.target.value }))} sx={{ minWidth: 150 }}>
-                  <MenuItem value="">All</MenuItem>
-                  {statusOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                </TextField>
-                <Button variant="contained" onClick={() => loadRows(filters)}>Apply filters</Button>
-                <Button variant="outlined" onClick={() => { const clean = { type: "", level: "", status1: "" }; setFilters(clean); loadRows(clean); }}>Clear</Button>
+                <Localized  fields={["label"]} element={<TextField select size="small" label={<UiText text="Status"/>}  value={filters.status1} onChange={(event) => setFilters((prev) => ({ ...prev, status1: event.target.value }))} sx={{ minWidth: 150 }}>
+                  <MenuItem value=""><UiText text="All"/></MenuItem>
+                  {statusOptions.map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}
+                </TextField>}/>
+                <Button variant="contained" onClick={() => loadRows(filters)}><UiText text="Apply filters"/></Button>
+                <Button variant="outlined" onClick={() => { const clean = { type: "", level: "", status1: "" }; setFilters(clean); loadRows(clean); }}><UiText text="Clear"/></Button>
               </Stack>
-              <DataGrid
+              <Localized  fields={["columns"]} element={<DataGrid
                 rows={rows}
                 columns={columns}
                 getRowId={(row) => row._id}
@@ -345,7 +347,7 @@ function BookCrudPage({ kind }) {
                 sx={{
                   "& .MuiDataGrid-cell": { alignItems: "flex-start", py: 1, whiteSpace: "normal", wordBreak: "break-word" }
                 }}
-              />
+              />}/>
               <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
                 <Button variant="outlined" onClick={() => exportWorkbook(rows.map((row) => ({
                   [config.label]: text(row[config.key]),
@@ -354,15 +356,13 @@ function BookCrudPage({ kind }) {
                   Level: row.level || "",
                   Status: row.status1 || "",
                   Comments: row.comments || ""
-                })), `${config.title.toLowerCase().replaceAll(" ", "_")}.xlsx`)}>
-                  Export
-                </Button>
+                })), `${config.title.toLowerCase().replaceAll(" ", "_")}.xlsx`)}><UiText text="Export"/></Button>
               </Stack>
             </Paper>
           </Grid>
         </Grid>
       </Box>
-    </MenuPageShell>
+    </MenuPageShell>}/>
   );
 }
 

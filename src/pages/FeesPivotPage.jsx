@@ -1,3 +1,9 @@
+/* localized enum labels */
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -181,16 +187,16 @@ export default function FeesPivotPage() {
       </style>
 
       <Stack className="no-print" direction={{ xs: "column", md: "row" }} spacing={1.5} alignItems={{ xs: "stretch", md: "center" }} sx={{ mb: 2 }}>
-        <Button startIcon={<ArrowBack />} variant="outlined" onClick={() => navigate("/dashdashfacnew")}>Back</Button>
-        <Typography variant="h5" fontWeight={900} sx={{ flex: 1 }}>Fees pivot</Typography>
-        <Button startIcon={<Print />} variant="outlined" onClick={() => window.print()}>Print</Button>
+        <Button startIcon={<ArrowBack />} variant="outlined" onClick={() => navigate("/dashdashfacnew")}><UiText text="Back"/></Button>
+        <Typography variant="h5" fontWeight={900} sx={{ flex: 1 }}><UiText text="Fees pivot"/></Typography>
+        <Button startIcon={<Print />} variant="outlined" onClick={() => window.print()}><UiText text="Print"/></Button>
       </Stack>
 
       <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
         <Grid container spacing={1.5} alignItems="center">
           <Grid item xs={12} md={4}>
             <FormControl fullWidth size="small">
-              <InputLabel>Pivot Fields</InputLabel>
+              <InputLabel><UiText text="Pivot Fields"/></InputLabel>
               <Select
                 multiple
                 value={selectedFields}
@@ -208,27 +214,27 @@ export default function FeesPivotPage() {
             </FormControl>
           </Grid>
           <Grid item xs={12} md={2}>
-            <TextField fullWidth size="small" label="Paid From Date" type="date" value={fromdate} onChange={(e) => setFromdate(e.target.value)} InputLabelProps={{ shrink: true }} />
+            <TextField fullWidth size="small" label={<UiText text="Paid From Date"/>}  type="date" value={fromdate} onChange={(e) => setFromdate(e.target.value)} InputLabelProps={{ shrink: true }} />
           </Grid>
           <Grid item xs={12} md={2}>
-            <TextField fullWidth size="small" label="Paid To Date" type="date" value={todate} onChange={(e) => setTodate(e.target.value)} InputLabelProps={{ shrink: true }} />
+            <TextField fullWidth size="small" label={<UiText text="Paid To Date"/>}  type="date" value={todate} onChange={(e) => setTodate(e.target.value)} InputLabelProps={{ shrink: true }} />
           </Grid>
           <Grid item xs={12} md={2}>
-            <Button fullWidth startIcon={<Refresh />} variant="contained" disabled={loading} onClick={loadPivot}>{loading ? "Loading..." : "Load"}</Button>
+            <Button fullWidth startIcon={<Refresh />} variant="contained" disabled={loading} onClick={loadPivot}><UiText text={loading ? "Loading..." : "Load"}/></Button>
           </Grid>
         </Grid>
       </Paper>
 
-      {message && <Alert className="no-print" severity="warning" sx={{ mb: 2 }}>{message}</Alert>}
+      {message && <Alert className="no-print" severity="warning" sx={{ mb: 2 }}><UiText text={message}/></Alert>}
 
       <Paper id="fees-pivot-print" sx={{ p: 2.5, bgcolor: "#fff" }}>
         <Stack alignItems="center" spacing={0.5} sx={{ textAlign: "center", pb: 1.5, borderBottom: "2px solid #111827", mb: 2 }}>
           {institution?.logolink && <Box component="img" src={institution.logolink} alt="Institution logo" sx={{ maxHeight: 72, maxWidth: 150, objectFit: "contain" }} />}
           <Typography variant="h6" fontWeight={900}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
           <Typography variant="body2">{institution?.address || ""}</Typography>
-          <Typography variant="subtitle1" fontWeight={900}>Fees Pivot Report</Typography>
-          <Typography variant="body2">Paid date range: {fromdate || "Start"} to {todate || "End"}</Typography>
-          <Typography variant="body2">Pivot fields: {selectedFields.map((field) => fieldLabels[field] || field).join(", ")}</Typography>
+          <Typography variant="subtitle1" fontWeight={900}><UiText text="Fees Pivot Report"/></Typography>
+          <Typography variant="body2"><UiText text="Paid date range: "/>{fromdate || "Start"}<UiText text=" to "/>{todate || "End"}</Typography>
+          <Typography variant="body2"><UiText text="Pivot fields: "/>{selectedFields.map((field) => fieldLabels[field] || field).join(", ")}</Typography>
         </Stack>
 
         <Grid container spacing={1.5} sx={{ mb: 2 }}>
@@ -239,7 +245,7 @@ export default function FeesPivotPage() {
         </Grid>
 
         <Tabs className="no-print" value={activeTab} onChange={(_, value) => setActiveTab(value)} sx={{ borderBottom: "1px solid #e5e7eb", mb: 2 }}>
-          {tabs.map((tab) => <Tab key={tab.key} label={tab.label} />)}
+          {tabs.map((tab) => <Tab key={tab.key} label={<UiText text={tab.label}/>} />)}
         </Tabs>
 
         <Typography variant="h6" fontWeight={900} sx={{ mb: 1 }}>{activeMetric.label}</Typography>
@@ -276,7 +282,7 @@ export default function FeesPivotPage() {
         </Grid>
 
         <Box sx={{ height: 440, width: "100%" }}>
-          <DataGrid
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={rows}
             columns={columns}
             loading={loading}
@@ -285,14 +291,14 @@ export default function FeesPivotPage() {
             disableRowSelectionOnClick
             pageSizeOptions={[10, 25, 50, 100]}
             initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
-          />
+          />}/>
         </Box>
 
         <Grid container spacing={2} sx={{ mt: 3 }}>
           {["Prepared By", "Checked By", "Approved By"].map((label) => (
             <Grid item xs={4} key={label}>
               <Box sx={{ height: 60, borderBottom: "1px solid #111827", display: "flex", alignItems: "flex-end", pb: 0.5 }}>
-                <Typography variant="body2">{label}</Typography>
+                <Typography variant="body2"><UiText text={label}/></Typography>
               </Box>
             </Grid>
           ))}

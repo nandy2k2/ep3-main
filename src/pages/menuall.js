@@ -1,4 +1,16 @@
 import React from 'react';
+import BPharmAssessmentIcon from '@mui/icons-material/MedicationOutlined';
+import ResultProcessing3Icon from '@mui/icons-material/CalculateOutlined';
+import JournalManagementIcon from '@mui/icons-material/LibraryBooksOutlined';
+import EnrollmentIcon from '@mui/icons-material/HowToRegOutlined';
+import AccountTreeIcon from '@mui/icons-material/AccountTree';
+import PublishIcon from '@mui/icons-material/Publish';
+import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
+import HistoryIcon from '@mui/icons-material/History';
+import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
+import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
+import EventSeatOutlinedIcon from '@mui/icons-material/EventSeatOutlined';
+import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import { styled } from '@mui/material/styles';
 import MuiAccordion from '@mui/material/Accordion';
 import MuiAccordionSummary from '@mui/material/AccordionSummary';
@@ -13,6 +25,9 @@ import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import PersonIcon from '@mui/icons-material/Person';
 import SettingsIcon from '@mui/icons-material/Settings';
+import Budget2Icon from '@mui/icons-material/SavingsOutlined';
+import IndirectTaxIcon from '@mui/icons-material/RequestQuoteOutlined';
+import AdditionalReportsIcon from '@mui/icons-material/QueryStatsOutlined';
 import BusinessIcon from '@mui/icons-material/Business';
 import EventIcon from '@mui/icons-material/Event';
 import LocalOfferIcon from '@mui/icons-material/LocalOffer';
@@ -38,6 +53,10 @@ import AvTimerIcon from '@mui/icons-material/AvTimer';
 import Battery4BarIcon from '@mui/icons-material/Battery4Bar';
 import BookIcon from '@mui/icons-material/Book';
 import BrightnessHighIcon from '@mui/icons-material/BrightnessHigh';
+import DomainAddIcon from '@mui/icons-material/DomainAdd';
+import PriceChangeIcon from '@mui/icons-material/PriceChange';
+import PolicyIcon from '@mui/icons-material/Policy';
+import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 import global1 from './global1';
 
 const getlink = () => {
@@ -117,6 +136,76 @@ export function menuitemsall() {
           flex-shrink: 0 !important;
         }
       `}</style>
+      <Accordion>
+        <AccordionSummary expandIcon={<ArrowDropDownIcon />}><EnrollmentIcon sx={{ marginRight: 1 }} /><Typography>Enrollment</Typography></AccordionSummary>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/enrollment-student-data-upload"><ListItemText primary="Student data upload - Enrollment" /></ListItem>
+          <ListItem button component={RouterLink} to="/enrollment-program-documents"><ListItemText primary="Programwise documents" /></ListItem>
+          <ListItem button component={RouterLink} to="/enrollment-profile-preferences"><ListItemText primary="Profile field preferences" /></ListItem>
+          <ListItem button component={RouterLink} to="/enrollment-profile-workflow"><ListItemText primary="Profile approval workflow" /></ListItem>
+          <ListItem button component={RouterLink} to="/enrollment-my-profile"><ListItemText primary="Profile Edit" /></ListItem>
+          <ListItem button component={RouterLink} to="/enrollment-profile-approvals"><ListItemText primary="Review profile requests" /></ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary expandIcon={<ArrowDropDownIcon />}><DomainAddIcon sx={{marginRight:1,flexShrink:0}}/><Typography>University setup</Typography></AccordionSummary>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/academic-master-institutions"><ListItemText primary="Institution master" /></ListItem>
+          <ListItem button component={RouterLink} to="/academic-master-faculties"><ListItemText primary="Faculty master" /></ListItem>
+          <ListItem button component={RouterLink} to="/academic-designations"><ListItemText primary="Designation master" /></ListItem>
+          <ListItem button component={RouterLink} to="/academic-master-departments"><ListItemText primary="Department master" /></ListItem>
+          <ListItem button component={RouterLink} to="/programmanagement"><ListItemText primary="Program master" /></ListItem>
+          <ListItem button component={RouterLink} to="/semester-master"><ListItemText primary="Semester master" /></ListItem>
+          <ListItem button component={RouterLink} to="/fee-configuration-new-semesters"><ListItemText primary="Program semester" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-institute-program"><ListItemText primary="Institute Program" /></ListItem>
+          <ListItem button component={RouterLink} to="/crm2-seat-capacity"><ListItemText primary="Programwise seat capacity" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-officer-list"><ListItemText primary="University officer list" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-mis-coordinators"><ListItemText primary="MIS coordinator list" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-vision"><ListItemText primary="Vision" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-mission"><ListItemText primary="Mission" /></ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary expandIcon={<ArrowDropDownIcon />}><PriceChangeIcon sx={{marginRight:1,flexShrink:0}}/><Typography>Fee configuration new</Typography></AccordionSummary>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/fee-configuration-new-categories"><ListItemText primary="Fee category master" /></ListItem>
+          <ListItem button component={RouterLink} to="/fee-configuration-new-items"><ListItemText primary="Fee item master" /></ListItem>
+          <ListItem button component={RouterLink} to="/fee-configuration-new-quotas"><ListItemText primary="Quota master" /></ListItem>
+          <ListItem button component={RouterLink} to="/fee-configuration-new-wizard"><ListItemText primary="Fee configuration wizard new" /></ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary expandIcon={<ArrowDropDownIcon />}><PolicyIcon sx={{marginRight:1,flexShrink:0}}/><Typography>Audit log</Typography></AccordionSummary>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/delete-audit-log"><ListItemIcon><PersonIcon /></ListItemIcon><ListItemText primary="Delete audit log" /></ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary expandIcon={<ArrowDropDownIcon />}><AccountBalanceWalletIcon sx={{marginRight:1}}/><Typography>Fee Refund</Typography></AccordionSummary>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/fee-refund-books"><ListItemText primary="Refund book mapping"/></ListItem>
+          <ListItem button component={RouterLink} to="/fee-refund-workflow"><ListItemText primary="Refund approval workflow"/></ListItem>
+          <ListItem button component={RouterLink} to="/fee-refund-requests"><ListItemText primary="Refund requests"/></ListItem>
+          <ListItem button component={RouterLink} to="/fee-refund-approvals"><ListItemText primary="Refund approvals"/></ListItem>
+          <ListItem button component={RouterLink} to="/fee-refund-payments"><ListItemText primary="Refund payments"/></ListItem>
+          <ListItem button component={RouterLink} to="/fee-refund-report"><ListItemText primary="Refund report"/></ListItem>
+          <ListItem button component={RouterLink} to="/fee-refund-receipts"><ListItemText primary="Refund payment receipts"/></ListItem>
+          <ListItem button component={RouterLink} to="/fee-refund-cancellation"><ListItemText primary="Refund cancellation"/></ListItem>
+          <ListItem button component={RouterLink} to="/fee-refund-cancellation-report"><ListItemText primary="Refund cancellation report"/></ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary expandIcon={<ArrowDropDownIcon />} aria-controls="tools-menu-content" id="tools-menu-header"><SettingsIcon sx={{marginRight:1}}/><Typography>Tools</Typography></AccordionSummary>
+        <AccordionDetails id="tools-menu-content"><ListItem button component={RouterLink} to="/scan-pages"><ListItemIcon><AssignmentIcon/></ListItemIcon><ListItemText primary="Scan pages"/></ListItem></AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary expandIcon={<ArrowDropDownIcon />}><ListItemIcon><AssignmentIcon /></ListItemIcon><Typography>Roll list generator</Typography></AccordionSummary>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/roll-list-upload"><ListItemText primary="Upload consolidated students" /></ListItem>
+          <ListItem button component={RouterLink} to="/roll-list-exam-courselist"><ListItemText primary="Exam courselist" /></ListItem>
+          <ListItem button component={RouterLink} to="/roll-list-generate"><ListItemText primary="Generate roll list" /></ListItem>
+        </AccordionDetails>
+      </Accordion>
 
                         <Accordion>
         <AccordionSummary aria-controls="panel-help-content" id="panel-help-header">
@@ -128,9 +217,13 @@ export function menuitemsall() {
             ["/hrhelp", "HR modules help"],
             ["/helpmenu", "Menu management help"],
             ["/helpfees", "Fees help"],
+            ["/help-fee-accounting", "Fee accounting help"],
+            ["/help-electives", "Electives help"],
+            ["/help-purchase-new", "Purchase New user manual"],
             ["/helpexamination", "Examination help"],
             ["/helpprofile", "Profile help"],
             ["/helpusermanagement", "User management help"],
+            ["/user-management-demo", "User management demo"],
             ["/helpacademicconfiguration", "Academic configuration help"],
             ["/helpadmission", "Admission help"],
             ["/helpneplms", "Integrated LMS help"],
@@ -153,6 +246,23 @@ export function menuitemsall() {
         </AccordionDetails>
       </Accordion>
       <Accordion>
+        <AccordionSummary aria-controls="panel-electives-content" id="panel-electives-header">
+          <CategoryOutlinedIcon sx={{ marginRight: 1 }} />
+          {open && <Typography sx={{ fontSize: 14 }}>Electives</Typography>}
+        </AccordionSummary>
+        <AccordionDetails>
+          {[
+            ["/elective-requirements", "Elective requirement", AssignmentIcon],
+            ["/elective-master", "Elective master", MenuBookOutlinedIcon],
+            ["/elective-availability-check", "Elective availability checking", FactCheckOutlinedIcon],
+            ["/elective-seat-capacity-check", "Elective seat capacity checking", EventSeatOutlinedIcon]
+          ].map(([path, label, Icon]) => <ListItem button component={RouterLink} to={path} key={path}>
+            <ListItemIcon><Icon /></ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: 14, whiteSpace: "normal" }} primary={label} />}
+          </ListItem>)}
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
         <AccordionSummary aria-controls="panel-dashboard-content" id="panel-dashboard-header">
           <DashboardIcon sx={{ marginRight: 1 }} />
           {open && <Typography sx={{ fontSize: 14 }}>Dashboard</Typography>}
@@ -164,6 +274,12 @@ export function menuitemsall() {
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Faculty dashboard" />}
           </ListItem>
+          <ListItem button component={RouterLink} to="/facultydashboard2">
+            <ListItemIcon><DashboardIcon /></ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Faculty Dashboard 2" />}
+          </ListItem>
+          <ListItem button component={RouterLink} to="/institution-dashboard"><ListItemIcon><DashboardIcon/></ListItemIcon>{open&&<ListItemText primary="Institution Dashboard"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/management-overview-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Management Overview Dashboard" />}</ListItem>
           <ListItem button component={RouterLink} to="/management-dashboard">
             <ListItemIcon>
               <DashboardIcon />
@@ -171,6 +287,7 @@ export function menuitemsall() {
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Management Dashboard" />}
           </ListItem>
           <ListItem button component={RouterLink} to="/crm2-admin-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="CRM 2 Admin Dashboard" />}</ListItem>
+          <ListItem button component={RouterLink} to="/purchase2-manager-dashboard"><ListItemIcon><DashboardIcon/></ListItemIcon>{open&&<ListItemText primary="Purchase 2 Manager Dashboard"/>}</ListItem>
           <ListItem button component={RouterLink} to="/crm-admin-dashboard">
             <ListItemIcon>
               <DashboardIcon />
@@ -227,6 +344,7 @@ export function menuitemsall() {
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Fees dashboard" />}
           </ListItem>
+          <ListItem button component={RouterLink} to="/institution-coordinator-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Institution coordinator dashboard" />}</ListItem>
           <ListItem button component={RouterLink} to="/exam-dashboard">
             <ListItemIcon>
               <DashboardIcon />
@@ -428,6 +546,7 @@ export function menuitemsall() {
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Student management Wizard" />}
           </ListItem>
+          <ListItem button component={RouterLink} to="/recruitment-confirmation-wizard"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Recruitment confirmation wizard" />}</ListItem>
           <ListItem button component={RouterLink} to="/payroll-wizard">
             <ListItemIcon>
               <PersonIcon />
@@ -437,11 +556,64 @@ export function menuitemsall() {
         </AccordionDetails>
       </Accordion>
       <Accordion>
+        <AccordionSummary aria-controls="temporary-access-content" id="temporary-access-header">
+          <PersonIcon sx={{marginRight:1}}/>
+          {open&&<Typography sx={{fontSize:14}}>Additional Access</Typography>}
+        </AccordionSummary>
+        <AccordionDetails id="temporary-access-content">
+          {[
+            ["/temporary-access-request","Request access"],
+            ["/temporary-access-workflow","Approval workflow"],
+            ["/temporary-access-approvals","Review requests"],
+            ["/temporary-access-grant","Grant additional access"]
+          ].map(([path,label])=><ListItem button key={path} component={RouterLink} to={path}>
+            <ListItemIcon><PersonIcon/></ListItemIcon>
+            {open&&<ListItemText primaryTypographyProps={{fontSize:"14px",whiteSpace:"normal"}} primary={label}/>}
+          </ListItem>)}
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary aria-controls="course-design-content" id="course-design-header">
+          <AssignmentIcon sx={{marginRight:1}}/>
+          {open&&<Typography sx={{fontSize:14}}>Course design</Typography>}
+        </AccordionSummary>
+        <AccordionDetails id="course-design-content">
+          <ListItem button component={RouterLink} to="/workload-design"><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary="Workload design"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/course-design-workflow"><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary="Approval workflow"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/course-design"><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary="Course design"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/course-design-approvals"><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary="Review course designs"/>}</ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary aria-controls="visiting-faculty-content" id="visiting-faculty-header">
+          <PersonIcon sx={{marginRight:1}}/>
+          {open&&<Typography sx={{fontSize:14}}>Visiting Faculty Onboarding</Typography>}
+        </AccordionSummary>
+        <AccordionDetails id="visiting-faculty-content">
+          {[
+            ["/visiting-faculty-requirements","Adjunct Faculty Requirements"],
+            ["/visiting-faculty-workflow","Approval Workflow"],
+            ["/visiting-faculty-approvals","Requirement Approvals"],
+            ["/visiting-faculty-appointments","Appointments and Offer Letters"]
+          ].map(([path,label])=><ListItem button key={path} component={RouterLink} to={path}><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary={label}/>}</ListItem>)}
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary aria-controls="message-templates-content" id="message-templates-header">
+          <BusinessIcon sx={{marginRight:1}}/>
+          {open&&<Typography sx={{fontSize:14}}>Template</Typography>}
+        </AccordionSummary>
+        <AccordionDetails id="message-templates-content">
+          <ListItem button component={RouterLink} to="/message-templates"><ListItemIcon><BusinessIcon/></ListItemIcon>{open&&<ListItemText primary="Templates"/>}</ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
         <AccordionSummary aria-controls="communication-content" id="communication-header">
           <BusinessIcon sx={{ marginRight: 1 }} />
           {open && <Typography sx={{ fontSize: 14 }}>Communication</Typography>}
         </AccordionSummary>
         <AccordionDetails>
+          <ListItem button component={RouterLink} to="/add-user-notification"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Add notification"/>}</ListItem>
           <ListItem button component={RouterLink} to="/bulk-email-users">
             <ListItemIcon>
               <PersonIcon />
@@ -494,36 +666,6 @@ export function menuitemsall() {
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Master Program List" />}
           </ListItem> */}
-          <ListItem button component={RouterLink} to="/academic-master-institutions">
-            <ListItemIcon>
-              <PersonIcon />
-            </ListItemIcon>
-            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Master institution list" />}
-          </ListItem>
-          <ListItem button component={RouterLink} to="/academic-master-faculties">
-            <ListItemIcon>
-              <PersonIcon />
-            </ListItemIcon>
-            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Master faculty list" />}
-          </ListItem>
-          <ListItem button component={RouterLink} to="/academic-designations">
-            <ListItemIcon>
-              <PersonIcon />
-            </ListItemIcon>
-            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Designation master" />}
-          </ListItem>
-          <ListItem button component={RouterLink} to="/academic-master-departments">
-            <ListItemIcon>
-              <PersonIcon />
-            </ListItemIcon>
-            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Department faculty" />}
-          </ListItem>
-          <ListItem button component={RouterLink} to="/programmanagement">
-            <ListItemIcon>
-              <PersonIcon />
-            </ListItemIcon>
-            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Program Management" />}
-          </ListItem>
           <ListItem button component={RouterLink} to="/my-program-students">
             <ListItemIcon>
               <PersonIcon />
@@ -614,6 +756,7 @@ export function menuitemsall() {
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Passmarks configuration" />}
           </ListItem>
+          <ListItem button component={RouterLink} to="/syllabus-ayurveda"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Syllabus Ayurveda"/>}</ListItem>
           <ListItem button component={RouterLink} to="/syllabus">
             <ListItemIcon>
               <PersonIcon />
@@ -625,24 +768,6 @@ export function menuitemsall() {
               <PersonIcon />
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="My Syllabus" />}
-          </ListItem>
-          <ListItem button component={RouterLink} to="/colist">
-            <ListItemIcon>
-              <PersonIcon />
-            </ListItemIcon>
-            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="CO list" />}
-          </ListItem>
-          <ListItem button component={RouterLink} to="/program-outcomes">
-            <ListItemIcon>
-              <PersonIcon />
-            </ListItemIcon>
-            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="PO" />}
-          </ListItem>
-          <ListItem button component={RouterLink} to="/myco">
-            <ListItemIcon>
-              <PersonIcon />
-            </ListItemIcon>
-            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="My CO" />}
           </ListItem>
           <ListItem button component={RouterLink} to="/gradeconfiguration">
             <ListItemIcon>
@@ -830,7 +955,7 @@ export function menuitemsall() {
           <BusinessIcon sx={{ marginRight: 1 }} />
           {open && <Typography sx={{ fontSize: 14 }}>Admission Scholarship</Typography>}
         </AccordionSummary>
-        <AccordionDetails><ListItem button component={RouterLink} to="/admission-scholarship-master"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Scholarship master" />}</ListItem><ListItem button component={RouterLink} to="/admission-scholarship-apply"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Apply scholarship" />}</ListItem><ListItem button component={RouterLink} to="/admission-scholarship-adhoc"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Ad-hoc scholarship" />}</ListItem></AccordionDetails>
+        <AccordionDetails><ListItem button component={RouterLink} to="/admission-scholarship-master"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Scholarship master" />}</ListItem><ListItem button component={RouterLink} to="/admission-scholarship-apply"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Apply scholarship" />}</ListItem><ListItem button component={RouterLink} to="/admission-scholarship-adhoc"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Ad-hoc scholarship" />}</ListItem><ListItem button component={RouterLink} to="/admission-scholarship-adhoc-report"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Academic year wise scholarship report" />}</ListItem><ListItem button component={RouterLink} to="/admission-scholarship-integrated-report"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Integrated scholarship report" />}</ListItem></AccordionDetails>
       </Accordion>
       <Accordion>
         <AccordionSummary aria-controls="panel-crm2-content" id="panel-crm2-header">
@@ -839,10 +964,16 @@ export function menuitemsall() {
         </AccordionSummary>
         <AccordionDetails>
           <ListItem button component={RouterLink} to="/crm2-lead-input-history"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Lead input history" />}</ListItem>
+          <ListItem button component={RouterLink} to="/crm2-transfer-lead-workflow"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Transfer lead workflow"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/crm2-transfer-lead-approvals"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Transfer lead requests and approvals"/>}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-email-lead-intake"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Email lead intake" />}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-email-lead-intake-2"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Email lead intake 2" />}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-source-master"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Source master" />}</ListItem>
-          <ListItem button component={RouterLink} to="/crm2-seat-capacity"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Programwise seat capacity" />}</ListItem>
+          <ListItem button component={RouterLink} to="/crm2-utmsource-master"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="UTM source master"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/crm2-lead-form"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Lead form"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/crm2-campus-visit-form"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Campus Visit form"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/crm2-campus-walkin-leads"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Campus walkin leads"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/crm2-performance-report"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Performance report"/>}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-pipeline-master"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Pipeline master" />}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-type-master"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Type master" />}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-category-master"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Category master" />}</ListItem>
@@ -864,6 +995,8 @@ export function menuitemsall() {
           <ListItem button component={RouterLink} to="/crm2-leads"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Lead master" />}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-update-interaction"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Update interaction" />}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-my-leads"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="My leads" />}</ListItem>
+          <ListItem button component={RouterLink} to="/crm2-my-followup"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="My Follow up" />}</ListItem>
+          <ListItem button component={RouterLink} to="/crm2-admin-followup"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="CRM Admin followup" />}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-lead-tasks"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Lead tasks" />}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-lead-notes"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Lead notes" />}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-program-form-mapping"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Program form mapping" />}</ListItem>
@@ -872,6 +1005,8 @@ export function menuitemsall() {
           <ListItem button component={RouterLink} to="/crm2-agent-lead-add"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Agent lead add" />}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-merge-leads"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Merge leads" />}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-merge-lead-wizard"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Merge lead wizard" />}</ListItem>
+          <ListItem button component={RouterLink} to="/crm2-merge-approval-workflow"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Merge lead approval workflow"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/crm2-approve-merge-lead"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Approve merge lead"/>}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-confirm-admission"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Confirm admission" />}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-counselor-program-mapping"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Counselor program mapping" />}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-lead-program-assignment"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Lead program assignment" />}</ListItem>
@@ -898,12 +1033,23 @@ export function menuitemsall() {
         </AccordionDetails>
       </Accordion>
       <Accordion>
+        <AccordionSummary aria-controls="panel-crm2-query-content" id="panel-crm2-query-header">
+          <BusinessIcon sx={{ marginRight: 1 }} />
+          {open && <Typography sx={{ fontSize: 14 }}>CRM 2 Lead Query Management</Typography>}
+        </AccordionSummary>
+        <AccordionDetails sx={{ padding: 0 }}>
+          <ListItem button component={RouterLink} to="/crm2-lead-messages"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Lead messages" />}</ListItem>
+          <ListItem button component={RouterLink} to="/crm2-lead-query-report"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Lead query report" />}</ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
         <AccordionSummary aria-controls="panel-crm2-campaign-content" id="panel-crm2-campaign-header">
           <BusinessIcon sx={{ marginRight: 1 }} />
           {open && <Typography sx={{ fontSize: 14 }}>CRM 2 Campaign</Typography>}
         </AccordionSummary>
         <AccordionDetails>
           <ListItem button component={RouterLink} to="/crm2-campaign-wizard"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Campaign wizard" />}</ListItem>
+          <ListItem button component={RouterLink} to="/crm2-lead-categorywise-campaign"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Lead categorywise campaign" />}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-my-campaigns"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="My campaigns" />}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-campaign-report"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Campaign report" />}</ListItem>
         </AccordionDetails>
@@ -1497,6 +1643,10 @@ export function menuitemsall() {
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Designation workload hours" />}
           </ListItem>
 
+          <ListItem button component={RouterLink} to="/workload-assignment-semester-master"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Workload Assignment Semester Master"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/add-my-workload"><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary="Add my workload"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/workload-approval-workflow"><ListItemIcon><ApprovalIcon/></ListItemIcon>{open&&<ListItemText primary="Workload approval workflow"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/workload-approvals"><ListItemIcon><AssignmentTurnedInIcon/></ListItemIcon>{open&&<ListItemText primary="Approve faculty workload"/>}</ListItem>
           <ListItem button component={RouterLink} to="/workloadassignment">
             <ListItemIcon>
               <PersonIcon />
@@ -1599,6 +1749,10 @@ export function menuitemsall() {
           <ListItem button component={RouterLink} to="/aggregate-internal-marks">
             <ListItemIcon><SettingsIcon /></ListItemIcon>
             {open && <ListItemText primary="Aggregate Internal marks" />}
+          </ListItem>
+          <ListItem button component={RouterLink} to="/internal-marks-entry-faculty">
+            <ListItemIcon><PersonIcon /></ListItemIcon>
+            {open && <ListItemText primary="Faculty internal marks entry" />}
           </ListItem>
           <ListItem button component={RouterLink} to="/internal-marks-entry">
             <ListItemIcon>
@@ -1783,6 +1937,11 @@ export function menuitemsall() {
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Assessment" />}
           </ListItem>
 
+          <ListItem button component={RouterLink} to="/neplms-document-avatar">
+            <ListItemIcon><PersonIcon /></ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Document avatar" />}
+          </ListItem>
+
           <ListItem button component={RouterLink} to="/neplmsremedial">
             <ListItemIcon>
               <PersonIcon />
@@ -1844,6 +2003,10 @@ export function menuitemsall() {
               <BarChartIcon />
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="LMS doctor" />}
+          </ListItem>
+          <ListItem button component={RouterLink} to="/lms-progress-report">
+            <ListItemIcon><BarChartIcon /></ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="LMS Progress report" />}
           </ListItem>
 
           <ListItem button component={RouterLink} to="/neplmstimetablecreator">
@@ -1923,6 +2086,7 @@ export function menuitemsall() {
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Audit email configuration" />}
           </ListItem>
 
+          <ListItem button component={RouterLink} to="/sectionwise-attendance-semester-master"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Sectionwise Attendance Semester Master"/>}</ListItem>
           <ListItem button component={RouterLink} to="/neplmssectionwiseattendance">
             <ListItemIcon>
               <PersonIcon />
@@ -2613,6 +2777,10 @@ export function menuitemsall() {
           {open && <Typography sx={{ fontSize: 14 }}>Visitor Management</Typography>}
         </AccordionSummary>
         <AccordionDetails>
+          <ListItem button component={RouterLink} to="/visitor-public-forms">
+            <ListItemIcon><AssignmentTurnedInIcon /></ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Visitor public forms" />}
+          </ListItem>
           <ListItem button component={RouterLink} to="/visitor-management">
             <ListItemIcon>
               <PersonIcon />
@@ -2790,6 +2958,7 @@ export function menuitemsall() {
         </AccordionSummary>
         <AccordionDetails>
 
+          <ListItem button component={RouterLink} to="/institution-user-mapping"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Institution User mapping" />}</ListItem>
           <ListItem button component={RouterLink} to="/rolewise-dashboard"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Rolewise dashboard" />}</ListItem>
           <ListItem button component={RouterLink} to="/menuaccesscontrol">
             <ListItemIcon>
@@ -2798,6 +2967,7 @@ export function menuitemsall() {
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Menu access control" />}
           </ListItem>
 
+          <ListItem button component={RouterLink} to="/menu-access-control-2"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Menu access control 2" />}</ListItem>
           <ListItem button component={RouterLink} to="/programwiseaccess">
             <ListItemIcon>
               <PersonIcon />
@@ -2805,6 +2975,10 @@ export function menuitemsall() {
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Programwise access" />}
           </ListItem>
 
+          <ListItem button component={RouterLink} to="/change-institution">
+            <ListItemIcon><PersonIcon /></ListItemIcon>
+            {open && <ListItemText primary="Change institution" />}
+          </ListItem>
           <ListItem button component={RouterLink} to="/user-signature-upload">
             <ListItemIcon>
               <PersonIcon />
@@ -3082,6 +3256,15 @@ export function menuitemsall() {
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Student data upload" />}
           </ListItem>
 
+          <ListItem button component={RouterLink} to="/student-data-upload-format-1">
+            <ListItemIcon><PersonIcon /></ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Student data upload format 1" />}
+          </ListItem>
+          <ListItem button component={RouterLink} to="/student-data-upload-3">
+            <ListItemIcon><PersonIcon /></ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Student data upload 3" />}
+          </ListItem>
+
           <ListItem button component={RouterLink} to="/studentmenumanagement">
             <ListItemIcon>
               <PersonIcon />
@@ -3177,6 +3360,10 @@ export function menuitemsall() {
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Refund details" />}
           </ListItem>
+          <ListItem button component={RouterLink} to="/cancelled-students-report">
+            <ListItemIcon><PersonIcon /></ListItemIcon>
+            {open && <ListItemText primary="Cancelled students report" />}
+          </ListItem>
 
           <ListItem button component={RouterLink} to="/admissionrefundletter">
             <ListItemIcon>
@@ -3219,6 +3406,11 @@ export function menuitemsall() {
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Edit profile" />}
           </ListItem>
 
+          <ListItem button component={RouterLink} to="/manage-all-users"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Manage all users"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/undertaking-1"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Undertaking 1"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/manage-access"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Manage access"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/role-master"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Role list"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/non-student-user-2"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Non Student User 2"/>}</ListItem>
           <ListItem button component={RouterLink} to="/mbuser">
             <ListItemIcon>
               <PersonIcon />
@@ -3506,6 +3698,172 @@ export function menuitemsall() {
         </AccordionDetails>
       </Accordion>
       <Accordion>
+        <AccordionSummary aria-controls="panel-hr-resignation-content" id="panel-hr-resignation-header">
+          <ExitToAppIcon sx={{marginRight:1}}/>
+          {open&&<Typography sx={{fontSize:14}}>HR Resignation</Typography>}
+        </AccordionSummary>
+        <AccordionDetails id="panel-hr-resignation-content">
+          {[
+            ["/hr-resignation-workflow","Resignation approval workflow"],
+            ["/hr-resignation-request","My resignation"],
+            ["/hr-resignation-manager-approval","Manager resignation approval"],
+            ["/hr-resignation-approval","Resignation workflow approval"],
+            ["/hr-resignation-settlement","Final settlement"]
+          ].map(([path,label])=><ListItem button key={path} component={RouterLink} to={path}><ListItemIcon><ExitToAppIcon/></ListItemIcon>{open&&<ListItemText primary={label}/>}</ListItem>)}
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary aria-controls="panel-hr-management-content" id="panel-hr-management-header">
+          <AssignmentIcon sx={{marginRight:1}}/>
+          {open&&<Typography sx={{fontSize:14}}>HR Management</Typography>}
+        </AccordionSummary>
+        <AccordionDetails id="panel-hr-management-content">
+          {[
+            ["/hr-service-records","Employee service records"],
+            ["/hr-employee-no-dues-workflow","Employee no dues workflow"],
+            ["/hr-employee-no-dues-request","Request employee no dues"],
+            ["/hr-employee-no-dues-approvals","Approve employee no dues"],
+            ["/hr-employee-no-dues-track","My employee no dues status"],
+            ["/hr-employee-no-dues-certificates","Employee no dues certificates"],
+            ["/hr-employee-no-dues-report","Employee no dues report"]
+          ].map(([path,label])=><ListItem button key={path} component={RouterLink} to={path}><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary={label}/>}</ListItem>)}
+          {open&&<Typography sx={{fontSize:14,fontWeight:600,mt:2,mb:1}}>HR Disciplinary action</Typography>}
+          {[
+            ["/hr-disciplinary-workflow","Disciplinary action workflow"],
+            ["/hr-disciplinary-initiate","Initiate disciplinary action"],
+            ["/hr-disciplinary-my-actions","My disciplinary actions"],
+            ["/hr-disciplinary-approvals","Approve disciplinary action"],
+            ["/hr-disciplinary-action-taken","Disciplinary action taken"],
+            ["/hr-disciplinary-report","Disciplinary action report"]
+          ].map(([path,label])=><ListItem button key={path} component={RouterLink} to={path}><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary={label}/>}</ListItem>)}
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary aria-controls="panel-student-leave-content" id="panel-student-leave-header">
+          <AssignmentIcon sx={{marginRight:1}}/>
+          {open&&<Typography sx={{fontSize:14}}>Student leave</Typography>}
+        </AccordionSummary>
+        <AccordionDetails id="panel-student-leave-content">
+          {[
+            ["/student-leave-workflow","Approval workflow"],
+            ["/student-leave-approvals","Approve student leave"],
+            ["/student-leave-report","Student leave report"]
+          ].map(([path,label])=><ListItem button key={path} component={RouterLink} to={path}><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary={label}/>}</ListItem>)}
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary aria-controls="panel-student-biometric-content" id="panel-student-biometric-header">
+          <AssignmentIcon sx={{marginRight:1}}/>
+          {open&&<Typography sx={{fontSize:14}}>Student biometric attendance</Typography>}
+        </AccordionSummary>
+        <AccordionDetails id="panel-student-biometric-content">
+          {[
+            ["/student-biometric-mapping","Student biometric mapping"],
+            ["/student-biometric-upload","Student biometric upload"],
+            ["/student-biometric-report","Student biometric attendance report"],
+            ["/student-attendance-audit","Attendance audit"]
+          ].map(([path,label])=><ListItem button key={path} component={RouterLink} to={path}><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary={label}/>}</ListItem>)}
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary aria-controls="panel-credit-transfer-content" id="panel-credit-transfer-header">
+          <AssignmentIcon sx={{marginRight:1}}/>
+          {open&&<Typography sx={{fontSize:14}}>Credit Transfer</Typography>}
+        </AccordionSummary>
+        <AccordionDetails id="panel-credit-transfer-content">
+          {[
+            ["/credit-transfer-workflow","Approval workflow"],
+            ["/credit-transfer-approvals","Approve Credit Transfer"],
+            ["/credit-transfer-action","Transfer approved credits"],
+            ["/credit-transfer-report","Approved Credit Transfer report"]
+          ].map(([path,label])=><ListItem button key={path} component={RouterLink} to={path}><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary={label}/>}</ListItem>)}
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary aria-controls="panel-anti-ragging-content" id="panel-anti-ragging-header">
+          <AssignmentIcon sx={{marginRight:1}}/>
+          {open&&<Typography sx={{fontSize:14}}>Anti Ragging</Typography>}
+        </AccordionSummary>
+        <AccordionDetails id="panel-anti-ragging-content">
+          {[
+            ["/anti-ragging-undertakings","Student undertakings"],
+            ["/anti-ragging-undertaking-report","Undertaking report"],
+            ["/anti-ragging-workflow","Approval workflow"],
+            ["/anti-ragging-approvals","Approve anti-ragging requests"],
+            ["/anti-ragging-action-taken","Action taken"],
+            ["/anti-ragging-request-report","Request report"],
+            ["/anti-ragging-action-report","Action taken report"]
+          ].map(([path,label])=><ListItem button key={path} component={RouterLink} to={path}><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary={label}/>}</ListItem>)}
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary aria-controls="panel-no-dues-content" id="panel-no-dues-header">
+          <AssignmentIcon sx={{marginRight:1}}/>
+          {open&&<Typography sx={{fontSize:14}}>No Dues Certificate</Typography>}
+        </AccordionSummary>
+        <AccordionDetails id="panel-no-dues-content">
+          {[
+            ["/no-dues-fees","Fees no dues"],
+            ["/no-dues-library","Library no dues"],
+            ["/no-dues-hostel","Hostel no dues"],
+            ["/no-dues-hod","HoD no dues"],
+            ["/no-dues-admin","No dues application status"],
+            ["/no-dues-certificates","Generate no dues certificates"]
+          ].map(([path,label])=><ListItem button key={path} component={RouterLink} to={path}><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary={label}/>}</ListItem>)}
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary aria-controls="panel-hr-appraisal-content" id="panel-hr-appraisal-header">
+          <AssignmentIcon sx={{marginRight:1}}/>
+          {open&&<Typography sx={{fontSize:14}}>HR Appraisal and Increment</Typography>}
+        </AccordionSummary>
+        <AccordionDetails id="panel-hr-appraisal-content">
+          {[
+            ["/hr-appraisal-cycles","Appraisal cycles"],
+            ["/hr-appraisal-questionnaire","Role questionnaires"],
+            ["/hr-appraisal-dates","Self appraisal dates"],
+            ["/hr-appraisal-workflow","Appraisal approval workflow"],
+            ["/hr-self-appraisal","Self appraisal"],
+            ["/hr-appraisal-approvals","Appraisal approvals"],
+            ["/hr-appraisal-user-report","User appraisal report"],
+            ["/hr-appraisal-report","Appraisal summary and increment"],
+            ["/hr-increment-report","Increment report and letters"]
+          ].map(([path,label])=><ListItem button key={path} component={RouterLink} to={path}><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary={label}/>}</ListItem>)}
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary aria-controls="panel-feedback-360-content" id="panel-feedback-360-header">
+          <AssignmentIcon sx={{marginRight:1}}/>
+          {open&&<Typography sx={{fontSize:14}}>360 degree feedback</Typography>}
+        </AccordionSummary>
+        <AccordionDetails id="panel-feedback-360-content">
+          {[
+            ["/feedback-360-master","Feedback master"],
+            ["/feedback-360-questionnaire","Questionnaire"],
+            ["/feedback-360-self","Self feedback"],
+            ["/feedback-360-peer","Peer feedback"],
+            ["/feedback-360-manager","Manager feedback"],
+            ["/feedback-360-reportee","Reportee feedback"],
+            ["/feedback-360-comparison","Comparative report"]
+          ].map(([path,label])=><ListItem button key={path} component={RouterLink} to={path}><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary={label}/>}</ListItem>)}
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary aria-controls="panel-faculty-feedback-content" id="panel-faculty-feedback-header">
+          <AssignmentIcon sx={{marginRight:1}}/>
+          {open&&<Typography sx={{fontSize:14}}>Faculty Feedback</Typography>}
+        </AccordionSummary>
+        <AccordionDetails id="panel-faculty-feedback-content">
+          {[
+            ["/faculty-feedback-forms","Configure feedback forms"],
+            ["/faculty-feedback-admin","Faculty feedback results"],
+            ["/faculty-feedback-ranking","Top and bottom faculty"],
+            ["/faculty-feedback-courses","Course rankings"],
+            ["/faculty-feedback-mine","My faculty feedback"]
+          ].map(([path,label])=><ListItem button key={path} component={RouterLink} to={path}><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary={label}/>}</ListItem>)}
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
         <AccordionSummary aria-controls="panel-continuous-feedback-content" id="panel-continuous-feedback-header">
           <AssignmentIcon sx={{ marginRight: 1 }} />
           {open && <Typography sx={{ fontSize: 14 }}>Continuous feedback</Typography>}
@@ -3685,6 +4043,7 @@ export function menuitemsall() {
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Create exam" />}
           </ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-examination-center-master"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{fontSize:"14px"}} primary="Examination center master" />}</ListItem>
 
           <ListItem button component={RouterLink} to="/conduct-exam-coordinator">
             <ListItemIcon>
@@ -3740,6 +4099,10 @@ export function menuitemsall() {
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Exam form fill-up dates" />}
           </ListItem>
 
+          <ListItem button component={RouterLink} to="/internal-marks-entry-dates-faculty">
+            <ListItemIcon><PersonIcon /></ListItemIcon>
+            {open && <ListItemText primary="Faculty internal marks entry dates" />}
+          </ListItem>
           <ListItem button component={RouterLink} to="/internal-marks-entry-dates">
             <ListItemIcon>
               <PersonIcon />
@@ -3790,6 +4153,11 @@ export function menuitemsall() {
           </ListItem>
 
           <ListItem button component={RouterLink} to="/conduct-exam-practical-scheduling"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Practical scheduling" />}</ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-practical-batch"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Practical batch"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-practical-batch-assign"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Practical batch assign"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-practical-batch-timetable"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Practical batch timetable"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-practical-batch-timetable-2"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Practical batch timetable 2"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-practical-batch-timetable-edit"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Practical batch timetable edit"/>}</ListItem>
           <ListItem button component={RouterLink} to="/conduct-exam-practical-scheduling-from-examroll"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Practical scheduling from examroll" />}</ListItem>
           <ListItem button component={RouterLink} to="/conduct-exam-scheduler-manual">
             <ListItemIcon>
@@ -3951,12 +4319,16 @@ export function menuitemsall() {
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Generator allocation" />}
           </ListItem>
 
+          <ListItem button component={RouterLink} to="/examroll-2">
+            <ListItemIcon><PersonIcon /></ListItemIcon>{open&&<ListItemText primary="Examroll 2"/>}
+          </ListItem>
           <ListItem button component={RouterLink} to="/examroll">
             <ListItemIcon>
               <PersonIcon />
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Exam roll" />}
           </ListItem>
+          <ListItem button component={RouterLink} to="/examroll-edit"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{fontSize:"14px"}} primary="Examroll edit" />}</ListItem>
 
           <ListItem button component={RouterLink} to="/conduct-exam-roll-list-report">
             <ListItemIcon>
@@ -4019,6 +4391,14 @@ export function menuitemsall() {
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Generate admit card 2" />}
           </ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-hall-ticket-2a">
+            <ListItemIcon><PersonIcon /></ListItemIcon>
+            {open && <ListItemText primary="Generate admit card 2a" />}
+          </ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-hall-ticket-2b"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Generate Admit card 2b" />}</ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-hall-ticket-s1"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Generate admit card S1" />}</ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-hall-ticket-s2"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Generate admit card S2" />}</ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-hall-ticket-s3"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Generate admit card S3" />}</ListItem>
           <ListItem button component={RouterLink} to="/conduct-exam-admit-card-4">
             <ListItemIcon><SettingsIcon /></ListItemIcon>
             {open && <ListItemText primary="Admit card 4" />}
@@ -4043,6 +4423,26 @@ export function menuitemsall() {
             <ListItemIcon><SettingsIcon /></ListItemIcon>
             {open && <ListItemText primary="Supervisor report 3" />}
           </ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-daba-report-new"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="DABA report new" />}</ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-daba-report-new-1"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="DABA report new 1" />}</ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-daba-report-new-2"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="DABA report new 2" />}</ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-daba-report-new-2a"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Daba new report 2a" />}</ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-daba-report-new-2b"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Daba new 2b" />}</ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-daba-report-new-2c"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Daba new 2c" />}</ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-daba-report-new-2c1"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Daba new 2c1" />}</ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-supervisor-sheet-2a">
+            <ListItemIcon><SettingsIcon /></ListItemIcon>
+            {open && <ListItemText primary="Supervisor exam sheet 2a" />}
+          </ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-examroll-paid-report"><ListItemIcon><SettingsIcon /></ListItemIcon>{open && <ListItemText primary="Examroll paid report" />}</ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-supervisor-sheet-2b">
+            <ListItemIcon><SettingsIcon /></ListItemIcon>
+            {open && <ListItemText primary="Supervisor sheet 2b" />}
+          </ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-supervisor-sheet-practical">
+            <ListItemIcon><SettingsIcon /></ListItemIcon>
+            {open && <ListItemText primary="Supervisor sheet practical" />}
+          </ListItem>
           <ListItem button component={RouterLink} to="/conduct-exam-hall-ticket-3">
             <ListItemIcon>
               <PersonIcon />
@@ -4063,6 +4463,10 @@ export function menuitemsall() {
           <ListItem button component={RouterLink} to="/conduct-exam-manual-seat-allocation">
             <ListItemIcon><SettingsIcon /></ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Manual seat allocation" />}
+          </ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-manual-seat-allocation-2">
+            <ListItemIcon><SettingsIcon /></ListItemIcon>
+            {open && <ListItemText primary="Manual Seat Allocation 2" />}
           </ListItem>
           <ListItem button component={RouterLink} to="/conduct-exam-seat-allocation">
             <ListItemIcon>
@@ -4449,6 +4853,8 @@ export function menuitemsall() {
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Scanning assignment" />}
           </ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-scan-answerbook"><ListItemIcon><AssignmentIcon/></ListItemIcon><ListItemText primary="Scan answerbook"/></ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-scan-answerbook-auto"><ListItemIcon><AssignmentIcon/></ListItemIcon><ListItemText primary="Scan answerbook auto"/></ListItem>
           <ListItem button component={RouterLink} to="/conduct-exam-scanner-upload">
             <ListItemIcon>
               <PersonIcon />
@@ -4525,12 +4931,28 @@ export function menuitemsall() {
           </ListItem>
         </AccordionDetails>
       </Accordion>
+      <Accordion><AccordionSummary><BPharmAssessmentIcon sx={{ mr: 1 }} />{open && <Typography sx={{ fontSize: 14 }}>B Pharm Assessment</Typography>}</AccordionSummary><AccordionDetails>
+        <ListItem button component={RouterLink} to="/b-pharm-assessment/setup"><ListItemIcon><BPharmAssessmentIcon /></ListItemIcon>{open && <ListItemText primary="Assessment setup" />}</ListItem>
+        <ListItem button component={RouterLink} to="/b-pharm-assessment/marks-entry"><ListItemIcon><BPharmAssessmentIcon /></ListItemIcon>{open && <ListItemText primary="Marks entry" />}</ListItem>
+        <ListItem button component={RouterLink} to="/b-pharm-assessment/processing"><ListItemIcon><BPharmAssessmentIcon /></ListItemIcon>{open && <ListItemText primary="Processing and view" />}</ListItem>
+      </AccordionDetails></Accordion>
+      <Accordion><AccordionSummary><ResultProcessing3Icon sx={{mr:1}}/>{open&&<Typography sx={{fontSize:14}}>Result Processing 3</Typography>}</AccordionSummary><AccordionDetails>{[
+        ['/result-processing-3/entry','Question-wise marks entry'],
+        ['/result-processing-3/entry-split','OTE / Internal marks entry'],
+        ['/result-processing-3/view','Marks view and processing'],
+        ['/result-processing-3/remedial','Remedial marks entry']
+      ].map(([path,title])=><ListItem key={path} button component={RouterLink} to={path}><ListItemIcon><ResultProcessing3Icon/></ListItemIcon>{open&&<ListItemText primary={title}/>}</ListItem>)}</AccordionDetails></Accordion>
       <Accordion>
         <AccordionSummary aria-controls="panel-result-processing-2-content" id="panel-result-processing-2-header">
           <SettingsIcon sx={{ marginRight: 1 }} />
           {open && <Typography sx={{ fontSize: 14 }}>Result processing 2</Typography>}
         </AccordionSummary>
         <AccordionDetails>
+          <ListItem button component={RouterLink} to="/result2-provisional-grade-card">
+            <ListItemIcon><PersonIcon /></ListItemIcon>{open&&<ListItemText primary="Provisional Grade Card"/>}
+          </ListItem>
+          <ListItem button component={RouterLink} to="/result2-provisional-certificate"><ListItemIcon><PersonIcon /></ListItemIcon>{open&&<ListItemText primary="Provisional Certificate"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/result2-coe-grade-card"><ListItemIcon><PersonIcon /></ListItemIcon>{open&&<ListItemText primary="COE Office Grade Card"/>}</ListItem>
           <ListItem button component={RouterLink} to="/exammodel2marks">
             <ListItemIcon>
               <PersonIcon />
@@ -4988,6 +5410,10 @@ export function menuitemsall() {
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Entrance marks" />}
           </ListItem>
+          <ListItem button component={RouterLink} to="/admission-competitive-exam-marks">
+            <ListItemIcon><AssignmentTurnedInIcon /></ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Import Competitive exam marks" />}
+          </ListItem>
           <ListItem button component={RouterLink} to="/admission-entrance-report">
             <ListItemIcon>
               <BarChartIcon />
@@ -5252,6 +5678,9 @@ export function menuitemsall() {
           */}
 
           <ListItem button component={RouterLink} to="/fees-configuration-wizard"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Fees configuration wizard" />}</ListItem>
+          <ListItem button component={RouterLink} to="/fee-category-transfer"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Fee category transfer"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/fees-payment-date"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Fees payment date"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/fees-library-fine"><ListItemIcon><MenuBookOutlinedIcon /></ListItemIcon>{open && <ListItemText primary="Library fine" />}</ListItem>
           <ListItem button component={RouterLink} to="/mfeesconfig">
             <ListItemIcon>
               <PersonIcon />
@@ -5470,6 +5899,14 @@ export function menuitemsall() {
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Fees paid report 2" />}
           </ListItem>
 
+          <ListItem button component={RouterLink} to="/partial-fee-paid-report">
+            <ListItemIcon><PersonIcon/></ListItemIcon>
+            {open&&<ListItemText primaryTypographyProps={{fontSize:"14px"}} primary="Partial fee paid report"/>}
+          </ListItem>
+          <ListItem button component={RouterLink} to="/exam-fees-report">
+            <ListItemIcon><PersonIcon/></ListItemIcon>
+            {open&&<ListItemText primaryTypographyProps={{fontSize:"14px"}} primary="Exam fees report"/>}
+          </ListItem>
           <ListItem button component={RouterLink} to="/feespaidreport3">
             <ListItemIcon>
               <PersonIcon />
@@ -5477,6 +5914,10 @@ export function menuitemsall() {
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Fees paid report 3" />}
           </ListItem>
 
+          <ListItem button component={RouterLink} to="/daily-fee-collection-student-summary"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{fontSize:"14px"}} primary="Daily fee collection student wise summary" />}</ListItem>
+          <ListItem button component={RouterLink} to="/daily-fee-collection-user-summary"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{fontSize:"14px"}} primary="Daily fee collection user wise summary" />}</ListItem>
+          <ListItem button component={RouterLink} to="/admission-year-wise-scholarship-report"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{fontSize:"14px"}} primary="Admission year wise scholarship report" />}</ListItem>
+          <ListItem button component={RouterLink} to="/admission-year-wise-fees-structure-report"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{fontSize:"14px"}} primary="Admission year wise fees structure report" />}</ListItem>
           <ListItem button component={RouterLink} to="/programwisefeesreport">
             <ListItemIcon>
               <PersonIcon />
@@ -5611,6 +6052,10 @@ export function menuitemsall() {
 	            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Counter Fee Receipt 3" />}
 	          </ListItem>
 
+              <ListItem button component={RouterLink} to="/counter-fee-receipt-cancellation"><ListItemText primary="Receipt cancellation" /></ListItem>
+              <ListItem button component={RouterLink} to="/cancel-receipt-report"><ListItemText primary="Cancel receipt report" /></ListItem>
+              <ListItem button component={RouterLink} to="/counter-fee-payment-5"><ListItemText primary="Counter fee payment 5" /></ListItem>
+              <ListItem button component={RouterLink} to="/cancel-receipt-report-2"><ListItemText primary="Cancel receipt report 2" /></ListItem>
 	          <ListItem button component={RouterLink} to="/counterfeeedit">
 	            <ListItemIcon>
 	              <PersonIcon />
@@ -5948,8 +6393,12 @@ export function menuitemsall() {
             ["/purchase2-store-request-review", "Indent approval / allotment"],
             ["/purchase2-store-pr-request", "Store PR request"],
             ["/purchase2-priority-limitations", "Priority Limitation"],
+            ["/purchase2-unit-configuration", "Institution / Unit Configuration"],
             ["/purchase2-store-item-user", "Store item user"],
-            ["/purchase2-po-assignment", "Assign PO creator"],
+            ["/purchase2-po-assignment", "PO Assignment"],
+            ["/purchase2-pr-category-workflow", "Categorywise PR workflow"],
+            ["/purchase2-pr-category-approval", "Categorywise PR approval"],
+            ["/purchase2-executive-dashboard", "Purchase Executive Dashboard"],
             ["/purchase2-local-po", "Local PO"],
             ["/purchase2-cash-approval", "Cash Approval"],
             ["/purchase2-cash-approval-review", "Cash Approval Review"],
@@ -5960,6 +6409,7 @@ export function menuitemsall() {
             ["/purchase2-manage-po-admin", "Manage PO admin"],
             ["/purchase2-manage-po-creator", "Manage PO creator"],
             ["/purchase2-po-detail-report", "PO detail report"],
+            ["/purchase2-open-po-report", "Open PO report"],
             ["/purchase2-gate-pass", "PO gate pass"],
             ["/purchase2-quality-check", "Quality check"],
             ["/purchase2-grn-creation", "GRN creation"],
@@ -6320,6 +6770,20 @@ export function menuitemsall() {
         </AccordionDetails>
         </Accordion>
       <Accordion>
+        <AccordionSummary aria-controls="budget2-content" id="budget2-header">
+          <Budget2Icon sx={{ marginRight: 1 }} />
+          {open && <Typography sx={{ fontSize: 14 }}>Budget 2</Typography>}
+        </AccordionSummary>
+        <AccordionDetails>
+          {[
+            ['/budget2-master','Budget master'],['/budget2-categories','Budget categories'],['/budget2-subcategories','Budget subcategories'],
+            ['/budget2-institution-workflow','Institution approval workflow'],['/budget2-university-workflow','University approval workflow'],['/budget2-reapproval-workflow','Budget reapproval workflow'],
+            ['/budget2-requests','My budget requests'],['/budget2-institution-approval','Institution budget approval'],['/budget2-university-approval','University budget approval'],['/budget2-university-bulk','University bulk budget approval'],
+            ['/budget2-edit-requests','Budget edit requests'],['/budget2-edit-approval','Approve budget edit requests'],['/budget2-analysis','Budget analysis']
+          ].map(([path,title])=><ListItem key={path} button component={RouterLink} to={path}><ListItemIcon><Budget2Icon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{fontSize:'14px',whiteSpace:'normal'}} primary={title}/>}</ListItem>)}
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
         <AccordionSummary aria-controls="panel-new-budget-approval-content" id="panel-new-budget-approval-header">
           <AccountBalanceWalletIcon sx={{ marginRight: 1 }} />
           {open && <Typography sx={{ fontSize: 14 }}>Budget approval</Typography>}
@@ -6372,6 +6836,10 @@ export function menuitemsall() {
               <PersonIcon />
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Budget analysis" />}
+          </ListItem>
+          <ListItem button component={RouterLink} to="/newbudgetanalysis2">
+            <ListItemIcon><PersonIcon /></ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Budget analysis 2" />}
           </ListItem>
           <ListItem button component={RouterLink} to="/newbudgetdepartmentreport">
             <ListItemIcon>
@@ -7261,12 +7729,77 @@ export function menuitemsall() {
                   </ListItem>
                 </AccordionDetails>
               </Accordion>
+      <Accordion><AccordionSummary><JournalManagementIcon sx={{mr:1}}/>{open&&<Typography sx={{fontSize:14}}>Journal management</Typography>}</AccordionSummary><AccordionDetails>{[
+        ['/journal-management/master','Journal master'],
+        ['/journal-management/receipts','Journal receipt checklist'],
+        ['/journal-management/missing','Missing journal report']
+      ].map(([path,title])=><ListItem key={path} button component={RouterLink} to={path}><ListItemIcon><JournalManagementIcon/></ListItemIcon>{open&&<ListItemText primary={title}/>}</ListItem>)}</AccordionDetails></Accordion>
+      <Accordion>
+        <AccordionSummary><IndirectTaxIcon sx={{mr:1}} />{open&&<Typography sx={{fontSize:14}}>GST &amp; Indirect Taxation</Typography>}</AccordionSummary>
+        <AccordionDetails>{[
+          ['/gst/setup-registration','GST registrations and GL mapping'],
+          ['/gst/setup-books','GST book entries'],
+          ['/gst/setup-gstr1','GSTR-1 statement import'],
+          ['/gst/setup-gstr2b','GSTR-2B statement import'],
+          ['/gst/setup-gstr3b','GSTR-3B summary import'],
+          ['/gst/setup-adjustment','ITC adjustment entries'],
+          ['/gst/setup-payment','GST payment entries'],
+          ['/gst/setup-filing','GST filing entries'],
+          ['/gst/setup-taxmaster','GST and TDS tax master'],
+          ['/gst/sales','GST Sales Register'],
+          ['/gst/purchase','GST Purchase Register'],
+          ['/gst/itc','Input Tax Credit (ITC) Register'],
+          ['/gst/rcm','RCM Register'],
+          ['/gst/output','GST Output Liability Report'],
+          ['/gst/input','GST Input Credit Report'],
+          ['/gst/eligibility','Eligible and Ineligible ITC Report'],
+          ['/gst/blocked','Blocked ITC Report'],
+          ['/gst/gstr1-reconciliation','GSTR-1 Reconciliation'],
+          ['/gst/gstr2b-reconciliation','GSTR-2B vs Purchase Register Reconciliation'],
+          ['/gst/gstr3b-reconciliation','GSTR-3B vs Books Reconciliation'],
+          ['/gst/rates','GST Rate-wise Summary'],
+          ['/gst/hsn','HSN/SAC-wise Summary'],
+          ['/gst/supplies','B2B, B2C, Export and Exempt Supply Reports'],
+          ['/gst/notes','Credit/Debit Note Reconciliation'],
+          ['/gst/reversals','ITC Reversal and Reclaim Report'],
+          ['/gst/payments','GST Payment and Challan Register'],
+          ['/gst/filing','GST Return Filing Status'],
+          ['/gst/gl','GST Liability Reconciliation with General Ledger'],
+          ['/gst/audit','GST Audit and Annual Return Data']
+        ].map(([path,title])=><ListItem key={path} button component={RouterLink} to={path}><ListItemIcon><IndirectTaxIcon/></ListItemIcon>{open&&<ListItemText primary={title} primaryTypographyProps={{fontSize:14,whiteSpace:'normal'}}/>}</ListItem>)}</AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary><AdditionalReportsIcon sx={{mr:1}}/>{open&&<Typography sx={{fontSize:14}}>Additional Reports</Typography>}</AccordionSummary>
+        <AccordionDetails>{[
+          ['/additional-reports/accounts','Chart of Accounts Master'],
+          ['/additional-reports/costcentres','Cost Centre Master'],
+          ['/additional-reports/costcategories','Cost Category Master'],
+          ['/additional-reports/departments','Department and Faculty Master'],
+          ['/additional-reports/students','Student and Course Master'],
+          ['/additional-reports/parties','Vendor and Customer Master'],
+          ['/additional-reports/employees','Employee Master'],
+          ['/additional-reports/inventory','Item and Inventory Master'],
+          ['/additional-reports/taxes','GST and TDS Tax Master'],
+          ['/additional-reports/projects','Project and Grant Master'],
+          ['/additional-reports/budgets','Budget Head Master'],
+          ['/additional-reports/banks','Bank and Branch Master']
+        ].map(([path,title])=><ListItem key={path} button component={RouterLink} to={path}><ListItemIcon><AdditionalReportsIcon/></ListItemIcon>{open&&<ListItemText primary={title} primaryTypographyProps={{fontSize:14,whiteSpace:'normal'}}/>}</ListItem>)}</AccordionDetails>
+      </Accordion>
       <Accordion>
         <AccordionSummary aria-controls="panel2-content" id="panel2-header">
           <SettingsIcon sx={{ marginRight: 1 }} />
           {open && <Typography sx={{ fontSize: 14 }}>Finance and Accounts</Typography>}
         </AccordionSummary>
         <AccordionDetails>
+          {[
+            ["/fee-accounting-mapping", "Fee accounting mapping", AccountTreeIcon],
+            ["/fee-accounting-posting", "Fee accounting posting", PublishIcon],
+            ["/fee-accounting-reconciliation", "Fee accounting reconciliation", CompareArrowsIcon],
+            ["/fee-accounting-log", "Fee accounting log", HistoryIcon]
+          ].map(([path, label, Icon]) => <ListItem key={path} button component={RouterLink} to={path}>
+            <ListItemIcon><Icon /></ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: 14, whiteSpace: "normal" }} primary={label} />}
+          </ListItem>)}
 
           <ListItem button component={RouterLink} to="/accountgroup">
             <ListItemIcon>
@@ -7310,6 +7843,16 @@ export function menuitemsall() {
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Journal entry new" />}
           </ListItem>
+          {[
+            ["/finance-cost-center-master","Cost Center Master"],
+            ["/finance-cost-center-report","Cost Center Report"],
+            ["/finance-cost-center-profit-loss","Cost Center Profit Loss"],
+            ["/finance-profit-loss-new","Profit and Loss New"],
+            ["/finance-balance-sheet-new","Balance Sheet New"]
+          ].map(([path,label])=><ListItem key={path} button component={RouterLink} to={path}>
+            <ListItemIcon><PersonIcon/></ListItemIcon>
+            {open&&<ListItemText primaryTypographyProps={{fontSize:"14px",whiteSpace:"normal"}} primary={label}/>}
+          </ListItem>)}
 
           <ListItem button component={RouterLink} to="/fees-cheque-reconciliation">
             <ListItemIcon>
@@ -9099,6 +9642,16 @@ export function menuitemsall() {
           {open && <Typography sx={{ fontSize: 14 }}>CO PO attainment</Typography>}
         </AccordionSummary>
         <AccordionDetails>
+          {[
+            ["/colist","CO list"],
+            ["/program-outcomes","PO list"],
+            ["/myco","My CO"],
+            ["/programwise-peo","Programwise PEO"],
+            ["/programwise-pso","Programwise PSO"],
+            ["/co-po-mapping","CO PO mapping"],
+            ["/peo-co-mapping","PEO CO mapping"],
+            ["/pso-co-mapping","PSO CO mapping"]
+          ].map(([path,label])=><ListItem button key={path} component={RouterLink} to={path}><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary={label}/>}</ListItem>)}
 
 
           <ListItem button component={RouterLink} to="/dashmmcoatt">
@@ -9666,8 +10219,10 @@ export function menuitemsall() {
 	            ["/recruitment-interview-score-entry", "Interview score entry"],
 	            ["/recruitment-interview-profile", "Interview profile"],
 	            ["/recruitment-offer-templates", "Offer letter templates"],
+            ["/recruitment-offer-templates-2", "Offer letter templates 2"],
             ["/recruitment-onboarding-steps", "Onboarding steps"],
             ["/recruitment-offer-letter", "Generate offer letter"],
+            ["/recruitment-offer-letter-2", "Generate offer letter 2"],
             ["/recruitment-candidates-to-user", "Add candidates to user"],
             ["/recruitment-onboarding-checklist", "Onboarding checklist"],
             ["/recruitment-onboarding-report", "Onboarding report"]
@@ -9949,6 +10504,7 @@ export function menuitemsall() {
 
         </AccordionDetails>
       </Accordion>
+          {/*
 	      <Accordion>
 	        <AccordionSummary aria-controls="panel3-content" id="panel3-header">
 	          <BusinessIcon sx={{ marginRight: 1 }} />
@@ -10021,6 +10577,7 @@ export function menuitemsall() {
 
 	        </AccordionDetails>
 	        </Accordion>
+          */}
          <Accordion>
         <AccordionSummary aria-controls="panel3-content" id="panel3-header">
           <BusinessIcon sx={{ marginRight: 1 }} />
@@ -10618,6 +11175,9 @@ export function menuitemsall() {
           {open && <Typography sx={{ fontSize: 14 }}>Settings</Typography>}
         </AccordionSummary>
         <AccordionDetails>
+          <ListItem button component={RouterLink} to="/linked-institutions"><ListItemIcon><BusinessIcon /></ListItemIcon>{open && <ListItemText primary="Linked institutions" />}</ListItem>
+          <ListItem button component={RouterLink} to="/settings-access-password"><ListItemIcon><BusinessIcon /></ListItemIcon>{open && <ListItemText primary="Access password" />}</ListItem>
+          <ListItem button component={RouterLink} to="/settings-dummy-purchase-new-data"><ListItemIcon><FactCheckOutlinedIcon /></ListItemIcon>{open && <ListItemText primary="Dummy purchase new data" />}</ListItem>
 
 
 
@@ -10685,6 +11245,7 @@ export function menuitemsall() {
 
           <ListItem button component={RouterLink} to="/email-settings"><ListItemIcon><SettingsIcon /></ListItemIcon>{open && <ListItemText primary="Email settings" />}</ListItem>
           <ListItem button component={RouterLink} to="/email-tracking-configuration"><ListItemIcon><SettingsIcon /></ListItemIcon>{open && <ListItemText primary="Email tracking configuration" />}</ListItem>
+          <ListItem button component={RouterLink} to="/settings-heygen"><ListItemIcon><SettingsIcon /></ListItemIcon>{open && <ListItemText primary="HeyGen configuration" />}</ListItem>
           <ListItem button component={RouterLink} to="/emailconfiguration">
             <ListItemIcon>
               <PersonIcon />
@@ -10701,6 +11262,10 @@ export function menuitemsall() {
           <ListItem button component={RouterLink} to="/ping-whatsapp-configuration">
             <ListItemIcon><SettingsIcon /></ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Ping WhatsApp configuration" />}
+          </ListItem>
+          <ListItem button component={RouterLink} to="/google-translation-configuration">
+            <ListItemIcon><SettingsIcon /></ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{fontSize:'14px',whiteSpace:'normal'}} primary="Google Translation configuration"/>}
           </ListItem>
 
           <ListItem button component={RouterLink} to="/aiconfiguration">

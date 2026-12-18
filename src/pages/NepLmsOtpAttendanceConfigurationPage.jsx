@@ -1,3 +1,9 @@
+/* localized enum labels */
+/* localized dynamic presentation */
+/* localized report labels */
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -109,7 +115,7 @@ export default function NepLmsOtpAttendanceConfigurationPage() {
 
   const remove = async () => {
     if (!selected.length) return setError("Select rows to delete");
-    if (!window.confirm("Delete selected OTP attendance configurations?")) return;
+    if (!window.confirm(translateUi("Delete selected OTP attendance configurations?"))) return;
     try {
       setLoading(true);
       await ep1.post("/api/v2/neplms/otp-attendance-configuration/delete", withScope({ ids: selected }));
@@ -153,11 +159,11 @@ export default function NepLmsOtpAttendanceConfigurationPage() {
       type: "actions",
       width: 90,
       getActions: ({ row }) => [
-        <GridActionsCellItem icon={<EditIcon />} label="Edit" onClick={() => {
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<EditIcon />} label="Edit" onClick={() => {
           setEditId(row._id);
           setForm({ ...blank, ...row });
           window.scrollTo({ top: 0, behavior: "smooth" });
-        }} />
+        }} />}/>
       ]
     }
   ];
@@ -166,17 +172,17 @@ export default function NepLmsOtpAttendanceConfigurationPage() {
     <MenuPageShell title="OTP attendance configuration">
       <Stack spacing={2} sx={{ p: 3 }}>
         <style>{`@media print {.no-print{display:none!important}.print-area{box-shadow:none!important;border:0!important} body{background:white!important;color:#000!important}}`}</style>
-        {message && <Alert className="no-print" severity="success" onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert className="no-print" severity="error" onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert className="no-print" severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert className="no-print" severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
         <Paper className="no-print" sx={{ p: 2 }}>
-          <Typography variant="h6" fontWeight={900} sx={{ mb: 2 }}>{editId ? "Edit configuration" : "Add configuration"}</Typography>
+          <Typography variant="h6" fontWeight={900} sx={{ mb: 2 }}><UiText text={editId ? "Edit configuration" : "Add configuration"}/></Typography>
           <Grid container spacing={2}>
             <Grid item xs={12} md={4}>
               <Autocomplete
                 options={options.numberOptions || [1, 2, 3, 4, 5, 6]}
                 value={Number(form.numberofotps || 6)}
                 onChange={(_, value) => setForm((prev) => ({ ...prev, numberofotps: value || 6 }))}
-                renderInput={(params) => <TextField {...params} label="Number of OTPs" helperText="Allowed range: 1 to 6" />}
+                renderInput={(params) => <TextField {...params} label={<UiText text="Number of OTPs"/>}  helperText={<UiText text="Allowed range: 1 to 6"/>}  />}
               />
             </Grid>
             <Grid item xs={12} md={4}>
@@ -184,39 +190,39 @@ export default function NepLmsOtpAttendanceConfigurationPage() {
                 options={options.activeOptions || ["Yes", "No"]}
                 value={form.active || "Yes"}
                 onChange={(_, value) => setForm((prev) => ({ ...prev, active: value || "Yes" }))}
-                renderInput={(params) => <TextField {...params} label="Active" />}
+                renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Active"/>}  />}/>}
               />
             </Grid>
             <Grid item xs={12}>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                <Button variant="contained" startIcon={<SaveIcon />} onClick={save} disabled={loading}>{loading ? "Saving..." : "Save"}</Button>
-                <Button variant="outlined" onClick={() => { setEditId(""); setForm(blank); }}>Clear</Button>
-                <Button variant="outlined" startIcon={<FileDownloadIcon />} onClick={() => exportCsv("otp_attendance_configuration_template.csv", [blank], fields)}>Template</Button>
-                <Button variant="outlined" component="label" startIcon={<UploadFileIcon />}>Bulk upload<input hidden type="file" accept=".csv,.json" onChange={upload} /></Button>
-                <Button variant="outlined" color="error" startIcon={<DeleteIcon />} onClick={remove} disabled={loading}>Bulk delete</Button>
-                <Button variant="outlined" startIcon={<PrintIcon />} onClick={() => window.print()}>Print preview</Button>
+                <Button variant="contained" startIcon={<SaveIcon />} onClick={save} disabled={loading}><UiText text={loading ? "Saving..." : "Save"}/></Button>
+                <Button variant="outlined" onClick={() => { setEditId(""); setForm(blank); }}><UiText text="Clear"/></Button>
+                <Button variant="outlined" startIcon={<FileDownloadIcon />} onClick={() => exportCsv("otp_attendance_configuration_template.csv", [blank], fields)}><UiText text="Template"/></Button>
+                <Button variant="outlined" component="label" startIcon={<UploadFileIcon />}><UiText text="Bulk upload"/><input hidden type="file" accept=".csv,.json" onChange={upload} /></Button>
+                <Button variant="outlined" color="error" startIcon={<DeleteIcon />} onClick={remove} disabled={loading}><UiText text="Bulk delete"/></Button>
+                <Button variant="outlined" startIcon={<PrintIcon />} onClick={() => window.print()}><UiText text="Print preview"/></Button>
               </Stack>
             </Grid>
           </Grid>
         </Paper>
         <Paper className="no-print" sx={{ p: 2 }}>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
-            <Typography fontWeight={900}>Dynamic Filters</Typography>
-            <Button size="small" variant="outlined" onClick={() => setFilters((prev) => [...prev, { field: "", value: "" }])}>Add filter</Button>
-            <Button size="small" variant="contained" onClick={loadRows} disabled={loading}>{loading ? "Loading..." : "Load"}</Button>
+            <Typography fontWeight={900}><UiText text="Dynamic Filters"/></Typography>
+            <Button size="small" variant="outlined" onClick={() => setFilters((prev) => [...prev, { field: "", value: "" }])}><UiText text="Add filter"/></Button>
+            <Button size="small" variant="contained" onClick={loadRows} disabled={loading}><UiText text={loading ? "Loading..." : "Load"}/></Button>
           </Stack>
           <Grid container spacing={1}>
             {filters.map((filter, index) => (
               <React.Fragment key={index}>
                 <Grid item xs={12} md={3}>
-                  <TextField select fullWidth size="small" label="Field" value={filter.field} onChange={(event) => setFilters((prev) => prev.map((item, i) => i === index ? { field: event.target.value, value: "" } : item))}>
-                    {["numberofotps", "active", "user", "namecreated"].map((field) => <MenuItem key={field} value={field}>{field}</MenuItem>)}
+                  <TextField select fullWidth size="small" label={<UiText text="Field"/>}  value={filter.field} onChange={(event) => setFilters((prev) => prev.map((item, i) => i === index ? { field: event.target.value, value: "" } : item))}>
+                    {["numberofotps", "active", "user", "namecreated"].map((field) => <MenuItem key={field} value={field}><UiText text={field}/></MenuItem>)}
                   </TextField>
                 </Grid>
                 <Grid item xs={12} md={7}>
-                  <Autocomplete freeSolo options={valueOptions(filter.field)} value={filter.value || ""} onInputChange={(_, value) => setFilters((prev) => prev.map((item, i) => i === index ? { ...item, value } : item))} renderInput={(params) => <TextField {...params} size="small" label="Value" />} />
+                  <Autocomplete freeSolo options={valueOptions(filter.field)} value={filter.value || ""} onInputChange={(_, value) => setFilters((prev) => prev.map((item, i) => i === index ? { ...item, value } : item))} renderInput={(params) => <TextField {...params} size="small" label={<UiText text="Value"/>}  />} />
                 </Grid>
-                <Grid item xs={12} md={2}><Button fullWidth color="error" variant="outlined" onClick={() => setFilters((prev) => prev.filter((_, i) => i !== index))}>Remove</Button></Grid>
+                <Grid item xs={12} md={2}><Button fullWidth color="error" variant="outlined" onClick={() => setFilters((prev) => prev.filter((_, i) => i !== index))}><UiText text="Remove"/></Button></Grid>
               </React.Fragment>
             ))}
           </Grid>
@@ -224,7 +230,7 @@ export default function NepLmsOtpAttendanceConfigurationPage() {
         <Box className="print-area">
           <Paper sx={{ p: 2 }}>
             <Box sx={{ height: "calc(100vh - 150px)", minHeight: 680 }}>
-              <DataGrid rows={rows.map((row) => ({ id: row._id, ...row }))} columns={columns} checkboxSelection onRowSelectionModelChange={setSelected} loading={loading} slots={{ toolbar: GridToolbar }} sx={gridSx} />
+              <Localized  fields={["columns"]} element={<DataGrid rows={rows.map((row) => ({ id: row._id, ...row }))} columns={columns} checkboxSelection onRowSelectionModelChange={setSelected} loading={loading} slots={{ toolbar: GridToolbar }} sx={gridSx} />}/>
             </Box>
           </Paper>
         </Box>

@@ -1,3 +1,9 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -231,7 +237,7 @@ export default function NepLmsFacultyLogbookPage() {
   };
 
   const deleteEntry = async (row) => {
-    if (!window.confirm("Delete this faculty logbook entry?")) return;
+    if (!window.confirm(translateUi("Delete this faculty logbook entry?"))) return;
     try {
       setError("");
       await ep1.post("/api/v2/neplms/faculty-logbook/delete", { id: row._id, colid: global1.colid });
@@ -321,8 +327,8 @@ export default function NepLmsFacultyLogbookPage() {
       headerName: "Actions",
       width: 110,
       getActions: (params) => [
-        <GridActionsCellItem icon={<Edit />} label="Edit" onClick={() => editEntry(params.row)} />,
-        <GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteEntry(params.row)} />
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Edit />} label="Edit" onClick={() => editEntry(params.row)} />}/>,
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteEntry(params.row)} />}/>
       ]
     }
   ];
@@ -332,86 +338,84 @@ export default function NepLmsFacultyLogbookPage() {
       <Box p={3}>
         <Stack direction={{ xs: "column", md: "row" }} spacing={2} justifyContent="space-between" sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={800}>Faculty Logbook</Typography>
-            <Typography variant="body2" color="text.secondary">Record class and assessment work against assigned workload courses.</Typography>
+            <Typography variant="h5" fontWeight={800}><UiText text="Faculty Logbook"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Record class and assessment work against assigned workload courses."/></Typography>
           </Box>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-            <Button variant="outlined" startIcon={<Refresh />} onClick={() => { loadAssignments(); loadRows(); }}>Reload</Button>
-            <Button variant="outlined" startIcon={<FileDownload />} onClick={downloadTemplate}>Template</Button>
-            <Button variant="contained" component="label" startIcon={<UploadFile />}>
-              Bulk Upload
-              <input hidden type="file" accept=".xlsx,.xls,.csv" onChange={bulkUpload} />
+            <Button variant="outlined" startIcon={<Refresh />} onClick={() => { loadAssignments(); loadRows(); }}><UiText text="Reload"/></Button>
+            <Button variant="outlined" startIcon={<FileDownload />} onClick={downloadTemplate}><UiText text="Template"/></Button>
+            <Button variant="contained" component="label" startIcon={<UploadFile />}><UiText text="Bulk Upload"/><input hidden type="file" accept=".xlsx,.xls,.csv" onChange={bulkUpload} />
             </Button>
           </Stack>
         </Stack>
 
-        {message && <Alert severity="success" sx={{ mb: 2 }}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        {message && <Alert severity="success" sx={{ mb: 2 }}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }}><UiText text={error}/></Alert>}
 
         <Paper sx={{ p: 2, mb: 2 }}>
-          <Typography variant="h6" sx={{ mb: 2 }}>{editingId ? "Edit Logbook Entry" : "New Logbook Entry"}</Typography>
+          <Typography variant="h6" sx={{ mb: 2 }}><UiText text={editingId ? "Edit Logbook Entry" : "New Logbook Entry"}/></Typography>
           <Grid container spacing={2}>
             <Grid item xs={12} md={3}>
               <FormControl fullWidth>
-                <InputLabel>Academic Year</InputLabel>
-                <Select label="Academic Year" value={form.academicyear} onChange={(e) => updateForm("academicyear", e.target.value)}>
+                <InputLabel><UiText text="Academic Year"/></InputLabel>
+                <Localized  fields={["label"]} element={<Select label="Academic Year" value={form.academicyear} onChange={(e) => updateForm("academicyear", e.target.value)}>
                   {yearOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                </Select>
+                </Select>}/>
               </FormControl>
             </Grid>
             <Grid item xs={12} md={3}>
               <FormControl fullWidth>
-                <InputLabel>Regulation</InputLabel>
-                <Select label="Regulation" value={form.regulation} onChange={(e) => updateForm("regulation", e.target.value)}>
+                <InputLabel><UiText text="Regulation"/></InputLabel>
+                <Localized  fields={["label"]} element={<Select label="Regulation" value={form.regulation} onChange={(e) => updateForm("regulation", e.target.value)}>
                   {regulationOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                </Select>
+                </Select>}/>
               </FormControl>
             </Grid>
             <Grid item xs={12} md={3}>
               <FormControl fullWidth>
-                <InputLabel>Program</InputLabel>
-                <Select label="Program" value={form.programcode} onChange={(e) => updateForm("programcode", e.target.value)}>
+                <InputLabel><UiText text="Program"/></InputLabel>
+                <Localized  fields={["label"]} element={<Select label="Program" value={form.programcode} onChange={(e) => updateForm("programcode", e.target.value)}>
                   {programOptions.map((item) => <MenuItem key={item.programcode} value={item.programcode}>{item.programcode} - {item.program}</MenuItem>)}
-                </Select>
+                </Select>}/>
               </FormControl>
             </Grid>
             <Grid item xs={12} md={3}>
               <FormControl fullWidth>
-                <InputLabel>Course</InputLabel>
-                <Select label="Course" value={form.coursecode} onChange={(e) => updateForm("coursecode", e.target.value)}>
+                <InputLabel><UiText text="Course"/></InputLabel>
+                <Localized  fields={["label"]} element={<Select label="Course" value={form.coursecode} onChange={(e) => updateForm("coursecode", e.target.value)}>
                   {courseOptions.map((item) => <MenuItem key={item._id || item.coursecode} value={item.coursecode}>{item.coursecode} - {item.course}</MenuItem>)}
-                </Select>
+                </Select>}/>
               </FormControl>
             </Grid>
             <Grid item xs={12} md={3}>
-              <TextField fullWidth label="Faculty" value={selectedCourse?.facultyname || global1.name || ""} InputProps={{ readOnly: true }} />
+              <Localized  fields={["label"]} element={<TextField fullWidth label={<UiText text="Faculty"/>}  value={selectedCourse?.facultyname || global1.name || ""} InputProps={{ readOnly: true }} />}/>
             </Grid>
             <Grid item xs={12} md={3}>
-              <TextField fullWidth label="Faculty Email" value={selectedCourse?.facultyemail || global1.user || ""} InputProps={{ readOnly: true }} />
+              <TextField fullWidth label={<UiText text="Faculty Email"/>}  value={selectedCourse?.facultyemail || global1.user || ""} InputProps={{ readOnly: true }} />
             </Grid>
             <Grid item xs={12} md={2}>
               <FormControl fullWidth>
-                <InputLabel>Type of Work</InputLabel>
+                <InputLabel><UiText text="Type of Work"/></InputLabel>
                 <Select label="Type of Work" value={form.typeofwork} onChange={(e) => updateForm("typeofwork", e.target.value)}>
-                  <MenuItem value="Class">Class</MenuItem>
-                  <MenuItem value="Assessment">Assessment</MenuItem>
+                  <MenuItem value="Class"><UiText text="Class"/></MenuItem>
+                  <MenuItem value="Assessment"><UiText text="Assessment"/></MenuItem>
                 </Select>
               </FormControl>
             </Grid>
             <Grid item xs={12} md={2}>
-              <TextField fullWidth type="date" label="Date of Work" value={form.dateofwork} onChange={(e) => updateForm("dateofwork", e.target.value)} InputLabelProps={{ shrink: true }} />
+              <TextField fullWidth type="date" label={<UiText text="Date of Work"/>}  value={form.dateofwork} onChange={(e) => updateForm("dateofwork", e.target.value)} InputLabelProps={{ shrink: true }} />
             </Grid>
             <Grid item xs={12} md={2}>
               <Stack direction="row" spacing={1}>
-                <Button fullWidth variant="contained" startIcon={<Save />} sx={{ height: 56 }} disabled={saving || !selectedCourse} onClick={saveEntry}>{editingId ? "Update" : "Save"}</Button>
-                {editingId && <Button variant="outlined" sx={{ height: 56 }} onClick={() => { setEditingId(""); setForm(blankForm); }}>Cancel</Button>}
+                <Button fullWidth variant="contained" startIcon={<Save />} sx={{ height: 56 }} disabled={saving || !selectedCourse} onClick={saveEntry}><UiText text={editingId ? "Update" : "Save"}/></Button>
+                {editingId && <Button variant="outlined" sx={{ height: 56 }} onClick={() => { setEditingId(""); setForm(blankForm); }}><UiText text="Cancel"/></Button>}
               </Stack>
             </Grid>
             <Grid item xs={12} md={6}>
-              <TextField fullWidth multiline minRows={3} label="Description" value={form.description} onChange={(e) => updateForm("description", e.target.value)} />
+              <Localized  fields={["label"]} element={<TextField fullWidth multiline minRows={3} label={<UiText text="Description"/>}  value={form.description} onChange={(e) => updateForm("description", e.target.value)} />}/>
             </Grid>
             <Grid item xs={12} md={6}>
-              <TextField fullWidth multiline minRows={3} label="Outcome" value={form.outcome} onChange={(e) => updateForm("outcome", e.target.value)} />
+              <TextField fullWidth multiline minRows={3} label={<UiText text="Outcome"/>}  value={form.outcome} onChange={(e) => updateForm("outcome", e.target.value)} />
             </Grid>
           </Grid>
         </Paper>
@@ -419,20 +423,20 @@ export default function NepLmsFacultyLogbookPage() {
         <Paper sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={2} alignItems="center">
             <Grid item xs={12} md={3}>
-              <TextField fullWidth type="date" label="From Date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} InputLabelProps={{ shrink: true }} />
+              <Localized  fields={["label"]} element={<TextField fullWidth type="date" label={<UiText text="From Date"/>}  value={fromDate} onChange={(e) => setFromDate(e.target.value)} InputLabelProps={{ shrink: true }} />}/>
             </Grid>
             <Grid item xs={12} md={3}>
-              <TextField fullWidth type="date" label="To Date" value={toDate} onChange={(e) => setToDate(e.target.value)} InputLabelProps={{ shrink: true }} />
+              <Localized  fields={["label"]} element={<TextField fullWidth type="date" label={<UiText text="To Date"/>}  value={toDate} onChange={(e) => setToDate(e.target.value)} InputLabelProps={{ shrink: true }} />}/>
             </Grid>
             <Grid item xs={12} md={2}>
-              <Button fullWidth variant="contained" sx={{ height: 56 }} onClick={loadRows}>Apply</Button>
+              <Button fullWidth variant="contained" sx={{ height: 56 }} onClick={loadRows}><UiText text="Apply"/></Button>
             </Grid>
             <Grid item xs={12} md={4}>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                <Chip label={`Entries: ${summary.total}`} />
-                <Chip label={`Classes: ${summary.classes}`} />
-                <Chip label={`Assessments: ${summary.assessments}`} />
-                <Chip label={`Courses: ${summary.courses}`} />
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Entries: __ARG_0__" values={[summary.total]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Classes: __ARG_0__" values={[summary.classes]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Assessments: __ARG_0__" values={[summary.assessments]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Courses: __ARG_0__" values={[summary.courses]}/>}  />}/>
               </Stack>
             </Grid>
           </Grid>
@@ -441,10 +445,10 @@ export default function NepLmsFacultyLogbookPage() {
         <Paper sx={{ p: 1, overflowX: "auto" }}>
           <Stack direction="row" alignItems="center" spacing={1} sx={{ p: 1 }}>
             <Add fontSize="small" color="primary" />
-            <Typography variant="h6">Logbook Entries</Typography>
+            <Typography variant="h6"><UiText text="Logbook Entries"/></Typography>
           </Stack>
           <Divider />
-          <DataGrid
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={rows.map((row) => ({ ...row, id: row._id }))}
             columns={columns}
             loading={loading}
@@ -454,7 +458,7 @@ export default function NepLmsFacultyLogbookPage() {
             pageSizeOptions={[10, 25, 50, 100]}
             initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
             sx={{ minWidth: 2250 }}
-          />
+          />}/>
         </Paper>
       </Box>
     </MenuPageShell>

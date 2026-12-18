@@ -1,3 +1,8 @@
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -193,21 +198,21 @@ export default function NepLmsFinalMarksEditPage() {
         <Paper elevation={0} sx={{ p: 2.5, mb: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2}>
             <Box>
-              <Typography variant="h5" fontWeight={900}>Edit Final Marks</Typography>
-              <Typography color="text.secondary">Dynamically filter final marks, select rows, and bulk delete selected entries.</Typography>
+              <Typography variant="h5" fontWeight={900}><UiText text="Edit Final Marks"/></Typography>
+              <Typography color="text.secondary"><UiText text="Dynamically filter final marks, select rows, and bulk delete selected entries."/></Typography>
             </Box>
             <Stack direction="row" spacing={1}>
-              <Button variant="outlined" onClick={() => loadMarks(filters)} disabled={loading || deleting}>Refresh</Button>
+              <Button variant="outlined" onClick={() => loadMarks(filters)} disabled={loading || deleting}><UiText text="Refresh"/></Button>
               <Button variant="contained" color="error" onClick={bulkDeleteRows} disabled={!selectedIds.length || loading || deleting}>
-                {deleting ? "Deleting..." : `Delete Selected${selectedIds.length ? ` (${selectedIds.length})` : ""}`}
+                <UiText text={deleting ? "Deleting..." : `Delete Selected${selectedIds.length ? ` (${selectedIds.length})` : ""}`}/>
               </Button>
             </Stack>
           </Stack>
           {(loading || deleting) && <LinearProgress sx={{ mt: 2 }} />}
         </Paper>
 
-        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Paper elevation={0} sx={{ p: 2.5, mb: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
           <Grid container spacing={2} alignItems="center">
@@ -218,31 +223,31 @@ export default function NepLmsFinalMarksEditPage() {
                 value={activeFields}
                 onChange={(event, value) => changeActiveFields(value)}
                 getOptionLabel={(option) => labels[option] || option}
-                renderInput={(params) => <TextField {...params} label="Add Filter Fields" placeholder="Select fields" />}
+                renderInput={(params) => <Localized  fields={["placeholder"]} element={<TextField {...params} label={<UiText text="Add Filter Fields"/>}  placeholder="Select fields" />}/>}
               />
             </Grid>
             {activeFields.map((field) => (
               <Grid item xs={12} md={3} key={field}>
-                <TextField select fullWidth label={labels[field] || field} value={filters[field] || ""} onChange={(event) => changeFilter(field, event.target.value)}>
-                  <MenuItem value="">All</MenuItem>
+                <Localized  fields={["label"]} element={<TextField select fullWidth label={labels[field] || field} value={filters[field] || ""} onChange={(event) => changeFilter(field, event.target.value)}>
+                  <MenuItem value=""><UiText text="All"/></MenuItem>
                   {(options[field] || []).map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                </TextField>
+                </TextField>}/>
               </Grid>
             ))}
-            <Grid item xs={12} md={2}><Button fullWidth variant="contained" onClick={applyFilters} disabled={loading || deleting} sx={{ height: 56 }}>{loading ? "Loading..." : "Apply"}</Button></Grid>
-            <Grid item xs={12} md={2}><Button fullWidth variant="outlined" onClick={clearFilters} disabled={loading || deleting} sx={{ height: 56 }}>Clear</Button></Grid>
-            <Grid item xs={12} md={2}><Button fullWidth variant="outlined" onClick={() => setSelectedIds(rows.map((row) => row._id))} disabled={!rows.length || loading || deleting} sx={{ height: 56 }}>Select All Loaded</Button></Grid>
-            <Grid item xs={12} md={2}><Button fullWidth variant="outlined" onClick={() => setSelectedIds([])} disabled={!selectedIds.length || loading || deleting} sx={{ height: 56 }}>Clear Selection</Button></Grid>
+            <Grid item xs={12} md={2}><Button fullWidth variant="contained" onClick={applyFilters} disabled={loading || deleting} sx={{ height: 56 }}><UiText text={loading ? "Loading..." : "Apply"}/></Button></Grid>
+            <Grid item xs={12} md={2}><Button fullWidth variant="outlined" onClick={clearFilters} disabled={loading || deleting} sx={{ height: 56 }}><UiText text="Clear"/></Button></Grid>
+            <Grid item xs={12} md={2}><Button fullWidth variant="outlined" onClick={() => setSelectedIds(rows.map((row) => row._id))} disabled={!rows.length || loading || deleting} sx={{ height: 56 }}><UiText text="Select All Loaded"/></Button></Grid>
+            <Grid item xs={12} md={2}><Button fullWidth variant="outlined" onClick={() => setSelectedIds([])} disabled={!selectedIds.length || loading || deleting} sx={{ height: 56 }}><UiText text="Clear Selection"/></Button></Grid>
           </Grid>
         </Paper>
 
         <Paper elevation={0} sx={{ p: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
           <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
-            <Typography variant="body2" color="text.secondary">Rows: {rows.length}</Typography>
-            <Typography variant="body2" color="text.secondary">Selected: {selectedIds.length}</Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Rows: "/>{rows.length}</Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Selected: "/>{selectedIds.length}</Typography>
           </Stack>
           <Box sx={{ height: 650, width: "100%" }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={rows}
               getRowId={(row) => row._id}
               columns={columns}
@@ -254,7 +259,7 @@ export default function NepLmsFinalMarksEditPage() {
               slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "edit_final_marks" } } }}
               pageSizeOptions={[10, 25, 50, 100]}
               disableRowSelectionOnClick
-            />
+            />}/>
           </Box>
         </Paper>
       </Box>

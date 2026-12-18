@@ -723,7 +723,10 @@ export function PurchaseNewStoreUserAssignmentPage() {
 }
 
 export function PurchaseNewAssignedStoreIndentsPage() {
-  const { error, message, setError } = useMessage();
+  const { error, message, setError, setMessage } = useMessage();
+  const auth = () => ({ Authorization: 'Bearer ' + global1.token });
+  const request = React.useRef(0);
+  const [processing, setProcessing] = useState(false);
   const [stores, setStores] = useState([]);
   const [store, setStore] = useState("");
   const [rows, setRows] = useState([]);
@@ -733,30 +736,46 @@ export function PurchaseNewAssignedStoreIndentsPage() {
 
   const loadAssignedStores = async () => {
     try {
-      const res = await ep1.get("/api/v2/purchasenew/assigned-store-indents", { params: { colid: global1.colid, useremail: global1.user } });
+      const res = await ep1.get("/api/v2/purchasenew/assigned-store-indents", { headers: auth() });
       const assigned = res.data.stores || [];
       setStores(assigned);
+      if (!assigned.length) setError("No store assigned to your account. Please contact the administrator.");
       if (!store && assigned.length) setStore(assigned[0].store || "");
     } catch (err) {
       setError(err.response?.data?.message || "Unable to load assigned stores");
     }
   };
   const loadRows = async (nextStore = store) => {
-    if (!nextStore) return;
+    const sequence = ++request.current;
+    if (!nextStore) { setRows([]); setLoading(false); return; }
+    setRows([]);
     setLoading(true);
     try {
       const params = { colid: global1.colid, useremail: global1.user, store: nextStore, ...filters };
       Object.keys(params).forEach((key) => { if (!params[key]) delete params[key]; });
-      const res = await ep1.get("/api/v2/purchasenew/assigned-store-indents", { params });
+      const res = await ep1.get("/api/v2/purchasenew/assigned-store-indents", { params, headers: auth() });
+      if (sequence !== request.current) return;
       setRows((res.data.data || []).map((row) => ({ ...row, id: row._id })));
     } catch (err) {
-      setError(err.response?.data?.message || "Unable to load store indents");
+      if (sequence === request.current) setError(err.response?.data?.message || "Unable to load store indents");
     } finally {
-      setLoading(false);
+      if (sequence === request.current) setLoading(false);
     }
   };
   useEffect(() => { loadAssignedStores(); }, []);
-  useEffect(() => { if (store) loadRows(store); }, [store]);
+  useEffect(() => { loadRows(store); }, [store]);
+
+  const process = async (row, action) => {
+    setProcessing(true);
+    setError('');
+    setMessage('');
+    try {
+      const res = await ep1.post('/api/v2/purchasenew/assigned-store-indents/process', { id: row._id, action }, { headers: auth() });
+      setMessage(res.data.message);
+      await loadRows();
+    } catch (err) { setError(err.response?.data?.message || 'Unable to process indent'); }
+    finally { setProcessing(false); }
+  };
 
   const visibleRows = useMemo(() => {
     if (tab === "Approved") return rows.filter((row) => row.status === "Approved" || row.stage === "Approved");
@@ -764,6 +783,13 @@ export function PurchaseNewAssignedStoreIndentsPage() {
   }, [rows, tab]);
   const assignedStoreOptions = stores.map((item) => ({ label: item.store, ...item }));
   const columns = [
+    { field: "allotment", headerName: "Actions", width: 265, sortable: false, renderCell: ({ row }) => {
+      if (row.status !== 'Approved' || row.quantity <= (row.issuedquantity || 0)) return null;
+      const routeIT = /\bit\b|information technology|computer|network|software/i.test(row.category) && !/\bit\b|information technology/i.test(row.store);
+      return routeIT ? <Button disabled={processing} onClick={() => process(row, 'transfer')}>Transfer to IT</Button> : <><Button disabled={processing} onClick={() => process(row, 'issue')}>Issue stock</Button><Button disabled={processing || !!row.shortageprnumber} onClick={() => process(row, 'shortage')}>Shortage PR</Button></>;
+    } },
+    { field: "issuedquantity", headerName: "Issued", width: 90 },
+    { field: "shortageprnumber", headerName: "Shortage PR", width: 160 },
     { field: "createdAt", headerName: "Date", minWidth: 150, valueFormatter: (params) => params.value ? new Date(params.value).toLocaleDateString() : "" },
     { field: "store", headerName: "Store", minWidth: 150 },
     { field: "department", headerName: "Department", minWidth: 150 },
@@ -814,6 +840,8 @@ export function PurchaseNewAssignedStoreIndentsPage() {
 
 export function PurchaseNewIndentPage({ title = "Create indent", subtitle = "Create Purchase new indents with store, category and item mapping." }) {
   const { error, message, setError, setMessage, clear } = useMessage();
+  const auth = () => ({ headers: { Authorization: "Bearer " + global1.token } });
+  const [storesLoaded, setStoresLoaded] = useState(false);
   const [stores, setStores] = useState([]);
   const [categories, setCategories] = useState([]);
   const [items, setItems] = useState([]);
@@ -829,10 +857,14 @@ export function PurchaseNewIndentPage({ title = "Create indent", subtitle = "Cre
     setCategories(res.data.data || []);
   };
   const loadStores = async () => {
-    const res = await ep1.get("/api/v2/purchasenew/stores", { params: { colid: global1.colid, status: "Active" } });
-    setStores(res.data.data || []);
+    const res = await ep1.get("/api/v2/purchasenew/indent-stores", auth());
+    const assigned = res.data.data || [];
+    setStores(assigned);
+    setStoresLoaded(true);
+    if (assigned.length === 1) setForm(previous => ({ ...previous, store: assigned[0].store, storedescription: assigned[0].description || "" }));
   };
   const loadItems = async () => {
+    if (!stores.some(row => row.store === form.store)) { setItems([]); return; }
     const params = { colid: global1.colid, status: "Active" };
     if (form.store) params.store = form.store;
     if (form.category) params.category = form.category;
@@ -852,11 +884,11 @@ export function PurchaseNewIndentPage({ title = "Create indent", subtitle = "Cre
       setLoading(false);
     }
   };
-  useEffect(() => { loadStores().catch(() => {}); loadCategories().catch(() => {}); loadRows(); }, []);
+  useEffect(() => { loadStores().catch(err => setError(err.response?.data?.message || "Unable to load assigned stores")); loadCategories().catch(() => {}); loadRows(); }, []);
   useEffect(() => {
     loadBudgetSummary();
   }, [form.category, form.categorytype]);
-  useEffect(() => { loadItems().catch(() => setItems([])); }, [form.store, form.category, form.categorytype]);
+  useEffect(() => { loadItems().catch(() => setItems([])); }, [stores, form.store, form.category, form.categorytype]);
 
   const storeOptions = useMemo(() => stores.map((item) => ({ label: item.store, ...item })), [stores]);
   const categoryOptions = useMemo(() => categories.map((item) => ({ label: `${item.category} (${item.type})`, category: item.category, categorytype: item.type })), [categories]);
@@ -889,12 +921,13 @@ export function PurchaseNewIndentPage({ title = "Create indent", subtitle = "Cre
       setBudgetSummary({ approved: 0, utilized: 0, remaining: 0, rows: [] });
     }
   };
-  const reset = () => setForm(blankIndent);
+  const reset = () => setForm(stores.length === 1 ? { ...blankIndent, store: stores[0].store, storedescription: stores[0].description || "" } : blankIndent);
+  const authorized = stores.some(row => row.store === form.store);
   const save = async () => {
     setSaving(true);
     clear();
     try {
-      await ep1.post("/api/v2/purchasenew/indents", { ...form, colid: global1.colid, department: global1.department, user: global1.user, useremail: global1.user, username: global1.name, role: global1.role });
+      await ep1.post("/api/v2/purchasenew/indents", { ...form, colid: global1.colid, department: global1.department, user: global1.user, useremail: global1.user, username: global1.name, role: global1.role }, auth());
       setMessage("Indent saved.");
       reset();
       await loadRows();
@@ -910,7 +943,7 @@ export function PurchaseNewIndentPage({ title = "Create indent", subtitle = "Cre
     setSaving(true);
     clear();
     try {
-      await ep1.post("/api/v2/purchasenew/indents-submit", { colid: global1.colid, ids: draftIds, user: global1.user, useremail: global1.user, username: global1.name, role: global1.role });
+      await ep1.post("/api/v2/purchasenew/indents-submit", { colid: global1.colid, ids: draftIds, user: global1.user, useremail: global1.user, username: global1.name, role: global1.role }, auth());
       setMessage("Selected indent(s) submitted.");
       await loadRows();
     } catch (err) {
@@ -934,10 +967,11 @@ export function PurchaseNewIndentPage({ title = "Create indent", subtitle = "Cre
           actions={<Button startIcon={<Refresh />} onClick={loadRows}>Refresh</Button>}
         />
         <Status error={error} message={message} />
+        {storesLoaded && !stores.length && <Alert severity="warning">No store assigned to your account. Please contact the administrator.</Alert>}
         <Paper sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={2}>
             <Grid item xs={12} md={3}><TextField fullWidth label="Department" value={global1.department || ""} InputProps={{ readOnly: true }} /></Grid>
-            <Grid item xs={12} md={3}><Autocomplete options={storeOptions} value={storeOptions.find((item) => item.store === form.store) || null} onChange={(_, value) => setForm({ ...form, store: value?.store || "", storedescription: value?.description || "", item: "", description: "", approxprice: 0, approximatevalue: 0, approximatetotalcost: 0 })} renderInput={(params) => <TextField {...params} label="Store" />} /></Grid>
+            <Grid item xs={12} md={3}><Autocomplete disabled={stores.length <= 1} options={storeOptions} value={storeOptions.find((item) => item.store === form.store) || null} onChange={(_, value) => setForm({ ...form, store: value?.store || "", storedescription: value?.description || "", item: "", description: "", approxprice: 0, approximatevalue: 0, approximatetotalcost: 0 })} renderInput={(params) => <TextField {...params} label="Store" />} /></Grid>
             <Grid item xs={12} md={3}><Autocomplete options={categoryOptions} value={categoryOptions.find((item) => item.category === form.category && item.categorytype === form.categorytype) || null} onChange={(_, value) => setForm({ ...form, category: value?.category || "", categorytype: value?.categorytype || "", item: "", description: "", approxprice: 0, approximatevalue: 0, approximatetotalcost: 0 })} renderInput={(params) => <TextField {...params} label="Budget category" />} /></Grid>
             <Grid item xs={12} md={3}><Autocomplete freeSolo options={itemOptions} getOptionLabel={(option) => typeof option === "string" ? option : option.label || option.item || ""} value={itemOptions.find((item) => item.item === form.item) || (form.item ? { label: form.item, item: form.item } : null)} onInputChange={(_, value, reason) => { if (reason === "input") setForm({ ...form, item: value }); }} onChange={(_, value) => { const rate = Number(value?.approximateprice || 0); setForm({ ...form, item: value?.item || value || "", description: value?.description || "", approxprice: rate, approximatevalue: rate, approximatetotalcost: Number(form.quantity || 0) * rate }); }} renderInput={(params) => <TextField {...params} label="Item" />} /></Grid>
             <Grid item xs={12} md={6}><TextField fullWidth label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Grid>
@@ -951,11 +985,11 @@ export function PurchaseNewIndentPage({ title = "Create indent", subtitle = "Cre
             <Grid item xs={12} md={2}><TextField fullWidth type="number" label="Quantity" value={form.quantity} onChange={(e) => updateNumber("quantity", e.target.value)} /></Grid>
             <Grid item xs={12} md={2}><TextField fullWidth type="number" label="Approx price" value={form.approxprice || form.approximatevalue} onChange={(e) => updateNumber("approxprice", e.target.value)} /></Grid>
             <Grid item xs={12} md={2}><TextField fullWidth type="number" label="Approx total cost" value={form.approximatetotalcost} InputProps={{ readOnly: true }} /></Grid>
-            <Grid item xs={12} md={6}><Stack direction="row" spacing={1}><Button variant="contained" startIcon={<Save />} disabled={saving} onClick={save}>{saving ? "Saving..." : form.id ? "Update" : "Save draft"}</Button><Button variant="contained" color="success" startIcon={<Send />} disabled={saving || !selected.length} onClick={submit}>Submit selected</Button><Button variant="outlined" onClick={reset}>Cancel</Button></Stack></Grid>
+            <Grid item xs={12} md={6}><Stack direction="row" spacing={1}><Button variant="contained" startIcon={<Save />} disabled={saving || !authorized} onClick={save}>{saving ? "Saving..." : form.id ? "Update" : "Save draft"}</Button><Button variant="contained" color="success" startIcon={<Send />} disabled={saving || !selected.length || !stores.length} onClick={submit}>Submit selected</Button><Button variant="outlined" onClick={reset}>Cancel</Button></Stack></Grid>
           </Grid>
         </Paper>
         <Paper sx={{ height: 620 }}>
-          <DataGrid rows={rows} columns={indentColumns({ onEdit: (row) => setForm({ ...row, id: row._id }), onDelete: deleteRow })} checkboxSelection isRowSelectable={(params) => params.row.status === "Draft"} rowSelectionModel={selected} onRowSelectionModelChange={(ids) => setSelected(ids)} loading={loading} slots={{ toolbar: GridToolbar }} pageSizeOptions={[25, 50, 100]} />
+          <DataGrid rows={rows} columns={indentColumns({ onEdit: (row) => stores.some(store => store.store === row.store) ? setForm({ ...row, id: row._id }) : setError("The draft store is not assigned to your account."), onDelete: deleteRow })} checkboxSelection isRowSelectable={(params) => params.row.status === "Draft"} rowSelectionModel={selected} onRowSelectionModelChange={(ids) => setSelected(ids)} loading={loading} slots={{ toolbar: GridToolbar }} pageSizeOptions={[25, 50, 100]} />
         </Paper>
       </Box>
     </MenuPageShell>

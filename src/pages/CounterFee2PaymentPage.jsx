@@ -1,3 +1,9 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -228,26 +234,26 @@ export default function CounterFee2PaymentPage() {
       <Box p={3}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={800}>Counter Fee 2</Typography>
-            <Typography variant="body2" color="text.secondary">Collect full or partial fee payments and generate a transaction-wise receipt.</Typography>
+            <Typography variant="h5" fontWeight={800}><UiText text="Counter Fee 2"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Collect full or partial fee payments and generate a transaction-wise receipt."/></Typography>
           </Box>
-          <Button variant="outlined" onClick={() => window.location.assign("/dashdashfacnew")}>Back</Button>
+          <Button variant="outlined" onClick={() => window.location.assign("/dashdashfacnew")}><UiText text="Back"/></Button>
         </Stack>
 
-        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Paper sx={{ p: 2, mb: 2 }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1.5} sx={{ mb: 1.5 }}>
             <Stack direction="row" spacing={1} alignItems="center">
               <FilterListIcon color="primary" />
-              <Typography variant="h6">Dynamic Filters</Typography>
-              <Chip size="small" label={`${rows.length} pending items`} variant="outlined" />
+              <Typography variant="h6"><UiText text="Dynamic Filters"/></Typography>
+              <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="__ARG_0__ pending items" values={[rows.length]}/>}  variant="outlined" />}/>
             </Stack>
             <Stack direction="row" spacing={1}>
-              <Button variant="outlined" startIcon={<AddIcon />} onClick={addFilter}>Add Filter</Button>
-              <Button variant="contained" startIcon={<RefreshIcon />} onClick={loadRows} disabled={loading}>Load</Button>
-              <Button variant="text" onClick={clearFilters}>Clear</Button>
+              <Button variant="outlined" startIcon={<AddIcon />} onClick={addFilter}><UiText text="Add Filter"/></Button>
+              <Button variant="contained" startIcon={<RefreshIcon />} onClick={loadRows} disabled={loading}><UiText text="Load"/></Button>
+              <Button variant="text" onClick={clearFilters}><UiText text="Clear"/></Button>
             </Stack>
           </Stack>
           <Stack spacing={1.5}>
@@ -260,7 +266,7 @@ export default function CounterFee2PaymentPage() {
                   getOptionLabel={(option) => option?.label || option?.field || ""}
                   value={filterFields.find((item) => item.field === filter.field) || null}
                   onChange={(_, value) => updateFilter(index, "field", value?.field || "")}
-                  renderInput={(params) => <TextField {...params} label="Filter By" />}
+                  renderInput={(params) => <TextField {...params} label={<UiText text="Filter By"/>}  />}
                 />
                 <Autocomplete
                   freeSolo
@@ -270,7 +276,7 @@ export default function CounterFee2PaymentPage() {
                   value={filter.value || ""}
                   onInputChange={(_, value) => updateFilter(index, "value", value)}
                   onChange={(_, value) => updateFilter(index, "value", value || "")}
-                  renderInput={(params) => <TextField {...params} label="Value" />}
+                  renderInput={(params) => <TextField {...params} label={<UiText text="Value"/>}  />}
                   disabled={!filter.field}
                 />
                 <Tooltip title="Remove filter">
@@ -288,39 +294,39 @@ export default function CounterFee2PaymentPage() {
         <Paper sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={1.5}>
             <Grid item xs={12} md={3}>
-              <TextField fullWidth size="small" label="Receipt Date" type="date" value={paiddate} onChange={(event) => setPaiddate(event.target.value)} {...preventFutureDateProps} />
+              <TextField fullWidth size="small" label={<UiText text="Receipt Date"/>}  type="date" value={paiddate} onChange={(event) => setPaiddate(event.target.value)} {...preventFutureDateProps} />
             </Grid>
             <Grid item xs={12} md={3}>
               <FormControl fullWidth size="small">
-                <InputLabel>Pay Mode</InputLabel>
+                <InputLabel><UiText text="Pay Mode"/></InputLabel>
                 <Select label="Pay Mode" value={paymode} onChange={(event) => setPaymode(event.target.value)}>
-                  {["Cash", "UPI", "Cheque", "Card", "NEFT", "PG"].map((mode) => <MenuItem key={mode} value={mode}>{mode}</MenuItem>)}
+                  {["Cash", "UPI", "Cheque", "Card", "NEFT", "PG"].map((mode) => <MenuItem key={mode} value={mode}><UiText text={mode}/></MenuItem>)}
                 </Select>
               </FormControl>
             </Grid>
             <Grid item xs={12} md={3}>
-              <TextField fullWidth size="small" label="Reference Number" value={referenceNumber} onChange={(event) => setReferenceNumber(event.target.value)} />
+              <TextField fullWidth size="small" label={<UiText text="Reference Number"/>}  value={referenceNumber} onChange={(event) => setReferenceNumber(event.target.value)} />
             </Grid>
             <Grid item xs={12} md={3}>
-              <TextField fullWidth size="small" label="Pay Details" value={paydetails} onChange={(event) => setPaydetails(event.target.value)} />
+              <TextField fullWidth size="small" label={<UiText text="Pay Details"/>}  value={paydetails} onChange={(event) => setPaydetails(event.target.value)} />
             </Grid>
             <Grid item xs={12}>
-              <TextField fullWidth size="small" label="Remarks" value={remarks} onChange={(event) => setRemarks(event.target.value)} />
+              <Localized  fields={["label"]} element={<TextField fullWidth size="small" label={<UiText text="Remarks"/>}  value={remarks} onChange={(event) => setRemarks(event.target.value)} />}/>
             </Grid>
           </Grid>
         </Paper>
 
         <Stack direction={{ xs: "column", md: "row" }} spacing={1} sx={{ mb: 2 }}>
-          <Chip label={`Selected Items: ${selection.length}`} />
-          <Chip label={`Selected Balance: ${selectedBalance}`} color="primary" />
-          <Chip label={`Amount Received: ${amountReceived}`} color={amountReceived > 0 ? "success" : "default"} />
+          <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Selected Items: __ARG_0__" values={[selection.length]}/>}  />}/>
+          <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Selected Balance: __ARG_0__" values={[selectedBalance]}/>}  color="primary" />}/>
+          <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Amount Received: __ARG_0__" values={[amountReceived]}/>}  color={amountReceived > 0 ? "success" : "default"} />}/>
           <Button variant="contained" startIcon={<PaymentIcon />} onClick={paySelected} disabled={!selection.length || amountReceived <= 0 || busy}>
-            {busy ? "Posting..." : "Post Payment and Generate Receipt"}
+            <UiText text={busy ? "Posting..." : "Post Payment and Generate Receipt"}/>
           </Button>
         </Stack>
 
         <Paper sx={{ p: 1, overflowX: "auto", mb: 3 }}>
-          <DataGrid
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={rows}
             columns={columns}
             loading={loading}
@@ -334,7 +340,7 @@ export default function CounterFee2PaymentPage() {
             initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
             disableRowSelectionOnClick
             sx={{ minWidth: 1900 }}
-          />
+          />}/>
         </Paper>
 
         {receipt && <CounterFee2ReceiptView receipt={receipt} institution={institution} note={receiptNote} />}

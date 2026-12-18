@@ -29,6 +29,10 @@ test("saving a question retains step 1 selections and clears only question detai
   fireEvent.change(screen.getByLabelText("Semester"), { target: { value: "1" } });
   fireEvent.change(screen.getByLabelText("Courses / course codes"), { target: { value: "1" } });
   await waitFor(() => expect(screen.getByRole("option", { name: /Test \| Theory/ })).toBeTruthy());
+  fireEvent.click(screen.getByRole("button", { name: "Continue to step 2" }));
+  expect(screen.getByRole("alert")).toHaveTextContent("Select an assessment component for each selected course");
+  expect(screen.getByRole("alert")).toHaveClass("MuiAlert-filledWarning");
+  expect(screen.queryByLabelText("questionno")).not.toBeInTheDocument();
   fireEvent.change(screen.getByLabelText(/Assessment component - Physics/), { target: { value: "1" } });
   fireEvent.click(screen.getByRole("button", { name: "Continue to step 2" }));
   await waitFor(() => expect(screen.getByLabelText("questionno")).toBeTruthy());

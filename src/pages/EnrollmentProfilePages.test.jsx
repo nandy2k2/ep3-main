@@ -1,0 +1,61 @@
+import React from 'react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import Page from './EnrollmentProfilePages';
+import ep1 from '../api/ep1';
+import MenuPageShell from './MenuPageShell';
+import { DataGrid } from '@mui/x-data-grid';
+jest.mock('../api/ep1', () => ({ get: jest.fn(), post: jest.fn() }));
+jest.mock('./global1', () => ({ token: 'token' }));
+jest.mock('./MenuPageShell', () => jest.fn(({ children }) => <div>{children}</div>));
+jest.mock('./StudentDataUploadPage', () => () => <div>Copied upload</div>);
+jest.mock('@mui/x-data-grid', () => ({ GridToolbar: () => null, DataGrid: jest.fn(({ rows, columns, getRowId }) => <div data-testid="grid">{rows.map(row => <div key={getRowId(row)}>{columns.map(c => <div key={c.field}>{c.renderCell ? c.renderCell({ row, value: row[c.field] }) : String(row[c.field] ?? '')}</div>)}</div>)}</div>) }));
+const field = { field: 'name', label: 'Name', value: 'Before', editable: true, display: true, type: 'text' };
+const self = { identity: { name: 'Before', role: 'Faculty', programcode: 'P1', academicyear: '2026-27', semester: '1' }, fields: [field, { ...field, field: 'email', label: 'Email', value: 'staff@example.com', editable: false }], requests: [], requirements: [], approvedDocuments: [] };
+const mockGrid = ({ rows, columns, getRowId }) => <div data-testid="grid">{rows.map(row => <div key={getRowId(row)}>{columns.map(c => <div key={c.field}>{c.renderCell ? c.renderCell({ row, value: row[c.field] }) : String(row[c.field] ?? '')}</div>)}</div>)}</div>;
+beforeEach(() => { jest.clearAllMocks(); global.crypto = { randomUUID: () => '12345678-1234-1234-1234-123456789012' }; MenuPageShell.mockImplementation(({ children }) => <div>{children}</div>); DataGrid.mockImplementation(mockGrid); ep1.get.mockResolvedValue({ data: self }); ep1.post.mockResolvedValue({ data: {} }); });
+test('staff profile has readonly fields, no upload, and submits latest values without updating live User', async () => {
+  render(<Page />); await screen.findByLabelText('Name');
+  expect(screen.getByLabelText('Email')).toBeDisabled(); expect(screen.queryByText('Program documents')).not.toBeInTheDocument();
+  const shells = MenuPageShell.mock.calls.length;
+  const grids = DataGrid.mock.calls.length;
+  fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Latest' } });
+  expect(MenuPageShell).toHaveBeenCalledTimes(shells);
+  expect(DataGrid).toHaveBeenCalledTimes(grids);
+  fireEvent.click(screen.getByRole('button', { name: 'Submit for approval' }));
+  await waitFor(() => expect(ep1.post).toHaveBeenCalledWith('/api/v2/enrollment-profile/submit', expect.objectContaining({ changes: { name: 'Latest' }, documents: [] }), expect.objectContaining({ headers: { Authorization: 'Bearer token' } })));
+  expect(ep1.post.mock.calls.every(([path]) => path.endsWith('/submit'))).toBe(true);
+});
+test('student upload is staged and its asset is included only in the approval request', async () => {
+  ep1.get.mockResolvedValue({ data: { ...self, identity: { ...self.identity, role: 'Student' }, requirements: [{ _id: 'required', document: 'ID proof', required: true }] } });
+  ep1.post.mockImplementation(path => Promise.resolve({ data: path.endsWith('/assets') ? { assetid: 'asset' } : {} }));
+  render(<Page />); await screen.findByText('ID proof *');
+  const file = new File(['%PDF-1.4'], 'proof.pdf', { type: 'application/pdf' });
+  fireEvent.change(screen.getByLabelText('Upload PDF / JPG / PNG', { selector: 'input' }), { target: { files: [file] } });
+  await screen.findByText('Uploaded (pending submission)');
+  expect(ep1.post.mock.calls[0][0]).toBe('/api/v2/enrollment-profile/assets');
+  expect(ep1.post.mock.calls[0][1].get('requirementid')).toBe('required');
+  fireEvent.click(screen.getByRole('button', { name: 'Submit for approval' }));
+  await waitFor(() => expect(ep1.post).toHaveBeenCalledWith('/api/v2/enrollment-profile/submit', expect.objectContaining({ documents: [{ requirementid: 'required', assetid: 'asset' }] }), expect.anything()));
+});
+test('reset reloads source values and pending request locks profile editing', async () => {
+  render(<Page />); await screen.findByLabelText('Name'); fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Changed' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Reset' })); await waitFor(() => expect(screen.getByLabelText('Name')).toHaveValue('Before'));
+  ep1.get.mockResolvedValue({ data: { ...self, requests: [{ _id: 'r', status: 'Pending', ownername: 'Before', tracks: [], changes: [], documents: [], history: [] }] } });
+  fireEvent.click(screen.getByRole('button', { name: 'Reset' })); await waitFor(() => expect(screen.getByLabelText('Name')).toBeDisabled()); expect(screen.getByRole('button', { name: 'Submit for approval' })).toBeDisabled();
+});
+test('preference switches force editable off when display is disabled', async () => {
+  ep1.get.mockImplementation(path => Promise.resolve({ data: path.endsWith('/options') ? { roles: ['Student'] } : { fields: [field] } }));
+  render(<Page mode="preferences" />);
+  fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Role' })); fireEvent.click(await screen.findByRole('option', { name: 'Student' }));
+  const display = await screen.findByRole('checkbox', { name: 'Name display' }); fireEvent.click(display);
+  expect(screen.getByRole('checkbox', { name: 'Name editable' })).not.toBeChecked(); expect(screen.getByRole('checkbox', { name: 'Name editable' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Save' })); await waitFor(() => expect(ep1.post).toHaveBeenCalledWith('/api/v2/enrollment-profile/preferences/save', { role: 'Student', fields: [{ field: 'name', display: false, editable: false }] }, expect.anything()));
+});
+test('document draft typing does not rerender shell or populated grid and saves latest draft', async () => {
+  ep1.get.mockResolvedValue({ data: { years: ['2026-27'], programs: [], semesters: ['1'] } }); ep1.post.mockImplementation(path => Promise.resolve({ data: path.endsWith('/list') ? { rows: [{ _id: 'one', document: 'Existing' }] } : {} }));
+  render(<Page mode="documents" />); await screen.findByText('Existing');
+  const shells = MenuPageShell.mock.calls.length, grids = DataGrid.mock.calls.length, gets = ep1.get.mock.calls.length;
+  fireEvent.change(screen.getByLabelText('Document'), { target: { value: 'Certificate' } });
+  expect(MenuPageShell).toHaveBeenCalledTimes(shells); expect(DataGrid).toHaveBeenCalledTimes(grids); expect(ep1.get).toHaveBeenCalledTimes(gets);
+  fireEvent.click(screen.getByRole('button', { name: 'Save' })); await waitFor(() => expect(ep1.post).toHaveBeenCalledWith('/api/v2/enrollment-profile/documents/save', expect.objectContaining({ document: 'Certificate' }), expect.anything()));
+});

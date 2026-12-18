@@ -1,3 +1,10 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -71,7 +78,7 @@ const zGrade = (zscore) => {
   return "F";
 };
 
-export default function NepLmsQuizAnalyticsPage() {
+export default function NepLmsQuizAnalyticsPage() {useUiLocale();
   const [courses, setCourses] = useState([]);
   const [academicYear, setAcademicYear] = useState("");
   const [semester, setSemester] = useState("");
@@ -269,59 +276,59 @@ export default function NepLmsQuizAnalyticsPage() {
         `}</style>
         <Stack className="no-print" direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={800}>Quiz Score Analytics</Typography>
-            <Typography variant="body2" color="text.secondary">Select assigned course and quiz to view score distribution and z-score grading.</Typography>
+            <Typography variant="h5" fontWeight={800}><UiText text="Quiz Score Analytics"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Select assigned course and quiz to view score distribution and z-score grading."/></Typography>
           </Box>
           <Stack direction="row" spacing={1}>
-            <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
-            <Button variant="outlined" startIcon={<Refresh />} onClick={() => loadQuizzes(selectedCourse)}>Reload</Button>
-            <Button variant="contained" startIcon={<Print />} onClick={printReport}>Print Preview</Button>
+            <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
+            <Button variant="outlined" startIcon={<Refresh />} onClick={() => loadQuizzes(selectedCourse)}><UiText text="Reload"/></Button>
+            <Button variant="contained" startIcon={<Print />} onClick={printReport}><UiText text="Print Preview"/></Button>
           </Stack>
         </Stack>
 
-        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={2}>
             <Grid item xs={12} md={2.2}>
               <FormControl fullWidth>
-                <InputLabel>Academic Year</InputLabel>
-                <Select label="Academic Year" value={academicYear} onChange={(e) => changeYear(e.target.value)}>
+                <InputLabel><UiText text="Academic Year"/></InputLabel>
+                <Localized  fields={["label"]} element={<Select label="Academic Year" value={academicYear} onChange={(e) => changeYear(e.target.value)}>
                   {years.map((year) => <MenuItem key={year} value={year}>{year}</MenuItem>)}
-                </Select>
+                </Select>}/>
               </FormControl>
             </Grid>
             <Grid item xs={12} md={1.8}>
               <FormControl fullWidth>
-                <InputLabel>Semester</InputLabel>
-                <Select label="Semester" value={semester} onChange={(e) => changeSemester(e.target.value)}>
+                <InputLabel><UiText text="Semester"/></InputLabel>
+                <Localized  fields={["label"]} element={<Select label="Semester" value={semester} onChange={(e) => changeSemester(e.target.value)}>
                   {semesters.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                </Select>
+                </Select>}/>
               </FormControl>
             </Grid>
             <Grid item xs={12} md={3}>
               <FormControl fullWidth>
-                <InputLabel>Course</InputLabel>
-                <Select label="Course" value={coursecode} onChange={(e) => changeCourse(e.target.value)}>
+                <InputLabel><UiText text="Course"/></InputLabel>
+                <Localized  fields={["label"]} element={<Select label="Course" value={coursecode} onChange={(e) => changeCourse(e.target.value)}>
                   {filteredCourses.map((course) => <MenuItem key={course._id} value={course.coursecode}>{course.coursecode} - {course.course}</MenuItem>)}
-                </Select>
+                </Select>}/>
               </FormControl>
             </Grid>
             <Grid item xs={12} md={3}>
               <FormControl fullWidth>
-                <InputLabel>Quiz</InputLabel>
-                <Select label="Quiz" value={quizid} onChange={(e) => { setQuizid(e.target.value); loadAttempts(e.target.value); }}>
+                <InputLabel><UiText text="Quiz"/></InputLabel>
+                <Localized  fields={["label"]} element={<Select label="Quiz" value={quizid} onChange={(e) => { setQuizid(e.target.value); loadAttempts(e.target.value); }}>
                   {quizzes.map((quiz) => <MenuItem key={quiz._id} value={quiz._id}>{quiz.title}</MenuItem>)}
-                </Select>
+                </Select>}/>
               </FormControl>
             </Grid>
             <Grid item xs={12} md={2}>
               <FormControl fullWidth>
-                <InputLabel>Sort Score</InputLabel>
+                <InputLabel><UiText text="Sort Score"/></InputLabel>
                 <Select label="Sort Score" value={sortMode} onChange={(e) => setSortMode(e.target.value)}>
-                  <MenuItem value="desc">High to Low</MenuItem>
-                  <MenuItem value="asc">Low to High</MenuItem>
+                  <MenuItem value="desc"><UiText text="High to Low"/></MenuItem>
+                  <MenuItem value="asc"><UiText text="Low to High"/></MenuItem>
                 </Select>
               </FormControl>
             </Grid>
@@ -332,17 +339,17 @@ export default function NepLmsQuizAnalyticsPage() {
           <Paper sx={{ p: 2, mb: 2 }}>
             <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1}>
               <Box>
-                <Typography variant="h5" fontWeight={900}>Quiz Score Report</Typography>
+                <Typography variant="h5" fontWeight={900}><UiText text="Quiz Score Report"/></Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {selectedCourse ? `${selectedCourse.coursecode} - ${selectedCourse.course}` : "Course"} | {selectedQuiz?.title || "Quiz"}
+                  <UiText text={selectedCourse ? `${selectedCourse.coursecode} - ${selectedCourse.course}` : "Course"}/> | {selectedQuiz?.title || "Quiz"}
                 </Typography>
               </Box>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                <Chip label={`Students: ${attempts.length}`} />
-                <Chip label={`Mean: ${mean.toFixed(2)}`} color="primary" />
-                <Chip label={`SD: ${sd.toFixed(2)}`} color="secondary" />
-                <Chip label={`Highest: ${scores.length ? Math.max(...scores) : 0}`} color="success" />
-                <Chip label={`Lowest: ${scores.length ? Math.min(...scores) : 0}`} color="warning" />
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Students: __ARG_0__" values={[attempts.length]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Mean: __ARG_0__" values={[mean.toFixed(2)]}/>}  color="primary" />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="SD: __ARG_0__" values={[sd.toFixed(2)]}/>}  color="secondary" />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Highest: __ARG_0__" values={[scores.length ? Math.max(...scores) : 0]}/>}  color="success" />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Lowest: __ARG_0__" values={[scores.length ? Math.min(...scores) : 0]}/>}  color="warning" />}/>
               </Stack>
             </Stack>
           </Paper>
@@ -350,7 +357,7 @@ export default function NepLmsQuizAnalyticsPage() {
           <Grid container spacing={2} sx={{ mb: 2 }}>
             <Grid item xs={12} md={4}>
               <Paper sx={{ p: 2, height: 360 }}>
-                <Typography variant="h6" fontWeight={800}>Histogram with Curves</Typography>
+                <Typography variant="h6" fontWeight={800}><UiText text="Histogram with Curves"/></Typography>
                 <ResponsiveContainer width="100%" height={290}>
                   <ComposedChart data={distributionData} margin={{ top: 10, right: 20, bottom: 10, left: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" />
@@ -358,16 +365,16 @@ export default function NepLmsQuizAnalyticsPage() {
                     <YAxis />
                     <Tooltip />
                     <Legend />
-                    <Bar dataKey="count" name="Students" fill="#2563eb" radius={[6, 6, 0, 0]} />
-                    <Line type="monotone" dataKey="normal" name="Normal Curve" stroke="#111827" strokeWidth={3} dot={false} />
-                    <Line type="monotone" dataKey="binomial" name="Binomial Curve" stroke="#f97316" strokeWidth={3} dot={false} />
+                    <Bar dataKey="count" name={translateUi("Students")} fill="#2563eb" radius={[6, 6, 0, 0]} />
+                    <Line type="monotone" dataKey="normal" name={translateUi("Normal Curve")} stroke="#111827" strokeWidth={3} dot={false} />
+                    <Line type="monotone" dataKey="binomial" name={translateUi("Binomial Curve")} stroke="#f97316" strokeWidth={3} dot={false} />
                   </ComposedChart>
                 </ResponsiveContainer>
               </Paper>
             </Grid>
             <Grid item xs={12} md={8}>
               <Paper sx={{ p: 1, overflowX: "auto" }}>
-                <DataGrid
+                <Localized  fields={["columns"]} element={<DataGrid
                   rows={analyticsRows.map((row) => ({ ...row, id: row._id }))}
                   columns={columns}
                   autoHeight
@@ -377,13 +384,13 @@ export default function NepLmsQuizAnalyticsPage() {
                   pageSizeOptions={[10, 25, 50, 100]}
                   initialState={{ pagination: { paginationModel: { pageSize: 25 } } }}
                   sx={{ minWidth: 1250 }}
-                />
+                />}/>
               </Paper>
             </Grid>
           </Grid>
 
           <Paper sx={{ p: 2 }}>
-            <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1 }}>Z-score grading bands</Typography>
+            <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1 }}><UiText text="Z-score grading bands"/></Typography>
             <Typography variant="body2" color="text.secondary">
               O: z >= 1.5, A+: 1.0 to 1.49, A: 0.5 to 0.99, B+: 0 to 0.49, B: -0.5 to -0.01, C: -1.0 to -0.51, P: -1.5 to -1.01, F: below -1.5.
             </Typography>

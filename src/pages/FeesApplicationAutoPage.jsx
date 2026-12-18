@@ -1,3 +1,9 @@
+/* localized enum labels */
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -186,19 +192,19 @@ export default function FeesApplicationAutoPage() {
       <Container maxWidth="xl" sx={{ py: 3 }}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={800}>Fees Application Auto</Typography>
-            <Typography variant="body2" color="text.secondary">Select a student, auto-load matching fee items, and apply selected items to student ledger.</Typography>
+            <Typography variant="h5" fontWeight={800}><UiText text="Fees Application Auto"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Select a student, auto-load matching fee items, and apply selected items to student ledger."/></Typography>
           </Box>
-          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
+          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
         </Stack>
 
-        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Paper sx={{ p: 2, mb: 2 }}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-            <Typography variant="h6" fontWeight={800}>Dynamic Student Filters</Typography>
-            <Button variant="outlined" startIcon={<Add />} onClick={addFilter}>Add Filter</Button>
+            <Typography variant="h6" fontWeight={800}><UiText text="Dynamic Student Filters"/></Typography>
+            <Button variant="outlined" startIcon={<Add />} onClick={addFilter}><UiText text="Add Filter"/></Button>
           </Stack>
           <Grid container spacing={1.5}>
             {filters.map((filter) => {
@@ -207,9 +213,9 @@ export default function FeesApplicationAutoPage() {
                 <React.Fragment key={filter.id}>
                   <Grid item xs={12} md={3}>
                     <FormControl fullWidth size="small">
-                      <InputLabel>Filter Field</InputLabel>
+                      <InputLabel><UiText text="Filter Field"/></InputLabel>
                       <Select label="Filter Field" value={filter.field} onChange={(event) => updateFilter(filter.id, { field: event.target.value })}>
-                        {studentFields.map((item) => <MenuItem key={item.field} value={item.field}>{item.label}</MenuItem>)}
+                        {studentFields.map((item) => <MenuItem key={item.field} value={item.field}><UiText text={item.label}/></MenuItem>)}
                       </Select>
                     </FormControl>
                   </Grid>
@@ -217,7 +223,7 @@ export default function FeesApplicationAutoPage() {
                     {values.length ? (
                       <FormControl fullWidth size="small">
                         <InputLabel>{labelFor(filter.field)}</InputLabel>
-                        <Select
+                        <Localized  fields={["label"]} element={<Select
                           multiple
                           label={labelFor(filter.field)}
                           value={Array.isArray(filter.value) ? filter.value : []}
@@ -230,10 +236,10 @@ export default function FeesApplicationAutoPage() {
                               <ListItemText primary={value} />
                             </MenuItem>
                           ))}
-                        </Select>
+                        </Select>}/>
                       </FormControl>
                     ) : (
-                      <TextField fullWidth size="small" label={labelFor(filter.field)} value={Array.isArray(filter.value) ? filter.value.join(", ") : filter.value || ""} onChange={(event) => updateFilter(filter.id, { value: [event.target.value] })} />
+                      <Localized  fields={["label"]} element={<TextField fullWidth size="small" label={labelFor(filter.field)} value={Array.isArray(filter.value) ? filter.value.join(", ") : filter.value || ""} onChange={(event) => updateFilter(filter.id, { value: [event.target.value] })} />}/>
                     )}
                   </Grid>
                   <Grid item xs={12} md={1}>
@@ -246,13 +252,13 @@ export default function FeesApplicationAutoPage() {
             })}
           </Grid>
           <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
-            <Button variant="contained" startIcon={<Refresh />} onClick={searchStudents} disabled={loadingStudents}>Load Students</Button>
+            <Button variant="contained" startIcon={<Refresh />} onClick={searchStudents} disabled={loadingStudents}><UiText text="Load Students"/></Button>
           </Stack>
         </Paper>
 
         <Paper sx={{ p: 1, mb: 2, overflowX: "auto" }}>
-          <Typography fontWeight={800} sx={{ p: 1 }}>Students</Typography>
-          <DataGrid
+          <Typography fontWeight={800} sx={{ p: 1 }}><UiText text="Students"/></Typography>
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={students.map((row) => ({ ...row, id: row._id }))}
             columns={studentColumns}
             loading={loadingStudents}
@@ -264,26 +270,26 @@ export default function FeesApplicationAutoPage() {
             pageSizeOptions={[10, 25, 50, 100]}
             initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }}
             sx={{ minWidth: 1250, cursor: "pointer" }}
-          />
+          />}/>
         </Paper>
 
         <Paper sx={{ p: 2, mb: 2 }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2}>
             <Box>
-              <Typography variant="h6" fontWeight={800}>Matching Fee Items</Typography>
+              <Typography variant="h6" fontWeight={800}><UiText text="Matching Fee Items"/></Typography>
               <Typography variant="body2" color="text.secondary">
-                {selectedStudent ? `${selectedStudent.name} | ${selectedStudent.regno} | ${selectedStudent.academicyear} | ${selectedStudent.regulation} | ${selectedStudent.programcode} | Semester ${selectedStudent.semester}` : "Select a student to load matching fee items"}
+                <UiText text={selectedStudent ? `${selectedStudent.name} | ${selectedStudent.regno} | ${selectedStudent.academicyear} | ${selectedStudent.regulation} | ${selectedStudent.programcode} | Semester ${selectedStudent.semester}` : "Select a student to load matching fee items"}/>
               </Typography>
             </Box>
             <Stack direction="row" spacing={1} alignItems="center">
-              <Typography fontWeight={800}>Selected Total: {totalSelected}</Typography>
-              <Button variant="contained" color="success" startIcon={<PlayArrow />} disabled={!selectedStudentId || !selectedFees.length || busy} onClick={applyFees}>Apply Selected</Button>
+              <Typography fontWeight={800}><UiText text="Selected Total: "/>{totalSelected}</Typography>
+              <Button variant="contained" color="success" startIcon={<PlayArrow />} disabled={!selectedStudentId || !selectedFees.length || busy} onClick={applyFees}><UiText text="Apply Selected"/></Button>
             </Stack>
           </Stack>
         </Paper>
 
         <Paper sx={{ p: 1, overflowX: "auto" }}>
-          <DataGrid
+          <Localized  fields={["columns"]} element={<DataGrid
             checkboxSelection
             rows={feeItems.map((row) => ({ ...row, id: row._id }))}
             columns={feeColumns}
@@ -297,7 +303,7 @@ export default function FeesApplicationAutoPage() {
             pageSizeOptions={[10, 25, 50, 100]}
             initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }}
             sx={{ minWidth: 1380 }}
-          />
+          />}/>
         </Paper>
       </Container>
     </MenuPageShell>

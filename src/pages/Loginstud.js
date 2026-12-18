@@ -1,3 +1,4 @@
+import Localized, {UiText} from '../localization/Localized';
 import React, { useState, useRef, useContext, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 // import { useHistory } from 'react-router-dom';
@@ -18,6 +19,7 @@ import Link from '@mui/material/Link';
 import ep1 from '../api/ep1';
 import global1 from './global1';
 import { configureCountryTerminology, displayText } from '../utils/countryTerminology';
+import LanguageSelect from '../localization/LanguageSelect';
 import GoogleCredentialButton from '../components/GoogleCredentialButton';
 import { applyLoginSession } from '../utils/loginSession';
 
@@ -299,6 +301,7 @@ const username=email;
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
+      <Box sx={{position:'absolute',top:12,right:12}}><LanguageSelect login/></Box>
       <Container component="main" maxWidth="xl" sx={{ backgroundColor:'#e1f5fe', height: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
         <Paper elevation={3} sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh', padding: 3, flexDirection: 'column', width: '100%', maxWidth: '400px', bgcolor: 'white' }}>
         {/* <Avatar sx={{ m: 1, bgcolor: 'secondary',borderRadius:'0', width: 200, height: 40 }} src="/images/LogoLogin.png" alt="Logo" />  */}
@@ -311,34 +314,32 @@ const username=email;
               required
               fullWidth
               id="email"
-              label="Email Address"
+              label={<UiText text="Email Address"/>} 
               name="email"
               autoComplete="email"
               autoFocus
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
-            <TextField
+            <Localized  fields={["label"]} element={<TextField
               margin="normal"
               required
               fullWidth
               name="password"
-              label="Password"
+              label={<UiText text="Password"/>} 
               type="password"
               id="password"
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-            />
+            />}/>
             <Button
               // type="submit"
               fullWidth
               variant="contained"
               sx={{ mt: 3, mb: 2 }}
               onClick={searchapi}
-            >
-              Login
-            </Button>
+            ><UiText text="Login"/></Button>
             <GoogleCredentialButton onCredential={handleGoogleLogin} text="Login with Google" />
             <Grid container justifyContent="flex-end">
               <Grid item>

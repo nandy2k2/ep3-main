@@ -1,3 +1,7 @@
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Alert, Box, Button, Container, Paper, Stack, Typography } from "@mui/material";
@@ -28,11 +32,11 @@ export default function NepLmsStudentElectivesPage() {
     <MenuPageShell title="My Electives">
       <Container maxWidth="xl" sx={{ py: 3 }}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
-          <Box><Typography variant="h5" fontWeight={800}>My Electives</Typography><Typography variant="body2" color="text.secondary">Approved elective enrollments.</Typography></Box>
-          <Button component={RouterLink} to="/dashmclassenr1stud" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
+          <Box><Typography variant="h5" fontWeight={800}><UiText text="My Electives"/></Typography><Typography variant="body2" color="text.secondary"><UiText text="Approved elective enrollments."/></Typography></Box>
+          <Button component={RouterLink} to="/dashmclassenr1stud" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
         </Stack>
-        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-        <Paper sx={{ p: 1, overflowX: "auto" }}><DataGrid rows={rows.map((r) => ({ ...r, id: r._id }))} columns={columns} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "my_electives" } } }} pageSizeOptions={[10, 25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }} sx={{ minWidth: 1170 }} /></Paper>
+        {error && <Alert severity="error" sx={{ mb: 2 }}><UiText text={error}/></Alert>}
+        <Paper sx={{ p: 1, overflowX: "auto" }}><Localized  fields={["columns"]} element={<DataGrid rows={rows.map((r) => ({ ...r, id: r._id }))} columns={columns} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "my_electives" } } }} pageSizeOptions={[10, 25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }} sx={{ minWidth: 1170 }} />}/></Paper>
       </Container>
     </MenuPageShell>
   );

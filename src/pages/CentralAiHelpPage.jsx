@@ -25,10 +25,12 @@ import {
 import { DataGrid, GridToolbar } from "@mui/x-data-grid";
 import AutoModeIcon from "@mui/icons-material/AutoMode";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
-import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import ep1 from "../api/ep1";
 import global1 from "./global1";
 import MenuPageShell from "./MenuPageShell";
+import AiHelpReplyText from './AiHelpReplyText';
+import CentralAiHelpComposer from './CentralAiHelpComposer';
+import {ticketUserDetails} from './centralTicketUserDetails';
 
 const defaultModel = "gemini-2.5-flash";
 const compactDefaultModel = "gemini-2.5-flash-lite";
@@ -44,7 +46,7 @@ const modelOptions = [
 const samplePrompts = [
   {
     label: "Fee receipt download check",
-    prompt: "Why fees receipt cannot be downloaded? Academic year: 2026-27; Program code: BCOM; Student name: Student Name. Check User regno and Student Ledger regno and tell whether sync is required."
+    prompt: "Why fees receipt cannot be downloaded? Regno: REG001; Academic year: 2026-27; Program code: BCOM. Match User and Student Ledger by colid and regno and check receipt/payment links."
   },
   {
     label: "Student not shown in attendance",
@@ -226,31 +228,21 @@ function CentralAiHelpPageBase({
   initialModel = defaultModel,
   initialPassword = ""
 }) {
-  const [query, setQuery] = useState("");
   const [model, setModel] = useState(initialModel);
-  const [password, setPassword] = useState(initialPassword);
+  const [prefill,setPrefill]=useState(null);
   const [conversation, setConversation] = useState([]);
   const [steps, setSteps] = useState([]);
   const [tools, setTools] = useState([]);
   const [rules, setRules] = useState({});
-  const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [samplesOpen, setSamplesOpen] = useState(false);
   const bottomRef = useRef(null);
-  const queryRef = useRef(null);
-
-  const modelChanged = model !== initialModel;
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [conversation, loading]);
 
-  useEffect(() => {
-    if (compact) {
-      setTimeout(() => queryRef.current?.focus(), 250);
-    }
-  }, [compact]);
 
   const loadTools = async () => {
     try {
@@ -264,16 +256,15 @@ function CentralAiHelpPageBase({
 
   useEffect(() => { loadTools(); }, []);
 
-  const send = async () => {
+  const send = async ({query,model,password}) => {
     if (!query.trim()) return;
-    if (modelChanged && password !== "kumropatash") {
+    if (model!==initialModel && password !== "kumropatash") {
       setError("Password is required to change Gemini model. Default password is kumropatash.");
       return;
     }
     try {
       setLoading(true);
       setError("");
-      setResult(null);
       const userMessage = { role: "user", content: query, at: new Date().toLocaleString() };
       setConversation((prev) => [...prev, userMessage]);
       setSteps([
@@ -290,8 +281,7 @@ function CentralAiHelpPageBase({
         name: global1.name,
         role: global1.role,
         regno: global1.regno
-      });
-      setResult(res.data || null);
+      }, {headers:{Authorization:`Bearer ${global1.token}`}});
       setSteps(res.data?.steps || []);
       setTools(res.data?.tools || tools);
       setRules(res.data?.rules || rules);
@@ -301,12 +291,13 @@ function CentralAiHelpPageBase({
         at: new Date().toLocaleString(),
         needsUserInput: !!res.data?.needsUserInput
       }]);
-      setQuery("");
+      return true;
     } catch (err) {
       const message = err.response?.data?.message || "AI Help failed";
       setError(message);
       setSteps(err.response?.data?.steps || [{ status: "error", label: "AI Help failed", detail: message }]);
       setConversation((prev) => [...prev, { role: "assistant", content: message, at: new Date().toLocaleString() }]);
+      return false;
     } finally {
       setLoading(false);
     }
@@ -346,8 +337,7 @@ function CentralAiHelpPageBase({
                     variant="outlined"
                     disabled={loading}
                     onClick={() => {
-                      setQuery(item.prompt);
-                      setTimeout(() => queryRef.current?.focus(), 50);
+                      setPrefill({text:item.prompt});
                     }}
                     sx={{ mb: 1 }}
                   >
@@ -409,7 +399,7 @@ function CentralAiHelpPageBase({
                           <Chip size="small" label={message.role === "user" ? "You" : "AI Help"} color={message.role === "user" ? "primary" : (message.needsUserInput ? "warning" : "default")} />
                           <Typography variant="caption" color="text.secondary">{message.at}</Typography>
                         </Stack>
-                        <Typography sx={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{message.content}</Typography>
+                        <AiHelpReplyText text={message.content}/>
                       </Paper>
                     </Box>
                   ))}
@@ -425,54 +415,7 @@ function CentralAiHelpPageBase({
                   )}
                   <Box ref={bottomRef} />
               </Stack>
-              <Box sx={{ borderTop: "1px solid #e5e7eb", bgcolor: "#ffffff", p: 1.5 }}>
-                <Grid container spacing={1.2} alignItems="flex-end">
-                  <Grid item xs={12} md={6}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      inputRef={queryRef}
-                      minRows={2}
-                      maxRows={compact ? 3 : 5}
-                      label="Type a message"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) send();
-                      }}
-                      placeholder="Example: Check if course material is uploaded for 2026-27 CS101."
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={6} md={2.2}>
-                    <TextField select fullWidth size="small" label="Gemini model" value={model} onChange={(e) => setModel(e.target.value)}>
-                      {modelOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                    </TextField>
-                  </Grid>
-                  {modelChanged && (
-                    <Grid item xs={12} sm={6} md={2}>
-                      <TextField
-                        fullWidth
-                        size="small"
-                        type="password"
-                        label="Password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        helperText="Required for model change"
-                      />
-                    </Grid>
-                  )}
-                  <Grid item xs={12} sm={6} md={modelChanged ? 0.9 : 1.9}>
-                    <Button fullWidth variant="contained" sx={{ minHeight: 42 }} startIcon={loading ? <CircularProgress color="inherit" size={18} /> : <PlayArrowIcon />} disabled={loading || !query.trim()} onClick={send}>
-                      {loading ? "..." : "Send"}
-                    </Button>
-                  </Grid>
-                  <Grid item xs={12} sm={6} md={0.9}>
-                    <Button fullWidth variant="outlined" sx={{ minHeight: 42 }} startIcon={<RestartAltIcon />} disabled={loading || !conversation.length} onClick={() => { setConversation([]); setResult(null); setSteps([]); setQuery(""); }}>
-                      New
-                    </Button>
-                  </Grid>
-                </Grid>
-              </Box>
+              <CentralAiHelpComposer model={model} initialModel={initialModel} initialPassword={initialPassword} onModelChange={setModel} onSend={send} prefill={prefill} compact={compact} loading={loading} hasConversation={!!conversation.length} onNew={()=>{setConversation([]);setSteps([]);}}/>
             </Box>
           </Paper>
 
@@ -527,18 +470,6 @@ function CentralAiHelpPageBase({
             </Grid>
           </Grid>}
 
-          {!compact && <Paper elevation={0} sx={{ p: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
-            <Typography variant="h6" fontWeight={900}>Complete result</Typography>
-            <Box component="pre" sx={{ whiteSpace: "pre-wrap", wordBreak: "break-word", bgcolor: "#0f172a", color: "#e5e7eb", p: 2, borderRadius: 2, maxHeight: 560, overflow: "auto" }}>
-              {result ? JSON.stringify({
-                assistantMessage: result.assistantMessage,
-                needsUserInput: result.needsUserInput,
-                plan: result.plan,
-                toolResults: result.toolResults,
-                rawGemini: result.rawGemini
-              }, null, 2) : "No result yet."}
-            </Box>
-          </Paper>}
         </Stack>
       </Box>
     </MenuPageShell>
@@ -622,7 +553,7 @@ function CentralAiTicketProcessingContent({ supportpassword }) {
       setError("");
       const status = tab === "Closed" ? "Closed" : "All";
       const res = await ep1.get("/api/v2/central-tickets/all-institutions", {
-        params: { ...filters, status, ...globalSupportPasswordParam(supportpassword) }
+        params: { ...filters, status, includeUserDetails:1, ...globalSupportPasswordParam(supportpassword) }
       });
       const data = res.data?.data || [];
       const filtered = tab === "Pending" ? data.filter((row) => !/^closed$/i.test(row.status || "")) : data.filter((row) => /^closed$/i.test(row.status || ""));
@@ -752,7 +683,7 @@ function CentralAiTicketProcessingContent({ supportpassword }) {
         name: global1.name
       });
       setSteps(res.data?.steps || []);
-      setResults(res.data?.results || []);
+      setResults((res.data?.results || []).map(result=>({...rows.find(row=>String(row._id)===String(result.ticketid)),...result})));
       setMessage(`AI processing completed for ${res.data?.processed || 0} ticket(s). Responses were saved and tickets were moved to Closed.`);
       await loadTickets();
     } catch (err) {
@@ -767,6 +698,7 @@ function CentralAiTicketProcessingContent({ supportpassword }) {
     { field: "colid", headerName: "Colid", width: 90 },
     { field: "institutionname", headerName: "Institution", width: 220 },
     { field: "ticketno", headerName: "Ticket no", width: 150 },
+    {field:'ticketuser',headerName:'User details',width:310,valueGetter:({row})=>ticketUserDetails(row),renderCell:({row})=><Typography variant="body2" sx={{whiteSpace:'pre-line',overflowWrap:'anywhere'}}>{ticketUserDetails(row)||'-'}</Typography>},
     { field: "category", headerName: "Category", width: 140 },
     { field: "title", headerName: "Title", minWidth: 260, flex: 1 },
     { field: "details", headerName: "Problem", minWidth: 300, flex: 1.2 },
@@ -891,7 +823,7 @@ function CentralAiTicketProcessingContent({ supportpassword }) {
                               </Typography>
                               {isAi && <Button size="small" variant="outlined" onClick={() => openEditResponse(response)}>Edit AI response</Button>}
                             </Stack>
-                            <Typography sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", mt: 1 }}>{response.response || "-"}</Typography>
+                            <AiHelpReplyText text={response.response || '-'} sx={{mt:1}}/>
                           </Paper>
                         );
                       }) : <Typography color="text.secondary">No responses yet.</Typography>}
@@ -923,9 +855,10 @@ function CentralAiTicketProcessingContent({ supportpassword }) {
                     rows={resultRows}
                     columns={[
                       { field: "ticketno", headerName: "Ticket", width: 150 },
+                      {field:'ticketuser',headerName:'User details',width:310,valueGetter:({row})=>ticketUserDetails(row),renderCell:({row})=><Typography variant="body2" sx={{whiteSpace:'pre-line',overflowWrap:'anywhere'}}>{ticketUserDetails(row)||'-'}</Typography>},
                       { field: "colid", headerName: "Colid", width: 90 },
                       { field: "status", headerName: "Status", width: 120 },
-                      { field: "airesponse", headerName: "AI Response", flex: 1, minWidth: 420 },
+                      { field: "airesponse", headerName: "AI Response", flex: 1, minWidth: 420, renderCell:({row})=><AiHelpReplyText text={row.airesponse}/> },
                       {
                         field: "actions",
                         headerName: "Actions",

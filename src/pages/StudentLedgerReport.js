@@ -1,3 +1,4 @@
+import Localized, {UiText} from '../localization/Localized';
 import React,{useState,useEffect} from 'react';
 import axios from 'axios';
 import ep1 from "../api/ep1";
@@ -75,23 +76,19 @@ return(
               textTransform: "none",
               fontWeight: 600
             }}
-          >
-            Back to Dashboard
-          </Button>
+          ><UiText text="Back to Dashboard"/></Button>
         </Box>
 
-<Typography variant="h5" sx={{mb:3}}>
-Student Ledger Report
-</Typography>
+<Typography variant="h5" sx={{mb:3}}><UiText text="Student Ledger Report"/></Typography>
 
 
 <Grid container spacing={2}>
 
 <Grid item xs={3}>
-<TextField
+<Localized  fields={["label"]} element={<TextField
 select
 fullWidth
-label="Academic Year"
+label={<UiText text="Academic Year"/>} 
 value={year}
 onChange={(e)=>setYear(e.target.value)}
 >
@@ -100,14 +97,14 @@ onChange={(e)=>setYear(e.target.value)}
 <MenuItem key={y} value={y}>{y}</MenuItem>
 ))}
 
-</TextField>
+</TextField>}/>
 </Grid>
 
 
 <Grid item xs={3}>
 <TextField
 fullWidth
-label="Student RegNo"
+label={<UiText text="Student RegNo"/>} 
 value={regno}
 onChange={(e)=>setRegno(e.target.value)}
 />
@@ -117,9 +114,7 @@ onChange={(e)=>setRegno(e.target.value)}
 <Button
 variant="contained"
 onClick={loadReport}
->
-Load
-</Button>
+><UiText text="Load"/></Button>
 </Grid>
 
 </Grid>
@@ -127,14 +122,14 @@ Load
 
 <Paper sx={{mt:4,p:2}}>
 
-<Typography variant="h6">Summary</Typography>
+<Typography variant="h6"><UiText text="Summary"/></Typography>
 
 <Table>
 
 <TableHead>
 <TableRow>
-<TableCell>Fee Item</TableCell>
-<TableCell>Total</TableCell>
+<TableCell><UiText text="Fee Item"/></TableCell>
+<TableCell><UiText text="Total"/></TableCell>
 </TableRow>
 </TableHead>
 
@@ -157,16 +152,16 @@ Load
 
 <Paper sx={{mt:4,p:2}}>
 
-<Typography variant="h6">Details</Typography>
+<Typography variant="h6"><UiText text="Details"/></Typography>
 
 <Table>
 
 <TableHead>
 <TableRow>
-<TableCell>Date</TableCell>
-<TableCell>Fee Item</TableCell>
-<TableCell>Amount</TableCell>
-<TableCell>Pay Mode</TableCell>
+<TableCell><UiText text="Date"/></TableCell>
+<TableCell><UiText text="Fee Item"/></TableCell>
+<TableCell><UiText text="Amount"/></TableCell>
+<TableCell><UiText text="Pay Mode"/></TableCell>
 </TableRow>
 </TableHead>
 

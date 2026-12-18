@@ -1,3 +1,7 @@
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -127,11 +131,11 @@ export default function NepLmsMyClassesPage() {
       renderCell: ({ row }) => (
         tab === 0 ? (
           <Stack direction="row" spacing={1}>
-            <Button size="small" variant="contained" startIcon={<FactCheck />} onClick={() => goAttendance("/neplmsattendance", row)}>Normal</Button>
-            <Button size="small" variant="outlined" startIcon={<CameraAlt />} onClick={() => goAttendance("/neplmsphotoattendance", row)}>Photo</Button>
-            <Button size="small" variant="outlined" startIcon={<LockClock />} onClick={() => goAttendance("/neplmsotpattendance", row)}>OTP</Button>
+            <Button size="small" variant="contained" startIcon={<FactCheck />} onClick={() => goAttendance("/neplmsattendance", row)}><UiText text="Normal"/></Button>
+            <Button size="small" variant="outlined" startIcon={<CameraAlt />} onClick={() => goAttendance("/neplmsphotoattendance", row)}><UiText text="Photo"/></Button>
+            <Button size="small" variant="outlined" startIcon={<LockClock />} onClick={() => goAttendance("/neplmsotpattendance", row)}><UiText text="OTP"/></Button>
           </Stack>
-        ) : <Typography variant="caption" color="text.secondary">Available after class date</Typography>
+        ) : <Typography variant="caption" color="text.secondary"><UiText text="Available after class date"/></Typography>
       )
     }
   ];
@@ -143,27 +147,27 @@ export default function NepLmsMyClassesPage() {
           <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3, border: "1px solid #e5e7eb" }}>
             <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2}>
               <Box>
-                <Typography variant="h4" fontWeight={950}>My Classes</Typography>
-                <Typography color="text.secondary">View your past and upcoming NEP LMS timetable classes and take attendance for past classes.</Typography>
+                <Typography variant="h4" fontWeight={950}><UiText text="My Classes"/></Typography>
+                <Typography color="text.secondary"><UiText text="View your past and upcoming NEP LMS timetable classes and take attendance for past classes."/></Typography>
               </Box>
-              <Button variant="outlined" startIcon={<Refresh />} disabled={loading} onClick={loadRows}>Refresh</Button>
+              <Button variant="outlined" startIcon={<Refresh />} disabled={loading} onClick={loadRows}><UiText text="Refresh"/></Button>
             </Stack>
           </Paper>
 
-          {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
+          {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
 
           <Grid container spacing={2}>
-            <Grid item xs={12} md={4}><Card elevation={0} sx={{ border: "1px solid #e5e7eb", borderRadius: 3 }}><CardContent><Typography color="text.secondary">Total Classes</Typography><Typography variant="h4" fontWeight={950}>{filteredRows.length}</Typography></CardContent></Card></Grid>
-            <Grid item xs={12} md={4}><Card elevation={0} sx={{ border: "1px solid #e5e7eb", borderRadius: 3 }}><CardContent><Typography color="text.secondary">Past Classes</Typography><Typography variant="h4" fontWeight={950}>{pastRows.length}</Typography></CardContent></Card></Grid>
-            <Grid item xs={12} md={4}><Card elevation={0} sx={{ border: "1px solid #e5e7eb", borderRadius: 3 }}><CardContent><Typography color="text.secondary">Upcoming Classes</Typography><Typography variant="h4" fontWeight={950}>{upcomingRows.length}</Typography></CardContent></Card></Grid>
+            <Grid item xs={12} md={4}><Card elevation={0} sx={{ border: "1px solid #e5e7eb", borderRadius: 3 }}><CardContent><Typography color="text.secondary"><UiText text="Total Classes"/></Typography><Typography variant="h4" fontWeight={950}>{filteredRows.length}</Typography></CardContent></Card></Grid>
+            <Grid item xs={12} md={4}><Card elevation={0} sx={{ border: "1px solid #e5e7eb", borderRadius: 3 }}><CardContent><Typography color="text.secondary"><UiText text="Past Classes"/></Typography><Typography variant="h4" fontWeight={950}>{pastRows.length}</Typography></CardContent></Card></Grid>
+            <Grid item xs={12} md={4}><Card elevation={0} sx={{ border: "1px solid #e5e7eb", borderRadius: 3 }}><CardContent><Typography color="text.secondary"><UiText text="Upcoming Classes"/></Typography><Typography variant="h4" fontWeight={950}>{upcomingRows.length}</Typography></CardContent></Card></Grid>
           </Grid>
 
           <Paper elevation={0} sx={{ p: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
-            <Typography variant="h6" fontWeight={900} sx={{ mb: 1.5 }}>Dynamic Filters</Typography>
+            <Typography variant="h6" fontWeight={900} sx={{ mb: 1.5 }}><UiText text="Dynamic Filters"/></Typography>
             <Grid container spacing={1.5}>
               {filterFields.map(({ field, label }) => (
                 <Grid item xs={12} sm={6} md={2.4} key={field}>
-                  <TextField
+                  <Localized  fields={["label"]} element={<TextField
                     select
                     fullWidth
                     size="small"
@@ -171,24 +175,24 @@ export default function NepLmsMyClassesPage() {
                     value={filters[field]}
                     onChange={(event) => setFilters((prev) => ({ ...prev, [field]: event.target.value }))}
                   >
-                    <MenuItem value="">All</MenuItem>
+                    <MenuItem value=""><UiText text="All"/></MenuItem>
                     {(options[field] || []).map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                  </TextField>
+                  </TextField>}/>
                 </Grid>
               ))}
               <Grid item xs={12}>
-                <Button variant="outlined" onClick={() => setFilters({ academicyear: "", regulation: "", program: "", programcode: "", major: "", semester: "", course: "", coursecode: "", classdate: "", period: "" })}>Clear Filters</Button>
+                <Button variant="outlined" onClick={() => setFilters({ academicyear: "", regulation: "", program: "", programcode: "", major: "", semester: "", course: "", coursecode: "", classdate: "", period: "" })}><UiText text="Clear Filters"/></Button>
               </Grid>
             </Grid>
           </Paper>
 
           <Paper elevation={0} sx={{ borderRadius: 3, border: "1px solid #e5e7eb", overflow: "hidden" }}>
             <Tabs value={tab} onChange={(_, value) => setTab(value)} sx={{ px: 2, borderBottom: "1px solid #e5e7eb" }}>
-              <Tab label={`Past (${pastRows.length})`} />
-              <Tab label={`Upcoming (${upcomingRows.length})`} />
+              <Tab label={<UiText text={`Past (${pastRows.length})`}/>} />
+              <Tab label={<UiText text={`Upcoming (${upcomingRows.length})`}/>} />
             </Tabs>
             <Box sx={{ height: 640, width: "100%", p: 2 }}>
-              <DataGrid
+              <Localized  fields={["columns"]} element={<DataGrid
                 rows={activeRows}
                 columns={columns}
                 getRowId={(row) => row._id}
@@ -196,7 +200,7 @@ export default function NepLmsMyClassesPage() {
                 slots={{ toolbar: GridToolbar }}
                 slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: tab === 0 ? "my_past_classes" : "my_upcoming_classes" } } }}
                 pageSizeOptions={[10, 25, 50, 100]}
-              />
+              />}/>
             </Box>
           </Paper>
         </Stack>

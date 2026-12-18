@@ -1,3 +1,8 @@
+/* localized enum labels */
+/* localized report labels */
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -119,7 +124,7 @@ export default function NepLmsRemedialPage() {
   };
 
   const deleteRow = async (row) => {
-    if (!window.confirm("Delete this remedial record?")) return;
+    if (!window.confirm(translateUi("Delete this remedial record?"))) return;
     try {
       setError("");
       setMessage("");
@@ -138,8 +143,8 @@ export default function NepLmsRemedialPage() {
       headerName: "Actions",
       width: 100,
       getActions: (params) => [
-        <GridActionsCellItem icon={<Edit />} label="Edit" onClick={() => openEdit(params.row)} />,
-        <GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteRow(params.row)} />
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Edit />} label="Edit" onClick={() => openEdit(params.row)} />}/>,
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteRow(params.row)} />}/>
       ]
     },
     { field: "academicyear", headerName: "Academic Year", width: 140 },
@@ -157,7 +162,7 @@ export default function NepLmsRemedialPage() {
       field: "link",
       headerName: "Link",
       width: 240,
-      renderCell: (params) => params.value ? <a href={params.value} target="_blank" rel="noreferrer">Open</a> : ""
+      renderCell: (params) => params.value ? <a href={params.value} target="_blank" rel="noreferrer"><UiText text="Open"/></a> : ""
     }
   ];
 
@@ -176,39 +181,39 @@ export default function NepLmsRemedialPage() {
       </style>
       <Stack className="no-print" direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5" fontWeight={800}>Remedial</Typography>
-          <Typography variant="body2" color="text.secondary">View remedial videos and course material generated from assessment scores.</Typography>
+          <Typography variant="h5" fontWeight={800}><UiText text="Remedial"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="View remedial videos and course material generated from assessment scores."/></Typography>
         </Box>
         <Stack direction="row" spacing={1}>
-          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
-          <Button variant="outlined" startIcon={<Refresh />} onClick={loadRows}>Refresh</Button>
-          <Button variant="contained" startIcon={<Print />} onClick={() => window.print()}>Print</Button>
+          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
+          <Button variant="outlined" startIcon={<Refresh />} onClick={loadRows}><UiText text="Refresh"/></Button>
+          <Button variant="contained" startIcon={<Print />} onClick={() => window.print()}><UiText text="Print"/></Button>
         </Stack>
       </Stack>
-      {error && <Alert severity="error" className="no-print" sx={{ mb: 2 }}>{error}</Alert>}
-      {message && <Alert severity="success" className="no-print" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
+      {error && <Alert severity="error" className="no-print" sx={{ mb: 2 }}><UiText text={error}/></Alert>}
+      {message && <Alert severity="success" className="no-print" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
 
       <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
         <Stack direction="row" justifyContent="space-between" sx={{ mb: 2 }}>
-          <Typography variant="h6">Dynamic Filters</Typography>
-          <Button startIcon={<Add />} onClick={addFilter}>Add Filter</Button>
+          <Typography variant="h6"><UiText text="Dynamic Filters"/></Typography>
+          <Button startIcon={<Add />} onClick={addFilter}><UiText text="Add Filter"/></Button>
         </Stack>
         <Grid container spacing={2}>
           {filters.map((filter, index) => (
             <React.Fragment key={`${filter.field}-${index}`}>
               <Grid item xs={12} md={3}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>Field</InputLabel>
+                  <InputLabel><UiText text="Field"/></InputLabel>
                   <Select label="Field" value={filter.field} onChange={(event) => updateFilter(index, { field: event.target.value })}>
-                    {filterFields.map((item) => <MenuItem key={item.field} value={item.field}>{item.label}</MenuItem>)}
+                    {filterFields.map((item) => <MenuItem key={item.field} value={item.field}><UiText text={item.label}/></MenuItem>)}
                   </Select>
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={8}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>Value</InputLabel>
+                  <InputLabel><UiText text="Value"/></InputLabel>
                   <Select label="Value" value={filter.value} onChange={(event) => updateFilter(index, { value: event.target.value })}>
-                    <MenuItem value="">All</MenuItem>
+                    <MenuItem value=""><UiText text="All"/></MenuItem>
                     {(optionValues[filter.field] || []).map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
                   </Select>
                 </FormControl>
@@ -222,7 +227,7 @@ export default function NepLmsRemedialPage() {
       </Paper>
 
       <Paper className="no-print" sx={{ p: 1, mb: 2, overflowX: "auto" }}>
-        <DataGrid
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={filteredRows.map((row) => ({ ...row, id: row._id }))}
           columns={columns}
           loading={loading}
@@ -230,11 +235,11 @@ export default function NepLmsRemedialPage() {
           slots={{ toolbar: GridToolbar }}
           slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "remedial" } } }}
           sx={{ minWidth: 1900 }}
-        />
+        />}/>
       </Paper>
 
       <Dialog open={editOpen} onClose={() => setEditOpen(false)} maxWidth="md" fullWidth>
-        <DialogTitle>Edit Remedial Record</DialogTitle>
+        <DialogTitle><UiText text="Edit Remedial Record"/></DialogTitle>
         <DialogContent dividers>
           <Grid container spacing={2} sx={{ pt: 1 }}>
             {editableFields.map((field) => (
@@ -242,12 +247,12 @@ export default function NepLmsRemedialPage() {
                 {field === "contenttype" || field === "status" ? (
                   <FormControl fullWidth size="small">
                     <InputLabel>{field}</InputLabel>
-                    <Select label={field} value={editForm[field]} onChange={(event) => setEditForm((prev) => ({ ...prev, [field]: event.target.value }))}>
+                    <Localized  fields={["label"]} element={<Select label={field} value={editForm[field]} onChange={(event) => setEditForm((prev) => ({ ...prev, [field]: event.target.value }))}>
                       {(field === "contenttype" ? ["Video", "Course Material"] : ["Active", "Inactive"]).map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
-                    </Select>
+                    </Select>}/>
                   </FormControl>
                 ) : (
-                  <TextField
+                  <Localized  fields={["label"]} element={<TextField
                     fullWidth
                     size="small"
                     type={["marks", "maxmarks", "percentage"].includes(field) ? "number" : "text"}
@@ -256,15 +261,15 @@ export default function NepLmsRemedialPage() {
                     multiline={field === "description" || field === "link"}
                     minRows={field === "description" ? 2 : 1}
                     onChange={(event) => setEditForm((prev) => ({ ...prev, [field]: event.target.value }))}
-                  />
+                  />}/>
                 )}
               </Grid>
             ))}
           </Grid>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setEditOpen(false)}>Cancel</Button>
-          <Button variant="contained" startIcon={<Save />} onClick={saveEdit}>Save</Button>
+          <Button onClick={() => setEditOpen(false)}><UiText text="Cancel"/></Button>
+          <Button variant="contained" startIcon={<Save />} onClick={saveEdit}><UiText text="Save"/></Button>
         </DialogActions>
       </Dialog>
 
@@ -273,14 +278,14 @@ export default function NepLmsRemedialPage() {
           {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ width: 70, height: 70, objectFit: "contain" }} />}
           <Typography variant="h6" fontWeight={900}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
           <Typography variant="body2">{institution?.address || ""}</Typography>
-          <Typography variant="subtitle1" fontWeight={900}>Remedial Content Report</Typography>
+          <Typography variant="subtitle1" fontWeight={900}><UiText text="Remedial Content Report"/></Typography>
         </Stack>
-        <Typography variant="body2" sx={{ mb: 1 }}><strong>Total Records:</strong> {filteredRows.length}</Typography>
+        <Typography variant="body2" sx={{ mb: 1 }}><strong><UiText text="Total Records:"/></strong> {filteredRows.length}</Typography>
         <Box sx={{ border: "1px solid #cbd5e1" }}>
           <Grid container sx={{ bgcolor: "#e2e8f0" }}>
             {["Student", "Reg No", "Course", "Topic", "Type", "Link"].map((heading) => (
               <Grid item xs={heading === "Student" || heading === "Course" ? 2 : heading === "Topic" || heading === "Link" ? 3 : 1} key={heading} sx={{ p: 0.75, borderRight: "1px solid #cbd5e1" }}>
-                <Typography variant="caption" fontWeight={900}>{heading}</Typography>
+                <Typography variant="caption" fontWeight={900}><UiText text={heading}/></Typography>
               </Grid>
             ))}
           </Grid>

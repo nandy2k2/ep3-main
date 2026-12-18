@@ -1,3 +1,10 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
@@ -212,25 +219,23 @@ export default function NepLmsAiCodingPlatformPage() {
           <Paper sx={{ p: 2 }}>
             <Stack direction={{ xs: "column", lg: "row" }} spacing={2} alignItems={{ xs: "stretch", lg: "center" }} justifyContent="space-between">
               <Box>
-                <Typography variant="h6" sx={{ fontWeight: 900 }}>AI Coding Platform</Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Write code, ask the selected AI to check it, view expected output, and fix line-level errors.
-                </Typography>
+                <Typography variant="h6" sx={{ fontWeight: 900 }}><UiText text="AI Coding Platform"/></Typography>
+                <Typography variant="body2" color="text.secondary"><UiText text="Write code, ask the selected AI to check it, view expected output, and fix line-level errors."/></Typography>
               </Box>
               <Stack direction="row" spacing={1} flexWrap="wrap">
-                <Chip label={`Role: ${global1.role || ""}`} />
-                <Chip label={`User: ${global1.user || ""}`} color="primary" variant="outlined" />
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Role: __ARG_0__" values={[global1.role || ""]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="User: __ARG_0__" values={[global1.user || ""]}/>}  color="primary" variant="outlined" />}/>
               </Stack>
             </Stack>
-            {message && <Alert severity="success" sx={{ mt: 2 }}>{message}</Alert>}
-            {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
+            {message && <Alert severity="success" sx={{ mt: 2 }}><UiText text={message}/></Alert>}
+            {error && <Alert severity="error" sx={{ mt: 2 }}><UiText text={error}/></Alert>}
           </Paper>
 
           <Paper sx={{ p: 2 }}>
             <Grid container spacing={2} alignItems="center">
               <Grid item xs={12} md={2}>
-                <TextField select fullWidth size="small" label="AI provider" value={form.provider} onChange={(e) => setField("provider", e.target.value)}>
-                  {providerNames.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+                <TextField select fullWidth size="small" label={<UiText text="AI provider"/>}  value={form.provider} onChange={(e) => setField("provider", e.target.value)}>
+                  {providerNames.map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}
                 </TextField>
               </Grid>
               <Grid item xs={12} md={3}>
@@ -241,7 +246,7 @@ export default function NepLmsAiCodingPlatformPage() {
                   value={form.model}
                   onInputChange={(event, value) => setField("model", value || "")}
                   onChange={(event, value) => setField("model", value || "")}
-                  renderInput={(params) => <TextField {...params} label="Model" />}
+                  renderInput={(params) => <TextField {...params} label={<UiText text="Model"/>}  />}
                 />
               </Grid>
               {form.provider === "Ollama" && (
@@ -255,7 +260,7 @@ export default function NepLmsAiCodingPlatformPage() {
                       setField("ollamaConfigId", value?._id || "");
                       if (value?.modelname) setField("model", value.modelname);
                     }}
-                    renderInput={(params) => <TextField {...params} label="Ollama configuration" />}
+                    renderInput={(params) => <TextField {...params} label={<UiText text="Ollama configuration"/>}  />}
                   />
                 </Grid>
               )}
@@ -265,15 +270,15 @@ export default function NepLmsAiCodingPlatformPage() {
                   options={options.languages || []}
                   value={form.language}
                   onChange={(event, value) => setField("language", value || "JavaScript")}
-                  renderInput={(params) => <TextField {...params} label="Programming language" />}
+                  renderInput={(params) => <TextField {...params} label={<UiText text="Programming language"/>}  />}
                 />
               </Grid>
               {form.provider !== "Ollama" && (
                 <>
                   <Grid item xs={12} md={2}>
-                    <TextField select fullWidth size="small" label="Use own key" value={form.useOwnKey} onChange={(e) => setField("useOwnKey", e.target.value)}>
-                      <MenuItem value="No">No</MenuItem>
-                      <MenuItem value="Yes">Yes</MenuItem>
+                    <TextField select fullWidth size="small" label={<UiText text="Use own key"/>}  value={form.useOwnKey} onChange={(e) => setField("useOwnKey", e.target.value)}>
+                      <MenuItem value="No"><UiText text="No"/></MenuItem>
+                      <MenuItem value="Yes"><UiText text="Yes"/></MenuItem>
                     </TextField>
                   </Grid>
                   <Grid item xs={12} md={2}>
@@ -281,7 +286,7 @@ export default function NepLmsAiCodingPlatformPage() {
                       fullWidth
                       size="small"
                       type="password"
-                      label="Own API key"
+                      label={<UiText text="Own API key"/>} 
                       value={form.ownApiKey}
                       onChange={(e) => setField("ownApiKey", e.target.value)}
                       disabled={form.useOwnKey !== "Yes"}
@@ -298,13 +303,13 @@ export default function NepLmsAiCodingPlatformPage() {
                   onClick={execute}
                   sx={{ minHeight: 40 }}
                 >
-                  {running ? "Checking..." : "Execute"}
+                  <UiText text={running ? "Checking..." : "Execute"}/>
                 </Button>
               </Grid>
               <Grid item xs={12}>
                 <Stack direction="row" spacing={1} flexWrap="wrap">
-                  <Chip size="small" color={options.savedKeys?.[form.provider] ? "success" : "default"} label={`${form.provider} settings key: ${options.savedKeys?.[form.provider] ? "Available" : "Not configured"}`} />
-                  <Chip size="small" icon={<AutoFixHighIcon />} label="AI checks code and highlights reported line errors" />
+                  <Localized  fields={["label"]} element={<Chip size="small" color={options.savedKeys?.[form.provider] ? "success" : "default"} label={<UiTemplate template="__ARG_0__ settings key: __ARG_1__" values={[form.provider,options.savedKeys?.[form.provider] ? "Available" : "Not configured"]}/>}  />}/>
+                  <Chip size="small" icon={<AutoFixHighIcon />} label={<UiText text="AI checks code and highlights reported line errors"/>}  />
                 </Stack>
               </Grid>
             </Grid>
@@ -313,7 +318,7 @@ export default function NepLmsAiCodingPlatformPage() {
           <Grid container spacing={2}>
             <Grid item xs={12} lg={7}>
               <Paper sx={{ p: 1.5 }}>
-                <Typography sx={{ fontWeight: 800, mb: 1 }}>Code editor</Typography>
+                <Typography sx={{ fontWeight: 800, mb: 1 }}><UiText text="Code editor"/></Typography>
                 <Box sx={{ height: "62vh", border: "1px solid #d7dde8", borderRadius: 1, overflow: "hidden" }}>
                   <Editor
                     height="100%"
@@ -337,7 +342,7 @@ export default function NepLmsAiCodingPlatformPage() {
             </Grid>
             <Grid item xs={12} lg={5}>
               <Paper sx={{ p: 1.5 }}>
-                <Typography sx={{ fontWeight: 800, mb: 1 }}>Output editor</Typography>
+                <Typography sx={{ fontWeight: 800, mb: 1 }}><UiText text="Output editor"/></Typography>
                 <Box sx={{ height: "62vh", border: "1px solid #d7dde8", borderRadius: 1, overflow: "hidden" }}>
                   <Editor
                     height="100%"
@@ -360,7 +365,7 @@ export default function NepLmsAiCodingPlatformPage() {
 
           {!!result?.correctedCode && (
             <Paper sx={{ p: 1.5 }}>
-              <Typography sx={{ fontWeight: 800, mb: 1 }}>AI corrected code</Typography>
+              <Typography sx={{ fontWeight: 800, mb: 1 }}><UiText text="AI corrected code"/></Typography>
               <Box sx={{ height: 260, border: "1px solid #d7dde8", borderRadius: 1, overflow: "hidden" }}>
                 <Editor
                   height="100%"

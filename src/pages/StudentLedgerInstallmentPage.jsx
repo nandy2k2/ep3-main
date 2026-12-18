@@ -1,3 +1,6 @@
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -181,7 +184,7 @@ const StudentLedgerInstallmentPage = () => {
       headerName: "Select",
       width: 110,
       sortable: false,
-      renderCell: (params) => <Button size="small" onClick={() => loadStudentLedger(params.row)}>Select</Button>
+      renderCell: (params) => <Button size="small" onClick={() => loadStudentLedger(params.row)}><UiText text="Select"/></Button>
     }
   ];
 
@@ -221,51 +224,51 @@ const StudentLedgerInstallmentPage = () => {
     <Container maxWidth="xl" sx={{ py: 3 }}>
       <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5" fontWeight={700}>Installment</Typography>
-          <Typography variant="body2" color="text.secondary">Convert selected student ledger balances into installment rows.</Typography>
+          <Typography variant="h5" fontWeight={700}><UiText text="Installment"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Convert selected student ledger balances into installment rows."/></Typography>
         </Box>
-        <Button variant="outlined" startIcon={<ArrowBack />} onClick={() => navigate("/dashdashfacnew")}>Back to dashboard</Button>
+        <Button variant="outlined" startIcon={<ArrowBack />} onClick={() => navigate("/dashdashfacnew")}><UiText text="Back to dashboard"/></Button>
       </Stack>
 
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-      {message && <Alert severity="success" sx={{ mb: 2 }}>{message}</Alert>}
+      {error && <Alert severity="error" sx={{ mb: 2 }}><UiText text={error}/></Alert>}
+      {message && <Alert severity="success" sx={{ mb: 2 }}><UiText text={message}/></Alert>}
 
       <Paper sx={{ p: 2, mb: 2 }}>
-        <Typography variant="h6" sx={{ mb: 2 }}>Student filters</Typography>
+        <Typography variant="h6" sx={{ mb: 2 }}><UiText text="Student filters"/></Typography>
         <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(5, 1fr)" }, gap: 2 }}>
           {filterFields.map((field) => (
             field.type === "select" ? (
               <FormControl fullWidth size="small" key={field.key}>
                 <InputLabel>{field.label}</InputLabel>
-                <Select
+                <Localized  fields={["label"]} element={<Select
                   label={field.label}
                   value={filters[field.key]}
                   onChange={(event) => setFilters({ ...filters, [field.key]: event.target.value })}
                 >
-                  <MenuItem value="">All</MenuItem>
+                  <MenuItem value=""><UiText text="All"/></MenuItem>
                   {(options[field.key] || []).map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                </Select>
+                </Select>}/>
               </FormControl>
             ) : (
-              <TextField
+              <Localized key={field.key} fields={["label"]} element={<TextField
                 key={field.key}
                 size="small"
                 label={field.label}
                 value={filters[field.key]}
                 onChange={(event) => setFilters({ ...filters, [field.key]: event.target.value })}
-              />
+              />}/>
             )
           ))}
         </Box>
         <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
-          <Button variant="contained" startIcon={<Search />} onClick={searchStudents}>Search</Button>
-          <Button variant="outlined" startIcon={<Refresh />} onClick={() => setFilters(emptyFilters)}>Clear</Button>
+          <Button variant="contained" startIcon={<Search />} onClick={searchStudents}><UiText text="Search"/></Button>
+          <Button variant="outlined" startIcon={<Refresh />} onClick={() => setFilters(emptyFilters)}><UiText text="Clear"/></Button>
         </Stack>
       </Paper>
 
       <Paper sx={{ p: 2, mb: 2, overflowX: "auto" }}>
-        <Typography variant="h6" sx={{ mb: 2 }}>Students with ledger balance</Typography>
-        <DataGrid
+        <Typography variant="h6" sx={{ mb: 2 }}><UiText text="Students with ledger balance"/></Typography>
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={students.map((row) => ({ ...row, id: row._id }))}
           columns={studentColumns}
           autoHeight
@@ -273,18 +276,18 @@ const StudentLedgerInstallmentPage = () => {
           density="compact"
           slots={{ toolbar: GridToolbar }}
           sx={{ minWidth: 1700 }}
-        />
+        />}/>
       </Paper>
 
       {selectedStudent && (
         <Paper sx={{ p: 2, mb: 2, overflowX: "auto" }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", md: "center" }} spacing={2} sx={{ mb: 2 }}>
             <Box>
-              <Typography variant="h6">Fee items for {selectedStudent.name}</Typography>
-              <Typography variant="body2" color="text.secondary">Reg no: {selectedStudent.regno} | Selected balance: {money(selectedBalance)}</Typography>
+              <Typography variant="h6"><UiText text="Fee items for "/>{selectedStudent.name}</Typography>
+              <Typography variant="body2" color="text.secondary"><UiText text="Reg no: "/>{selectedStudent.regno}<UiText text="| Selected balance: "/>{money(selectedBalance)}</Typography>
             </Box>
           </Stack>
-          <DataGrid
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={ledgerRows.map((row) => ({ ...row, id: row._id }))}
             columns={ledgerColumns}
             autoHeight
@@ -295,40 +298,38 @@ const StudentLedgerInstallmentPage = () => {
             density="compact"
             slots={{ toolbar: GridToolbar }}
             sx={{ minWidth: 1500 }}
-          />
+          />}/>
         </Paper>
       )}
 
       <Paper sx={{ p: 2, mb: 2 }}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
-          <Typography variant="h6">Installment plan</Typography>
+          <Typography variant="h6"><UiText text="Installment plan"/></Typography>
           <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap" }}>
-            <Alert severity="info">Selected: {money(selectedBalance)}</Alert>
-            <Alert severity={remaining === 0 ? "success" : remaining < 0 ? "error" : "warning"}>Remaining: {money(remaining)}</Alert>
+            <Alert severity="info"><UiText text="Selected:"/><UiText text={money(selectedBalance)}/></Alert>
+            <Alert severity={remaining === 0 ? "success" : remaining < 0 ? "error" : "warning"}><UiText text="Remaining:"/><UiText text={money(remaining)}/></Alert>
           </Stack>
         </Stack>
         <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "180px 180px 1fr auto" }, gap: 2, alignItems: "center", mb: 2 }}>
-          <TextField size="small" label="Amount" type="number" value={newInstallment.amount} onChange={(e) => setNewInstallment({ ...newInstallment, amount: e.target.value })} />
-          <TextField size="small" label="Due date" type="date" value={newInstallment.duedate} onChange={(e) => setNewInstallment({ ...newInstallment, duedate: e.target.value })} InputLabelProps={{ shrink: true }} />
-          <TextField size="small" label="Description" value={newInstallment.description} onChange={(e) => setNewInstallment({ ...newInstallment, description: e.target.value })} />
-          <Button variant="outlined" startIcon={<Add />} disabled={!selectedBalance} onClick={addInstallment}>Add</Button>
+          <Localized  fields={["label"]} element={<TextField size="small" label={<UiText text="Amount"/>}  type="number" value={newInstallment.amount} onChange={(e) => setNewInstallment({ ...newInstallment, amount: e.target.value })} />}/>
+          <Localized  fields={["label"]} element={<TextField size="small" label={<UiText text="Due date"/>}  type="date" value={newInstallment.duedate} onChange={(e) => setNewInstallment({ ...newInstallment, duedate: e.target.value })} InputLabelProps={{ shrink: true }} />}/>
+          <Localized  fields={["label"]} element={<TextField size="small" label={<UiText text="Description"/>}  value={newInstallment.description} onChange={(e) => setNewInstallment({ ...newInstallment, description: e.target.value })} />}/>
+          <Button variant="outlined" startIcon={<Add />} disabled={!selectedBalance} onClick={addInstallment}><UiText text="Add"/></Button>
         </Box>
-        <DataGrid
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={installments.map((row, index) => ({ ...row, id: index + 1, index, number: index + 1 }))}
           columns={installmentColumns}
           autoHeight
           density="compact"
           hideFooter
           sx={{ mb: 2 }}
-        />
+        />}/>
         <Button
           variant="contained"
           startIcon={<Save />}
           disabled={saving || !selectedLedgerIds.length || !installments.length || Math.abs(remaining) > 0.01}
           onClick={convertToInstallment}
-        >
-          Convert to installment
-        </Button>
+        ><UiText text="Convert to installment"/></Button>
       </Paper>
     </Container>
   );

@@ -1,4 +1,11 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
+import useSemesterMaster from "./useSemesterMaster";
+import Autocomplete from "@mui/material/Autocomplete";
 import { Link as RouterLink } from "react-router-dom";
 import {
   Alert,
@@ -80,7 +87,8 @@ const dateTitle = (date) => date.toLocaleDateString(undefined, { weekday: "long"
 const weekTitle = (start, end) => `${start.toLocaleDateString(undefined, { day: "numeric", month: "short" })} - ${end.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`;
 const weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-export default function NepLmsAttendancePage({ sectionMode = false, pageTitle = "Attendance", raiseActivityEvent = false }) {
+export default function NepLmsAttendancePage({ sectionMode = false, pageTitle = "Attendance", raiseActivityEvent = false,semesterMaster=false }) {
+  const masterSemesters=useSemesterMaster(semesterMaster);
   const [assignments, setAssignments] = useState([]);
   const [classes, setClasses] = useState([]);
   const [classFilters, setClassFilters] = useState([makeFilter()]);
@@ -151,7 +159,7 @@ export default function NepLmsAttendancePage({ sectionMode = false, pageTitle = 
     }
   };
 
-  const valueOptions = (rows, field) => uniqueSorted(rows.map((row) => row[field]));
+  const valueOptions = (rows, field) => semesterMaster&&field==="semester"?masterSemesters:uniqueSorted(rows.map((row) => row[field]));
 
   const applyFilters = (rows, filters) => rows.filter((row) => filters.every((filter) => {
     if (!filter.field || !filter.value) return true;
@@ -403,7 +411,7 @@ export default function NepLmsAttendancePage({ sectionMode = false, pageTitle = 
         return (
           <Stack direction="row" alignItems="center" spacing={1} onClick={(event) => event.stopPropagation()}>
             <Typography variant="caption" fontWeight={700} color={present ? "success.main" : "error.main"}>
-              {present ? "Present" : "Absent"}
+              <UiText text={present ? "Present" : "Absent"}/>
             </Typography>
             <Switch
               size="small"
@@ -421,7 +429,7 @@ export default function NepLmsAttendancePage({ sectionMode = false, pageTitle = 
     <Paper sx={{ p: 2, mb: 2 }}>
       <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1} sx={{ mb: 2 }}>
         <Typography variant="h6">{title}</Typography>
-        <Button startIcon={<Add />} variant="contained" onClick={onAdd}>Add Filter</Button>
+        <Button startIcon={<Add />} variant="contained" onClick={onAdd}><UiText text="Add Filter"/></Button>
       </Stack>
       <Grid container spacing={2}>
         {filters.map((filter) => {
@@ -430,7 +438,7 @@ export default function NepLmsAttendancePage({ sectionMode = false, pageTitle = 
             <React.Fragment key={filter.id}>
               <Grid item xs={12} md={4}>
                 <FormControl fullWidth>
-                  <InputLabel>Field</InputLabel>
+                  <InputLabel><UiText text="Field"/></InputLabel>
                   <Select label="Field" value={filter.field} onChange={(event) => onUpdate(filter.id, "field", event.target.value)}>
                     {fields.map((item) => <MenuItem key={item.field} value={item.field}>{item.label}</MenuItem>)}
                   </Select>
@@ -441,23 +449,25 @@ export default function NepLmsAttendancePage({ sectionMode = false, pageTitle = 
                   <TextField
                     fullWidth
                     type="date"
-                    label="Value"
+                    label={<UiText text="Value"/>} 
                     value={filter.value}
                     onChange={(event) => onUpdate(filter.id, "value", event.target.value)}
                     InputLabelProps={{ shrink: true }}
                   />
+                ) : semesterMaster&&filter.field==="semester" ? (
+                  <Autocomplete fullWidth options={masterSemesters} value={filter.value||null} onChange={(_,value)=>onUpdate(filter.id,"value",value||"")} renderInput={params=><Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Semester"/>} />}/>}/>
                 ) : (
                   <FormControl fullWidth>
-                    <InputLabel>Value</InputLabel>
+                    <InputLabel><UiText text="Value"/></InputLabel>
                     <Select label="Value" value={filter.value} onChange={(event) => onUpdate(filter.id, "value", event.target.value)}>
-                      <MenuItem value="">All</MenuItem>
+                      <MenuItem value=""><UiText text="All"/></MenuItem>
                       {valueOptions(rows, filter.field).map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                     </Select>
                   </FormControl>
                 )}
               </Grid>
               <Grid item xs={12} md={2}>
-                <Button fullWidth color="error" variant="outlined" startIcon={<Delete />} onClick={() => onRemove(filter.id)} sx={{ height: 56 }}>Remove</Button>
+                <Button fullWidth color="error" variant="outlined" startIcon={<Delete />} onClick={() => onRemove(filter.id)} sx={{ height: 56 }}><UiText text="Remove"/></Button>
               </Grid>
             </React.Fragment>
           );
@@ -467,21 +477,21 @@ export default function NepLmsAttendancePage({ sectionMode = false, pageTitle = 
   );
 
   return (
-    <MenuPageShell title={pageTitle}>
+    <Localized  fields={["title"]} element={<MenuPageShell title={pageTitle}>
     <Box p={3}>
       <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
         <Box>
           <Typography variant="h5" fontWeight={700}>{pageTitle}</Typography>
-          <Typography variant="body2" color="text.secondary">Select assigned classes, load students and mark present or absent.</Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Select assigned classes, load students and mark present or absent."/></Typography>
         </Box>
         <Stack direction="row" spacing={1}>
-          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
-          <Button variant="outlined" startIcon={<Refresh />} onClick={loadContext}>Reload</Button>
+          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
+          <Button variant="outlined" startIcon={<Refresh />} onClick={loadContext}><UiText text="Reload"/></Button>
         </Stack>
       </Stack>
 
-      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
-      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
+      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
+      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
 
       <AttendanceDiagnosticHelp
         selectedClass={selectedClass}
@@ -493,11 +503,11 @@ export default function NepLmsAttendancePage({ sectionMode = false, pageTitle = 
 
       <Paper sx={{ p: 2, mb: 2 }}>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          <Chip label={`Assigned Courses: ${assignmentSummary.courses}`} />
-          <Chip label={`Majors: ${assignmentSummary.majors}`} />
-          <Chip label={`Years: ${assignmentSummary.years || "-"}`} />
-          <Chip label={`Classes: ${filteredClasses.length}`} />
-          {loading && <Chip color="warning" label="Loading..." />}
+          <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Assigned Courses: __ARG_0__" values={[assignmentSummary.courses]}/>}  />}/>
+          <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Majors: __ARG_0__" values={[assignmentSummary.majors]}/>}  />}/>
+          <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Years: __ARG_0__" values={[assignmentSummary.years || "-"]}/>}  />}/>
+          <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Classes: __ARG_0__" values={[filteredClasses.length]}/>}  />}/>
+          {loading && <Localized  fields={["label"]} element={<Chip color="warning" label={<UiText text="Loading..."/>}  />}/>}
         </Stack>
       </Paper>
 
@@ -516,19 +526,19 @@ export default function NepLmsAttendancePage({ sectionMode = false, pageTitle = 
           <Grid container spacing={2} alignItems="center">
             <Grid item xs={12} md={4}>
               <FormControl fullWidth>
-                <InputLabel>Section</InputLabel>
-                <Select label="Section" value={selectedSection} onChange={(event) => {
+                <InputLabel><UiText text="Section"/></InputLabel>
+                <Localized  fields={["label"]} element={<Select label="Section" value={selectedSection} onChange={(event) => {
                   setSelectedSection(event.target.value);
                   setSelectedClass(null);
                   setStudents([]);
                 }}>
-                  <MenuItem value="">All</MenuItem>
+                  <MenuItem value=""><UiText text="All"/></MenuItem>
                   {sectionOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                </Select>
+                </Select>}/>
               </FormControl>
             </Grid>
             <Grid item xs={12} md={8}>
-              <Typography color="text.secondary">Classes and students will be filtered by the selected section.</Typography>
+              <Typography color="text.secondary"><UiText text="Classes and students will be filtered by the selected section."/></Typography>
             </Grid>
           </Grid>
         </Paper>
@@ -536,12 +546,12 @@ export default function NepLmsAttendancePage({ sectionMode = false, pageTitle = 
 
       <Paper sx={{ p: 2, mb: 2 }}>
         <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-          <Typography variant="h6">Assigned Courses</Typography>
-          <Chip label={`${filteredAssignments.length} courses`} />
+          <Typography variant="h6"><UiText text="Assigned Courses"/></Typography>
+          <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="__ARG_0__ courses" values={[filteredAssignments.length]}/>}  />}/>
         </Stack>
         {filteredAssignments.length === 0 ? (
           <Box sx={{ p: 2, textAlign: "center", border: "1px dashed #cbd5e1" }}>
-            <Typography variant="body2">No assigned courses found for the selected filters.</Typography>
+            <Typography variant="body2"><UiText text="No assigned courses found for the selected filters."/></Typography>
           </Box>
         ) : (
           <Grid container spacing={1.5}>
@@ -550,10 +560,9 @@ export default function NepLmsAttendancePage({ sectionMode = false, pageTitle = 
                 <Paper variant="outlined" sx={{ p: 1.5, bgcolor: "#f8fafc" }}>
                   <Typography fontWeight={800}>{assignment.coursecode} - {assignment.course}</Typography>
                   <Typography variant="body2" color="text.secondary">
-                    {assignment.academicyear} | {programDisplay(assignment)} | Sem {assignment.semester}
+                    {assignment.academicyear} | {programDisplay(assignment)}<UiText text="| Sem "/>{assignment.semester}
                   </Typography>
-                  <Typography variant="caption" display="block">
-                    Major: {assignment.subject || "-"} | Faculty: {assignment.facultyname || "-"}
+                  <Typography variant="caption" display="block"><UiText text="Major: "/>{assignment.subject || "-"}<UiText text="| Faculty: "/>{assignment.facultyname || "-"}
                   </Typography>
                 </Paper>
               </Grid>
@@ -565,33 +574,33 @@ export default function NepLmsAttendancePage({ sectionMode = false, pageTitle = 
       <Paper sx={{ p: 2, mb: 2 }}>
         <Stack direction={{ xs: "column", lg: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", lg: "center" }} spacing={2} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h6">Class Calendar</Typography>
-            <Typography variant="body2" color="text.secondary">Monthly view is selected by default. Switch the view or choose a date to navigate.</Typography>
+            <Typography variant="h6"><UiText text="Class Calendar"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Monthly view is selected by default. Switch the view or choose a date to navigate."/></Typography>
           </Box>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1} alignItems={{ xs: "stretch", sm: "center" }}>
-            <Button variant="outlined" onClick={() => shiftCalendar(-1)}>Previous</Button>
+            <Button variant="outlined" onClick={() => shiftCalendar(-1)}><UiText text="Previous"/></Button>
             <TextField
               type="date"
-              label="Select date"
+              label={<UiText text="Select date"/>} 
               value={calendarDate}
               onChange={(event) => setCalendarDate(event.target.value)}
               InputLabelProps={{ shrink: true }}
               sx={{ minWidth: 180 }}
             />
             <FormControl sx={{ minWidth: 150 }}>
-              <InputLabel>View</InputLabel>
+              <InputLabel><UiText text="View"/></InputLabel>
               <Select label="View" value={calendarView} onChange={(event) => setCalendarView(event.target.value)}>
-                <MenuItem value="day">Daily</MenuItem>
-                <MenuItem value="week">Weekly</MenuItem>
-                <MenuItem value="month">Monthly</MenuItem>
+                <MenuItem value="day"><UiText text="Daily"/></MenuItem>
+                <MenuItem value="week"><UiText text="Weekly"/></MenuItem>
+                <MenuItem value="month"><UiText text="Monthly"/></MenuItem>
               </Select>
             </FormControl>
-            <Button variant="outlined" onClick={() => shiftCalendar(1)}>Next</Button>
+            <Button variant="outlined" onClick={() => shiftCalendar(1)}><UiText text="Next"/></Button>
           </Stack>
         </Stack>
         {filteredClasses.length === 0 && (
           <Box sx={{ p: 2, textAlign: "center", border: "1px dashed #cbd5e1" }}>
-            <Typography variant="body2">No timetable classes found for the selected filters.</Typography>
+            <Typography variant="body2"><UiText text="No timetable classes found for the selected filters."/></Typography>
           </Box>
         )}
         {filteredClasses.length > 0 && (
@@ -623,12 +632,12 @@ export default function NepLmsAttendancePage({ sectionMode = false, pageTitle = 
                   {!cell.blank && (
                     <>
                       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.5 }}>
-                        <Typography variant="caption" fontWeight={900}>{calendarView === "month" ? cell.day : cell.label}</Typography>
-                        {cell.isToday && <Chip size="small" color="primary" label="Today" sx={{ height: 20 }} />}
+                        <Typography variant="caption" fontWeight={900}><UiText text={calendarView === "month" ? cell.day : cell.label}/></Typography>
+                        {cell.isToday && <Chip size="small" color="primary" label={<UiText text="Today"/>}  sx={{ height: 20 }} />}
                       </Stack>
                       <Stack spacing={0.5}>
                         {cell.items.length === 0 && (
-                          <Typography variant="caption" color="text.secondary">No class</Typography>
+                          <Typography variant="caption" color="text.secondary"><UiText text="No class"/></Typography>
                         )}
                         {cell.items.map((item) => {
                           const active = selectedClass?._id === item._id;
@@ -651,7 +660,7 @@ export default function NepLmsAttendancePage({ sectionMode = false, pageTitle = 
                             >
                               <Typography variant="caption" fontWeight={900} display="block">{classDisplayTime(item) || "-"} | {item.coursecode}</Typography>
                               <Typography variant="caption" display="block">{item.course || item.topic || "-"}</Typography>
-                              <Typography variant="caption" display="block" color="text.secondary">{programDisplay(item)} | Sem {item.semester} | {item.major}</Typography>
+                              <Typography variant="caption" display="block" color="text.secondary">{programDisplay(item)}<UiText text="| Sem "/>{item.semester} | {item.major}</Typography>
                             </Box>
                           );
                         })}
@@ -672,18 +681,18 @@ export default function NepLmsAttendancePage({ sectionMode = false, pageTitle = 
               <Box>
                 <Typography variant="h6">{selectedClass.coursecode} - {selectedClass.course}</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {classDisplayLabel(selectedClass)} | {programDisplay(selectedClass)} | Sem {selectedClass.semester} | {selectedClass.major}
+                  {classDisplayLabel(selectedClass)} | {programDisplay(selectedClass)}<UiText text="| Sem "/>{selectedClass.semester} | {selectedClass.major}
                 </Typography>
               </Box>
               <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
                 <FormControl sx={{ minWidth: 180 }}>
-                  <InputLabel>Type</InputLabel>
+                  <InputLabel><UiText text="Type"/></InputLabel>
                   <Select label="Type" value={attendanceType} onChange={(event) => setAttendanceType(event.target.value)}>
-                    <MenuItem value="Regular">Regular</MenuItem>
-                    <MenuItem value="Supplementary">Supplementary</MenuItem>
+                    <MenuItem value="Regular"><UiText text="Regular"/></MenuItem>
+                    <MenuItem value="Supplementary"><UiText text="Supplementary"/></MenuItem>
                   </Select>
                 </FormControl>
-                <TextField label="Comments" value={comments} onChange={(event) => setComments(event.target.value)} sx={{ minWidth: 260 }} />
+                <TextField label={<UiText text="Comments"/>}  value={comments} onChange={(event) => setComments(event.target.value)} sx={{ minWidth: 260 }} />
               </Stack>
             </Stack>
           </Paper>
@@ -701,23 +710,23 @@ export default function NepLmsAttendancePage({ sectionMode = false, pageTitle = 
           <Paper sx={{ p: 2, mb: 2 }}>
             <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                <Chip label={`Students: ${filteredStudents.length}`} />
-                <Chip color="primary" label={`Selected: ${selectedCount}`} />
-                <Chip color="success" label={`Present: ${presentCount}`} />
-                <Chip color="error" label={`Absent: ${absentCount}`} />
-                {studentLoading && <Chip color="warning" label="Loading students..." />}
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Students: __ARG_0__" values={[filteredStudents.length]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Selected: __ARG_0__" values={[selectedCount]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip color="success" label={<UiTemplate template="Present: __ARG_0__" values={[presentCount]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip color="error" label={<UiTemplate template="Absent: __ARG_0__" values={[absentCount]}/>}  />}/>
+                {studentLoading && <Chip color="warning" label={<UiText text="Loading students..."/>}  />}
               </Stack>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                <Button variant="outlined" onClick={() => setAllSelected(true)}>Select All</Button>
-                <Button variant="outlined" onClick={() => setAllSelected(false)}>Deselect All</Button>
-                <Button variant="outlined" color="success" onClick={() => setAllAttendance(1)}>All Present</Button>
-                <Button variant="outlined" color="error" onClick={() => setAllAttendance(0)}>All Absent</Button>
-                <Button variant="contained" startIcon={<Save />} onClick={saveAttendance}>Save Attendance</Button>
+                <Button variant="outlined" onClick={() => setAllSelected(true)}><UiText text="Select All"/></Button>
+                <Button variant="outlined" onClick={() => setAllSelected(false)}><UiText text="Deselect All"/></Button>
+                <Button variant="outlined" color="success" onClick={() => setAllAttendance(1)}><UiText text="All Present"/></Button>
+                <Button variant="outlined" color="error" onClick={() => setAllAttendance(0)}><UiText text="All Absent"/></Button>
+                <Button variant="contained" startIcon={<Save />} onClick={saveAttendance}><UiText text="Save Attendance"/></Button>
               </Stack>
             </Stack>
 
             <Box sx={{ width: "100%", overflowX: "auto" }}>
-              <DataGrid
+              <Localized  fields={["columns"]} element={<DataGrid
                 rows={studentGridRows}
                 columns={studentColumns}
                 loading={studentLoading}
@@ -751,13 +760,13 @@ export default function NepLmsAttendancePage({ sectionMode = false, pageTitle = 
                   "& .MuiDataGrid-row.Mui-selected": { bgcolor: "#eff6ff" },
                   "& .MuiDataGrid-columnHeaders": { bgcolor: "#f8fafc", fontWeight: 800 }
                 }}
-              />
+              />}/>
             </Box>
           </Paper>
         </>
       )}
     </Box>
-    </MenuPageShell>
+    </MenuPageShell>}/>
   );
 }
 

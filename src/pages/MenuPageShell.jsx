@@ -1,3 +1,4 @@
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Box,
@@ -125,7 +126,7 @@ export default function MenuPageShell({ title, children, menuType }) {
   const menuItems = menuType === "student" || String(global1.role || "").toLowerCase() === "student"
     ? studentListItems
     : mainListItems;
-  const isAllRole = String(global1.role || "").trim().toLowerCase() === "all";
+  const isAllRole = ['all','sysadmin'].includes(String(global1.role || "").trim().toLowerCase());
   const billingOnly = String(global1.subscriptiondeactivated || "").trim().toLowerCase() === "yes";
 
   const openModuleChooser = () => {
@@ -177,7 +178,7 @@ export default function MenuPageShell({ title, children, menuType }) {
               <MenuIcon />
             </IconButton>
             <Typography component="h1" variant="h6" color="inherit" noWrap sx={{ flexGrow: 1 }}>
-              {title}
+              <UiText text={title}/>
             </Typography>
             {!billingOnly && <TopMenuSearch menuType={menuType} />}
             <ActivityPointBadge sx={{ mr: 2 }} />
@@ -188,16 +189,10 @@ export default function MenuPageShell({ title, children, menuType }) {
                 to="/all-role-menu-groups"
                 onClick={openModuleChooser}
                 sx={{ whiteSpace: "nowrap", mr: 1 }}
-              >
-                Module chooser
-              </Button>
+              ><UiText text="Module chooser"/></Button>
             )}
-            <Button color="inherit" component={RouterLink} to="/central-ticket-raise" sx={{ whiteSpace: "nowrap", mr: 1 }}>
-              Raise ticket
-            </Button>
-            <Button color="inherit" startIcon={<LogoutIcon />} onClick={logout} sx={{ whiteSpace: "nowrap" }}>
-              Logout
-            </Button>
+            <Button color="inherit" component={RouterLink} to="/central-ticket-raise" sx={{ whiteSpace: "nowrap", mr: 1 }}><UiText text="Raise ticket"/></Button>
+            <Button color="inherit" startIcon={<LogoutIcon />} onClick={logout} sx={{ whiteSpace: "nowrap" }}><UiText text="Logout"/></Button>
           </Toolbar>
         </AppBarStyled>
         <DrawerStyled variant="permanent" open={open}>

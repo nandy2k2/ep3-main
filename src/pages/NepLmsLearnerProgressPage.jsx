@@ -1,3 +1,9 @@
+/* localized dynamic presentation */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -49,7 +55,7 @@ function PrintHeader({ institution }) {
       {instLogo(institution) && <Box component="img" src={instLogo(institution)} alt="logo" sx={{ height: 58, objectFit: "contain", mb: 1 }} />}
       <Typography variant="h5" fontWeight={950}>{instName(institution)}</Typography>
       <Typography variant="body2">{instAddress(institution)}</Typography>
-      <Typography variant="h6" fontWeight={950} sx={{ mt: 1 }}>Learner Progress</Typography>
+      <Typography variant="h6" fontWeight={950} sx={{ mt: 1 }}><UiText text="Learner Progress"/></Typography>
     </Paper>
   );
 }
@@ -65,7 +71,7 @@ function Stat({ label, value, color = "#2563eb" }) {
   );
 }
 
-export default function NepLmsLearnerProgressPage() {
+export default function NepLmsLearnerProgressPage() {useUiLocale();
   const [options, setOptions] = useState({ fields: [], options: {} });
   const [filters, setFilters] = useState([{ field: "academicyear", value: "" }]);
   const [students, setStudents] = useState([]);
@@ -116,10 +122,10 @@ export default function NepLmsLearnerProgressPage() {
     { field: "programcode", headerName: "Program code", minWidth: 130 },
     { field: "semester", headerName: "Semester", minWidth: 110 },
     { field: "section", headerName: "Section", minWidth: 110 },
-    { field: "actions", headerName: "Action", minWidth: 110, renderCell: (params) => <Button size="small" variant="contained" onClick={() => loadProfile(params.row)} disabled={loading}>Select</Button> }
+    { field: "actions", headerName: "Action", minWidth: 110, renderCell: (params) => <Button size="small" variant="contained" onClick={() => loadProfile(params.row)} disabled={loading}><UiText text="Select"/></Button> }
   ];
   const courseColumns = ["academicyear", "semester", "course", "coursecode", "attendancePercentage", "assignments", "averageAssignmentMarks", "quizzes", "averageQuizMarks", "sequenceCompleted", "courseMaterials", "averageMaterialWatch", "grade", "passstatus"].map((field) => ({ field, headerName: field, minWidth: 135, flex: ["course"].includes(field) ? 1 : 0 }));
-  const linkColumn = (field) => ({ field, headerName: field, minWidth: 130, renderCell: (params) => params.value ? <Button href={params.value} target="_blank" rel="noreferrer" size="small">Open</Button> : "" });
+  const linkColumn = (field) => ({ field, headerName: field, minWidth: 130, renderCell: (params) => params.value ? <Button href={params.value} target="_blank" rel="noreferrer" size="small"><UiText text="Open"/></Button> : "" });
   const assignmentColumns = ["assignmenttitle", "course", "coursecode", "submitteddate", "marks", "fullmarks", "status", "facultycomments"].map((field) => ({ field, headerName: field, minWidth: 150, flex: ["assignmenttitle", "facultycomments"].includes(field) ? 1 : 0 })).concat([linkColumn("url")]);
   const quizColumns = ["quiztitle", "course", "coursecode", "submitteddate", "obtainedmarks", "totalmarks", "status"].map((field) => ({ field, headerName: field, minWidth: 150 }));
   const sequenceColumns = ["lessonplantitle", "contenttitle", "course", "coursecode", "completedsteps", "totalsteps", "progresspercentage", "completedat", "comments"].map((field) => ({ field, headerName: field, minWidth: 150, flex: field === "comments" ? 1 : 0 }));
@@ -135,38 +141,38 @@ export default function NepLmsLearnerProgressPage() {
     <MenuPageShell title="Learner progress">
       <Stack spacing={2}>
         <style>{`@media print {.no-print{display:none!important}.print-area{box-shadow:none!important;border:0!important} body{background:white!important;color:#000!important}}`}</style>
-        {error && <Alert className="no-print" severity="error" onClose={() => setError("")}>{error}</Alert>}
+        {error && <Alert className="no-print" severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
         <Paper className="no-print" sx={{ p: 2 }}>
-          <Typography fontWeight={900} sx={{ mb: 1 }}>Dynamic Student Filters</Typography>
+          <Typography fontWeight={900} sx={{ mb: 1 }}><UiText text="Dynamic Student Filters"/></Typography>
           <Grid container spacing={1}>
             {filters.map((filter, index) => (
               <React.Fragment key={index}>
-                <Grid item xs={12} md={3}><TextField select fullWidth size="small" label="Field" value={filter.field} onChange={(event) => updateFilter(index, { field: event.target.value, value: "" })}>{(options.fields || []).map((field) => <MenuItem key={field} value={field}>{field}</MenuItem>)}</TextField></Grid>
-                <Grid item xs={12} md={7}><Autocomplete freeSolo options={(options.options || {})[filter.field] || []} value={filter.value || ""} onInputChange={(_, value) => updateFilter(index, { value })} renderInput={(params) => <TextField {...params} size="small" label="Value" />} /></Grid>
-                <Grid item xs={12} md={2}><Button fullWidth color="error" variant="outlined" onClick={() => setFilters((prev) => prev.filter((_, i) => i !== index))}>Remove</Button></Grid>
+                <Grid item xs={12} md={3}><TextField select fullWidth size="small" label={<UiText text="Field"/>}  value={filter.field} onChange={(event) => updateFilter(index, { field: event.target.value, value: "" })}>{(options.fields || []).map((field) => <MenuItem key={field} value={field}>{field}</MenuItem>)}</TextField></Grid>
+                <Grid item xs={12} md={7}><Autocomplete freeSolo options={(options.options || {})[filter.field] || []} value={filter.value || ""} onInputChange={(_, value) => updateFilter(index, { value })} renderInput={(params) => <TextField {...params} size="small" label={<UiText text="Value"/>}  />} /></Grid>
+                <Grid item xs={12} md={2}><Button fullWidth color="error" variant="outlined" onClick={() => setFilters((prev) => prev.filter((_, i) => i !== index))}><UiText text="Remove"/></Button></Grid>
               </React.Fragment>
             ))}
           </Grid>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 2 }}>
-            <Button variant="outlined" onClick={addFilter}>Add filter</Button>
-            <Button variant="contained" startIcon={<SearchIcon />} onClick={searchStudents} disabled={loading}>{loading ? "Loading..." : "Load students"}</Button>
-            <Button variant="outlined" startIcon={<PrintIcon />} onClick={() => window.print()}>Print preview</Button>
-            <Button variant="outlined" startIcon={<FileDownloadIcon />} onClick={() => exportCsv("learner_progress_courses.csv", profile?.courses || [], courseColumns.map((column) => column.field))}>Export courses</Button>
+            <Button variant="outlined" onClick={addFilter}><UiText text="Add filter"/></Button>
+            <Button variant="contained" startIcon={<SearchIcon />} onClick={searchStudents} disabled={loading}><UiText text={loading ? "Loading..." : "Load students"}/></Button>
+            <Button variant="outlined" startIcon={<PrintIcon />} onClick={() => window.print()}><UiText text="Print preview"/></Button>
+            <Button variant="outlined" startIcon={<FileDownloadIcon />} onClick={() => exportCsv("learner_progress_courses.csv", profile?.courses || [], courseColumns.map((column) => column.field))}><UiText text="Export courses"/></Button>
           </Stack>
         </Paper>
         <Paper className="no-print" sx={{ p: 2 }}>
-          <Typography fontWeight={900} sx={{ mb: 1 }}>Students</Typography>
+          <Typography fontWeight={900} sx={{ mb: 1 }}><UiText text="Students"/></Typography>
           <Box sx={{ height: 360 }}>
-            <DataGrid rows={rowsFor(students)} columns={studentColumns} loading={loading} slots={{ toolbar: GridToolbar }} sx={gridSx} />
+            <Localized  fields={["columns"]} element={<DataGrid rows={rowsFor(students)} columns={studentColumns} loading={loading} slots={{ toolbar: GridToolbar }} sx={gridSx} />}/>
           </Box>
         </Paper>
         <Box className="print-area">
           <PrintHeader institution={profile?.institution || {}} />
-          {selected && <Alert severity="info" sx={{ mb: 2 }}>{selected.name} | {selected.regno} | {selected.program} | Semester {selected.semester}</Alert>}
+          {selected && <Alert severity="info" sx={{ mb: 2 }}><UiText text={selected.name}/> | <UiText text={selected.regno}/> | <UiText text={selected.program}/><UiText text="| Semester"/><UiText text={selected.semester}/></Alert>}
           <Grid container spacing={2} sx={{ mb: 2 }}>
             <Grid item xs={12} md={3}><Stat label="Courses" value={summary.courses} /></Grid>
             <Grid item xs={12} md={3}><Stat label="Attendance %" value={summary.attendancePercentage} color="#16a34a" /></Grid>
-            <Grid item xs={12} md={3}><Stat label="Assignments" value={summary.assignments} color="#7c3aed" /></Grid>
+            <Grid item xs={12} md={3}><Localized  fields={["label"]} element={<Stat label="Assignments" value={summary.assignments} color="#7c3aed" />}/></Grid>
             <Grid item xs={12} md={3}><Stat label="Sequential completed" value={summary.sequentialCompleted} color="#f97316" /></Grid>
             <Grid item xs={12} md={3}><Stat label="Quiz attempts" value={summary.quizzes} color="#0891b2" /></Grid>
             <Grid item xs={12} md={3}><Stat label="Live quiz attempts" value={summary.liveQuizzes} color="#dc2626" /></Grid>
@@ -174,7 +180,7 @@ export default function NepLmsLearnerProgressPage() {
             <Grid item xs={12} md={3}><Stat label="Avg material watch %" value={summary.averageMaterialWatch} color="#b45309" /></Grid>
           </Grid>
           <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography fontWeight={900} sx={{ mb: 1 }}>Coursewise Progress</Typography>
+            <Typography fontWeight={900} sx={{ mb: 1 }}><UiText text="Coursewise Progress"/></Typography>
             <Box sx={{ height: 340 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
@@ -183,9 +189,9 @@ export default function NepLmsLearnerProgressPage() {
                   <YAxis />
                   <Tooltip />
                   <Legend />
-                  <Bar dataKey="attendancePercentage" fill="#2563eb" />
-                  <Bar dataKey="averageQuizMarks" fill="#16a34a" />
-                  <Bar dataKey="averageMaterialWatch" fill="#f97316" />
+                  <Bar name={translateUi("attendancePercentage")} dataKey="attendancePercentage" fill="#2563eb" />
+                  <Bar name={translateUi("averageQuizMarks")} dataKey="averageQuizMarks" fill="#16a34a" />
+                  <Bar name={translateUi("averageMaterialWatch")} dataKey="averageMaterialWatch" fill="#f97316" />
                 </BarChart>
               </ResponsiveContainer>
             </Box>
@@ -201,7 +207,7 @@ export default function NepLmsLearnerProgressPage() {
             <Paper sx={{ p: 2, mb: 2 }} key={title}>
               <Typography fontWeight={900} sx={{ mb: 1 }}>{title}</Typography>
               <Box sx={{ height: 420 }}>
-                <DataGrid rows={rowsFor(data)} columns={columns} loading={loading} slots={{ toolbar: GridToolbar }} sx={gridSx} />
+                <Localized  fields={["columns"]} element={<DataGrid rows={rowsFor(data)} columns={columns} loading={loading} slots={{ toolbar: GridToolbar }} sx={gridSx} />}/>
               </Box>
             </Paper>
           ))}

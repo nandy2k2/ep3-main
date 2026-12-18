@@ -1,3 +1,10 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -140,7 +147,7 @@ function MediaLinks({ images = [], links = [] }) {
   );
 }
 
-export default function FeedbackAdvancedPage() {
+export default function FeedbackAdvancedPage() {useUiLocale();
   const [tab, setTab] = useState(0);
   const [forms, setForms] = useState([]);
   const [form, setForm] = useState(emptyForm());
@@ -329,7 +336,7 @@ export default function FeedbackAdvancedPage() {
   };
 
   const deleteForm = async (row) => {
-    if (!window.confirm("Delete this feedback form?")) return;
+    if (!window.confirm(translateUi("Delete this feedback form?"))) return;
     try {
       await ep1.post("/api/v2/feedback-advanced/forms-delete", { colid: global1.colid, id: row._id });
       await loadForms();
@@ -424,12 +431,12 @@ export default function FeedbackAdvancedPage() {
   return (
     <MenuPageShell title="Feedback advanced">
       <Container maxWidth="xl" sx={{ py: 3 }}>
-        {message && <Alert sx={{ mb: 2 }} severity={message.includes("Unable") ? "error" : "success"} onClose={() => setMessage("")}>{message}</Alert>}
+        {message && <Alert sx={{ mb: 2 }} severity={message.includes("Unable") ? "error" : "success"} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
         <Paper sx={{ p: 2, borderRadius: 2 }}>
           <Tabs value={tab} onChange={(_, value) => setTab(value)}>
-            <Tab label="Create feedback" />
-            <Tab label="Forms and links" />
-            <Tab label="Analysis" />
+            <Tab label={<UiText text="Create feedback"/>}  />
+            <Tab label={<UiText text="Forms and links"/>}  />
+            <Tab label={<UiText text="Analysis"/>}  />
           </Tabs>
         </Paper>
 
@@ -439,58 +446,58 @@ export default function FeedbackAdvancedPage() {
               <Grid container spacing={2}>
                 <Grid item xs={12} md={2}>
                   <FormControl fullWidth size="small">
-                    <InputLabel>Academic year</InputLabel>
-                    <Select label="Academic year" value={form.academicyear} onChange={(e) => setFormField("academicyear", e.target.value)}>
-                      {academicYears.map((year) => <MenuItem key={year} value={year}>{year}</MenuItem>)}
-                    </Select>
+                    <InputLabel><UiText text="Academic year"/></InputLabel>
+                    <Localized  fields={["label"]} element={<Select label="Academic year" value={form.academicyear} onChange={(e) => setFormField("academicyear", e.target.value)}>
+                      {academicYears.map((year) => <MenuItem key={year} value={year}><UiText text={year}/></MenuItem>)}
+                    </Select>}/>
                   </FormControl>
                 </Grid>
-                <Grid item xs={12} md={4}><TextField fullWidth size="small" label="Feedback title" value={form.title} onChange={(e) => setFormField("title", e.target.value)} /></Grid>
-                <Grid item xs={12} md={2}><TextField fullWidth size="small" type="date" label="Start date" InputLabelProps={{ shrink: true }} value={form.startdate} onChange={(e) => setFormField("startdate", e.target.value)} /></Grid>
-                <Grid item xs={12} md={2}><TextField fullWidth size="small" type="date" label="End date" InputLabelProps={{ shrink: true }} value={form.enddate} onChange={(e) => setFormField("enddate", e.target.value)} /></Grid>
+                <Grid item xs={12} md={4}><TextField fullWidth size="small" label={<UiText text="Feedback title"/>}  value={form.title} onChange={(e) => setFormField("title", e.target.value)} /></Grid>
+                <Grid item xs={12} md={2}><TextField fullWidth size="small" type="date" label={<UiText text="Start date"/>}  InputLabelProps={{ shrink: true }} value={form.startdate} onChange={(e) => setFormField("startdate", e.target.value)} /></Grid>
+                <Grid item xs={12} md={2}><TextField fullWidth size="small" type="date" label={<UiText text="End date"/>}  InputLabelProps={{ shrink: true }} value={form.enddate} onChange={(e) => setFormField("enddate", e.target.value)} /></Grid>
                 <Grid item xs={12} md={2}>
                   <FormControl fullWidth size="small">
-                    <InputLabel>Status</InputLabel>
-                    <Select label="Status" value={form.status} onChange={(e) => setFormField("status", e.target.value)}>
-                      <MenuItem value="Active">Active</MenuItem>
-                      <MenuItem value="Inactive">Inactive</MenuItem>
-                    </Select>
+                    <InputLabel><UiText text="Status"/></InputLabel>
+                    <Localized  fields={["label"]} element={<Select label="Status" value={form.status} onChange={(e) => setFormField("status", e.target.value)}>
+                      <MenuItem value="Active"><UiText text="Active"/></MenuItem>
+                      <MenuItem value="Inactive"><UiText text="Inactive"/></MenuItem>
+                    </Select>}/>
                   </FormControl>
                 </Grid>
-                <Grid item xs={12}><TextField fullWidth multiline minRows={2} label="Description" value={form.description} onChange={(e) => setFormField("description", e.target.value)} /></Grid>
-                <Grid item xs={12}><TextField fullWidth multiline minRows={3} label="General instructions" value={form.instructions} onChange={(e) => setFormField("instructions", e.target.value)} /></Grid>
+                <Grid item xs={12}><Localized  fields={["label"]} element={<TextField fullWidth multiline minRows={2} label={<UiText text="Description"/>}  value={form.description} onChange={(e) => setFormField("description", e.target.value)} />}/></Grid>
+                <Grid item xs={12}><TextField fullWidth multiline minRows={3} label={<UiText text="General instructions"/>}  value={form.instructions} onChange={(e) => setFormField("instructions", e.target.value)} /></Grid>
                 <Grid item xs={12} md={6}>
-                  <TextField fullWidth multiline minRows={2} label="General image URLs, one per line" value={form.imagesText} onChange={(e) => setFormField("imagesText", e.target.value)} />
+                  <TextField fullWidth multiline minRows={2} label={<UiText text="General image URLs, one per line"/>}  value={form.imagesText} onChange={(e) => setFormField("imagesText", e.target.value)} />
                   <ImageUploadButton scope={{ type: "form" }} />
                 </Grid>
-                <Grid item xs={12} md={6}><TextField fullWidth multiline minRows={2} label="General links, one per line" value={form.linksText} onChange={(e) => setFormField("linksText", e.target.value)} /></Grid>
+                <Grid item xs={12} md={6}><TextField fullWidth multiline minRows={2} label={<UiText text="General links, one per line"/>}  value={form.linksText} onChange={(e) => setFormField("linksText", e.target.value)} /></Grid>
               </Grid>
             </Paper>
 
             {form.sections.map((section, sectionIndex) => (
               <Paper key={sectionIndex} sx={{ p: 2, borderRadius: 2, borderLeft: "5px solid #2563eb" }}>
                 <Stack direction="row" justifyContent="space-between" alignItems="center">
-                  <Typography variant="h6">Section {sectionIndex + 1}</Typography>
+                  <Typography variant="h6"><UiText text="Section "/>{sectionIndex + 1}</Typography>
                   <IconButton color="error" onClick={() => setForm((old) => ({ ...old, sections: old.sections.filter((_, idx) => idx !== sectionIndex) }))}><DeleteIcon /></IconButton>
                 </Stack>
                 <Grid container spacing={2} sx={{ mt: 0.5 }}>
-                  <Grid item xs={12} md={4}><TextField fullWidth size="small" label="Section title" value={section.title} onChange={(e) => updateSection(sectionIndex, { title: e.target.value })} /></Grid>
-                  <Grid item xs={12} md={8}><TextField fullWidth size="small" label="Section text" value={section.text} onChange={(e) => updateSection(sectionIndex, { text: e.target.value })} /></Grid>
+                  <Grid item xs={12} md={4}><TextField fullWidth size="small" label={<UiText text="Section title"/>}  value={section.title} onChange={(e) => updateSection(sectionIndex, { title: e.target.value })} /></Grid>
+                  <Grid item xs={12} md={8}><TextField fullWidth size="small" label={<UiText text="Section text"/>}  value={section.text} onChange={(e) => updateSection(sectionIndex, { text: e.target.value })} /></Grid>
                   <Grid item xs={12} md={6}>
-                    <TextField fullWidth multiline minRows={2} label="Section image URLs, one per line" value={section.imagesText} onChange={(e) => updateSection(sectionIndex, { imagesText: e.target.value })} />
+                    <TextField fullWidth multiline minRows={2} label={<UiText text="Section image URLs, one per line"/>}  value={section.imagesText} onChange={(e) => updateSection(sectionIndex, { imagesText: e.target.value })} />
                     <ImageUploadButton scope={{ type: "section", sectionIndex }} />
                   </Grid>
-                  <Grid item xs={12} md={6}><TextField fullWidth multiline minRows={2} label="Section links, one per line" value={section.linksText} onChange={(e) => updateSection(sectionIndex, { linksText: e.target.value })} /></Grid>
+                  <Grid item xs={12} md={6}><TextField fullWidth multiline minRows={2} label={<UiText text="Section links, one per line"/>}  value={section.linksText} onChange={(e) => updateSection(sectionIndex, { linksText: e.target.value })} /></Grid>
                 </Grid>
 
                 <Paper variant="outlined" sx={{ p: 2, mt: 2, background: "#f8fafc" }}>
                   <Grid container spacing={1.5} alignItems="center">
-                    <Grid item xs={12} md={3}><TextField fullWidth size="small" label="Gemini topic" value={section.aiTopic} onChange={(e) => updateSection(sectionIndex, { aiTopic: e.target.value })} /></Grid>
-                    <Grid item xs={6} md={1.2}><TextField fullWidth size="small" type="number" label="No." value={section.aiCount} onChange={(e) => updateSection(sectionIndex, { aiCount: e.target.value })} /></Grid>
-                    <Grid item xs={12} md={2}><FormControl fullWidth size="small"><InputLabel>Type</InputLabel><Select label="Type" value={section.aiQuestionType} onChange={(e) => updateSection(sectionIndex, { aiQuestionType: e.target.value })}><MenuItem value="5 Point Scale">5 Point Scale</MenuItem><MenuItem value="Short Answer Type">Short Answer Type</MenuItem></Select></FormControl></Grid>
-                    <Grid item xs={12} md={2}><FormControl fullWidth size="small"><InputLabel>Model</InputLabel><Select label="Model" value={section.aiModel} onChange={(e) => updateSection(sectionIndex, { aiModel: e.target.value })}>{models.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select></FormControl></Grid>
-                    <Grid item xs={12} md={2}><FormControl fullWidth size="small"><InputLabel>Language</InputLabel><Select label="Language" value={section.aiLanguage} onChange={(e) => updateSection(sectionIndex, { aiLanguage: e.target.value })}>{languages.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select></FormControl></Grid>
-                    <Grid item xs={12} md={1.8}><Button fullWidth variant="contained" startIcon={section.generating ? <CircularProgress size={16} color="inherit" /> : <AutoFixHighIcon />} disabled={section.generating} onClick={() => generateQuestions(sectionIndex)}>Generate</Button></Grid>
+                    <Grid item xs={12} md={3}><TextField fullWidth size="small" label={<UiText text="Gemini topic"/>}  value={section.aiTopic} onChange={(e) => updateSection(sectionIndex, { aiTopic: e.target.value })} /></Grid>
+                    <Grid item xs={6} md={1.2}><TextField fullWidth size="small" type="number" label={<UiText text="No."/>}  value={section.aiCount} onChange={(e) => updateSection(sectionIndex, { aiCount: e.target.value })} /></Grid>
+                    <Grid item xs={12} md={2}><FormControl fullWidth size="small"><InputLabel><UiText text="Type"/></InputLabel><Select label="Type" value={section.aiQuestionType} onChange={(e) => updateSection(sectionIndex, { aiQuestionType: e.target.value })}><MenuItem value="5 Point Scale"><UiText text="5 Point Scale"/></MenuItem><MenuItem value="Short Answer Type"><UiText text="Short Answer Type"/></MenuItem></Select></FormControl></Grid>
+                    <Grid item xs={12} md={2}><FormControl fullWidth size="small"><InputLabel><UiText text="Model"/></InputLabel><Select label="Model" value={section.aiModel} onChange={(e) => updateSection(sectionIndex, { aiModel: e.target.value })}>{models.map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}</Select></FormControl></Grid>
+                    <Grid item xs={12} md={2}><FormControl fullWidth size="small"><InputLabel><UiText text="Language"/></InputLabel><Localized  fields={["label"]} element={<Select label="Language" value={section.aiLanguage} onChange={(e) => updateSection(sectionIndex, { aiLanguage: e.target.value })}>{languages.map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}</Select>}/></FormControl></Grid>
+                    <Grid item xs={12} md={1.8}><Button fullWidth variant="contained" startIcon={section.generating ? <CircularProgress size={16} color="inherit" /> : <AutoFixHighIcon />} disabled={section.generating} onClick={() => generateQuestions(sectionIndex)}><UiText text="Generate"/></Button></Grid>
                   </Grid>
                 </Paper>
 
@@ -498,26 +505,26 @@ export default function FeedbackAdvancedPage() {
                   {section.questions.map((question, questionIndex) => (
                     <Paper key={questionIndex} variant="outlined" sx={{ p: 1.5 }}>
                       <Grid container spacing={1.5}>
-                        <Grid item xs={12} md={5}><TextField fullWidth size="small" label="Question" value={question.question} onChange={(e) => updateQuestion(sectionIndex, questionIndex, { question: e.target.value })} /></Grid>
-                        <Grid item xs={12} md={2}><FormControl fullWidth size="small"><InputLabel>Type</InputLabel><Select label="Type" value={question.type} onChange={(e) => updateQuestion(sectionIndex, questionIndex, { type: e.target.value })}><MenuItem value="5 Point Scale">5 Point Scale</MenuItem><MenuItem value="Short Answer Type">Short Answer Type</MenuItem></Select></FormControl></Grid>
+                        <Grid item xs={12} md={5}><Localized  fields={["label"]} element={<TextField fullWidth size="small" label={<UiText text="Question"/>}  value={question.question} onChange={(e) => updateQuestion(sectionIndex, questionIndex, { question: e.target.value })} />}/></Grid>
+                        <Grid item xs={12} md={2}><FormControl fullWidth size="small"><InputLabel><UiText text="Type"/></InputLabel><Select label="Type" value={question.type} onChange={(e) => updateQuestion(sectionIndex, questionIndex, { type: e.target.value })}><MenuItem value="5 Point Scale"><UiText text="5 Point Scale"/></MenuItem><MenuItem value="Short Answer Type"><UiText text="Short Answer Type"/></MenuItem></Select></FormControl></Grid>
                         <Grid item xs={12} md={2}>
-                          <TextField fullWidth size="small" label="Image URLs" value={question.imagesText} onChange={(e) => updateQuestion(sectionIndex, questionIndex, { imagesText: e.target.value })} />
-                          <ImageUploadButton scope={{ type: "question", sectionIndex, questionIndex }} label="Upload" />
+                          <TextField fullWidth size="small" label={<UiText text="Image URLs"/>}  value={question.imagesText} onChange={(e) => updateQuestion(sectionIndex, questionIndex, { imagesText: e.target.value })} />
+                          <Localized  fields={["label"]} element={<ImageUploadButton scope={{ type: "question", sectionIndex, questionIndex }} label="Upload" />}/>
                         </Grid>
-                        <Grid item xs={12} md={2}><TextField fullWidth size="small" label="Links" value={question.linksText} onChange={(e) => updateQuestion(sectionIndex, questionIndex, { linksText: e.target.value })} /></Grid>
+                        <Grid item xs={12} md={2}><TextField fullWidth size="small" label={<UiText text="Links"/>}  value={question.linksText} onChange={(e) => updateQuestion(sectionIndex, questionIndex, { linksText: e.target.value })} /></Grid>
                         <Grid item xs={12} md={1}><IconButton color="error" onClick={() => updateSection(sectionIndex, { questions: section.questions.filter((_, idx) => idx !== questionIndex) })}><DeleteIcon /></IconButton></Grid>
                       </Grid>
                     </Paper>
                   ))}
                 </Stack>
-                <Button sx={{ mt: 2 }} startIcon={<AddIcon />} onClick={() => addQuestion(sectionIndex)}>Add question</Button>
+                <Button sx={{ mt: 2 }} startIcon={<AddIcon />} onClick={() => addQuestion(sectionIndex)}><UiText text="Add question"/></Button>
               </Paper>
             ))}
 
             <Stack direction="row" spacing={2}>
-              <Button variant="outlined" startIcon={<AddIcon />} onClick={addSection}>Add section</Button>
-              <Button variant="contained" startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <SaveIcon />} disabled={saving} onClick={saveForm}>Save feedback</Button>
-              <Button variant="text" onClick={() => setForm(emptyForm())}>New form</Button>
+              <Button variant="outlined" startIcon={<AddIcon />} onClick={addSection}><UiText text="Add section"/></Button>
+              <Button variant="contained" startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <SaveIcon />} disabled={saving} onClick={saveForm}><UiText text="Save feedback"/></Button>
+              <Button variant="text" onClick={() => setForm(emptyForm())}><UiText text="New form"/></Button>
             </Stack>
           </Stack>
         )}
@@ -526,7 +533,7 @@ export default function FeedbackAdvancedPage() {
           <Paper sx={{ p: 2, borderRadius: 2, mt: 2 }}>
             {loading && <CircularProgress size={22} />}
             <Box sx={{ height: 520 }}>
-              <DataGrid rows={formRows} columns={formColumns} slots={{ toolbar: GridToolbar }} disableRowSelectionOnClick />
+              <Localized  fields={["columns"]} element={<DataGrid rows={formRows} columns={formColumns} slots={{ toolbar: GridToolbar }} disableRowSelectionOnClick />}/>
             </Box>
           </Paper>
         )}
@@ -537,7 +544,7 @@ export default function FeedbackAdvancedPage() {
               <Grid container spacing={2} alignItems="center">
                 <Grid item xs={12} md={5}>
                   <FormControl fullWidth size="small">
-                    <InputLabel>Feedback form</InputLabel>
+                    <InputLabel><UiText text="Feedback form"/></InputLabel>
                     <Select label="Feedback form" value={analysisForm} onChange={(e) => setAnalysisForm(e.target.value)}>
                       {forms.map((item) => <MenuItem key={item._id} value={item._id}>{item.academicyear} - {item.title}</MenuItem>)}
                     </Select>
@@ -545,22 +552,20 @@ export default function FeedbackAdvancedPage() {
                 </Grid>
                 <Grid item xs={12} md={2}>
                   <FormControl fullWidth size="small">
-                    <InputLabel>Academic year</InputLabel>
-                    <Select label="Academic year" value={analysisYear} onChange={(e) => setAnalysisYear(e.target.value)}>
-                      {academicYears.map((year) => <MenuItem key={year} value={year}>{year}</MenuItem>)}
-                    </Select>
+                    <InputLabel><UiText text="Academic year"/></InputLabel>
+                    <Localized  fields={["label"]} element={<Select label="Academic year" value={analysisYear} onChange={(e) => setAnalysisYear(e.target.value)}>
+                      {academicYears.map((year) => <MenuItem key={year} value={year}><UiText text={year}/></MenuItem>)}
+                    </Select>}/>
                   </FormControl>
                 </Grid>
                 <Grid item xs={12} md={2}>
-                  <Button fullWidth variant="contained" startIcon={analysisLoading ? <CircularProgress size={16} color="inherit" /> : null} disabled={analysisLoading} onClick={loadAnalysis}>Load</Button>
+                  <Button fullWidth variant="contained" startIcon={analysisLoading ? <CircularProgress size={16} color="inherit" /> : null} disabled={analysisLoading} onClick={loadAnalysis}><UiText text="Load"/></Button>
                 </Grid>
                 <Grid item xs={12} md={2}>
-                  <Button fullWidth variant="outlined" startIcon={<PrintIcon />} onClick={() => window.print()}>Print</Button>
+                  <Button fullWidth variant="outlined" startIcon={<PrintIcon />} onClick={() => window.print()}><UiText text="Print"/></Button>
                 </Grid>
                 <Grid item xs={12} md={3}>
-                  <Button fullWidth variant="outlined" startIcon={sentimentLoading === "__all__" ? <CircularProgress size={16} /> : <AutoFixHighIcon />} disabled={!analysis || sentimentLoading === "__all__"} onClick={analyzeAllSentiment}>
-                    Analyze all text responses
-                  </Button>
+                  <Button fullWidth variant="outlined" startIcon={sentimentLoading === "__all__" ? <CircularProgress size={16} /> : <AutoFixHighIcon />} disabled={!analysis || sentimentLoading === "__all__"} onClick={analyzeAllSentiment}><UiText text="Analyze all text responses"/></Button>
                 </Grid>
               </Grid>
             </Paper>
@@ -574,14 +579,14 @@ export default function FeedbackAdvancedPage() {
                       <Typography variant="h5">{analysis.institution?.institutionname || "Institution"}</Typography>
                       <Typography variant="body2">{analysis.institution?.address}</Typography>
                       <Typography variant="h6" sx={{ mt: 1 }}>{analysis.form?.title}</Typography>
-                      <Typography>Total responses: {analysis.totalResponses}</Typography>
+                      <Typography><UiText text="Total responses: "/>{analysis.totalResponses}</Typography>
                     </Box>
                   </Stack>
                 </Paper>
                 {overallSentiment && (
                   <Alert severity="info" sx={{ mt: 2, whiteSpace: "pre-line" }}>
-                    <Typography fontWeight={800} sx={{ mb: 0.5 }}>Summary of all text responses</Typography>
-                    {overallSentiment}
+                    <Typography fontWeight={800} sx={{ mb: 0.5 }}><UiText text="Summary of all text responses"/></Typography>
+                    <UiText text={overallSentiment}/>
                   </Alert>
                 )}
                 <Grid container spacing={2} sx={{ mt: 0 }}>
@@ -590,24 +595,24 @@ export default function FeedbackAdvancedPage() {
                       <Card sx={{ height: "100%" }}>
                         <CardContent>
                           <Typography variant="subtitle1" fontWeight={700}>{question.question}</Typography>
-                          <Chip sx={{ mt: 1, mb: 2 }} label={`${question.section} | ${question.type}`} />
+                          <Localized  fields={["label"]} element={<Chip sx={{ mt: 1, mb: 2 }} label={<UiTemplate template="__ARG_0__ | __ARG_1__" values={[question.section,question.type]}/>}  />}/>
                           {question.type === "5 Point Scale" ? (
                             <>
-                              <Typography variant="h6">Average: {question.average}</Typography>
+                              <Typography variant="h6"><UiText text="Average: "/>{question.average}</Typography>
                               <ResponsiveContainer width="100%" height={240}>
                                 <BarChart data={Object.entries(question.scale).map(([rating, count]) => ({ rating, count }))}>
                                   <CartesianGrid strokeDasharray="3 3" />
                                   <XAxis dataKey="rating" />
                                   <YAxis allowDecimals={false} />
                                   <Tooltip />
-                                  <Bar dataKey="count" fill="#2563eb" />
+                                  <Bar name={translateUi("count")} dataKey="count" fill="#2563eb" />
                                 </BarChart>
                               </ResponsiveContainer>
                             </>
                           ) : (
                             <Stack spacing={1}>
-                              <Button variant="outlined" startIcon={sentimentLoading === question.questionid ? <CircularProgress size={16} /> : <AutoFixHighIcon />} disabled={sentimentLoading === question.questionid} onClick={() => analyzeSentiment(question)}>Analyze sentiment</Button>
-                              {question.sentiment && <Alert severity="info">{question.sentiment}</Alert>}
+                              <Button variant="outlined" startIcon={sentimentLoading === question.questionid ? <CircularProgress size={16} /> : <AutoFixHighIcon />} disabled={sentimentLoading === question.questionid} onClick={() => analyzeSentiment(question)}><UiText text="Analyze sentiment"/></Button>
+                              {question.sentiment && <Alert severity="info"><UiText text={question.sentiment}/></Alert>}
                               {(question.textanswers || []).slice(0, 6).map((answer, index) => <Paper key={index} variant="outlined" sx={{ p: 1 }}>{answer}</Paper>)}
                             </Stack>
                           )}
@@ -664,8 +669,8 @@ export function FeedbackAdvancedPublicPage() {
   };
 
   if (loading) return <Box sx={{ minHeight: "100vh", display: "grid", placeItems: "center" }}><CircularProgress /></Box>;
-  if (message) return <Container maxWidth="md" sx={{ py: 6 }}><Alert severity="error">{message}</Alert></Container>;
-  if (done) return <Container maxWidth="md" sx={{ py: 6 }}><Alert severity="success">Thank you. Your feedback has been submitted.</Alert></Container>;
+  if (message) return <Container maxWidth="md" sx={{ py: 6 }}><Alert severity="error"><UiText text={message}/></Alert></Container>;
+  if (done) return <Container maxWidth="md" sx={{ py: 6 }}><Alert severity="success"><UiText text="Thank you. Your feedback has been submitted."/></Alert></Container>;
 
   const { form, institution, accepting } = payload || {};
 
@@ -685,11 +690,11 @@ export function FeedbackAdvancedPublicPage() {
           <Typography color="text.secondary">{form?.description}</Typography>
           <Typography sx={{ mt: 2, whiteSpace: "pre-line" }}>{form?.instructions}</Typography>
           <MediaLinks images={form?.images || []} links={form?.links || []} />
-          {!accepting && <Alert severity="warning" sx={{ mt: 2 }}>This feedback form is not accepting responses at this time.</Alert>}
+          {!accepting && <Alert severity="warning" sx={{ mt: 2 }}><UiText text="This feedback form is not accepting responses at this time."/></Alert>}
           <Grid container spacing={2} sx={{ mt: 1 }}>
-            <Grid item xs={12} md={4}><TextField fullWidth size="small" label="Name" value={respondent.respondentname} onChange={(e) => setRespondent((old) => ({ ...old, respondentname: e.target.value }))} /></Grid>
-            <Grid item xs={12} md={4}><TextField fullWidth size="small" label="Email" value={respondent.respondentemail} onChange={(e) => setRespondent((old) => ({ ...old, respondentemail: e.target.value }))} /></Grid>
-            <Grid item xs={12} md={4}><TextField fullWidth size="small" label="Phone" value={respondent.respondentphone} onChange={(e) => setRespondent((old) => ({ ...old, respondentphone: e.target.value }))} /></Grid>
+            <Grid item xs={12} md={4}><Localized  fields={["label"]} element={<TextField fullWidth size="small" label={<UiText text="Name"/>}  value={respondent.respondentname} onChange={(e) => setRespondent((old) => ({ ...old, respondentname: e.target.value }))} />}/></Grid>
+            <Grid item xs={12} md={4}><Localized  fields={["label"]} element={<TextField fullWidth size="small" label={<UiText text="Email"/>}  value={respondent.respondentemail} onChange={(e) => setRespondent((old) => ({ ...old, respondentemail: e.target.value }))} />}/></Grid>
+            <Grid item xs={12} md={4}><Localized  fields={["label"]} element={<TextField fullWidth size="small" label={<UiText text="Phone"/>}  value={respondent.respondentphone} onChange={(e) => setRespondent((old) => ({ ...old, respondentphone: e.target.value }))} />}/></Grid>
           </Grid>
 
           <Stack spacing={3} sx={{ mt: 3 }}>
@@ -707,7 +712,7 @@ export function FeedbackAdvancedPublicPage() {
                         <Stack direction="row" spacing={1} sx={{ mt: 1, flexWrap: "wrap" }}>
                           {[1, 2, 3, 4, 5].map((score) => (
                             <Button key={score} variant={answers[question._id] === String(score) ? "contained" : "outlined"} onClick={() => setAnswers((old) => ({ ...old, [question._id]: String(score) }))}>
-                              {score}
+                              <UiText text={score}/>
                             </Button>
                           ))}
                         </Stack>
@@ -720,7 +725,7 @@ export function FeedbackAdvancedPublicPage() {
               </Paper>
             ))}
           </Stack>
-          <Button sx={{ mt: 3 }} size="large" variant="contained" startIcon={submitting ? <CircularProgress size={16} color="inherit" /> : <SendIcon />} disabled={!accepting || submitting} onClick={submit}>Submit feedback</Button>
+          <Button sx={{ mt: 3 }} size="large" variant="contained" startIcon={submitting ? <CircularProgress size={16} color="inherit" /> : <SendIcon />} disabled={!accepting || submitting} onClick={submit}><UiText text="Submit feedback"/></Button>
         </Paper>
       </Container>
     </Box>

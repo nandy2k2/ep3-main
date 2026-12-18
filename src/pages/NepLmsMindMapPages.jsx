@@ -1,3 +1,9 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -106,33 +112,33 @@ function MindMapCanvas({ nodes, edges, setNodes, setEdges, readOnly }) {
         <Grid container spacing={2} sx={{ mb: 2 }}>
           <Grid item xs={12} md={3}>
             <FormControl fullWidth>
-              <InputLabel>Node Type</InputLabel>
+              <InputLabel><UiText text="Node Type"/></InputLabel>
               <Select label="Node Type" value={nodeType} onChange={(event) => setNodeType(event.target.value)}>
                 {Object.keys(nodeStyles).map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
               </Select>
             </FormControl>
           </Grid>
-          <Grid item xs={12} md={5}><TextField fullWidth label="Node text" value={nodeText} onChange={(event) => setNodeText(event.target.value)} /></Grid>
+          <Grid item xs={12} md={5}><TextField fullWidth label={<UiText text="Node text"/>}  value={nodeText} onChange={(event) => setNodeText(event.target.value)} /></Grid>
           <Grid item xs={12} md={4}>
             <Stack direction="row" spacing={1}>
-              <Button fullWidth variant="contained" startIcon={<Add />} onClick={() => addNode()}>Add Node</Button>
-              <Button fullWidth variant="outlined" onClick={updateSelectedNode}>Update Selected</Button>
-              <Button color="error" variant="outlined" onClick={deleteSelected}>Delete</Button>
+              <Button fullWidth variant="contained" startIcon={<Add />} onClick={() => addNode()}><UiText text="Add Node"/></Button>
+              <Button fullWidth variant="outlined" onClick={updateSelectedNode}><UiText text="Update Selected"/></Button>
+              <Button color="error" variant="outlined" onClick={deleteSelected}><UiText text="Delete"/></Button>
             </Stack>
           </Grid>
           <Grid item xs={12}>
             <Stack direction="row" spacing={1} flexWrap="wrap">
               {Object.keys(nodeStyles).map((item) => (
-                <Chip
+                <Localized key={item} fields={["label"]} element={<Chip
                   key={item}
-                  label={`Drag ${item}`}
+                  label={<UiTemplate template="Drag __ARG_0__" values={[item]}/>} 
                   draggable
                   onDragStart={(event) => {
                     event.dataTransfer.setData("application/neplms-node-type", item);
                     event.dataTransfer.setData("application/neplms-node-label", item);
                   }}
                   sx={{ ...nodeStyles[item], fontWeight: 800, cursor: "grab" }}
-                />
+                />}/>
               ))}
             </Stack>
           </Grid>
@@ -303,7 +309,7 @@ function MindMapEditor({ admin = false }) {
   };
 
   const deleteMap = async (row) => {
-    if (!window.confirm("Delete this mind map?")) return;
+    if (!window.confirm(translateUi("Delete this mind map?"))) return;
     const colid = activeColid();
     if (!colid) {
       setError("Institution id is not available. Please login again.");
@@ -328,64 +334,64 @@ function MindMapEditor({ admin = false }) {
       headerName: "Actions",
       width: 120,
       getActions: (params) => [
-        <GridActionsCellItem icon={<Save />} label="Edit" onClick={() => editMap(params.row)} />,
-        <GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteMap(params.row)} />
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Save />} label="Edit" onClick={() => editMap(params.row)} />}/>,
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteMap(params.row)} />}/>
       ]
     }
   ];
 
   return (
-    <MenuPageShell title={admin ? "Admin Mind Maps" : "Faculty Mind Maps"}>
+    <Localized  fields={["title"]} element={<MenuPageShell title={admin ? "Admin Mind Maps" : "Faculty Mind Maps"}>
       <Box p={3}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={900}>{admin ? "Admin Mind Maps" : "Faculty Mind Maps"}</Typography>
-            <Typography variant="body2" color="text.secondary">Select an assigned class, drag nodes into the canvas, connect them, save, then publish for students.</Typography>
+            <Typography variant="h5" fontWeight={900}><UiText text={admin ? "Admin Mind Maps" : "Faculty Mind Maps"}/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Select an assigned class, drag nodes into the canvas, connect them, save, then publish for students."/></Typography>
           </Box>
           <Stack direction="row" spacing={1}>
-            <Button variant="outlined" startIcon={<Refresh />} onClick={() => { loadContext(); loadMaps(); }}>Reload</Button>
-            <Button variant="outlined" startIcon={<Add />} onClick={newMap}>New</Button>
+            <Button variant="outlined" startIcon={<Refresh />} onClick={() => { loadContext(); loadMaps(); }}><UiText text="Reload"/></Button>
+            <Button variant="outlined" startIcon={<Add />} onClick={newMap}><UiText text="New"/></Button>
           </Stack>
         </Stack>
-        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
         <Paper sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={2}>
             {["academicyear", "facultyemail", "coursecode"].map((field) => (
               <Grid item xs={12} md={4} key={field}>
-                <TextField select fullWidth label={field} value={filters[field]} onChange={(event) => setFilters((prev) => ({ ...prev, [field]: event.target.value }))}>
-                  <MenuItem value="">All</MenuItem>
+                <Localized  fields={["label"]} element={<TextField select fullWidth label={field} value={filters[field]} onChange={(event) => setFilters((prev) => ({ ...prev, [field]: event.target.value }))}>
+                  <MenuItem value=""><UiText text="All"/></MenuItem>
                   {classOptions[field].map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                </TextField>
+                </TextField>}/>
               </Grid>
             ))}
             <Grid item xs={12}>
               <FormControl fullWidth>
-                <InputLabel>Assigned Class</InputLabel>
+                <InputLabel><UiText text="Assigned Class"/></InputLabel>
                 <Select label="Assigned Class" value={selectedClassId} onChange={(event) => setSelectedClassId(event.target.value)}>
                   {filteredClasses.map((row) => <MenuItem key={row._id} value={row._id}>{classLabel(row)}</MenuItem>)}
                 </Select>
               </FormControl>
             </Grid>
-            <Grid item xs={12} md={5}><TextField fullWidth label="Mind map title" value={form.title} onChange={(event) => setForm((prev) => ({ ...prev, title: event.target.value }))} /></Grid>
-            <Grid item xs={12} md={5}><TextField fullWidth label="Description" value={form.description} onChange={(event) => setForm((prev) => ({ ...prev, description: event.target.value }))} /></Grid>
+            <Grid item xs={12} md={5}><TextField fullWidth label={<UiText text="Mind map title"/>}  value={form.title} onChange={(event) => setForm((prev) => ({ ...prev, title: event.target.value }))} /></Grid>
+            <Grid item xs={12} md={5}><Localized  fields={["label"]} element={<TextField fullWidth label={<UiText text="Description"/>}  value={form.description} onChange={(event) => setForm((prev) => ({ ...prev, description: event.target.value }))} />}/></Grid>
             <Grid item xs={12} md={2}>
               <FormControl fullWidth>
-                <InputLabel>Published</InputLabel>
+                <InputLabel><UiText text="Published"/></InputLabel>
                 <Select label="Published" value={form.published} onChange={(event) => setForm((prev) => ({ ...prev, published: event.target.value }))}>
-                  <MenuItem value="No">No</MenuItem>
-                  <MenuItem value="Yes">Yes</MenuItem>
+                  <MenuItem value="No"><UiText text="No"/></MenuItem>
+                  <MenuItem value="Yes"><UiText text="Yes"/></MenuItem>
                 </Select>
               </FormControl>
             </Grid>
             {selectedClass && (
               <Grid item xs={12}>
                 <Stack direction="row" spacing={1} flexWrap="wrap">
-                  <Chip label={selectedClass.academicyear} />
-                  <Chip label={selectedClass.programcode} />
-                  <Chip label={`Sem ${selectedClass.semester || "-"}`} />
-                  <Chip label={`${selectedClass.course || ""} (${selectedClass.coursecode || ""})`} />
-                  <Chip label={selectedClass.facultyemail || selectedAssignment?.facultyemail || ""} />
+                  <Localized  fields={["label"]} element={<Chip label={selectedClass.academicyear} />}/>
+                  <Localized  fields={["label"]} element={<Chip label={selectedClass.programcode} />}/>
+                  <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Sem __ARG_0__" values={[selectedClass.semester || "-"]}/>}  />}/>
+                  <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="__ARG_0__ (__ARG_1__)" values={[selectedClass.course || "",selectedClass.coursecode || ""]}/>}  />}/>
+                  <Localized  fields={["label"]} element={<Chip label={selectedClass.facultyemail || selectedAssignment?.facultyemail || ""} />}/>
                 </Stack>
               </Grid>
             )}
@@ -393,14 +399,14 @@ function MindMapEditor({ admin = false }) {
         </Paper>
         <MindMapCanvas nodes={nodes} edges={edges} setNodes={setNodes} setEdges={setEdges} />
         <Stack direction="row" spacing={1} sx={{ my: 2 }}>
-          <Button variant="contained" startIcon={<Save />} disabled={loading} onClick={() => saveMap(false)}>Save Mind Map</Button>
-          <Button variant="contained" color="success" startIcon={<Publish />} disabled={loading} onClick={() => saveMap(true)}>Publish</Button>
+          <Button variant="contained" startIcon={<Save />} disabled={loading} onClick={() => saveMap(false)}><UiText text="Save Mind Map"/></Button>
+          <Button variant="contained" color="success" startIcon={<Publish />} disabled={loading} onClick={() => saveMap(true)}><UiText text="Publish"/></Button>
         </Stack>
         <Paper sx={{ p: 1, overflowX: "auto" }}>
-          <DataGrid rows={maps.map((row) => ({ ...row, id: row._id }))} columns={columns} loading={loading} autoHeight slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50, 100]} sx={{ minWidth: 1300 }} />
+          <Localized  fields={["columns"]} element={<DataGrid rows={maps.map((row) => ({ ...row, id: row._id }))} columns={columns} loading={loading} autoHeight slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50, 100]} sx={{ minWidth: 1300 }} />}/>
         </Paper>
       </Box>
-    </MenuPageShell>
+    </MenuPageShell>}/>
   );
 }
 
@@ -512,29 +518,29 @@ function StudentMindMaps() {
       <Box p={3}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={900}>My Mind Maps</Typography>
-            <Typography variant="body2" color="text.secondary">Visualize published mind maps for your courses.</Typography>
+            <Typography variant="h5" fontWeight={900}><UiText text="My Mind Maps"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Visualize published mind maps for your courses."/></Typography>
           </Box>
           <Stack direction="row" spacing={1}>
-            <Button variant="outlined" startIcon={<Refresh />} disabled={loading} onClick={loadCourses}>Reload</Button>
-            <Button variant="outlined" startIcon={<FileDownload />} disabled={!maps.length} onClick={() => exportMaps("csv")}>Export CSV</Button>
-            <Button variant="outlined" startIcon={<FileDownload />} disabled={!maps.length} onClick={() => exportMaps("json")}>Export JSON</Button>
+            <Button variant="outlined" startIcon={<Refresh />} disabled={loading} onClick={loadCourses}><UiText text="Reload"/></Button>
+            <Button variant="outlined" startIcon={<FileDownload />} disabled={!maps.length} onClick={() => exportMaps("csv")}><UiText text="Export CSV"/></Button>
+            <Button variant="outlined" startIcon={<FileDownload />} disabled={!maps.length} onClick={() => exportMaps("json")}><UiText text="Export JSON"/></Button>
           </Stack>
         </Stack>
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
         <Paper sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={2}>
             <Grid item xs={12} md={6}>
               <FormControl fullWidth>
-                <InputLabel>Course</InputLabel>
-                <Select label="Course" value={courseId} onChange={(event) => setCourseId(event.target.value)}>
-                  {courses.map((row) => <MenuItem key={row._id} value={row._id}>{row.course} ({row.coursecode}) | Sem {row.semester}</MenuItem>)}
-                </Select>
+                <InputLabel><UiText text="Course"/></InputLabel>
+                <Localized  fields={["label"]} element={<Select label="Course" value={courseId} onChange={(event) => setCourseId(event.target.value)}>
+                  {courses.map((row) => <MenuItem key={row._id} value={row._id}>{row.course} ({row.coursecode}<UiText text=") | Sem "/>{row.semester}</MenuItem>)}
+                </Select>}/>
               </FormControl>
             </Grid>
             <Grid item xs={12} md={6}>
               <FormControl fullWidth disabled={!selectedCourse}>
-                <InputLabel>Mind Map</InputLabel>
+                <InputLabel><UiText text="Mind Map"/></InputLabel>
                 <Select label="Mind Map" value={selectedMapId} onChange={(event) => setSelectedMapId(event.target.value)}>
                   {maps.map((row) => <MenuItem key={row._id} value={row._id}>{row.title} | {row.course} ({row.coursecode})</MenuItem>)}
                 </Select>
@@ -546,18 +552,18 @@ function StudentMindMaps() {
           <>
             <Paper sx={{ p: 2, mb: 2 }}>
               <Stack direction="row" spacing={1} flexWrap="wrap">
-                <Chip color="primary" label={selectedMap.title} />
-                <Chip label={selectedMap.academicyear} />
-                <Chip label={selectedMap.programcode} />
-                <Chip label={`Sem ${selectedMap.semester}`} />
-                <Chip label={`${selectedMap.course} (${selectedMap.coursecode})`} />
+                <Localized  fields={["label"]} element={<Chip color="primary" label={selectedMap.title} />}/>
+                <Localized  fields={["label"]} element={<Chip label={selectedMap.academicyear} />}/>
+                <Localized  fields={["label"]} element={<Chip label={selectedMap.programcode} />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Sem __ARG_0__" values={[selectedMap.semester]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="__ARG_0__ (__ARG_1__)" values={[selectedMap.course,selectedMap.coursecode]}/>}  />}/>
               </Stack>
               {selectedMap.description && <Typography sx={{ mt: 1 }}>{selectedMap.description}</Typography>}
             </Paper>
             <MindMapCanvas nodes={selectedMap.nodes || []} edges={selectedMap.edges || []} setNodes={() => {}} setEdges={() => {}} readOnly />
           </>
         ) : (
-          <Alert severity="info">No published mind maps are available.</Alert>
+          <Alert severity="info"><UiText text="No published mind maps are available."/></Alert>
         )}
       </Box>
     </MenuPageShell>

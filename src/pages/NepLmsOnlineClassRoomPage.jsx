@@ -1,3 +1,9 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import io from "socket.io-client";
@@ -102,10 +108,10 @@ function VideoTile({ label, stream, muted, active, emptyText = "No media shared"
           <Box component="video" ref={videoRef} autoPlay playsInline muted={muted} sx={{ width: "100%", height: "100%", objectFit: "cover" }} />
         ) : (
           <Stack alignItems="center" justifyContent="center" sx={{ height: "100%", color: "grey.400" }}>
-            <Typography fontWeight={900}>{active ? emptyText : "No media"}</Typography>
+            <Typography fontWeight={900}><UiText text={active ? emptyText : "No media"}/></Typography>
           </Stack>
         )}
-        <Chip label={label} size="small" sx={{ position: "absolute", left: 8, bottom: 8, bgcolor: "rgba(15,23,42,0.82)", color: "#fff" }} />
+        <Localized  fields={["label"]} element={<Chip label={label} size="small" sx={{ position: "absolute", left: 8, bottom: 8, bgcolor: "rgba(15,23,42,0.82)", color: "#fff" }} />}/>
         <Button
           size="small"
           variant="contained"
@@ -119,9 +125,7 @@ function VideoTile({ label, stream, muted, active, emptyText = "No media shared"
             bgcolor: "rgba(15,23,42,0.82)",
             "&:hover": { bgcolor: "rgba(15,23,42,0.95)" }
           }}
-        >
-          Full
-        </Button>
+        ><UiText text="Full"/></Button>
       </Box>
       {children && <Box sx={{ mt: 1 }}>{children}</Box>}
     </Paper>
@@ -501,12 +505,10 @@ export default function NepLmsOnlineClassRoomPage() {
       >
         <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="h6" fontWeight={950} noWrap>Online Class</Typography>
+            <Typography variant="h6" fontWeight={950} noWrap><UiText text="Online Class"/></Typography>
             <Typography variant="caption" sx={{ color: "rgba(255,255,255,0.72)" }} noWrap>{roomTitle}</Typography>
           </Box>
-          <Button color="inherit" variant="outlined" startIcon={<Logout />} onClick={logout} sx={{ borderColor: "rgba(255,255,255,0.42)", whiteSpace: "nowrap" }}>
-            Logout
-          </Button>
+          <Button color="inherit" variant="outlined" startIcon={<Logout />} onClick={logout} sx={{ borderColor: "rgba(255,255,255,0.42)", whiteSpace: "nowrap" }}><UiText text="Logout"/></Button>
         </Stack>
       </Paper>
       <Box
@@ -544,52 +546,52 @@ export default function NepLmsOnlineClassRoomPage() {
         }}
       >
         {loading && <LinearProgress sx={{ mb: 2 }} />}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
-        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
+        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
 
         <Paper sx={{ p: 2, mb: 2, borderRadius: 2 }}>
           <Stack direction={{ xs: "column", lg: "row" }} justifyContent="space-between" spacing={2}>
             <Box>
               <Typography variant="h5" fontWeight={950}>{roomTitle}</Typography>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
-                <Chip label={isFaculty ? "Faculty host" : "Student"} color={isFaculty ? "primary" : "default"} />
-                <Chip label={`Server: ${socketStatus}`} color={socketStatus === "Connected" ? "success" : "warning"} />
-                <Chip label={`Status: ${classRow?.onlineclassstatus || "Scheduled"}`} />
-                <Chip label={`Participants: ${participants.length || 1}`} />
+                <Localized  fields={["label"]} element={<Chip label={isFaculty ? "Faculty host" : "Student"} color={isFaculty ? "primary" : "default"} />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Server: __ARG_0__" values={[socketStatus]}/>}  color={socketStatus === "Connected" ? "success" : "warning"} />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Status: __ARG_0__" values={[classRow?.onlineclassstatus || "Scheduled"]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Participants: __ARG_0__" values={[participants.length || 1]}/>}  />}/>
               </Stack>
             </Box>
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-              {isFaculty && <Button variant="contained" onClick={() => setOnlineStatus("Live")}>Start Class</Button>}
-              {isFaculty && <Button variant="outlined" color="error" startIcon={<CallEnd />} onClick={() => setOnlineStatus("Ended")}>End Class</Button>}
-              <Button variant={audioOn ? "contained" : "outlined"} startIcon={audioOn ? <Mic /> : <MicOff />} onClick={toggleAudio}>{audioOn ? "Mute self" : "Audio"}</Button>
-              <Button variant={cameraOn ? "contained" : "outlined"} startIcon={cameraOn ? <Videocam /> : <VideocamOff />} onClick={toggleCamera}>{cameraOn ? "Camera off" : "Camera"}</Button>
-              <Button variant={screenOn ? "contained" : "outlined"} startIcon={screenOn ? <StopScreenShare /> : <ScreenShare />} onClick={screenOn ? stopScreenShare : startScreenShare}>{screenOn ? "Stop share" : "Share screen"}</Button>
-              <Button variant="outlined" startIcon={<Fullscreen />} onClick={openClassroomFullscreen}>Full screen</Button>
+              {isFaculty && <Button variant="contained" onClick={() => setOnlineStatus("Live")}><UiText text="Start Class"/></Button>}
+              {isFaculty && <Button variant="outlined" color="error" startIcon={<CallEnd />} onClick={() => setOnlineStatus("Ended")}><UiText text="End Class"/></Button>}
+              <Button variant={audioOn ? "contained" : "outlined"} startIcon={audioOn ? <Mic /> : <MicOff />} onClick={toggleAudio}><UiText text={audioOn ? "Mute self" : "Audio"}/></Button>
+              <Button variant={cameraOn ? "contained" : "outlined"} startIcon={cameraOn ? <Videocam /> : <VideocamOff />} onClick={toggleCamera}><UiText text={cameraOn ? "Camera off" : "Camera"}/></Button>
+              <Button variant={screenOn ? "contained" : "outlined"} startIcon={screenOn ? <StopScreenShare /> : <ScreenShare />} onClick={screenOn ? stopScreenShare : startScreenShare}><UiText text={screenOn ? "Stop share" : "Share screen"}/></Button>
+              <Button variant="outlined" startIcon={<Fullscreen />} onClick={openClassroomFullscreen}><UiText text="Full screen"/></Button>
             </Stack>
           </Stack>
         </Paper>
 
         {!isFaculty && (
           <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography fontWeight={900} sx={{ mb: 1 }}>Request permission from faculty</Typography>
+            <Typography fontWeight={900} sx={{ mb: 1 }}><UiText text="Request permission from faculty"/></Typography>
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-              <Button size="small" startIcon={<Mic />} onClick={() => requestPermission({ audio: true })} disabled={permissions.audio}>Request Audio</Button>
-              <Button size="small" startIcon={<Videocam />} onClick={() => requestPermission({ camera: true })} disabled={permissions.camera}>Request Camera</Button>
-              <Button size="small" startIcon={<ScreenShare />} onClick={() => requestPermission({ screen: true })} disabled={permissions.screen}>Request Screen</Button>
+              <Button size="small" startIcon={<Mic />} onClick={() => requestPermission({ audio: true })} disabled={permissions.audio}><UiText text="Request Audio"/></Button>
+              <Button size="small" startIcon={<Videocam />} onClick={() => requestPermission({ camera: true })} disabled={permissions.camera}><UiText text="Request Camera"/></Button>
+              <Button size="small" startIcon={<ScreenShare />} onClick={() => requestPermission({ screen: true })} disabled={permissions.screen}><UiText text="Request Screen"/></Button>
             </Stack>
           </Paper>
         )}
 
         {isFaculty && permissionRequests.length > 0 && (
           <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography fontWeight={900} sx={{ mb: 1 }}>Permission requests</Typography>
+            <Typography fontWeight={900} sx={{ mb: 1 }}><UiText text="Permission requests"/></Typography>
             <Stack spacing={1}>
               {permissionRequests.map((request) => (
                 <Stack key={request.from} direction={{ xs: "column", md: "row" }} spacing={1} alignItems={{ xs: "stretch", md: "center" }}>
                   <Typography sx={{ flex: 1 }}>{request.user?.name || request.user?.email || request.from}</Typography>
-                  <Button size="small" onClick={() => grantPermission(request, { audio: true })}>Allow Audio</Button>
-                  <Button size="small" onClick={() => grantPermission(request, { camera: true })}>Allow Camera</Button>
-                  <Button size="small" onClick={() => grantPermission(request, { screen: true })}>Allow Screen</Button>
+                  <Button size="small" onClick={() => grantPermission(request, { audio: true })}><UiText text="Allow Audio"/></Button>
+                  <Button size="small" onClick={() => grantPermission(request, { camera: true })}><UiText text="Allow Camera"/></Button>
+                  <Button size="small" onClick={() => grantPermission(request, { screen: true })}><UiText text="Allow Screen"/></Button>
                 </Stack>
               ))}
             </Stack>
@@ -599,8 +601,8 @@ export default function NepLmsOnlineClassRoomPage() {
         {isFaculty && (
           <Paper sx={{ p: 2, mb: 2 }}>
             <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1} sx={{ mb: 1 }}>
-              <Typography fontWeight={900}>Students joined and marked present</Typography>
-              <Button size="small" onClick={loadOnlineJoins}>Refresh</Button>
+              <Typography fontWeight={900}><UiText text="Students joined and marked present"/></Typography>
+              <Button size="small" onClick={loadOnlineJoins}><UiText text="Refresh"/></Button>
             </Stack>
             {joinRows.length ? (
               <Grid container spacing={1}>
@@ -608,33 +610,33 @@ export default function NepLmsOnlineClassRoomPage() {
                   <Grid item xs={12} md={6} lg={4} key={row._id}>
                     <Box sx={{ p: 1.25, border: "1px solid #d8dee9", borderRadius: 1.5, bgcolor: "#fff" }}>
                       <Typography fontWeight={900}>{row.student || row.studentemail || row.regno}</Typography>
-                      <Typography variant="body2" color="text.secondary">{row.regno || "-"} | Roll {row.rollno || "-"}</Typography>
-                      <Typography variant="caption" color="text.secondary">Joined: {row.joindate || "-"} {row.jointime || ""} | Count: {row.joincount || 1}</Typography>
+                      <Typography variant="body2" color="text.secondary">{row.regno || "-"}<UiText text="| Roll "/>{row.rollno || "-"}</Typography>
+                      <Typography variant="caption" color="text.secondary"><UiText text="Joined: "/>{row.joindate || "-"} {row.jointime || ""}<UiText text="| Count: "/>{row.joincount || 1}</Typography>
                     </Box>
                   </Grid>
                 ))}
               </Grid>
             ) : (
-              <Typography variant="body2" color="text.secondary">No student has joined yet.</Typography>
+              <Typography variant="body2" color="text.secondary"><UiText text="No student has joined yet."/></Typography>
             )}
           </Paper>
         )}
 
         <Grid container spacing={2} className="online-class-video-grid">
           <Grid item xs={12} lg={isRoomFullscreen ? 12 : 6} className="online-class-video-item">
-            <VideoTile
+            <Localized  fields={["label"]} element={<VideoTile
               label={`${global1.name || "Me"} (Me)`}
               stream={localStream}
               muted
               active
               emptyText="Click Audio, Camera, or Share screen to start"
             >
-              <Typography variant="caption">Audio {audioOn ? "on" : "off"} | Camera {cameraOn ? "on" : "off"} | Screen {screenOn ? "sharing" : "off"}</Typography>
-            </VideoTile>
+              <Typography variant="caption"><UiText text="Audio "/><UiText text={audioOn ? "on" : "off"}/><UiText text="| Camera "/><UiText text={cameraOn ? "on" : "off"}/><UiText text="| Screen "/><UiText text={screenOn ? "sharing" : "off"}/></Typography>
+            </VideoTile>}/>
           </Grid>
           {participants.filter((item) => item.socketId !== socketId).map((participant) => (
             <Grid item xs={12} lg={isRoomFullscreen ? 12 : 6} key={participant.socketId} className="online-class-video-item">
-              <VideoTile
+              <Localized  fields={["label"]} element={<VideoTile
                 label={participant.name || participant.email || participant.socketId}
                 stream={remoteStreams[participant.socketId]}
                 active={socketStatus === "Connected"}
@@ -642,12 +644,12 @@ export default function NepLmsOnlineClassRoomPage() {
               >
                 {isFaculty && (
                   <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                    <Button size="small" startIcon={<MicOff />} onClick={() => muteParticipant(participant, "audio")}>Mute</Button>
-                    <Button size="small" startIcon={<VideocamOff />} onClick={() => muteParticipant(participant, "camera")}>Camera off</Button>
-                    <Button size="small" startIcon={<StopScreenShare />} onClick={() => muteParticipant(participant, "screen")}>Stop screen</Button>
+                    <Button size="small" startIcon={<MicOff />} onClick={() => muteParticipant(participant, "audio")}><UiText text="Mute"/></Button>
+                    <Button size="small" startIcon={<VideocamOff />} onClick={() => muteParticipant(participant, "camera")}><UiText text="Camera off"/></Button>
+                    <Button size="small" startIcon={<StopScreenShare />} onClick={() => muteParticipant(participant, "screen")}><UiText text="Stop screen"/></Button>
                   </Stack>
                 )}
-              </VideoTile>
+              </VideoTile>}/>
             </Grid>
           ))}
         </Grid>

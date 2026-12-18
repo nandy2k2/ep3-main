@@ -316,7 +316,7 @@ const menuManagementSections = [
     useCases: [
       "Onboard a new role such as Counselor, Warden, Librarian, Purchase Officer, or Exam Cell.",
       "Hide sensitive workflows like finance approval, marks processing, or profile approval from operational roles.",
-      "Create temporary access during admission drives, exams, audits, or recruitment campaigns."
+      "Create additional access during admission drives, exams, audits, or recruitment campaigns."
     ],
     controls: [
       "Keep admin access to Menu access control available to at least two trusted users.",

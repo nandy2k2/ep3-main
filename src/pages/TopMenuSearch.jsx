@@ -16,7 +16,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import { useNavigate } from "react-router-dom";
 import { menuitemsall } from "./menuall";
 import { mainListItems as studentListItems } from "./menustud1";
-import ep1 from "../api/ep1";
+import {loadEffectiveMenu} from "../utils/effectiveMenuAccess";
 import global1 from "./global1";
 
 const normalize = (value) => String(value || "").trim().toLowerCase();
@@ -62,6 +62,9 @@ const extractGroupedPages = (tree) => {
 };
 
 const applyRoleAccess = (items, rules) => {
+  if(normalize(global1.role)==='sysadmin')return items;
+  const excluded=new Set(rules.filter(row=>row.userDenied).map(row=>row.path));
+  items=items.filter(item=>!excluded.has(item.path));
   const role = normalize(global1.role);
   if (role === "student" || role === "all" || role === "admin") return items;
 
@@ -115,11 +118,10 @@ export default function TopMenuSearch({ menuType }) {
 
   useEffect(() => {
     const role = normalize(global1.role);
-    if (role === "all" || role === "admin" || role === "student") return;
+    if (role === "student" || role === 'sysadmin') return;
     const loadRules = async () => {
       try {
-        const res = await ep1.get("/api/v2/menu-access", { params: { colid: global1.colid } });
-        setRules(res.data?.data || []);
+        setRules(await loadEffectiveMenu());
       } catch {
         setRules([]);
       }

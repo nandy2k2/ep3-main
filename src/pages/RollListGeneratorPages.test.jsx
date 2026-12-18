@@ -1,0 +1,53 @@
+import React from 'react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import Page, { rollFields } from './RollListGeneratorPages';
+import * as XLSX from 'xlsx';
+import ep1 from '../api/ep1';
+import Shell from './MenuPageShell';
+import { DataGrid } from '@mui/x-data-grid';
+jest.mock('../api/ep1', () => ({ get: jest.fn(), post: jest.fn() }));
+jest.mock('./MenuPageShell', () => jest.fn(({ children }) => <div>{children}</div>));
+jest.mock('./global1', () => ({ colid: 42 }));
+jest.mock('xlsx', () => ({ ...jest.requireActual('xlsx'), writeFile: jest.fn() }));
+jest.mock('@mui/x-data-grid', () => ({ GridToolbar: () => null, DataGrid: jest.fn(({ rows }) => <div>{rows.length} students</div>) }));
+beforeEach(() => {
+  jest.clearAllMocks();
+  Shell.mockImplementation(({ children }) => <div>{children}</div>);
+  DataGrid.mockImplementation(({ rows }) => <div>{rows.length} students</div>);
+  ep1.get.mockImplementation(url => Promise.resolve({ data: url.endsWith('/options') ? { exams: [{ _id: 'e', academicyear: '2026-27', examname: 'Final', examcode: 'EX1' }], branches: ['ME'], courses: [] } : { rows: Array.from({ length: 100 }, (_, i) => ({ _id: String(i), student: 'Student', branch: 'ME', semesteryear: 'VII / IV', status: 'Main' })), subjects: [{ coursecode: 'C1', course: 'Original', type: 'Th' }] } }));
+});
+async function choose(label, option) { fireEvent.mouseDown(screen.getByRole('combobox', { name: label })); fireEvent.click(await screen.findByRole('option', { name: option })); }
+test.each([false, true])('student template matches upload headers (generator mode: %s)', async downloadMode => {
+  render(<Page downloadMode={downloadMode} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Download template' }));
+  const [book, filename] = XLSX.writeFile.mock.calls[0];
+  const table = XLSX.utils.sheet_to_json(book.Sheets.Students, { header: 1, defval: '' });
+  expect(table[0]).toEqual(rollFields.map(([, label]) => label));
+  const sample = XLSX.utils.sheet_to_json(book.Sheets.Students)[0];
+  expect(sample['Enrollment No.']).toBeTruthy(); expect(sample['Name of Student']).toBeTruthy(); expect(sample.Branch).toBeTruthy();
+  expect(filename).toBe('Roll-list-student-upload-template.xlsx');
+  expect(screen.getByText('Upload Excel')).toBeTruthy();
+  await waitFor(() => expect(ep1.get).toHaveBeenCalled());
+});
+test('subjects load from Exam courselist; header typing stays local and latest values reach download', async () => {
+  ep1.post.mockRejectedValue(new Error('Test download'));
+  render(<Page downloadMode />);
+  await waitFor(() => expect(ep1.get).toHaveBeenCalled());
+  await choose('Academic year', '2026-27'); await choose('Exam', 'Final (EX1)'); await choose('Branch', 'ME');
+  fireEvent.click(screen.getByRole('button', { name: 'Load saved rows' })); await screen.findByText('100 students');
+  await choose('Semester/Year', 'VII / IV'); await choose('Status', 'Main');
+  await screen.findByText('C1 — Original (Th)');
+  expect(ep1.get).toHaveBeenCalledWith('/api/v2/roll-list-generator/courses', expect.objectContaining({ params: expect.objectContaining({ colid: 42, academicyear: '2026-27', examcode: 'EX1', branch: 'ME', semester: 'VII / IV' }) }));
+  expect(screen.queryByRole('combobox', { name: 'Subject source program' })).toBeNull();
+  const calls = [Shell.mock.calls.length, DataGrid.mock.calls.length, ep1.get.mock.calls.length];
+  fireEvent.change(screen.getByLabelText('Institute'), { target: { value: 'Latest institute' } });
+  expect([Shell.mock.calls.length, DataGrid.mock.calls.length, ep1.get.mock.calls.length]).toEqual(calls);
+  fireEvent.click(screen.getByRole('button', { name: 'Download roll list' }));
+  await waitFor(() => expect(ep1.post).toHaveBeenCalledWith('/api/v2/roll-list-generator/download', expect.objectContaining({ colid: 42, institute: 'Latest institute' }), expect.anything()));
+  expect(ep1.post.mock.calls[0][1].subjects).toBeUndefined();
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Load saved rows' })).not.toBeDisabled());
+  fireEvent.click(screen.getByRole('button', { name: 'Load saved rows' }));
+  await waitFor(() => expect(screen.queryByLabelText('Institute')).toBeNull());
+  await choose('Semester/Year', 'VII / IV'); await choose('Status', 'Main');
+  expect(screen.getByLabelText('Institute')).toHaveValue('');
+});

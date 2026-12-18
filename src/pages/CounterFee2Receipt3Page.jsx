@@ -1,3 +1,7 @@
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useMemo, useState } from "react";
 import {
   Alert,
@@ -53,7 +57,7 @@ function SearchSelect({ label, value, options = [], onChange, getOptionLabel = (
       value={value || null}
       onChange={(_, nextValue) => onChange(nextValue || "")}
       getOptionLabel={(option) => getOptionLabel(option) || ""}
-      renderInput={(params) => <TextField {...params} label={label} />}
+      renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={label} />}/>}
     />
   );
 }
@@ -165,9 +169,7 @@ export default function CounterFee2Receipt3Page() {
       sortable: false,
       filterable: false,
       renderCell: (params) => (
-        <Button size="small" variant="contained" startIcon={<ReceiptIcon />} onClick={() => selectTransaction(params.row)}>
-          Select
-        </Button>
+        <Button size="small" variant="contained" startIcon={<ReceiptIcon />} onClick={() => selectTransaction(params.row)}><UiText text="Select"/></Button>
       )
     }
   ];
@@ -177,27 +179,27 @@ export default function CounterFee2Receipt3Page() {
       <Box p={3}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={800}>Counter Fee Receipt 3</Typography>
-            <Typography variant="body2" color="text.secondary">Select a transaction, then select the fee group to load that receipt.</Typography>
+            <Typography variant="h5" fontWeight={800}><UiText text="Counter Fee Receipt 3"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Select a transaction, then select the fee group to load that receipt."/></Typography>
           </Box>
-          <Button variant="outlined" onClick={() => window.location.assign("/dashdashfacnew")}>Back</Button>
+          <Button variant="outlined" onClick={() => window.location.assign("/dashdashfacnew")}><UiText text="Back"/></Button>
         </Stack>
 
-        {message && <Alert severity="info" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="info" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Paper sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={1.5} alignItems="center">
             <Grid item xs={12} md={3}>
-              <TextField fullWidth size="small" label="From Paid Date" type="date" value={fromdate} onChange={(event) => setFromdate(event.target.value)} InputLabelProps={{ shrink: true }} />
+              <TextField fullWidth size="small" label={<UiText text="From Paid Date"/>}  type="date" value={fromdate} onChange={(event) => setFromdate(event.target.value)} InputLabelProps={{ shrink: true }} />
             </Grid>
             <Grid item xs={12} md={3}>
-              <TextField fullWidth size="small" label="To Paid Date" type="date" value={todate} onChange={(event) => setTodate(event.target.value)} InputLabelProps={{ shrink: true }} />
+              <TextField fullWidth size="small" label={<UiText text="To Paid Date"/>}  type="date" value={todate} onChange={(event) => setTodate(event.target.value)} InputLabelProps={{ shrink: true }} />
             </Grid>
             <Grid item xs={12} md={6}>
               <Stack direction="row" spacing={1} justifyContent={{ xs: "flex-start", md: "flex-end" }}>
-                <Button variant="outlined" startIcon={<AddIcon />} onClick={addFilter}>Add Filter</Button>
-                <Button variant="contained" startIcon={<RefreshIcon />} onClick={loadTransactions} disabled={loading}>{loading ? "Loading..." : "Load"}</Button>
+                <Button variant="outlined" startIcon={<AddIcon />} onClick={addFilter}><UiText text="Add Filter"/></Button>
+                <Button variant="contained" startIcon={<RefreshIcon />} onClick={loadTransactions} disabled={loading}><UiText text={loading ? "Loading..." : "Load"}/></Button>
               </Stack>
             </Grid>
             {filters.map((filter, index) => (
@@ -236,13 +238,13 @@ export default function CounterFee2Receipt3Page() {
               <TextField
                 fullWidth
                 size="small"
-                label="Selected transaction"
+                label={<UiText text="Selected transaction"/>} 
                 value={selectedTransaction?.transactionid || ""}
                 InputProps={{ readOnly: true }}
               />
             </Grid>
             <Grid item xs={12} md={4}>
-              <SearchSelect label="Fee group" value={selectedFeeGroup} options={feeGroupOptions} onChange={setSelectedFeeGroup} disabled={!selectedTransaction} />
+              <Localized  fields={["label"]} element={<SearchSelect label="Fee group" value={selectedFeeGroup} options={feeGroupOptions} onChange={setSelectedFeeGroup} disabled={!selectedTransaction} />}/>
             </Grid>
             <Grid item xs={12} md={3}>
               <Button
@@ -252,7 +254,7 @@ export default function CounterFee2Receipt3Page() {
                 disabled={loadingReceipt || !selectedTransaction || !selectedFeeGroup}
                 onClick={loadReceipt}
               >
-                {loadingReceipt ? "Loading receipt..." : "Load receipt"}
+                <UiText text={loadingReceipt ? "Loading receipt..." : "Load receipt"}/>
               </Button>
             </Grid>
           </Grid>
@@ -260,10 +262,10 @@ export default function CounterFee2Receipt3Page() {
 
         <Paper sx={{ p: 1, mb: 3, overflowX: "auto" }}>
           <Stack direction="row" spacing={1} alignItems="center" sx={{ p: 1 }}>
-            <Typography fontWeight={800}>Transactions</Typography>
-            <Chip size="small" label={rows.length} />
+            <Typography fontWeight={800}><UiText text="Transactions"/></Typography>
+            <Localized  fields={["label"]} element={<Chip size="small" label={rows.length} />}/>
           </Stack>
-          <DataGrid
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={rows}
             columns={columns}
             loading={loading}
@@ -278,7 +280,7 @@ export default function CounterFee2Receipt3Page() {
               cursor: "pointer",
               "& .MuiDataGrid-cell": { whiteSpace: "normal", overflowWrap: "anywhere", alignItems: "flex-start", py: 1 }
             }}
-          />
+          />}/>
         </Paper>
 
         {receipt && <CounterFee2ReceiptView receipt={receipt} institution={institution} note={receiptNote} />}

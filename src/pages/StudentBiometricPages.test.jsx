@@ -1,0 +1,11 @@
+import React,{memo} from 'react';
+import {fireEvent,render,screen} from '@testing-library/react';
+import * as XLSX from 'xlsx';
+import {ManualEditor,MappingEditor} from './StudentBiometricControls';
+import {templateRow} from './StudentBiometricPages';
+import {excelAttendanceRows} from './HrBiometricAttendancePage';
+jest.mock('../api/ep1',()=>jest.fn());
+jest.mock('./MenuPageShell',()=>({children})=><div>{children}</div>);
+test('template and import agree, preserving string biometric ID',()=>{const parsed=excelAttendanceRows(XLSX.utils.json_to_sheet([templateRow]));expect(parsed[0]).toEqual({...templateRow,attendance:'1'});});
+test('manual editor saves latest draft and resets by identity',()=>{const save=jest.fn(),years=['2026-27'];const ui=r=><ManualEditor key={r?._id||'new'} record={r} years={years} onSave={save}/>;const record={_id:'a',academicyear:'2026-27',biometricid:'00012',date:'2026-12-01',attendance:1,intime:'',outtime:''};const {rerender}=render(ui(record));fireEvent.change(screen.getByLabelText('In time'),{target:{value:'09:11'}});fireEvent.click(screen.getByText('Save attendance'));expect(save.mock.calls[0][0].intime).toBe('09:11');rerender(ui({...record,_id:'b',intime:'10:12'}));expect(screen.getByLabelText('In time').value).toBe('10:12');rerender(ui(null));expect(screen.getByLabelText('Biometric ID').value).toBe('');});
+test('mapping edits are isolated from navigation and populated result sibling and save only changed rows',()=>{const counts={nav:0,results:0},save=jest.fn();const Nav=memo(()=>{counts.nav++;return <div>Navigation</div>;});const Results=memo(()=>{counts.results++;return <div>{Array.from({length:100},(_,i)=><div key={i}>Record {i}</div>)}</div>;});const rows=[{_id:'a',name:'Student A',biometricid:'001'},{_id:'b',name:'Student B',biometricid:'002'}];render(<><Nav/><MappingEditor rows={rows} onSave={save}/><Results/></>);const before={...counts};fireEvent.change(screen.getByLabelText('Biometric ID for Student A'),{target:{value:'00035'}});fireEvent.click(screen.getByText('Save changed mappings'));expect(counts).toEqual(before);expect(save).toHaveBeenCalledWith([{id:'a',oldvalue:'001',value:'00035'}]);expect(screen.getAllByRole('columnheader')[2].textContent).toBe('Biometric ID');});

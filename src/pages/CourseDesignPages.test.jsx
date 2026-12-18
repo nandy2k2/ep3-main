@@ -1,0 +1,50 @@
+import React from 'react';
+import {fireEvent,render,screen,waitFor} from '@testing-library/react';
+import Page,{AssignmentEditor,DesignEditor} from './CourseDesignPages';
+import ep1 from '../api/ep1';
+import MenuPageShell from './MenuPageShell';
+import {DataGrid} from '@mui/x-data-grid';
+jest.mock('../api/ep1',()=>({__esModule:true,default:jest.fn()}));
+jest.mock('./global1',()=>({token:'test'}));
+jest.mock('./MenuPageShell',()=>({__esModule:true,default:jest.fn()}));
+jest.mock('@mui/x-data-grid',()=>({GridToolbar:()=>null,DataGrid:jest.fn()}));
+const assignment={_id:'assignment1',course:'Physics',coursecode:'PHY',program:'Science',programcode:'SCI',academicyear:'2026-27',semester:'1',startdate:'2026-11-20',enddate:'2026-12-20',submission:{_id:'draft1',title:'Original',content:'Saved outline',documents:[],status:'Draft'}};
+const gridView=({rows,columns})=><div data-testid="results">{rows.map(row=><div key={row._id}>{columns[0].renderCell?.({row})}{row.course}</div>)}</div>;
+beforeEach(()=>{
+ MenuPageShell.mockImplementation(({children})=><div>{children}</div>);
+ DataGrid.mockImplementation(gridView);
+ ep1.mockImplementation(async config=>({data:config.url.endsWith('/mine')?[assignment]:{message:'Saved'}}));
+});
+test('editing populated design keeps navigation/results stable, saves latest draft and reloads saved content',async()=>{
+ render(<Page/>);
+ await screen.findByText('Physics');
+ fireEvent.click(screen.getByRole('button',{name:'Open course design'}));
+ const renders=DataGrid.mock.calls.length,shells=MenuPageShell.mock.calls.length,requests=ep1.mock.calls.length;
+ expect(screen.getByLabelText('Course design content')).toHaveValue('Saved outline');
+ fireEvent.change(screen.getByLabelText('Course design content'),{target:{value:'Latest outline'}});
+ fireEvent.change(screen.getByLabelText('Title'),{target:{value:'Latest title'}});
+ expect(DataGrid.mock.calls.length).toBe(renders);expect(MenuPageShell.mock.calls.length).toBe(shells);expect(ep1.mock.calls.length).toBe(requests);
+ fireEvent.click(screen.getByRole('button',{name:'Save draft'}));
+ await waitFor(()=>expect(ep1).toHaveBeenCalledWith(expect.objectContaining({url:'/api/v2/course-design/design/assignment1',data:expect.objectContaining({title:'Latest title',content:'Latest outline',submit:false})})));
+ await waitFor(()=>expect(screen.queryByLabelText('Title')).not.toBeInTheDocument());
+ fireEvent.click(await screen.findByRole('button',{name:'Open course design'}));
+ expect(await screen.findByLabelText('Course design content')).toHaveValue('Saved outline');
+});
+test('submitted designs are read only and have no save or submit button',()=>{
+ render(<DesignEditor assignment={{...assignment,submission:{...assignment.submission,status:'Submitted'}}} busy={false} onSave={jest.fn()} onClose={jest.fn()}/>);
+ expect(screen.getByLabelText('Course design content')).toBeDisabled();
+ expect(screen.queryByRole('button',{name:'Save draft'})).not.toBeInTheDocument();
+ expect(screen.queryByRole('button',{name:'Submit for approval'})).not.toBeInTheDocument();
+});
+test('assignment date typing does not refetch options and save consumes latest values',async()=>{
+ const id='111111111111111111111111',facultyid='222222222222222222222222';
+ const record={...assignment,regulation:'R2026',type:'Major',subject:'Science',coursemapid:id,facultyid,facultyname:'Faculty',facultyemail:'faculty@example.com'};
+ ep1.mockImplementation(async config=>({data:config.url.includes('/options?')?{years:['2026-27'],regulations:['R2026'],programs:[{_id:'p',program:'Science',programcode:'SCI'}],types:['Major'],subjects:['Science'],semesters:['1'],courses:[{_id:id,course:'Physics',coursecode:'PHY'}],syllabus:[]}:config.url.includes('/users?')?[{_id:facultyid,name:'Faculty',email:'faculty@example.com'}]:{}}));
+ const save=jest.fn();render(<AssignmentEditor record={record} busy={false} onSave={save} onCancel={jest.fn()}/>);
+ await waitFor(()=>expect(screen.getByLabelText('Courses')).toHaveValue('Physics · PHY'));
+ const requests=ep1.mock.calls.filter(([c])=>c.url.includes('/options?')).length;
+ fireEvent.change(screen.getByLabelText(/End date/),{target:{value:'2026-12-30'}});
+ expect(ep1.mock.calls.filter(([c])=>c.url.includes('/options?')).length).toBe(requests);
+ fireEvent.click(screen.getByRole('button',{name:'Save assignment'}));
+ expect(save).toHaveBeenCalledWith(expect.objectContaining({enddate:'2026-12-30',facultyid,courseids:[id]}));
+});

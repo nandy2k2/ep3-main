@@ -1,0 +1,52 @@
+import React from 'react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import Page from './RollListExamCoursesPage';
+import ep1 from '../api/ep1';
+import Shell from './MenuPageShell';
+import { DataGrid } from '@mui/x-data-grid';
+import * as XLSX from 'xlsx';
+jest.mock('../api/ep1', () => ({ get: jest.fn(), post: jest.fn() }));
+jest.mock('./MenuPageShell', () => jest.fn());
+jest.mock('./global1', () => ({ colid: 42 }));
+jest.mock('xlsx', () => ({ ...jest.requireActual('xlsx'), writeFile: jest.fn() }));
+jest.mock('@mui/x-data-grid', () => ({ GridToolbar: () => null, DataGrid: jest.fn() }));
+const row = { _id: 'c1', academicyear: '2026-27', examcode: 'EX1', branch: 'ME', semester: '7', course: 'Original', coursecode: 'C1', theory: 'Yes', practical: 'No', iap: 'No', iat: 'Yes' };
+const MockGrid = ({ rows, columns }) => <div>{rows.length} courses{rows[0] && columns[0].renderCell({ row: rows[0] })}</div>;
+beforeEach(() => {
+  jest.clearAllMocks();
+  Shell.mockImplementation(({ children }) => <div>{children}</div>);
+  DataGrid.mockImplementation(MockGrid);
+  ep1.get.mockImplementation(url => Promise.resolve({ data: url.endsWith('/options') ? { exams: [{ _id: 'e1', academicyear: '2026-27', examname: 'Final', examcode: 'EX1' }], branches: ['ME'] } : { rows: [row, ...Array.from({ length: 999 }, (_, index) => ({ ...row, _id: String(index) }))] } }));
+  ep1.post.mockResolvedValue({ data: { saved: 1, errors: [] } });
+});
+async function choose(label, option) { fireEvent.mouseDown(screen.getByRole('combobox', { name: label })); fireEvent.click(await screen.findByRole('option', { name: option })); }
+test('course upload template includes all supported component fields', async () => {
+  render(<Page />);
+  fireEvent.click(screen.getByRole('button', { name: 'Download template' }));
+  const [book, filename] = XLSX.writeFile.mock.calls[0];
+  const rows = XLSX.utils.sheet_to_json(book.Sheets['Exam courses']);
+  expect(Object.keys(rows[0])).toEqual(['branch', 'semester', 'course', 'coursecode', 'theory', 'practical', 'iap', 'iat']);
+  expect(rows[0]).toEqual(expect.objectContaining({ theory: 'Yes', practical: 'Yes', iap: 'No', iat: 'No' }));
+  expect(filename).toBe('Exam-courselist-template.xlsx');
+  await waitFor(() => expect(ep1.get).toHaveBeenCalled());
+});
+test('typing does not rerender navigation or populated grid; latest save, edit and reset work', async () => {
+  render(<Page />);
+  await choose('Academic year', '2026-27'); await choose('Exam', 'Final (EX1)');
+  expect(screen.getByLabelText('Exam code')).toHaveValue('EX1');
+  fireEvent.click(screen.getByRole('button', { name: 'Load courses' }));
+  await screen.findByText('1000 courses');
+  fireEvent.click(screen.getByRole('button', { name: 'Edit C1' }));
+  expect(screen.getByLabelText('Course')).toHaveValue('Original');
+  expect(screen.getByRole('checkbox', { name: 'IAT: Yes' })).toBeChecked();
+  const counts = [Shell.mock.calls.length, DataGrid.mock.calls.length, ep1.get.mock.calls.length];
+  for (const value of ['N', 'Ne', 'New title']) fireEvent.change(screen.getByLabelText('Course'), { target: { value } });
+  expect([Shell.mock.calls.length, DataGrid.mock.calls.length, ep1.get.mock.calls.length]).toEqual(counts);
+  fireEvent.click(screen.getByRole('button', { name: 'Update course' }));
+  await waitFor(() => expect(ep1.post).toHaveBeenCalledWith('/api/v2/roll-list-generator/courses/save', expect.objectContaining({ id: 'c1', colid: 42, course: 'New title', iat: 'Yes' })));
+  await waitFor(() => expect(screen.getByLabelText('Course')).toHaveValue(''));
+  fireEvent.change(screen.getByLabelText('Course'), { target: { value: 'Unsaved' } });
+  fireEvent.click(screen.getByRole('button', { name: 'New course' }));
+  expect(screen.getByLabelText('Course')).toHaveValue('');
+  expect(screen.getByLabelText('Exam code')).toHaveValue('EX1');
+});

@@ -1,3 +1,9 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -35,7 +41,7 @@ function PrintHeader({ institution }) {
       {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ width: 66, height: 66, objectFit: "contain" }} />}
       <Typography variant="h6" fontWeight={900}>{institution?.institutionname || institution?.insname || global1.insname || "Institution"}</Typography>
       <Typography variant="body2">{institution?.address || ""}</Typography>
-      <Typography variant="subtitle1" fontWeight={900}>Monthwise Theory / Practical Attendance Report</Typography>
+      <Typography variant="subtitle1" fontWeight={900}><UiText text="Monthwise Theory / Practical Attendance Report"/></Typography>
     </Stack>
   );
 }
@@ -51,7 +57,7 @@ function SummaryCard({ title, value, color }) {
   );
 }
 
-export default function NepLmsMonthwiseTheoryPracticalAttendanceReportPage() {
+export default function NepLmsMonthwiseTheoryPracticalAttendanceReportPage() {useUiLocale();
   const [filters, setFilters] = useState({ academicyear: "", program: "", programcode: "", semester: "", section: "", coursecode: "" });
   const [rows, setRows] = useState([]);
   const [summary, setSummary] = useState({ students: 0, months: 0, theory: 0, practical: 0, total: 0 });
@@ -138,17 +144,17 @@ export default function NepLmsMonthwiseTheoryPracticalAttendanceReportPage() {
           <Paper className="no-print" elevation={0} sx={{ p: 2.5, borderRadius: 3, border: "1px solid #e5e7eb" }}>
             <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2}>
               <Box>
-                <Typography variant="h4" fontWeight={950}>Monthwise Theory / Practical Attendance</Typography>
-                <Typography color="text.secondary">Select academic year, program, program code and semester, then load the report.</Typography>
+                <Typography variant="h4" fontWeight={950}><UiText text="Monthwise Theory / Practical Attendance"/></Typography>
+                <Typography color="text.secondary"><UiText text="Select academic year, program, program code and semester, then load the report."/></Typography>
               </Box>
               <Stack direction="row" spacing={1}>
-                <Button variant="outlined" startIcon={<Refresh />} disabled={loading || !canLoad} onClick={() => loadReport(true)}>Load</Button>
-                <Button variant="contained" startIcon={<Print />} disabled={!rows.length} onClick={() => window.print()}>Print</Button>
+                <Button variant="outlined" startIcon={<Refresh />} disabled={loading || !canLoad} onClick={() => loadReport(true)}><UiText text="Load"/></Button>
+                <Button variant="contained" startIcon={<Print />} disabled={!rows.length} onClick={() => window.print()}><UiText text="Print"/></Button>
               </Stack>
             </Stack>
           </Paper>
 
-          {error && <Alert className="no-print" severity="error" onClose={() => setError("")}>{error}</Alert>}
+          {error && <Alert className="no-print" severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
 
           <Paper className="no-print" elevation={0} sx={{ p: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
             <Grid container spacing={1.5}>
@@ -158,7 +164,7 @@ export default function NepLmsMonthwiseTheoryPracticalAttendanceReportPage() {
                     options={options[field.field] || []}
                     value={filters[field.field] || null}
                     onChange={(_, value) => setFilters((prev) => ({ ...prev, [field.field]: value || "" }))}
-                    renderInput={(params) => <TextField {...params} required={field.required} label={field.label} size="small" />}
+                    renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} required={field.required} label={field.label} size="small" />}/>}
                   />
                 </Grid>
               ))}
@@ -166,14 +172,14 @@ export default function NepLmsMonthwiseTheoryPracticalAttendanceReportPage() {
           </Paper>
 
           <Grid className="no-print" container spacing={2}>
-            <Grid item xs={12} md={3}><SummaryCard title="Students" value={summary.students || 0} color="#2563eb" /></Grid>
+            <Grid item xs={12} md={3}><Localized  fields={["title"]} element={<SummaryCard title="Students" value={summary.students || 0} color="#2563eb" />}/></Grid>
             <Grid item xs={12} md={3}><SummaryCard title="Months" value={summary.months || 0} color="#7c3aed" /></Grid>
             <Grid item xs={12} md={3}><SummaryCard title="Theory Attended" value={summary.theory || 0} color="#16a34a" /></Grid>
             <Grid item xs={12} md={3}><SummaryCard title="Practical Attended" value={summary.practical || 0} color="#f97316" /></Grid>
           </Grid>
 
           <Paper className="no-print" elevation={0} sx={{ p: 2, height: 360, borderRadius: 3, border: "1px solid #e5e7eb" }}>
-            <Typography fontWeight={900} sx={{ mb: 1 }}>Monthwise Attendance Split</Typography>
+            <Typography fontWeight={900} sx={{ mb: 1 }}><UiText text="Monthwise Attendance Split"/></Typography>
             <ResponsiveContainer width="100%" height={290}>
               <BarChart data={charts.byMonth || []}>
                 <CartesianGrid strokeDasharray="3 3" />
@@ -181,14 +187,14 @@ export default function NepLmsMonthwiseTheoryPracticalAttendanceReportPage() {
                 <YAxis allowDecimals={false} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="Theory" fill="#16a34a" />
-                <Bar dataKey="Practical" fill="#f97316" />
+                <Bar name={translateUi("Theory")} dataKey="Theory" fill="#16a34a" />
+                <Bar name={translateUi("Practical")} dataKey="Practical" fill="#f97316" />
               </BarChart>
             </ResponsiveContainer>
           </Paper>
 
           <Paper className="no-print monthwise-attendance-grid" elevation={0} sx={{ p: 1, borderRadius: 3, border: "1px solid #e5e7eb" }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={rows.map((row, index) => ({ ...row, id: `${row.regno || row.email || row.student}-${row.monthkey}-${index}` }))}
               columns={columns}
               loading={loading}
@@ -199,17 +205,17 @@ export default function NepLmsMonthwiseTheoryPracticalAttendanceReportPage() {
               pageSizeOptions={[10, 25, 50, 100]}
               initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }}
               sx={{ minWidth: 1800 }}
-            />
+            />}/>
           </Paper>
 
           <Paper id="monthwise-attendance-print" sx={{ maxWidth: "297mm", mx: "auto", p: 3, bgcolor: "#fff", color: "#111827", border: "1px solid #d1d5db" }}>
             <PrintHeader institution={institution} />
-            <Typography variant="body2" sx={{ mb: 1 }}><b>Filters:</b> {filterText}</Typography>
+            <Typography variant="body2" sx={{ mb: 1 }}><b><UiText text="Filters:"/></b> {filterText}</Typography>
             <Grid container spacing={1} sx={{ mb: 2 }}>
-              <Grid item xs={3}><Chip label={`Students: ${summary.students || 0}`} sx={{ width: "100%" }} /></Grid>
-              <Grid item xs={3}><Chip label={`Months: ${summary.months || 0}`} sx={{ width: "100%" }} /></Grid>
-              <Grid item xs={3}><Chip label={`Theory: ${summary.theory || 0}`} sx={{ width: "100%" }} /></Grid>
-              <Grid item xs={3}><Chip label={`Practical: ${summary.practical || 0}`} sx={{ width: "100%" }} /></Grid>
+              <Grid item xs={3}><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Students: __ARG_0__" values={[summary.students || 0]}/>}  sx={{ width: "100%" }} />}/></Grid>
+              <Grid item xs={3}><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Months: __ARG_0__" values={[summary.months || 0]}/>}  sx={{ width: "100%" }} />}/></Grid>
+              <Grid item xs={3}><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Theory: __ARG_0__" values={[summary.theory || 0]}/>}  sx={{ width: "100%" }} />}/></Grid>
+              <Grid item xs={3}><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Practical: __ARG_0__" values={[summary.practical || 0]}/>}  sx={{ width: "100%" }} />}/></Grid>
             </Grid>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 10 }}>
               <thead>

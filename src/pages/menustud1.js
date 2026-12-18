@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import {localizeMenu} from '../localization/menu';
+import {studentMenuTitle} from './studentMenuData';
 import { styled } from '@mui/material/styles';
 import MuiAccordion from '@mui/material/Accordion';
 import MuiAccordionSummary from '@mui/material/AccordionSummary';
@@ -36,6 +38,8 @@ import BookIcon from '@mui/icons-material/Book';
 import BrightnessHighIcon from '@mui/icons-material/BrightnessHigh';
 import ep1 from '../api/ep1';
 import global1 from './global1';
+import { loadEffectiveMenu } from '../utils/effectiveMenuAccess';
+import { roleMenuRules } from '../utils/menuPresentation';
 
 
 const Accordion = styled((props) => (
@@ -78,6 +82,8 @@ const AccordionDetails = styled(MuiAccordionDetails)(({ theme }) => ({
 
 
 const hiddenStudentMenuGroups = new Set([
+  'additional access',
+  'temporary access',
   'central ticketing',
   'academics',
   'alumni interaction',
@@ -115,7 +121,7 @@ const getGroupIcon = (group = '') => {
 
 function RenderStudentGroups({ open, groups }) {
   return (
-    <div style={{ overflowY: 'scroll', height: 600, width: 300, fontSize: 10 }}>
+    <div style={{ width: '100%', fontSize: 10 }}>
       {(groups || []).filter((group) => !isStudentMenuGroupHidden(group.group)).map((group, groupIndex) => (
         <Accordion key={`${group.group}-${groupIndex}`}>
           <AccordionSummary aria-controls={`student-custom-${groupIndex}`} id={`student-custom-${groupIndex}-header`}>
@@ -155,9 +161,23 @@ function StudentCustomMenuItems({ open }) {
             program: global1.program,
             programcode: global1.programcode
           }
-        });
-        const data = res.data?.custom ? (res.data?.data || []) : null;
-        if (mounted) setCustomGroups(data && data.length ? data : null);
+        }).catch(() => ({ data: {} }));
+        let data = res.data?.custom ? (res.data?.data || []) : null;
+        let configured = false;
+        const rules = await loadEffectiveMenu().catch(() => []);
+        if (rules.some(row => String(row.role).toLowerCase() === 'student' && row.configured2)) {
+          configured = true;
+          const chosen = new Map(roleMenuRules(rules, 'Student').map(row => [row.path, row]));
+          const groups = new Map();
+          for (const row of chosen.values()) {
+            if (row.access !== 'Allow' || /^\/temporary-access/.test(row.path)) continue;
+            const group = row.groupdisplaytitle || row.groupname || row.menugroup;
+            if (!groups.has(group)) groups.set(group, { group, items: [] });
+            groups.get(group).items.push({ path: row.path, title: studentMenuTitle(row.path,row.displaytitle || row.title) });
+          }
+          data = [...groups.values()];
+        }
+        if (mounted) setCustomGroups(configured ? data : data && data.length ? data : null);
       } catch {
         if (mounted) setCustomGroups(null);
       }
@@ -166,7 +186,7 @@ function StudentCustomMenuItems({ open }) {
     return () => { mounted = false; };
   }, []);
 
-  if (customGroups?.length) {
+  if (customGroups) {
     return <RenderStudentGroups open={open} groups={customGroups} />;
   }
 
@@ -178,8 +198,34 @@ export function mainListItems({ open }) {
 }
 
 function DefaultStudentListItems({ open }) {
-  return (
-    <div style={{overflowY: 'scroll', height: 600, width: 300, fontSize:10}}>
+  return localizeMenu(
+    <div style={{width: '100%', fontSize:10}}>
+      <Accordion>
+        <AccordionSummary><AssignmentIcon sx={{marginRight:1}}/>{open&&<Typography sx={{fontSize:14}}>Student leave</Typography>}</AccordionSummary>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/student-leave-application"><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary="My leave applications"/>}</ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary><AssignmentIcon sx={{marginRight:1}}/>{open&&<Typography sx={{fontSize:14}}>Credit Transfer</Typography>}</AccordionSummary>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/student-credit-transfer"><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary="Credit Transfer"/>}</ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary><AssignmentIcon sx={{marginRight:1}}/>{open&&<Typography sx={{fontSize:14}}>Anti Ragging</Typography>}</AccordionSummary>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/student-anti-ragging-undertaking"><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary="Anti-ragging undertaking"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/student-anti-ragging-requests"><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary="My anti-ragging requests"/>}</ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary><AssignmentIcon sx={{marginRight:1}}/>{open&&<Typography sx={{fontSize:14}}>No Dues Certificate</Typography>}</AccordionSummary>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/student-no-dues"><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary="Request no dues certificate"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/student-no-dues-certificates"><ListItemIcon><AssignmentIcon/></ListItemIcon>{open&&<ListItemText primary="My no dues certificates"/>}</ListItem>
+        </AccordionDetails>
+      </Accordion>
       <Accordion>
         <AccordionSummary aria-controls="panel-dashboard-content" id="panel-dashboard-header">
           <DashboardIcon sx={{ marginRight: 1 }} />
@@ -248,6 +294,8 @@ function DefaultStudentListItems({ open }) {
 </ListItemIcon>
 {open && <ListItemText primaryTypographyProps={{fontSize: "14px"}} primary="Profile" />}
 </ListItem>
+
+        <ListItem button component={RouterLink} to="/student-profile-edit-enrollment"><ListItemIcon><PersonIcon /></ListItemIcon><ListItemText primary="Profile Edit" /></ListItem>
 
         <ListItem button component={RouterLink} to="/userdocumentupload">
 <ListItemIcon>
@@ -573,6 +621,15 @@ function DefaultStudentListItems({ open }) {
         </AccordionDetails>
         </Accordion>
 
+        <Accordion>
+        <AccordionSummary aria-controls="panel-student-faculty-feedback-content" id="panel-student-faculty-feedback-header">
+          <BusinessIcon sx={{marginRight:1}}/>
+          {open&&<Typography sx={{fontSize:14}}>Faculty Feedback</Typography>}
+        </AccordionSummary>
+        <AccordionDetails id="panel-student-faculty-feedback-content">
+          <ListItem button component={RouterLink} to="/faculty-feedback-student"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Submit faculty feedback"/>}</ListItem>
+        </AccordionDetails>
+        </Accordion>
         <Accordion>
         <AccordionSummary aria-controls="panel-student-online-exam-content" id="panel-student-online-exam-header">
           <BusinessIcon sx={{ marginRight: 1 }} />
@@ -1221,7 +1278,11 @@ function DefaultStudentListItems({ open }) {
 <ListItemIcon>
 <PersonIcon />
 </ListItemIcon>
-{open && <ListItemText primaryTypographyProps={{fontSize: "14px"}} primary="Programwise form 2" />}
+{open && <ListItemText primaryTypographyProps={{fontSize: "14px"}} primary="Programwise form 1a" />}
+</ListItem>
+          <ListItem button component={RouterLink} to="/student-programwise-exam-form-2a">
+<ListItemIcon><PersonIcon /></ListItemIcon>
+{open && <ListItemText primaryTypographyProps={{fontSize:'14px'}} primary="Programwise form 2" />}
 </ListItem>
 
           <ListItem button component={RouterLink} to="/student-programwise-mastercode">
@@ -1313,6 +1374,10 @@ function DefaultStudentListItems({ open }) {
 <PersonIcon />
 </ListItemIcon>
 {open && <ListItemText primaryTypographyProps={{fontSize: "14px"}} primary="Download admit card 3" />}
+</ListItem>
+<ListItem button component={RouterLink} to="/student-admit-card-4b">
+<ListItemIcon><PersonIcon /></ListItemIcon>
+{open && <ListItemText primaryTypographyProps={{fontSize: "14px"}} primary="Download admit card 4b" />}
 </ListItem>
 
 <ListItem button component={RouterLink} to="/dashmarksheet">

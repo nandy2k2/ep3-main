@@ -1,3 +1,9 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -159,14 +165,14 @@ function PageHeader() {
       <Stack direction={{ xs: "column", md: "row" }} spacing={2} justifyContent="space-between">
         <Box>
           <Breadcrumbs sx={{ mb: 0.5 }}>
-            <Link underline="hover" color="inherit" href="/dashdashfacnew">Dashboard</Link>
-            <Link underline="hover" color="inherit" href="/feeapplication">Fees</Link>
-            <Typography color="text.primary">Student ledger CRUD</Typography>
+            <Link underline="hover" color="inherit" href="/dashdashfacnew"><UiText text="Dashboard"/></Link>
+            <Link underline="hover" color="inherit" href="/feeapplication"><UiText text="Fees"/></Link>
+            <Typography color="text.primary"><UiText text="Student ledger CRUD"/></Typography>
           </Breadcrumbs>
-          <Typography variant="h5" fontWeight={900}>Student Ledger</Typography>
-          <Typography color="text.secondary">Manage ledger entries, bulk upload from Excel, filter and print ledger data.</Typography>
+          <Typography variant="h5" fontWeight={900}><UiText text="Student Ledger"/></Typography>
+          <Typography color="text.secondary"><UiText text="Manage ledger entries, bulk upload from Excel, filter and print ledger data."/></Typography>
         </Box>
-        <Button color="error" variant="outlined" startIcon={<Logout />} onClick={logout}>Logout</Button>
+        <Button color="error" variant="outlined" startIcon={<Logout />} onClick={logout}><UiText text="Logout"/></Button>
       </Stack>
     </Paper>
   );
@@ -264,7 +270,7 @@ export default function StudentLedgerCrudPage() {
   };
 
   const deleteRow = async (row) => {
-    if (!window.confirm("Delete this ledger entry?")) return;
+    if (!window.confirm(translateUi("Delete this ledger entry?"))) return;
     setSaving(true);
     setError("");
     try {
@@ -365,8 +371,8 @@ export default function StudentLedgerCrudPage() {
       filterable: false,
       renderCell: ({ row }) => (
         <Stack direction="row">
-          <Tooltip title="Edit"><IconButton size="small" onClick={() => editRow(row)}><Edit fontSize="small" /></IconButton></Tooltip>
-          <Tooltip title="Delete"><IconButton size="small" color="error" onClick={() => deleteRow(row)}><Delete fontSize="small" /></IconButton></Tooltip>
+          <Localized  fields={["title"]} element={<Tooltip title="Edit"><IconButton size="small" onClick={() => editRow(row)}><Edit fontSize="small" /></IconButton></Tooltip>}/>
+          <Localized  fields={["title"]} element={<Tooltip title="Delete"><IconButton size="small" color="error" onClick={() => deleteRow(row)}><Delete fontSize="small" /></IconButton></Tooltip>}/>
         </Stack>
       )
     },
@@ -381,7 +387,7 @@ export default function StudentLedgerCrudPage() {
   ];
 
   return (
-    <MenuPageShell title="Student Ledger">
+    <Localized  fields={["title"]} element={<MenuPageShell title="Student Ledger">
       <Box sx={{ p: { xs: 2, md: 3 }, bgcolor: "#f6f7fb", minHeight: "100vh" }}>
         <style>{`
           @media print {
@@ -393,17 +399,17 @@ export default function StudentLedgerCrudPage() {
           }
         `}</style>
         <Box className="screen-only"><PageHeader /></Box>
-        {message && <Alert severity="success" sx={{ mb: 2 }}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="success" sx={{ mb: 2 }}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
         {(saving || loading) && <LinearProgress sx={{ mb: 2 }} />}
 
         <Paper className="screen-only" sx={{ p: 2, mb: 2, border: "1px solid #e5e7eb" }}>
-          <Typography variant="h6" fontWeight={900} sx={{ mb: 1.5 }}>{form.id ? "Edit Ledger Entry" : "Add Ledger Entry"}</Typography>
+          <Typography variant="h6" fontWeight={900} sx={{ mb: 1.5 }}><UiText text={form.id ? "Edit Ledger Entry" : "Add Ledger Entry"}/></Typography>
           <Grid container spacing={1.5}>
             {formFields.map((field) => (
               <Grid item xs={12} sm={6} md={numberFields.includes(field) ? 2 : 3} key={field}>
                 {field === "refundable" ? (
-                  <TextField
+                  <Localized  fields={["label"]} element={<TextField
                     select
                     fullWidth
                     size="small"
@@ -411,11 +417,11 @@ export default function StudentLedgerCrudPage() {
                     value={form[field] || "No"}
                     onChange={(event) => setField(field, event.target.value)}
                   >
-                    <MenuItem value="Yes">Yes</MenuItem>
-                    <MenuItem value="No">No</MenuItem>
-                  </TextField>
+                    <MenuItem value="Yes"><UiText text="Yes"/></MenuItem>
+                    <MenuItem value="No"><UiText text="No"/></MenuItem>
+                  </TextField>}/>
                 ) : (
-                  <TextField
+                  <Localized  fields={["label"]} element={<TextField
                     fullWidth
                     size="small"
                     label={labels[field] || field}
@@ -426,18 +432,16 @@ export default function StudentLedgerCrudPage() {
                     onChange={(event) => setField(field, event.target.value)}
                     multiline={field === "comments" || field === "refundcomments"}
                     minRows={field === "comments" || field === "refundcomments" ? 2 : undefined}
-                  />
+                  />}/>
                 )}
               </Grid>
             ))}
             <Grid item xs={12}>
               <Stack direction="row" spacing={1} flexWrap="wrap">
-                <Button variant="contained" startIcon={<Save />} onClick={save} disabled={saving}>{saving ? "Saving..." : form.id ? "Update" : "Save"}</Button>
-                <Button variant="outlined" onClick={reset}>Clear</Button>
-                <Button variant="outlined" startIcon={<Download />} onClick={downloadTemplate}>Template</Button>
-                <Button variant="outlined" component="label" startIcon={<UploadFile />} disabled={saving}>
-                  Bulk Upload
-                  <input hidden type="file" accept=".xlsx,.xls" onChange={readExcel} />
+                <Button variant="contained" startIcon={<Save />} onClick={save} disabled={saving}><UiText text={saving ? "Saving..." : form.id ? "Update" : "Save"}/></Button>
+                <Button variant="outlined" onClick={reset}><UiText text="Clear"/></Button>
+                <Button variant="outlined" startIcon={<Download />} onClick={downloadTemplate}><UiText text="Template"/></Button>
+                <Button variant="outlined" component="label" startIcon={<UploadFile />} disabled={saving}><UiText text="Bulk Upload"/><input hidden type="file" accept=".xlsx,.xls" onChange={readExcel} />
                 </Button>
               </Stack>
             </Grid>
@@ -446,12 +450,12 @@ export default function StudentLedgerCrudPage() {
 
         <Paper className="screen-only" sx={{ p: 2, mb: 2, border: "1px solid #e5e7eb" }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 1.5 }}>
-            <Typography variant="h6" fontWeight={900}>Dynamic Filters</Typography>
+            <Typography variant="h6" fontWeight={900}><UiText text="Dynamic Filters"/></Typography>
             <Stack direction="row" spacing={1} flexWrap="wrap">
-              <Button size="small" startIcon={<Add />} variant="outlined" onClick={addFilter}>Add Filter</Button>
-              <Button size="small" startIcon={<Refresh />} variant="contained" onClick={loadRows} disabled={loading}>Apply</Button>
-              <Button size="small" variant="outlined" onClick={() => setFilters([{ id: "first", field: "academicyear", value: "" }])}>Clear</Button>
-              <Button size="small" startIcon={<Print />} variant="outlined" onClick={() => window.print()} disabled={!rows.length}>Print</Button>
+              <Button size="small" startIcon={<Add />} variant="outlined" onClick={addFilter}><UiText text="Add Filter"/></Button>
+              <Button size="small" startIcon={<Refresh />} variant="contained" onClick={loadRows} disabled={loading}><UiText text="Apply"/></Button>
+              <Button size="small" variant="outlined" onClick={() => setFilters([{ id: "first", field: "academicyear", value: "" }])}><UiText text="Clear"/></Button>
+              <Button size="small" startIcon={<Print />} variant="outlined" onClick={() => window.print()} disabled={!rows.length}><UiText text="Print"/></Button>
             </Stack>
           </Stack>
           <Grid container spacing={1.5}>
@@ -461,7 +465,7 @@ export default function StudentLedgerCrudPage() {
                 <React.Fragment key={filter.id}>
                   <Grid item xs={12} md={4}>
                     <FormControl fullWidth size="small">
-                      <InputLabel>Field</InputLabel>
+                      <InputLabel><UiText text="Field"/></InputLabel>
                       <Select label="Field" value={filter.field} onChange={(event) => updateFilter(filter.id, { field: event.target.value })}>
                         {filterFields.map((field) => <MenuItem key={field} value={field}>{labels[field] || field}</MenuItem>)}
                       </Select>
@@ -471,13 +475,13 @@ export default function StudentLedgerCrudPage() {
                     {values.length && !dateFields.includes(filter.field) && !numberFields.includes(filter.field) ? (
                       <FormControl fullWidth size="small">
                         <InputLabel>{labels[filter.field] || filter.field}</InputLabel>
-                        <Select label={labels[filter.field] || filter.field} value={filter.value} onChange={(event) => updateFilter(filter.id, { value: event.target.value })}>
-                          <MenuItem value="">All</MenuItem>
+                        <Localized  fields={["label"]} element={<Select label={labels[filter.field] || filter.field} value={filter.value} onChange={(event) => updateFilter(filter.id, { value: event.target.value })}>
+                          <MenuItem value=""><UiText text="All"/></MenuItem>
                           {values.map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
-                        </Select>
+                        </Select>}/>
                       </FormControl>
                     ) : (
-                      <TextField fullWidth size="small" type={dateFields.includes(filter.field) ? "date" : numberFields.includes(filter.field) ? "number" : "text"} label={labels[filter.field] || filter.field} value={filter.value} InputLabelProps={dateFields.includes(filter.field) ? { shrink: true } : undefined} onChange={(event) => updateFilter(filter.id, { value: event.target.value })} />
+                      <Localized  fields={["label"]} element={<TextField fullWidth size="small" type={dateFields.includes(filter.field) ? "date" : numberFields.includes(filter.field) ? "number" : "text"} label={labels[filter.field] || filter.field} value={filter.value} InputLabelProps={dateFields.includes(filter.field) ? { shrink: true } : undefined} onChange={(event) => updateFilter(filter.id, { value: event.target.value })} />}/>
                     )}
                   </Grid>
                   <Grid item xs={12} md={1}><IconButton color="error" onClick={() => removeFilter(filter.id)}><Delete /></IconButton></Grid>
@@ -493,16 +497,16 @@ export default function StudentLedgerCrudPage() {
               {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ height: 68, maxWidth: 150, objectFit: "contain" }} />}
               <Typography variant="h6" fontWeight={900}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
               <Typography variant="body2">{institution?.address || ""}</Typography>
-              <Typography variant="h6" fontWeight={900} sx={{ mt: 1 }}>Student Ledger</Typography>
+              <Typography variant="h6" fontWeight={900} sx={{ mt: 1 }}><UiText text="Student Ledger"/></Typography>
             </Stack>
             <Grid container spacing={1.5} sx={{ mb: 2 }}>
-              <Grid item xs={12} md={3}><Paper variant="outlined" sx={{ p: 1.5 }}><Typography color="text.secondary">Rows</Typography><Typography variant="h6" fontWeight={900}>{rows.length}</Typography></Paper></Grid>
-              <Grid item xs={12} md={3}><Paper variant="outlined" sx={{ p: 1.5 }}><Typography color="text.secondary">Amount</Typography><Typography variant="h6" fontWeight={900}>{money(totals.amount)}</Typography></Paper></Grid>
-              <Grid item xs={12} md={3}><Paper variant="outlined" sx={{ p: 1.5 }}><Typography color="text.secondary">Paid</Typography><Typography variant="h6" fontWeight={900}>{money(totals.paid)}</Typography></Paper></Grid>
-              <Grid item xs={12} md={3}><Paper variant="outlined" sx={{ p: 1.5 }}><Typography color="text.secondary">Balance</Typography><Typography variant="h6" fontWeight={900}>{money(totals.balance)}</Typography></Paper></Grid>
+              <Grid item xs={12} md={3}><Paper variant="outlined" sx={{ p: 1.5 }}><Typography color="text.secondary"><UiText text="Rows"/></Typography><Typography variant="h6" fontWeight={900}>{rows.length}</Typography></Paper></Grid>
+              <Grid item xs={12} md={3}><Paper variant="outlined" sx={{ p: 1.5 }}><Typography color="text.secondary"><UiText text="Amount"/></Typography><Typography variant="h6" fontWeight={900}>{money(totals.amount)}</Typography></Paper></Grid>
+              <Grid item xs={12} md={3}><Paper variant="outlined" sx={{ p: 1.5 }}><Typography color="text.secondary"><UiText text="Paid"/></Typography><Typography variant="h6" fontWeight={900}>{money(totals.paid)}</Typography></Paper></Grid>
+              <Grid item xs={12} md={3}><Paper variant="outlined" sx={{ p: 1.5 }}><Typography color="text.secondary"><UiText text="Balance"/></Typography><Typography variant="h6" fontWeight={900}>{money(totals.balance)}</Typography></Paper></Grid>
             </Grid>
             <Box sx={{ height: 620 }}>
-              <DataGrid
+              <Localized  fields={["columns"]} element={<DataGrid
                 rows={rows}
                 columns={columns.filter((col) => col.field !== "actions")}
                 loading={loading}
@@ -510,26 +514,26 @@ export default function StudentLedgerCrudPage() {
                 slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "student_ledger" } } }}
                 pageSizeOptions={[25, 50, 100]}
                 disableRowSelectionOnClick
-              />
+              />}/>
             </Box>
             <Stack direction="row" justifyContent="space-between" sx={{ mt: 5 }}>
-              <Typography>Prepared by</Typography>
-              <Typography>Checked by</Typography>
-              <Typography>Approved by</Typography>
+              <Typography><UiText text="Prepared by"/></Typography>
+              <Typography><UiText text="Checked by"/></Typography>
+              <Typography><UiText text="Approved by"/></Typography>
             </Stack>
           </Paper>
         </Box>
 
         <Paper className="screen-only" sx={{ p: 2, border: "1px solid #e5e7eb", overflowX: "auto" }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1} sx={{ mb: 1.5 }}>
-            <Typography variant="h6" fontWeight={900}>Ledger Entries</Typography>
+            <Typography variant="h6" fontWeight={900}><UiText text="Ledger Entries"/></Typography>
             <Stack direction="row" spacing={1} flexWrap="wrap">
-              <Chip label={`${rows.length} rows`} color="primary" />
-              <Chip label={`Amount ${money(totals.amount)}`} />
-              <Chip label={`Balance ${money(totals.balance)}`} color="warning" />
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="__ARG_0__ rows" values={[rows.length]}/>}  color="primary" />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Amount __ARG_0__" values={[money(totals.amount)]}/>}  />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Balance __ARG_0__" values={[money(totals.balance)]}/>}  color="warning" />}/>
             </Stack>
           </Stack>
-          <DataGrid
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={rows}
             columns={columns}
             loading={loading}
@@ -540,9 +544,9 @@ export default function StudentLedgerCrudPage() {
             disableRowSelectionOnClick
             sx={{ minWidth: 4200 }}
             autoHeight
-          />
+          />}/>
         </Paper>
       </Box>
-    </MenuPageShell>
+    </MenuPageShell>}/>
   );
 }

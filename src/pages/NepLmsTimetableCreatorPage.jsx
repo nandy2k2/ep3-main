@@ -1,3 +1,9 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -165,22 +171,22 @@ export default function NepLmsTimetableCreatorPage() {
       <Container maxWidth="xl" sx={{ py: 3 }}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={900}>Timetable Creator</Typography>
-            <Typography variant="body2" color="text.secondary">Generate a weekly timetable from workload, period configuration and faculty availability.</Typography>
+            <Typography variant="h5" fontWeight={900}><UiText text="Timetable Creator"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Generate a weekly timetable from workload, period configuration and faculty availability."/></Typography>
           </Box>
-          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
+          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
         </Stack>
 
         {loading && <LinearProgress sx={{ mb: 2 }} />}
-        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         {!!shortages.length && (
           <Alert severity="warning" sx={{ mb: 2 }}>
-            <Typography fontWeight={800}>Generation aborted: periods are less than workload.</Typography>
-            {shortages.map((item) => (
-              <Typography key={item.programcode} variant="body2">{item.programcode}: required {item.required}, available {item.available}</Typography>
-            ))}
+            <Typography fontWeight={800}><UiText text="Generation aborted: periods are less than workload."/></Typography>
+            <UiText text={shortages.map((item) => (
+              <Typography key={item.programcode} variant="body2">{item.programcode}<UiText text=": required "/>{item.required}<UiText text=", available "/>{item.available}</Typography>
+            ))}/>
           </Alert>
         )}
 
@@ -188,21 +194,21 @@ export default function NepLmsTimetableCreatorPage() {
           <Grid container spacing={2}>
             <Grid item xs={12} md={2}>
               <FormControl fullWidth>
-                <InputLabel>Academic Year</InputLabel>
-                <Select label="Academic Year" value={form.academicyear} onChange={(e) => setField("academicyear", e.target.value)}>
+                <InputLabel><UiText text="Academic Year"/></InputLabel>
+                <Localized  fields={["label"]} element={<Select label="Academic Year" value={form.academicyear} onChange={(e) => setField("academicyear", e.target.value)}>
                   {yearOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                </Select>
+                </Select>}/>
               </FormControl>
             </Grid>
             <Grid item xs={12} md={2}>
-              <TextField fullWidth type="date" label="Start Date" InputLabelProps={{ shrink: true }} value={form.startdate} onChange={(e) => setField("startdate", e.target.value)} />
+              <TextField fullWidth type="date" label={<UiText text="Start Date"/>}  InputLabelProps={{ shrink: true }} value={form.startdate} onChange={(e) => setField("startdate", e.target.value)} />
             </Grid>
             <Grid item xs={12} md={2}>
-              <TextField fullWidth type="date" label="End Date" InputLabelProps={{ shrink: true }} value={form.enddate} onChange={(e) => setField("enddate", e.target.value)} />
+              <TextField fullWidth type="date" label={<UiText text="End Date"/>}  InputLabelProps={{ shrink: true }} value={form.enddate} onChange={(e) => setField("enddate", e.target.value)} />
             </Grid>
             <Grid item xs={12} md={3}>
               <FormControl fullWidth>
-                <InputLabel>Timezone</InputLabel>
+                <InputLabel><UiText text="Timezone"/></InputLabel>
                 <Select label="Timezone" value={form.timezone} onChange={(e) => setField("timezone", e.target.value)}>
                   {timezoneOptions.map((item) => <MenuItem key={item} value={item}>{item} ({timezoneOffsetLabel(item)})</MenuItem>)}
                 </Select>
@@ -210,26 +216,26 @@ export default function NepLmsTimetableCreatorPage() {
             </Grid>
             <Grid item xs={12} md={2}>
               <FormControl fullWidth>
-                <InputLabel>AI Provider</InputLabel>
+                <InputLabel><UiText text="AI Provider"/></InputLabel>
                 <Select label="AI Provider" value={form.provider} onChange={(e) => setField("provider", e.target.value)}>
-                  <MenuItem value="Gemini">Gemini</MenuItem>
-                  <MenuItem value="Ollama">Ollama</MenuItem>
+                  <MenuItem value="Gemini"><UiText text="Gemini"/></MenuItem>
+                  <MenuItem value="Ollama"><UiText text="Ollama"/></MenuItem>
                 </Select>
               </FormControl>
             </Grid>
             {form.provider === "Gemini" ? (
               <Grid item xs={12} md={2}>
                 <FormControl fullWidth>
-                  <InputLabel>Gemini Model</InputLabel>
+                  <InputLabel><UiText text="Gemini Model"/></InputLabel>
                   <Select label="Gemini Model" value={form.geminiModel} onChange={(e) => setField("geminiModel", e.target.value)}>
-                    {geminiModels.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+                    {geminiModels.map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}
                   </Select>
                 </FormControl>
               </Grid>
             ) : (
               <Grid item xs={12} md={2}>
                 <FormControl fullWidth>
-                  <InputLabel>Ollama</InputLabel>
+                  <InputLabel><UiText text="Ollama"/></InputLabel>
                   <Select label="Ollama" value={form.ollamaConfigId} onChange={(e) => setField("ollamaConfigId", e.target.value)}>
                     {options.ollamaConfigs.map((item) => <MenuItem key={item._id} value={item._id}>{item.name} - {item.modelname}</MenuItem>)}
                   </Select>
@@ -237,26 +243,26 @@ export default function NepLmsTimetableCreatorPage() {
               </Grid>
             )}
             <Grid item xs={12}>
-              <TextField
+              <Localized  fields={["placeholder"]} element={<TextField
                 fullWidth
                 multiline
                 minRows={3}
-                label="Additional rules for AI"
+                label={<UiText text="Additional rules for AI"/>} 
                 value={form.rules}
                 onChange={(e) => setField("rules", e.target.value)}
                 placeholder="Example: Keep practical classes in the afternoon. Keep at least one free period between two classes of the same faculty."
-              />
+              />}/>
             </Grid>
             <Grid item xs={12}>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                 <Button variant="contained" startIcon={<Refresh />} disabled={loading} onClick={() => generate(false)}>
-                  {loading ? "Generating..." : "Generate"}
+                  <UiText text={loading ? "Generating..." : "Generate"}/>
                 </Button>
                 <Button variant="outlined" startIcon={<AutoFixHigh />} disabled={loading || (form.provider === "Ollama" && !form.ollamaConfigId)} onClick={() => generate(true)}>
-                  {loading ? "Generating..." : `Generate with ${form.provider}`}
+                  <UiText text={loading ? "Generating..." : `Generate with ${form.provider}`}/>
                 </Button>
                 <Button variant="contained" color="success" startIcon={<Save />} disabled={saving || !scheduled.length} onClick={saveGenerated}>
-                  {saving ? "Saving..." : "Save to timetable"}
+                  <UiText text={saving ? "Saving..." : "Save to timetable"}/>
                 </Button>
               </Stack>
             </Grid>
@@ -265,17 +271,17 @@ export default function NepLmsTimetableCreatorPage() {
 
         {counts && (
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
-            <Chip color="primary" label={`Workload rows: ${counts.workloads || 0}`} />
-            <Chip color="primary" label={`Required sessions: ${counts.requiredSessions || 0}`} />
-            <Chip color="info" label={`Available slots: ${counts.availableSlots || 0}`} />
-            <Chip color="success" label={`Scheduled: ${counts.scheduled || 0}`} />
-            <Chip color={counts.unscheduled ? "warning" : "success"} label={`Unscheduled: ${counts.unscheduled || 0}`} />
+            <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Workload rows: __ARG_0__" values={[counts.workloads || 0]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Required sessions: __ARG_0__" values={[counts.requiredSessions || 0]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip color="info" label={<UiTemplate template="Available slots: __ARG_0__" values={[counts.availableSlots || 0]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip color="success" label={<UiTemplate template="Scheduled: __ARG_0__" values={[counts.scheduled || 0]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip color={counts.unscheduled ? "warning" : "success"} label={<UiTemplate template="Unscheduled: __ARG_0__" values={[counts.unscheduled || 0]}/>}  />}/>
           </Stack>
         )}
 
         <Paper sx={{ p: 1, mb: 2, overflowX: "auto" }}>
-          <Typography variant="h6" fontWeight={900} sx={{ p: 1 }}>Generated timetable</Typography>
-          <DataGrid
+          <Typography variant="h6" fontWeight={900} sx={{ p: 1 }}><UiText text="Generated timetable"/></Typography>
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={scheduled.map((row, index) => ({ ...row, id: index + 1 }))}
             columns={scheduledColumns}
             loading={loading}
@@ -285,13 +291,13 @@ export default function NepLmsTimetableCreatorPage() {
             pageSizeOptions={[10, 25, 50, 100]}
             initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
             sx={{ minWidth: 1700 }}
-          />
+          />}/>
         </Paper>
 
         {!!unscheduled.length && (
           <Paper sx={{ p: 1, mb: 2, overflowX: "auto" }}>
-            <Typography variant="h6" fontWeight={900} sx={{ p: 1 }}>Could not be scheduled</Typography>
-            <DataGrid
+            <Typography variant="h6" fontWeight={900} sx={{ p: 1 }}><UiText text="Could not be scheduled"/></Typography>
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={unscheduled.map((row, index) => ({ ...row, id: index + 1 }))}
               columns={unscheduledColumns}
               autoHeight
@@ -300,13 +306,13 @@ export default function NepLmsTimetableCreatorPage() {
               pageSizeOptions={[10, 25, 50, 100]}
               initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
               sx={{ minWidth: 1450 }}
-            />
+            />}/>
           </Paper>
         )}
 
         {aiResponse && (
           <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="h6" fontWeight={900}>AI response</Typography>
+            <Typography variant="h6" fontWeight={900}><UiText text="AI response"/></Typography>
             <TextField fullWidth multiline minRows={5} value={aiResponse} InputProps={{ readOnly: true }} />
           </Paper>
         )}

@@ -1,0 +1,20 @@
+import React, { memo, useCallback, useState } from 'react';
+import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography } from '@mui/material';
+import { Search, SwapHoriz } from '@mui/icons-material';
+import { DataGrid } from '@mui/x-data-grid';
+import ep1 from '../api/ep1';
+import MenuPageShell from './MenuPageShell';
+const Editor = memo(function Editor({ onSearch, busy }) {
+  const [email, setEmail] = useState(''), [password, setPassword] = useState('');
+  return <Stack component="form" direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ my: 3 }} onSubmit={event => { event.preventDefault(); onSearch({ email, password }); }}><TextField required label="Access password" type="password" autoComplete="off" value={password} onChange={event => setPassword(event.target.value)}/><TextField required label="Email" type="email" value={email} onChange={event => setEmail(event.target.value)}/><Button type="submit" disabled={busy} startIcon={<Search/>} variant="contained">Search user</Button></Stack>;
+});
+const Results = memo(function Results({ rows, target, onMove }) {
+  const columns = React.useMemo(() => ['name','email','role','colid','institution','department','regno'].map(field => ({ field, headerName: field === 'colid' ? 'Current colid' : field[0].toUpperCase() + field.slice(1), minWidth: 150, flex: 1 })).concat([{ field: 'actions', headerName: 'Action', minWidth: 210, renderCell: params => <Button startIcon={<SwapHoriz/>} disabled={Number(params.row.colid) === Number(target)} onClick={() => onMove(params.row)}>Change to {target}</Button> }]), [target, onMove]);
+  return <DataGrid autoHeight rows={rows} columns={columns} getRowId={row => row._id} getRowHeight={() => 'auto'} sx={{ '& .MuiDataGrid-cell': { whiteSpace: 'normal', py: 1 } }}/>;
+});
+export default function ChangeInstitutionPage() {
+  const [rows,setRows] = useState([]), [target,setTarget] = useState(null), [credentials,setCredentials] = useState(null), [busy,setBusy] = useState(false), [error,setError] = useState(''), [message,setMessage] = useState(''), [selected,setSelected] = useState(null);
+  const search = useCallback(async values => { setBusy(true);setRows([]);setError('');setMessage(''); try { const {data} = await ep1.post('/api/v2/change-institution/search',values);setCredentials(values);setRows(data.rows);setTarget(data.targetcolid);if(!data.rows.length)setMessage('No matching users found'); } catch(err) {setCredentials(null);setError(err.response?.data?.message||err.message);} finally {setBusy(false);} },[]);
+  const move = async () => {setBusy(true);setError('');try { const {data} = await ep1.post('/api/v2/change-institution/move',{password:credentials.password,userid:selected._id,oldcolid:selected.colid});setRows(previous=>previous.map(row=>row._id===selected._id?{...row,colid:target}:row));setMessage(data.message);setSelected(null);}catch(err){setError(err.response?.data?.message||err.message);}finally{setBusy(false);}};
+  return <MenuPageShell title="Change institution"><Box sx={{p:3}}><Typography variant="h5">Change institution</Typography><Alert severity="warning" sx={{mt:2}}>This changes only the selected User record's colid. Related ledger, examination and other records are not transferred. Other User fields remain unchanged.</Alert><Editor onSearch={search} busy={busy}/>{error&&<Alert severity="error">{error}</Alert>}{message&&<Alert severity="success">{message}</Alert>}{target&&<Typography sx={{my:2}}>Current institution colid: {target}</Typography>}<Results rows={rows} target={target} onMove={setSelected}/><Dialog open={Boolean(selected)} onClose={()=>!busy&&setSelected(null)}><DialogTitle>Confirm institution change</DialogTitle><DialogContent>Move {selected?.name} ({selected?.email}) from colid {selected?.colid} to {target}? Only colid will change.</DialogContent><DialogActions><Button disabled={busy} onClick={()=>setSelected(null)}>Cancel</Button><Button disabled={busy} onClick={move} variant="contained">Confirm change</Button></DialogActions></Dialog></Box></MenuPageShell>;
+}

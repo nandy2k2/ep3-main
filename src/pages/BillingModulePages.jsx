@@ -168,7 +168,7 @@ export function BillingInvoicesPage() {
 
   const requireUnlocked = () => {
     if (unlocked) return true;
-    setMessage("Enter password to add, edit or delete invoices.");
+    setMessage("Enter password to add or edit invoices.");
     setError(true);
     return false;
   };
@@ -209,11 +209,10 @@ export function BillingInvoicesPage() {
   };
 
   const remove = async () => {
-    if (!requireUnlocked()) return;
     if (!selected.length) return;
     setLoading(true);
     try {
-      await ep1.post("/api/v2/billing/invoices/delete", { colid: global1.colid, ids: selected, password });
+      await ep1.post("/api/v2/billing/invoices/delete", { colid: global1.colid, ids: selected });
       setMessage("Selected invoices deleted.");
       setSelected([]);
       await load(tab);
@@ -289,13 +288,13 @@ export function BillingInvoicesPage() {
           <Paper sx={{ p: 2 }}>
             <Grid container spacing={2} alignItems="center">
               <Grid item xs={12} md={4}>
-                <TextField fullWidth type="password" size="small" label="Password for add/edit/delete" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <TextField fullWidth type="password" size="small" label="Password for add/edit" value={password} onChange={(e) => setPassword(e.target.value)} />
               </Grid>
               <Grid item xs={12} md={3}>
                 <Button variant={unlocked ? "outlined" : "contained"} startIcon={<LockOpen />} onClick={unlock}>{unlocked ? "Unlocked" : "Unlock editing"}</Button>
               </Grid>
               <Grid item xs={12} md={5}>
-                <Alert severity={unlocked ? "success" : "info"}>{unlocked ? "Add, edit and delete are enabled." : "Viewing invoices and paying pending invoices does not require password."}</Alert>
+                <Alert severity={unlocked ? "success" : "info"}>{unlocked ? "Add and edit are enabled." : "Password required for add/edit only."}</Alert>
               </Grid>
             </Grid>
           </Paper>
@@ -338,7 +337,7 @@ export function BillingInvoicesPage() {
             </Tabs>
             <Stack direction="row" spacing={1} sx={{ p: 1 }}>
               <Button startIcon={<Refresh />} onClick={() => load(tab)} disabled={loading}>Load</Button>
-              <Button color="error" startIcon={<Delete />} onClick={remove} disabled={loading || !selected.length || !unlocked}>Bulk delete</Button>
+              <Button color="error" startIcon={<Delete />} onClick={remove} disabled={loading || !selected.length}>Bulk delete</Button>
             </Stack>
             {loading && <LinearProgress />}
             <DataGrid rows={rowsOf(rows)} columns={columns} checkboxSelection onRowSelectionModelChange={(ids) => setSelected(ids)} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "billing_invoices" } } }} pageSizeOptions={[10, 25, 50, 100]} />

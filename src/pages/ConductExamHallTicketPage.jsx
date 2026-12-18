@@ -7,6 +7,10 @@ import VerifiedIcon from "@mui/icons-material/Verified";
 import MenuPageShell from "./MenuPageShell";
 import ep1 from "../api/ep1";
 import global1 from "./global1";
+import {admitCard2bRows} from './admitCard2b';
+import ExaminationCenterSelect from './ExaminationCenterSelect';
+import HallTicketS1Print from './HallTicketS1Print';
+import {S1Filter,S1PrintOptions,s1NextFilters} from './HallTicketS1Controls';
 
 const filterFields = ["academicyear", "exam", "examcode", "regulation", "program", "programcode", "semester", "section", "student", "regno"];
 const labels = { academicyear: "Academic Year", exam: "Exam", examcode: "Exam Code", regulation: "Regulation", program: "Program", programcode: "Program Code", semester: "Semester", section: "Section", student: "Student", regno: "Reg No" };
@@ -111,20 +115,20 @@ function HallTicketPrint({ ticket, qr }) {
   );
 }
 
-function HallTicketPrint2({ ticket, qr, printId = "hall-ticket-print-2", bulk = false, qrLabel = "Blockchain verification", verifyLink = "", showStudentSignature = false }) {
+export function HallTicketPrint2({ ticket, qr, printId = "hall-ticket-print-2", bulk = false, qrLabel = "Blockchain verification", verifyLink = "", showStudentSignature = false, timeLast = false, admit2b = false, examinationCenter = null }) {
   if (!ticket) return null;
   const institution = ticket.institution || {};
   const student = ticket.student || {};
   const exam = ticket.exam || {};
-  const rows = ticket.rows || [];
+  const rows = admit2b ? admitCard2bRows(ticket.rows || []) : ticket.rows || [];
   const first = rows[0] || {};
   const logo = valueText(institution.logolink, institution.logo, global1.logo, "").replace(/^-$/, "");
   const photo = photoUrl(student);
   const signature = valueText(ticket.studentSignature?.signaturelink, student.signaturelink, "").replace(/^-$/, "");
   const examName = valueText(exam.exam, first.exam);
   const examCode = valueText(exam.examcode, first.examcode, "");
-  const institute = valueText(student.institution, institution.institutionname, global1.insname, "Institution");
-  const centre = valueText(first.examcentre, first.examcenter, first.campus && first.building ? `${first.campus}, ${first.building}` : "", first.campus, institution.institutionname);
+  const institute = admit2b ? valueText(ticket.institutionMaster?.institution, institution.institutionname, 'Institution') : valueText(student.institution, institution.institutionname, global1.insname, "Institution");
+  const centre = admit2b && examinationCenter ? examinationCenter.centername : valueText(first.examcentre, first.examcenter, first.campus && first.building ? `${first.campus}, ${first.building}` : "", first.campus, institution.institutionname);
   const batch = valueText(student.admissionyear, first.admissionyear, student.academicyear, first.academicyear);
   const mainSupp = /supp/i.test(valueText(first.examtype, first.type, exam.exam, "")) ? "Suppl." : "Main";
   return (
@@ -155,6 +159,8 @@ function HallTicketPrint2({ ticket, qr, printId = "hall-ticket-print-2", bulk = 
         @media print{body *{visibility:hidden}#${printId},#${printId} *{visibility:visible}.no-print{display:none!important}}`}
         #${printId} table{border-collapse:collapse}
         #${printId} th,#${printId} td{color:#000}
+        ${admit2b ? `#${printId} th,#${printId} td{color:#000!important}
+        @media print{html,body,#root{width:210mm!important;min-width:0!important;max-width:210mm!important;margin:0!important;padding:0!important}#root *{min-width:0!important}.MuiDataGrid-root,.MuiDrawer-root,.MuiAppBar-root,.MuiPaper-root{display:none!important}#${printId}{width:210mm!important;transform:none!important;zoom:1!important}}` : ''}
       `}</style>
       <Box sx={{ display: "grid", gridTemplateColumns: "105px 1fr 92px", alignItems: "start", columnGap: 2, mb: 1.2 }}>
         <Box>{logo && <Box component="img" src={logo} alt="Logo" sx={{ width: 78, maxHeight: 82, objectFit: "contain" }} />}</Box>
@@ -182,6 +188,7 @@ function HallTicketPrint2({ ticket, qr, printId = "hall-ticket-print-2", bulk = 
       </Box>
 
       <Box sx={{ borderBottom: "1px solid #000", pb: 1.2, mb: 1 }}>
+        {admit2b?<table style={{width:'100%',tableLayout:'fixed',borderCollapse:'collapse',textAlign:'center'}}><thead><tr>{['Enrollment No:','Course','Semester','Main/Suppl.','Academic Batch',''].map((label,index)=><th key={index} style={{border:'1px solid #000',padding:'6px 3px',fontSize:13,fontWeight:600}}>{label}</th>)}</tr></thead><tbody><tr>{[valueText(student.regno,first.regno),valueText(exam.programcode,first.programcode,exam.program,first.program),romanSemester(first.semester||student.semester),mainSupp,batch].map((value,index)=><td key={index} style={{border:'1px solid #000',padding:'6px 3px',fontSize:13,overflowWrap:'anywhere'}}>{value}</td>)}<td style={{border:'1px solid #000',height:46,verticalAlign:'bottom',fontSize:12,padding:'4px 2px'}}>Signature of Examinee</td></tr></tbody></table>:<>
         <Box sx={{ display: "grid", gridTemplateColumns: "1.15fr 1fr 1.2fr 0.8fr 1.1fr 1.15fr", rowGap: 1, textAlign: "center" }}>
           {["Enrollment No:", "Course", "Specialization", "Year", "Main/Suppl.", "Academic Batch"].map((item) => (
             <Typography key={item} sx={{ fontSize: 14, color: "#000" }}>{item}</Typography>
@@ -190,6 +197,7 @@ function HallTicketPrint2({ ticket, qr, printId = "hall-ticket-print-2", bulk = 
             <Typography key={`${item}-${index}`} sx={{ fontSize: 14, color: "#000" }}>{item}</Typography>
           ))}
         </Box>
+        </>}
       </Box>
 
       <Box sx={{ borderBottom: "2px solid #000", pb: 0.8, mb: 0.8 }}>
@@ -212,18 +220,20 @@ function HallTicketPrint2({ ticket, qr, printId = "hall-ticket-print-2", bulk = 
         <thead>
           <tr>
             <th style={{ border: "1px solid #000", padding: "3px 7px", fontSize: 15, fontWeight: 500 }}>DOTE</th>
-            <th style={{ border: "1px solid #000", padding: "3px 7px", fontSize: 15, fontWeight: 500 }}>TIME</th>
+            {!timeLast && <th style={{ border: "1px solid #000", padding: "3px 7px", fontSize: 15, fontWeight: 500 }}>TIME</th>}
             <th style={{ border: "1px solid #000", padding: "3px 7px", fontSize: 15, fontWeight: 500 }}>Subject Code</th>
             <th style={{ border: "1px solid #000", padding: "3px 7px", fontSize: 15, fontWeight: 500 }}>Subject Name</th>
+            {timeLast && <th style={{ border: "1px solid #000", padding: "3px 7px", fontSize: 15, fontWeight: 500 }}>TIME</th>}
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
             <tr key={row._id || `${row.coursecode}-${row.examdate}`}>
               <td style={{ border: "1px solid #000", padding: "3px 8px", textAlign: "center" }}>{formatAdmitDate(row.examdate)}</td>
-              <td style={{ border: "1px solid #000", padding: "3px 8px", textAlign: "center" }}>{valueText(row.examtime, row.examslot)}</td>
+              {!timeLast && <td style={{ border: "1px solid #000", padding: "3px 8px", textAlign: "center" }}>{valueText(row.examtime, row.examslot)}</td>}
               <td style={{ border: "1px solid #000", padding: "3px 8px", textAlign: "center" }}>{valueText(row.coursecode)}</td>
               <td style={{ border: "1px solid #000", padding: "3px 8px" }}>{valueText(row.course)}</td>
+              {timeLast && <td style={{ border: "1px solid #000", padding: "3px 8px", textAlign: "center" }}>{valueText(row.examtime, row.examslot)}</td>}
             </tr>
           ))}
         </tbody>
@@ -257,11 +267,11 @@ function HallTicketPrint2({ ticket, qr, printId = "hall-ticket-print-2", bulk = 
         ))}
       </Box>
 
-      <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", alignItems: "end", mt: 5, fontSize: 14, color: "#000" }}>
-        <Box sx={{ minHeight: 42 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: admit2b ? "1fr 1fr" : "1fr 1fr 1fr", alignItems: "end", mt: 5, fontSize: 14, color: "#000" }}>
+        {!admit2b&&<Box sx={{ minHeight: 42 }}>
           {showStudentSignature && signature && <Box component="img" src={signature} alt="Student signature" sx={{ maxWidth: 150, maxHeight: 36, objectFit: "contain", display: "block", mb: 0.5 }} />}
           <Typography sx={{ fontSize: 14, color: "#000" }}>Signature of Examinee</Typography>
-        </Box>
+        </Box>}
         <Typography sx={{ fontSize: 14, color: "#000", textAlign: "center" }}>Signature of COE with Seal</Typography>
         <Typography sx={{ fontSize: 14, color: "#000", textAlign: "right" }}>Signature of VFS with Seal</Typography>
       </Box>
@@ -269,7 +279,7 @@ function HallTicketPrint2({ ticket, qr, printId = "hall-ticket-print-2", bulk = 
   );
 }
 
-function HallTicketBulkPrint2({ tickets }) {
+export function HallTicketBulkPrint2({ tickets, timeLast = false, admit2b = false, examinationCenter = null }) {
   if (!tickets.length) return null;
   return (
     <Box id="hall-ticket-print-2-bulk" sx={{ bgcolor: "#fff" }}>
@@ -285,7 +295,7 @@ function HallTicketBulkPrint2({ tickets }) {
         }
       `}</style>
       {tickets.map((item, index) => (
-        <HallTicketPrint2 key={`${item.ticket?.student?.regno || index}-${item.ticket?.exam?.examcode || index}`} ticket={item.ticket} qr={item.qr} printId={`hall-ticket-print-2-bulk-${index}`} bulk />
+        <HallTicketPrint2 key={`${item.ticket?.student?.regno || index}-${item.ticket?.exam?.examcode || index}`} ticket={item.ticket} qr={item.qr} printId={`hall-ticket-print-2-bulk-${index}`} bulk timeLast={timeLast} admit2b={admit2b} examinationCenter={examinationCenter} />
       ))}
     </Box>
   );
@@ -761,7 +771,11 @@ export function ConductExamHallTicket1Page() {
   );
 }
 
-export function ConductExamHallTicket2Page() {
+export function ConductExamHallTicket2Page({timeLast = false, admit2b = false, admitS1 = false, admitS2 = false, admitS3 = false} = {}) {
+  const [s1Options,setS1Options]=useState({});
+  const [s1SourceStudents,setS1SourceStudents]=useState([]);
+  const centerRequired=admit2b&&!admitS1;
+  const [examinationCenter,setExaminationCenter]=useState(null);
   const [options, setOptions] = useState({});
   const [filters, setFilters] = useState({});
   const [students, setStudents] = useState([]);
@@ -792,8 +806,9 @@ export function ConductExamHallTicket2Page() {
     try {
       setLoading(true);
       common.setError("");
-      const res = await ep1.get("/api/v2/conductexam/hallticket-eligible-students", { params: params(nextFilters) });
+      const res = await ep1.get("/api/v2/conductexam/hallticket-eligible-students", { params: { ...params(nextFilters), ...(admitS2 ? { variant: 's2' } : {}) } });
       setStudents(res.data?.data || []);
+      if(admitS1&&!Object.values(nextFilters).some(Boolean))setS1SourceStudents(res.data?.data||[]);
     } catch (err) {
       common.setError(err.response?.data?.message || "Unable to load eligible students");
     } finally {
@@ -804,7 +819,7 @@ export function ConductExamHallTicket2Page() {
     setSelected(row);
     common.setBlock(null);
     common.setQr("");
-    const res = await ep1.get("/api/v2/conductexam/hallticket", { params: { colid: global1.colid, academicyear: row.academicyear, examcode: row.examcode, regno: row.regno } });
+    const res = await ep1.get("/api/v2/conductexam/hallticket", { params: { colid: global1.colid, academicyear: row.academicyear, examcode: row.examcode, regno: row.regno, ...(admitS1 ? {variant:admitS2?'s2':'s1'} : admit2b ? {variant: '2b'} : {}) } });
     common.setTicket(res.data?.data || null);
     setBulkTickets([]);
   };
@@ -824,7 +839,7 @@ export function ConductExamHallTicket2Page() {
       }
       const payloads = [];
       for (const row of rows) {
-        const res = await ep1.get("/api/v2/conductexam/hallticket", { params: { colid: global1.colid, academicyear: row.academicyear, examcode: row.examcode, regno: row.regno } });
+        const res = await ep1.get("/api/v2/conductexam/hallticket", { params: { colid: global1.colid, academicyear: row.academicyear, examcode: row.examcode, regno: row.regno, ...(admitS1 ? {variant:admitS2?'s2':'s1'} : admit2b ? {variant: '2b'} : {}) } });
         payloads.push({ ticket: res.data?.data || null, qr: "" });
       }
       setBulkTickets(payloads.filter((item) => item.ticket));
@@ -861,25 +876,26 @@ export function ConductExamHallTicket2Page() {
     { field: "coursecount", headerName: "Courses", width: 100 }
   ];
   return (
-    <MenuPageShell title="Generate hall ticket 2">
+    <MenuPageShell title={admitS3 ? 'Generate admit card S3' : admitS2 ? 'Generate admit card S2' : admitS1 ? 'Generate admit card S1' : admit2b ? 'Generate Admit card 2b' : timeLast ? 'Generate admit card 2a' : 'Generate hall ticket 2'}>
       <Box sx={{ p: { xs: 2, md: 3 }, bgcolor: "#f6f7fb", minHeight: "100vh" }}>
         <Paper elevation={0} sx={{ p: 2.5, mb: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
-          <Typography variant="h5" fontWeight={900}>Generate Admit Card 2</Typography>
+          <Typography variant="h5" fontWeight={900}>{admitS3 ? 'Generate Admit Card S3' : admitS2 ? 'Generate Admit Card S2' : admitS1 ? 'Generate Admit Card S1' : admit2b ? 'Generate Admit Card 2b' : timeLast ? 'Generate Admit Card 2a' : 'Generate Admit Card 2'}</Typography>
           <Typography color="text.secondary">Select one or many eligible students and generate admit cards one after another in A4 format.</Typography>
         </Paper>
         {common.message && <Alert severity="success" sx={{ mb: 2 }}>{common.message}</Alert>}
         {common.error && <Alert severity="error" sx={{ mb: 2 }}>{common.error}</Alert>}
         <Paper elevation={0} sx={{ p: 2.5, mb: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
           <Grid container spacing={2}>
+            {centerRequired&&<Grid item xs={12} md={6}><ExaminationCenterSelect value={examinationCenter} onChange={setExaminationCenter} disabled={loading||bulkLoading}/></Grid>}
             {filterFields.slice(0, 8).map((field) => (
               <Grid item xs={12} sm={6} md={2} key={field}>
-                <FormControl fullWidth>
+                {admitS1?<S1Filter label={labels[field]} value={filters[field]||''} options={options[field]||[]} onChange={value=>setFilters(previous=>s1NextFilters(previous,field,value,s1SourceStudents))} onSourceClosed={()=>{loadOptions();loadStudents();}}/>:<FormControl fullWidth>
                   <InputLabel>{labels[field]}</InputLabel>
                   <Select label={labels[field]} value={filters[field] || ""} onChange={(e) => setFilters((prev) => ({ ...prev, [field]: e.target.value }))}>
                     <MenuItem value="">All</MenuItem>
                     {(options[field] || []).map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
                   </Select>
-                </FormControl>
+                </FormControl>}
               </Grid>
             ))}
             <Grid item xs={12} md={2}><Button fullWidth variant="contained" onClick={() => loadStudents()} disabled={loading} sx={{ height: 56 }}>{loading ? "Loading..." : "Apply"}</Button></Grid>
@@ -901,22 +917,34 @@ export function ConductExamHallTicket2Page() {
           />
         </Paper>
         <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ mb: 2 }} className="no-print">
-          <Button variant="contained" disabled={bulkLoading || !selectedGridIds().length} onClick={loadBulkTickets}>{bulkLoading ? "Generating..." : "Generate selected admit cards"}</Button>
-          <Button variant="outlined" startIcon={<PrintIcon />} disabled={!bulkTickets.length} onClick={() => window.print()}>Print selected</Button>
+          <Button variant="contained" disabled={bulkLoading || !selectedGridIds().length || centerRequired && !examinationCenter} onClick={loadBulkTickets}>{bulkLoading ? "Generating..." : "Generate selected admit cards"}</Button>
+          <Button variant="outlined" startIcon={<PrintIcon />} disabled={!bulkTickets.length || centerRequired && !examinationCenter} onClick={() => window.print()}>Print selected</Button>
         </Stack>
         {common.ticket && (
           <Stack direction="row" spacing={1} sx={{ mb: 2 }} className="no-print">
-            <Button variant="contained" startIcon={<PrintIcon />} onClick={common.print}>Print</Button>
+            <Button variant="contained" startIcon={<PrintIcon />} disabled={centerRequired && !examinationCenter} onClick={common.print}>Print</Button>
             <Button variant="outlined" startIcon={storing ? <CircularProgress size={18} /> : <VerifiedIcon />} disabled={storing} onClick={storeBlockchain}>{storing ? "Storing..." : "Store in Blockchain"}</Button>
           </Stack>
         )}
-        {bulkTickets.length ? <HallTicketBulkPrint2 tickets={bulkTickets} /> : <HallTicketPrint2 ticket={common.ticket} qr={common.qr} />}
+        {admitS1&&<div className="no-print"><S1PrintOptions onApply={setS1Options}/></div>}
+        {admitS1?<HallTicketS1Print tickets={bulkTickets.length?bulkTickets:common.ticket?[{ticket:common.ticket}]:[]} options={s1Options} deputyCoe={admitS2} signatureLabel={admitS3?'Deputy Registrar':undefined}/>:bulkTickets.length ? <HallTicketBulkPrint2 tickets={bulkTickets} timeLast={timeLast} admit2b={admit2b} examinationCenter={examinationCenter} /> : <HallTicketPrint2 ticket={common.ticket} qr={common.qr} timeLast={timeLast} admit2b={admit2b} examinationCenter={examinationCenter} />}
       </Box>
     </MenuPageShell>
   );
 }
 
 const searchableFilterFields3 = ["academicyear", "exam", "examcode", "regulation", "program", "programcode", "semester", "section", "student", "regno"];
+
+export function ConductExamHallTicket2aPage() {
+  return <ConductExamHallTicket2Page timeLast />;
+}
+
+export function ConductExamHallTicket2bPage() {
+  return <ConductExamHallTicket2Page timeLast admit2b />;
+}
+export function ConductExamHallTicketS1Page(){return <ConductExamHallTicket2Page timeLast admit2b admitS1/>;}
+export function ConductExamHallTicketS2Page(){return <ConductExamHallTicket2Page timeLast admit2b admitS1 admitS2/>;}
+export function ConductExamHallTicketS3Page(){return <ConductExamHallTicket2Page timeLast admit2b admitS1 admitS2 admitS3/>;}
 
 function AdmitCard3Filter({ field, value, options, onChange }) {
   return (
@@ -1146,8 +1174,13 @@ export function StudentAdmitCardNewPage() {
   const common = useHallTicketCommon();
   useEffect(() => { loadOptions(); }, []);
   const loadOptions = async () => {
-    const res = await ep1.get("/api/v2/conductexam/student-admitcard-options", { params: { colid: global1.colid, regno: global1.regno } });
-    setOptions(res.data?.options || {});
+    try {
+      common.setError("");
+      const res = await ep1.get("/api/v2/conductexam/student-admitcard-options", { params: { colid: global1.colid, regno: global1.regno, includeAcademicYears: "Yes" } });
+      setOptions(res.data?.options || {});
+    } catch (err) {
+      common.setError(err.response?.data?.message || "Unable to load academic years and exams");
+    }
   };
   const loadTicket = async () => {
     try {

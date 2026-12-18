@@ -1,3 +1,7 @@
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Alert, Box, Button, Container, Grid, MenuItem, Paper, Stack, TextField, Typography } from "@mui/material";
@@ -65,19 +69,19 @@ export default function NepLmsElectiveApprovalPage() {
     <MenuPageShell title="Elective Approval">
       <Container maxWidth="xl" sx={{ py: 3 }}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
-          <Box><Typography variant="h5" fontWeight={800}>Elective Approval</Typography><Typography variant="body2" color="text.secondary">Filter elective applications and approve selected students.</Typography></Box>
-          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
+          <Box><Typography variant="h5" fontWeight={800}><UiText text="Elective Approval"/></Typography><Typography variant="body2" color="text.secondary"><UiText text="Filter elective applications and approve selected students."/></Typography></Box>
+          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
         </Stack>
-        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
         <Paper sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={2}>
-            {fields.map((field) => <Grid item xs={12} md={2} key={field}><TextField select fullWidth size="small" label={field} value={filters[field] || ""} onChange={(e) => setFilters((p) => ({ ...p, [field]: e.target.value }))}><MenuItem value="">All</MenuItem>{optionValues(field).map((v) => <MenuItem key={v} value={v}>{v}</MenuItem>)}</TextField></Grid>)}
-            <Grid item xs={12} md={2}><Button fullWidth variant="contained" startIcon={<Refresh />} onClick={loadRows}>Load</Button></Grid>
-            <Grid item xs={12} md={2}><Button fullWidth variant="contained" color="success" startIcon={<CheckCircle />} disabled={!selected.length} onClick={approve}>Approve</Button></Grid>
+            {fields.map((field) => <Grid item xs={12} md={2} key={field}><Localized  fields={["label"]} element={<TextField select fullWidth size="small" label={field} value={filters[field] || ""} onChange={(e) => setFilters((p) => ({ ...p, [field]: e.target.value }))}><MenuItem value=""><UiText text="All"/></MenuItem>{optionValues(field).map((v) => <MenuItem key={v} value={v}>{v}</MenuItem>)}</TextField>}/></Grid>)}
+            <Grid item xs={12} md={2}><Button fullWidth variant="contained" startIcon={<Refresh />} onClick={loadRows}><UiText text="Load"/></Button></Grid>
+            <Grid item xs={12} md={2}><Button fullWidth variant="contained" color="success" startIcon={<CheckCircle />} disabled={!selected.length} onClick={approve}><UiText text="Approve"/></Button></Grid>
           </Grid>
         </Paper>
-        <Paper sx={{ p: 1, overflowX: "auto" }}><DataGrid checkboxSelection rows={rows.map((r) => ({ ...r, id: r._id }))} columns={columns} loading={loading} autoHeight rowSelectionModel={selected} onRowSelectionModelChange={(ids) => setSelected(Array.from(ids))} slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "elective_approval" } } }} pageSizeOptions={[10, 25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }} sx={{ minWidth: 1380 }} /></Paper>
+        <Paper sx={{ p: 1, overflowX: "auto" }}><Localized  fields={["columns"]} element={<DataGrid checkboxSelection rows={rows.map((r) => ({ ...r, id: r._id }))} columns={columns} loading={loading} autoHeight rowSelectionModel={selected} onRowSelectionModelChange={(ids) => setSelected(Array.from(ids))} slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "elective_approval" } } }} pageSizeOptions={[10, 25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }} sx={{ minWidth: 1380 }} />}/></Paper>
       </Container>
     </MenuPageShell>
   );

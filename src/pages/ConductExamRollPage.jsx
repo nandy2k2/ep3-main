@@ -7,6 +7,8 @@ import UploadFileIcon from "@mui/icons-material/UploadFile";
 import ep1 from "../api/ep1";
 import global1 from "./global1";
 import MenuPageShell from "./MenuPageShell";
+import ExamrollCourseRename from './ExamrollCourseRename';
+import {typeAwareExamples} from './examrollTypeTemplate';
 import { addOption, embeddedAwarePath, handleAddOption, renderAddOption } from "./addableAutocompleteHelpers";
 
 const yesNo = ["Yes", "No"];
@@ -121,7 +123,7 @@ function CheckboxMultiSelect({ label, options = [], value = [], onChange, disabl
   );
 }
 
-export default function ConductExamRollPage() {
+export default function ConductExamRollPage({courseEdit=false,typeAware=false}) {
   const navigate = useNavigate();
   const [exams, setExams] = useState([]);
   const [examCourses, setExamCourses] = useState([]);
@@ -275,6 +277,7 @@ export default function ConductExamRollPage() {
   };
 
   const editRow = (row) => {
+    if(courseEdit){navigate(embeddedAwarePath(`/examroll-edit/record/${encodeURIComponent(row._id)}`));return;}
     setEditId(row._id);
     setForm({
       ...blankForm,
@@ -340,8 +343,9 @@ export default function ConductExamRollPage() {
   const downloadTemplate = () => {
     const worksheet = XLSX.utils.json_to_sheet([{ academicyear: "2026-27", regulation: "NEP 2026", exam: "Semester End Examination", examcode: "SEE-2026-ODD", batch: "SUMMER 25-26-YR(REGULAR)", program: "B.Com", programcode: "BCOM", type: "Major", papertype: "Theory", subject: "Accountancy", semester: "1", course: "Financial Accounting", coursecode: "BCOM-MAJ-101", student: "Student Name", regno: "REG001", email: "student@example.com", phone: "9999999999", section: "A", examsection: "Section-A, Section-B, Pr", applied: "Yes", admitcardeligible: "Yes", attended: "No", noofbacklogs: 0, atkt: "", remarks: "", examdate: "2026-12-10", examslot: "10:00 AM - 1:00 PM", campus: "Main Campus", building: "Academic Block", blockno: "1", shortbarcode: "12345", examroom: "", seatno: "", examseatno: "" }]);
     const workbook = XLSX.utils.book_new();
+    if(typeAware)XLSX.utils.sheet_add_json(worksheet,typeAwareExamples(XLSX.utils.sheet_to_json(worksheet)[0]),{origin:'A1'});
     XLSX.utils.book_append_sheet(workbook, worksheet, "Exam Roll");
-    XLSX.writeFile(workbook, "conduct_exam_roll_template.xlsx");
+    XLSX.writeFile(workbook, typeAware?"examroll_2_template.xlsx":"conduct_exam_roll_template.xlsx");
   };
 
   const handleBulkUpload = async (event) => {
@@ -356,8 +360,8 @@ export default function ConductExamRollPage() {
       const workbook = XLSX.read(buffer, { type: "array" });
       const sheet = workbook.Sheets[workbook.SheetNames[0]];
       const items = XLSX.utils.sheet_to_json(sheet, { defval: "" }).map((row, index) => ({ rowNumber: index + 2, ...row }));
-      const res = await ep1.post("/api/v2/conductexam/examrolls-bulk", { colid: global1.colid, user: global1.user, items });
-      setMessage(`${res.data?.saved || 0} rows uploaded.`);
+      const res = await ep1.post(typeAware?"/api/v2/conductexam/examrolls-type-bulk":"/api/v2/conductexam/examrolls-bulk", { colid: global1.colid, user: global1.user, items },typeAware?{headers:{Authorization:'Bearer '+global1.token}}:undefined);
+      setMessage(`${res.data?.saved || 0} rows uploaded.${res.data?.errors?.length?' '+res.data.errors.map(e=>'Row '+e.rowNumber+': '+e.message).join('; '):''}`);
       await Promise.all([loadRows(), loadFilterRows()]);
     } catch (err) {
       setError(err.response?.data?.message || "Unable to bulk upload exam roll.");
@@ -383,6 +387,9 @@ export default function ConductExamRollPage() {
   };
 
   const columns = useMemo(() => [
+    {field:"paymentstatus",headerName:"Payment Status",width:160},
+    {field:"submissionid",headerName:"Submission ID",width:250},
+    {field:"ledgerfeeid",headerName:"Ledger Fee ID",width:360},
     { field: "_id", headerName: "Unique ID", width: 230 },
     { field: "academicyear", headerName: "Year", width: 120 },
     { field: "regulation", headerName: "Regulation", width: 140 },
@@ -392,6 +399,8 @@ export default function ConductExamRollPage() {
     { field: "programcode", headerName: "Program", width: 120 },
     { field: "type", headerName: "Type", width: 100 },
     { field: "papertype", headerName: "Paper Type", width: 120 },
+    { field: "coursetype", headerName: "Course Type", width: 140 },
+    { field: "subjecttype", headerName: "Subject Type", width: 140 },
     { field: "subject", headerName: "Subject", minWidth: 140, flex: 1 },
     { field: "semester", headerName: "Sem", width: 80 },
     { field: "course", headerName: "Course", minWidth: 170, flex: 1 },
@@ -418,11 +427,11 @@ export default function ConductExamRollPage() {
   ], []);
 
   return (
-    <MenuPageShell title="Exam Roll">
+    <MenuPageShell title={typeAware?'Examroll 2':courseEdit?'Examroll edit':'Exam Roll'}>
     <Box sx={{ p: { xs: 2, md: 3 }, bgcolor: "#f6f7fb", minHeight: "100vh" }}>
       <Paper elevation={0} sx={{ p: 2.5, mb: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2}>
-          <Box><Typography variant="h5" fontWeight={900}>Exam Roll</Typography><Typography color="text.secondary">Generate and update student exam roll entries.</Typography></Box>
+          <Box><Typography variant="h5" fontWeight={900}>{typeAware?'Examroll 2':courseEdit?'Examroll edit':'Exam Roll'}</Typography><Typography color="text.secondary">{typeAware?'Every valid uploaded row is inserted as a new examroll entry. Re-uploading a file creates additional entries.':'Generate and update student exam roll entries.'}</Typography></Box>
           <Stack direction="row" spacing={1}><Button variant="outlined" onClick={downloadTemplate} disabled={isPageBusy}>Template</Button><Button component="label" variant="contained" startIcon={<UploadFileIcon />} disabled={bulkUploading}>{bulkUploading ? "Uploading..." : "Bulk Upload"}<input hidden type="file" accept=".xlsx,.xls,.csv" onChange={handleBulkUpload} /></Button></Stack>
         </Stack>
         {isPageBusy && (
@@ -433,6 +442,8 @@ export default function ConductExamRollPage() {
       </Paper>
       {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+      {courseEdit&&<ExamrollCourseRename onUpdated={()=>{loadRows();loadFilterRows();}}/>}
+      {courseEdit&&<ExamrollCourseRename classification onUpdated={()=>{loadRows();loadFilterRows();}}/>}
       <Paper elevation={0} sx={{ p: 2.5, mb: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
         {(generating || bulkUploading) && (
           <Box sx={{ mb: 2 }}>

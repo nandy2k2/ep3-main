@@ -1,3 +1,9 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -30,6 +36,7 @@ const studentFieldConfig = [
   { field: "programcode", label: "Program Code", optionKey: "programcode" },
   { field: "department", label: "Department", optionKey: "department" },
   { field: "semester", label: "Semester", optionKey: "semester" },
+  { field: "feecategory", label: "Fee Category", optionKey: "feecategory" },
   { field: "gender", label: "Gender", optionKey: "gender" },
   { field: "major", label: "Major", optionKey: "major" },
   { field: "minor", label: "Minor", optionKey: "minor" },
@@ -222,7 +229,7 @@ export default function FeeApplicationPage() {
           <React.Fragment key={filter.id}>
             <Grid item xs={12} md={4}>
               <FormControl fullWidth size="small">
-                <InputLabel>Filter Field</InputLabel>
+                <InputLabel><UiText text="Filter Field"/></InputLabel>
                 <Select
                   label="Filter Field"
                   value={filter.field}
@@ -236,23 +243,23 @@ export default function FeeApplicationPage() {
               {selectedConfig.optionKey ? (
                 <FormControl fullWidth size="small">
                   <InputLabel>{selectedConfig.label}</InputLabel>
-                  <Select
+                  <Localized  fields={["label"]} element={<Select
                     label={selectedConfig.label}
                     value={filter.value}
                     onChange={(event) => updateFilter(type, filter.id, { value: event.target.value })}
                   >
-                    <MenuItem value="">All</MenuItem>
+                    <MenuItem value=""><UiText text="All"/></MenuItem>
                     {values.map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
-                  </Select>
+                  </Select>}/>
                 </FormControl>
               ) : (
-                <TextField
+                <Localized  fields={["label"]} element={<TextField
                   fullWidth
                   size="small"
                   label={selectedConfig.label}
                   value={filter.value}
                   onChange={(event) => updateFilter(type, filter.id, { value: event.target.value })}
-                />
+                />}/>
               )}
             </Grid>
             <Grid item xs={12} md={1}>
@@ -266,9 +273,7 @@ export default function FeeApplicationPage() {
         );
       })}
       <Grid item xs={12}>
-        <Button size="small" variant="outlined" startIcon={<Add />} onClick={() => addFilter(type)}>
-          Add Filter
-        </Button>
+        <Button size="small" variant="outlined" startIcon={<Add />} onClick={() => addFilter(type)}><UiText text="Add Filter"/></Button>
       </Grid>
     </Grid>
   );
@@ -288,6 +293,7 @@ export default function FeeApplicationPage() {
     { field: "IDC", headerName: "IDC", width: 150 },
     { field: "semester", headerName: "Semester", width: 110 },
     { field: "category", headerName: "Category", width: 130 },
+    { field: "feecategory", headerName: "Fee Category", width: 150 },
     { field: "gender", headerName: "Gender", width: 130 }
   ];
 
@@ -334,30 +340,26 @@ export default function FeeApplicationPage() {
       <Box sx={{ p: 3 }}>
         <Stack direction={{ xs: "column", md: "row" }} spacing={2} justifyContent="space-between" sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={700}>Fee Application</Typography>
-            <Typography variant="body2" color="text.secondary">
-              Select multiple students and multiple fee items. Each selected fee item will be added to every selected student ledger.
-            </Typography>
+            <Typography variant="h5" fontWeight={700}><UiText text="Fee Application"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Select multiple students and multiple fee items. Each selected fee item will be added to every selected student ledger."/></Typography>
           </Box>
           <Stack direction="row" spacing={1} flexWrap="wrap">
-            <Chip label={`${selectedStudents.length} students`} color={selectedStudents.length ? "primary" : "default"} />
-            <Chip label={`${selectedFees.length} fee items`} color={selectedFees.length ? "secondary" : "default"} />
-            <Chip label={`${totalLedgerRows} ledger rows`} />
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="__ARG_0__ students" values={[selectedStudents.length]}/>}  color={selectedStudents.length ? "primary" : "default"} />}/>
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="__ARG_0__ fee items" values={[selectedFees.length]}/>}  color={selectedFees.length ? "secondary" : "default"} />}/>
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="__ARG_0__ ledger rows" values={[totalLedgerRows]}/>}  />}/>
           </Stack>
         </Stack>
 
-        {message && <Alert severity="success" sx={{ mb: 2 }}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="success" sx={{ mb: 2 }}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
         {applying && <LinearProgress sx={{ mb: 2 }} />}
 
         <Grid container spacing={2}>
           <Grid item xs={12} lg={6}>
             <Paper sx={{ p: 2, height: "100%" }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
-                <Typography variant="h6">Student Filters</Typography>
-                <Button variant="contained" startIcon={<Refresh />} disabled={loadingStudents || applying} onClick={searchStudents}>
-                  Search Students
-                </Button>
+                <Typography variant="h6"><UiText text="Student Filters"/></Typography>
+                <Button variant="contained" startIcon={<Refresh />} disabled={loadingStudents || applying} onClick={searchStudents}><UiText text="Search Students"/></Button>
               </Stack>
               {renderFilters("student", studentFilters, studentFieldConfig, studentOptions)}
             </Paper>
@@ -365,10 +367,8 @@ export default function FeeApplicationPage() {
           <Grid item xs={12} lg={6}>
             <Paper sx={{ p: 2, height: "100%" }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
-                <Typography variant="h6">Fee Filters</Typography>
-                <Button variant="contained" startIcon={<Refresh />} disabled={loadingFees || applying} onClick={searchFees}>
-                  Search Fees
-                </Button>
+                <Typography variant="h6"><UiText text="Fee Filters"/></Typography>
+                <Button variant="contained" startIcon={<Refresh />} disabled={loadingFees || applying} onClick={searchFees}><UiText text="Search Fees"/></Button>
               </Stack>
               {renderFilters("fee", feeFilters, feeFieldConfig, feeOptions)}
             </Paper>
@@ -377,10 +377,10 @@ export default function FeeApplicationPage() {
 
         <Paper sx={{ p: 2, mt: 2, overflowX: "auto" }}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
-            <Typography variant="h6">Students</Typography>
-            <Chip label={`${students.length} loaded`} variant="outlined" />
+            <Typography variant="h6"><UiText text="Students"/></Typography>
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="__ARG_0__ loaded" values={[students.length]}/>}  variant="outlined" />}/>
           </Stack>
-          <DataGrid
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={students}
             columns={studentColumns}
             getRowId={(row) => row._id}
@@ -395,27 +395,27 @@ export default function FeeApplicationPage() {
             disableRowSelectionOnClick
             sx={{ minWidth: 2300 }}
             autoHeight
-          />
+          />}/>
         </Paper>
 
         <Paper sx={{ p: 2, mt: 2, overflowX: "auto" }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1.5} sx={{ mb: 1.5 }}>
-            <Typography variant="h6">Fee Items</Typography>
+            <Typography variant="h6"><UiText text="Fee Items"/></Typography>
             <Stack direction="row" spacing={1} flexWrap="wrap">
-              <Chip label={`${fees.length} loaded`} variant="outlined" />
-              <Chip label={`Amount: ${totalAmount}`} />
-              <Chip label={`Concession: ${totalConcession}`} color={totalConcession ? "warning" : "default"} />
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="__ARG_0__ loaded" values={[fees.length]}/>}  variant="outlined" />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Amount: __ARG_0__" values={[totalAmount]}/>}  />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Concession: __ARG_0__" values={[totalConcession]}/>}  color={totalConcession ? "warning" : "default"} />}/>
               <Button
                 variant="contained"
                 startIcon={<PlayArrow />}
                 disabled={applying || !selectedStudents.length || !selectedFees.length}
                 onClick={applyFees}
               >
-                {applying ? "Applying..." : "Apply Selected Fees"}
+                <UiText text={applying ? "Applying..." : "Apply Selected Fees"}/>
               </Button>
             </Stack>
           </Stack>
-          <DataGrid
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={fees}
             columns={feeColumns}
             loading={loadingFees}
@@ -429,7 +429,7 @@ export default function FeeApplicationPage() {
             disableRowSelectionOnClick
             sx={{ minWidth: 2800 }}
             autoHeight
-          />
+          />}/>
         </Paper>
       </Box>
     </MenuPageShell>

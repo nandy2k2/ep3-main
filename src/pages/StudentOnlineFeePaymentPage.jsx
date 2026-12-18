@@ -1,3 +1,9 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -191,26 +197,22 @@ export default function StudentOnlineFeePaymentPage() {
       <Box sx={{ p: { xs: 2, md: 3 } }}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", md: "center" }} spacing={2} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={800}>Online Fees Payment</Typography>
-            <Typography variant="body2" color="text.secondary">Select pending fee items and continue through the configured payment gateway.</Typography>
+            <Typography variant="h5" fontWeight={800}><UiText text="Online Fees Payment"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Select pending fee items and continue through the configured payment gateway."/></Typography>
           </Box>
           <Stack direction="row" spacing={1}>
-            <Button variant="outlined" startIcon={<Refresh />} onClick={loadData} disabled={loading || paying}>Refresh</Button>
-            <Button variant="outlined" startIcon={<ArrowBack />} onClick={() => navigate("/studentdashboard")}>Dashboard</Button>
+            <Button variant="outlined" startIcon={<Refresh />} onClick={loadData} disabled={loading || paying}><UiText text="Refresh"/></Button>
+            <Button variant="outlined" startIcon={<ArrowBack />} onClick={() => navigate("/studentdashboard")}><UiText text="Dashboard"/></Button>
           </Stack>
         </Stack>
 
-        {message && <Alert severity={messageSeverity} sx={{ mb: 2 }}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        {message && <Alert severity={messageSeverity} sx={{ mb: 2 }}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }}><UiText text={error}/></Alert>}
         {feeCategoryFilter && (
-          <Alert severity="info" sx={{ mb: 2 }}>
-            Showing pending {feeCategoryFilter} items only. All listed {feeCategoryFilter} items are selected and will be paid together.
-          </Alert>
+          <Alert severity="info" sx={{ mb: 2 }}><UiText text="Showing pending"/><UiText text={feeCategoryFilter}/><UiText text="items only. All listed"/><UiText text={feeCategoryFilter}/><UiText text="items are selected and will be paid together."/></Alert>
         )}
         {!loading && gateways.length === 0 && (
-          <Alert severity="warning" sx={{ mb: 2 }}>
-            No active payment gateway is configured in master gateway. Please add ICICI or Easebuzz in master gateway first.
-          </Alert>
+          <Alert severity="warning" sx={{ mb: 2 }}><UiText text="No active payment gateway is configured in master gateway. Please add ICICI or Easebuzz in master gateway first."/></Alert>
         )}
 
         <Grid container spacing={2} sx={{ mb: 2 }}>
@@ -219,10 +221,10 @@ export default function StudentOnlineFeePaymentPage() {
               <CardContent>
                 <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
                   <AccountBalanceWallet color="primary" />
-                  <Typography variant="subtitle1" fontWeight={700}>Selected Amount</Typography>
+                  <Typography variant="subtitle1" fontWeight={700}><UiText text="Selected Amount"/></Typography>
                 </Stack>
-                <Typography variant="h4" fontWeight={800}>Rs. {currency(totalPayable)}</Typography>
-                <Chip size="small" label={`${selectedRows.length} fee item(s) selected`} sx={{ mt: 1 }} />
+                <Typography variant="h4" fontWeight={800}><UiText text="Rs. "/>{currency(totalPayable)}</Typography>
+                <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="__ARG_0__ fee item(s) selected" values={[selectedRows.length]}/>}  sx={{ mt: 1 }} />}/>
               </CardContent>
             </Card>
           </Grid>
@@ -231,11 +233,11 @@ export default function StudentOnlineFeePaymentPage() {
               <Grid container spacing={2} alignItems="center">
                 <Grid item xs={12} md={7}>
                   <FormControl fullWidth size="small">
-                    <InputLabel>Payment Gateway</InputLabel>
+                    <InputLabel><UiText text="Payment Gateway"/></InputLabel>
                     <Select label="Payment Gateway" value={selectedGatewayId} onChange={(event) => setSelectedGatewayId(event.target.value)}>
                       {gateways.map((gateway) => (
                         <MenuItem key={gateway._id} value={gateway._id}>
-                          {gateway.gatewayname} {gateway.default === "Yes" ? "(Default)" : ""}
+                          {gateway.gatewayname} <UiText text={gateway.default === "Yes" ? "(Default)" : ""}/>
                         </MenuItem>
                       ))}
                     </Select>
@@ -243,7 +245,7 @@ export default function StudentOnlineFeePaymentPage() {
                 </Grid>
                 <Grid item xs={12} md={5}>
                   <Button fullWidth variant="contained" startIcon={<Payment />} onClick={startPayment} disabled={paying || totalPayable <= 0 || !selectedGatewayId}>
-                    {paying ? "Starting payment..." : feeCategoryFilter ? `Pay ${feeCategoryFilter}` : "Pay selected fees"}
+                    <UiText text={paying ? "Starting payment..." : feeCategoryFilter ? `Pay ${feeCategoryFilter}` : "Pay selected fees"}/>
                   </Button>
                 </Grid>
               </Grid>
@@ -252,7 +254,7 @@ export default function StudentOnlineFeePaymentPage() {
         </Grid>
 
         <Paper sx={{ height: 560, borderRadius: 2, overflow: "hidden" }}>
-          <DataGrid
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={filteredFees}
             columns={columns}
             getRowId={(row) => row._id}
@@ -267,7 +269,7 @@ export default function StudentOnlineFeePaymentPage() {
             pageSizeOptions={[10, 25, 50, 100]}
             initialState={{ pagination: { paginationModel: { pageSize: 25 } } }}
             slots={{ toolbar: GridToolbar }}
-          />
+          />}/>
         </Paper>
       </Box>
     </MenuPageShell>

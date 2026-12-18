@@ -1,3 +1,7 @@
+/* localized dynamic presentation */
+import {UiText} from '../localization/Localized';
+/* localized dynamic props */
+import Localized from '../localization/Localized';
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useCrm2Dashboard } from './Crm2DashboardContext';
 import { Autocomplete, Box, Button, Grid, IconButton, LinearProgress, Paper, Stack, TextField, Typography } from "@mui/material";
@@ -76,40 +80,40 @@ export default function Crm2Interactions({ lead, Choice, onAdd, notify, onSaved,
   const removeEvent = useStableEvent(remove);
   const editEvent = useCallback(row => setForm({ ...row, interactiontype: row.interactiontype || 'Incoming', reachable: row.reachable || 'Yes', contact: row.contact || contactFor(lead, row.mode || 'Phone'), interactiondate: localDate(row.interactiondate), nextfollowupdate: row.nextfollowupdate ? String(row.nextfollowupdate).slice(0, 10) : "" }), [lead]);
   return <Stack spacing={2} sx={{ width: "100%", p: 2 }}>
-    <Typography variant="h6">Interactions - {lead.name} ({lead.email})</Typography>
+    <Typography variant="h6"><UiText text="Interactions -"/>{lead.name} ({lead.email})</Typography>
     {busy && <LinearProgress />}
     <Grid container spacing={2}>
-      <Grid item xs={12}><TextField label="Interaction details" fullWidth multiline minRows={4} value={form.details} onChange={e => setForm(previous => ({ ...previous, details: e.target.value }))} /></Grid>
-      <Grid item xs={12} md={3}><Autocomplete options={['Incoming','Outgoing']} value={form.interactiontype || 'Incoming'} onChange={(_, value) => setForm(previous => ({ ...previous, interactiontype: value || 'Incoming', reachable: (value || 'Incoming') === 'Incoming' ? 'Yes' : 'No' }))} renderInput={params => <TextField {...params} size="small" label="Type" />} /></Grid>
-      <Grid item xs={12} md={3}><Autocomplete options={['Yes','No']} value={form.reachable || 'Yes'} onChange={(_, value) => setForm(previous => ({ ...previous, reachable: value || 'Yes' }))} renderInput={params => <TextField {...params} size="small" label="Reachable" />} /></Grid>
+      <Grid item xs={12}><TextField label={<UiText text="Interaction details"/>}  fullWidth multiline minRows={4} value={form.details} onChange={e => setForm(previous => ({ ...previous, details: e.target.value }))} /></Grid>
+      <Grid item xs={12} md={3}><Autocomplete options={['Incoming','Outgoing']} value={form.interactiontype || 'Incoming'} onChange={(_, value) => setForm(previous => ({ ...previous, interactiontype: value || 'Incoming', reachable: (value || 'Incoming') === 'Incoming' ? 'Yes' : 'No' }))} renderInput={params => <TextField {...params} size="small" label={<UiText text="Type"/>}  />} /></Grid>
+      <Grid item xs={12} md={3}><Autocomplete options={['Yes','No']} value={form.reachable || 'Yes'} onChange={(_, value) => setForm(previous => ({ ...previous, reachable: value || 'Yes' }))} renderInput={params => <TextField {...params} size="small" label={<UiText text="Reachable"/>}  />} /></Grid>
       <Grid item xs={12} md={3}><Choice title="Rating" endpoint="/masters/leadrating" refresh={refresh} value={form.rating ? { name: form.rating } : null} onAdd={() => onAdd("leadrating")} onChange={value => setForm(previous => ({ ...previous, rating: value?.name || "" }))} /></Grid>
-      <Grid item xs={12} md={3}><Autocomplete options={['Phone','Whatsapp','SMS','Email','RCS']} value={form.mode || 'Phone'} onChange={(_, value) => { const mode = value || 'Phone'; setForm(previous => ({ ...previous, mode, contact: contactFor(lead, mode) })); }} renderInput={params => <TextField {...params} size="small" label="Mode" />} /></Grid>
-      <Grid item xs={12} md={4}><TextField fullWidth size="small" label="Contact" value={form.contact || ''} InputProps={{ readOnly: restricted }} onChange={e => setForm(previous => ({ ...previous, contact: e.target.value }))} /></Grid>
-      <Grid item xs={12} md={4}><Choice title="Pipeline stage" endpoint="/masters/pipeline" refresh={refresh} value={form.pipeline ? { name: form.pipeline } : null} onAdd={() => onAdd("pipeline")} onChange={value => setForm(previous => ({ ...previous, pipeline: value?.name || "" }))} /></Grid>
-      <Grid item xs={12} md={4}><TextField fullWidth size="small" label="Next follow-up date" type="date" InputLabelProps={{ shrink: true }} value={form.nextfollowupdate || ""} onChange={e => setForm(previous => ({ ...previous, nextfollowupdate: e.target.value }))} /></Grid>
-      <Grid item xs={12} md={4}><TextField fullWidth size="small" label="Interaction date and time" type="datetime-local" InputLabelProps={{ shrink: true }} value={form.interactiondate || ""} onChange={e => setForm(previous => ({ ...previous, interactiondate: e.target.value }))} /></Grid>
+      <Grid item xs={12} md={3}><Autocomplete options={['Phone','Whatsapp','SMS','Email','RCS']} value={form.mode || 'Phone'} onChange={(_, value) => { const mode = value || 'Phone'; setForm(previous => ({ ...previous, mode, contact: contactFor(lead, mode) })); }} renderInput={params => <TextField {...params} size="small" label={<UiText text="Mode"/>}  />} /></Grid>
+      <Grid item xs={12} md={4}><TextField fullWidth size="small" label={<UiText text="Contact"/>}  value={form.contact || ''} InputProps={{ readOnly: restricted }} onChange={e => setForm(previous => ({ ...previous, contact: e.target.value }))} /></Grid>
+      <Grid item xs={12} md={4}><Localized  fields={["title"]} element={<Choice title="Pipeline stage" endpoint="/masters/pipeline" refresh={refresh} value={form.pipeline ? { name: form.pipeline } : null} onAdd={() => onAdd("pipeline")} onChange={value => setForm(previous => ({ ...previous, pipeline: value?.name || "" }))} />}/></Grid>
+      <Grid item xs={12} md={4}><TextField fullWidth size="small" label={<UiText text="Next follow-up date"/>}  type="date" InputLabelProps={{ shrink: true }} value={form.nextfollowupdate || ""} onChange={e => setForm(previous => ({ ...previous, nextfollowupdate: e.target.value }))} /></Grid>
+      <Grid item xs={12} md={4}><TextField fullWidth size="small" label={<UiText text="Interaction date and time"/>}  type="datetime-local" InputLabelProps={{ shrink: true }} value={form.interactiondate || ""} onChange={e => setForm(previous => ({ ...previous, interactiondate: e.target.value }))} /></Grid>
     </Grid>
     <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-      <Button variant="contained" startIcon={<Save />} disabled={busy || !form.details || !form.mode || !form.contact || !form.pipeline} onClick={save}>{form._id ? "Update interaction" : "Save interaction"}</Button>
-      <Button startIcon={<Add />} disabled={busy} onClick={() => setForm(initial(lead))}>New interaction</Button>
-      {!restricted && <><Button color="error" startIcon={<Delete />} disabled={busy || !selected.length} onClick={() => remove(selected)}>Delete selected ({selected.length})</Button>
-      <Button startIcon={<Download />} disabled={busy} onClick={template}>Upload template</Button>
-      <Button component="label" startIcon={<UploadFile />} disabled={busy}>Bulk upload<input type="file" hidden accept=".xlsx,.xls,.csv" onChange={upload} /></Button>
-      <Button disabled={busy} onClick={() => execute(() => load())}>Refresh history</Button></>}
+      <Button variant="contained" startIcon={<Save />} disabled={busy || !form.details || !form.mode || !form.contact || !form.pipeline} onClick={save}><UiText text={form._id ? "Update interaction" : "Save interaction"}/></Button>
+      <Button startIcon={<Add />} disabled={busy} onClick={() => setForm(initial(lead))}><UiText text="New interaction"/></Button>
+      {!restricted && <><Button color="error" startIcon={<Delete />} disabled={busy || !selected.length} onClick={() => remove(selected)}><UiText text="Delete selected ("/>{selected.length})</Button>
+      <Button startIcon={<Download />} disabled={busy} onClick={template}><UiText text="Upload template"/></Button>
+      <Button component="label" startIcon={<UploadFile />} disabled={busy}><UiText text="Bulk upload"/><input type="file" hidden accept=".xlsx,.xls,.csv" onChange={upload} /></Button>
+      <Button disabled={busy} onClick={() => execute(() => load())}><UiText text="Refresh history"/></Button></>}
     </Stack>
-    {progress !== null && <Box><LinearProgress variant="determinate" value={progress} /><Typography variant="caption">{progress}% uploaded</Typography></Box>}
+    {progress !== null && <Box><LinearProgress variant="determinate" value={progress} /><Typography variant="caption">{progress}<UiText text="% uploaded"/></Typography></Box>}
     {!restricted && <InteractionHistory rows={rows} total={total} busy={busy} selected={selected} setSelected={setSelected} page={page} onPage={pageEvent} onEdit={editEvent} onDelete={removeEvent} />}
   </Stack>;
 }
 
 const InteractionHistory = React.memo(function InteractionHistory({ rows, total, busy, selected, setSelected, page, onPage, onEdit, onDelete }) {
-  return (<Paper variant="outlined" sx={{ height: 420 }}><DataGrid rows={rows} getRowId={row => row._id} loading={busy} checkboxSelection rowSelectionModel={selected} onRowSelectionModelChange={setSelected} disableRowSelectionOnClick paginationMode="server" rowCount={total} paginationModel={page} pageSizeOptions={[25, 50, 100]} onPaginationModelChange={onPage} slots={{ toolbar: GridToolbar }} columns={[
+  return (<Paper variant="outlined" sx={{ height: 420 }}><Localized  fields={["columns"]} element={<DataGrid rows={rows} getRowId={row => row._id} loading={busy} checkboxSelection rowSelectionModel={selected} onRowSelectionModelChange={setSelected} disableRowSelectionOnClick paginationMode="server" rowCount={total} paginationModel={page} pageSizeOptions={[25, 50, 100]} onPaginationModelChange={onPage} slots={{ toolbar: GridToolbar }} columns={[
       { field: "interactiondate", headerName: "Date / time", minWidth: 180, valueGetter: p => p.row.interactiondate ? new Date(p.row.interactiondate).toLocaleString() : "" },
       { field: "details", headerName: "Details", minWidth: 300, flex: 1, renderCell: p => <Typography variant="body2" sx={{ whiteSpace: "normal", overflowWrap: "anywhere", py: 1 }}>{p.value}</Typography> },
       { field: "interactiontype", headerName: "Type", width: 120 }, { field: "reachable", headerName: "Reachable", width: 115 }, { field: "rating", headerName: "Rating", width: 130 },
       { field: "mode", headerName: "Mode", width: 120 }, { field: "contact", headerName: "Contact", width: 190 }, { field: "pipeline", headerName: "Pipeline", width: 150 },
       { field: "nextfollowupdate", headerName: "Next follow-up", width: 150, valueGetter: p => p.row.nextfollowupdate ? String(p.row.nextfollowupdate).slice(0, 10) : "" },
       { field: "createdby", headerName: "Recorded by", width: 200 },
-      { field: "actions", headerName: "Actions", width: 100, renderCell: p => <><IconButton title="Edit interaction" disabled={busy} onClick={() => onEdit(p.row)}><Edit /></IconButton><IconButton title="Delete interaction" disabled={busy} onClick={() => onDelete([p.row._id])}><Delete /></IconButton></> }
-    ]} getRowHeight={() => "auto"} /></Paper>);
+      { field: "actions", headerName: "Actions", width: 100, renderCell: p => <><Localized  fields={["title"]} element={<IconButton title="Edit interaction" disabled={busy} onClick={() => onEdit(p.row)}><Edit /></IconButton>}/><Localized  fields={["title"]} element={<IconButton title="Delete interaction" disabled={busy} onClick={() => onDelete([p.row._id])}><Delete /></IconButton>}/></> }
+    ]} getRowHeight={() => "auto"} />}/></Paper>);
 });

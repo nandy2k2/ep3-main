@@ -73,7 +73,8 @@ export const studentDefaultMenuGroups = [
     // { path: "/student-exam-registration", title: "Exam registration" },
     { path: "/student-exam-dynamic-form", title: "Dynamic exam form" },
     { path: "/student-programwise-exam-form", title: "Programwise form" },
-    { path: "/student-programwise-exam-form-2", title: "Programwise form 2" },
+    { path: "/student-programwise-exam-form-2", title: "Programwise form 1a" },
+    { path: "/student-programwise-exam-form-2a", title: "Programwise form 2" },
     { path: "/student-atkt-form", title: "ATKT form" },
     { path: "/preapproved-regular-form", title: "Preapproved regular form" },
     { path: "/preapproved-atkt-form", title: "Preapproved ATKT form" },
@@ -83,6 +84,7 @@ export const studentDefaultMenuGroups = [
     // { path: "/dashmexamadmitstud", title: "My registration" },
     { path: "/dashadmitdownload", title: "Download admit card" },
     { path: "/student-admit-card-new", title: "Admit card new" },
+    { path: "/student-admit-card-4b", title: "Download admit card 4b" },
     { path: "/dashmarksheet", title: "Download mark sheet" }
   ] },
   { group: "Reevaluation", items: [
@@ -122,6 +124,26 @@ export const studentDefaultMenuGroups = [
 ];
 
 const additionalStudentGroups = [
+  { group: 'Student leave', items: [
+    { path: '/student-leave-application', title: 'My leave applications' }
+  ] },
+  { group: 'Credit Transfer', items: [
+    { path: '/student-credit-transfer', title: 'Credit Transfer' }
+  ] },
+  { group: 'Anti Ragging', items: [
+    { path: '/student-anti-ragging-undertaking', title: 'Anti-ragging undertaking' },
+    { path: '/student-anti-ragging-requests', title: 'My anti-ragging requests' }
+  ] },
+  { group: 'No Dues Certificate', items: [
+    { path: '/student-no-dues', title: 'Request no dues certificate' },
+    { path: '/student-no-dues-certificates', title: 'My no dues certificates' }
+  ] },
+  { group: '360 degree feedback', items: [
+    { path: '/student-feedback-360', title: '360 degree feedback' }
+  ] },
+  { group: 'Faculty feedback', items: [
+    { path: '/faculty-feedback-student', title: 'Submit faculty feedback' }
+  ] },
   {
     "group": "Central Ticketing",
     "items": [
@@ -736,3 +758,9 @@ export const studentMenuFlatItems = studentDefaultMenuGroups.flatMap((group, gro
     order: groupIndex * 100 + itemIndex
   }))
 );
+
+export function studentMenuTitle(path, title) {
+  if(path==='/student-programwise-exam-form-2' && /^programwise form 2$/i.test(String(title || '').trim())) return 'Programwise form 1a';
+  if(path==='/student-programwise-exam-form-2a' && /^programwise form 2a$/i.test(String(title || '').trim())) return 'Programwise form 2';
+  return title;
+}

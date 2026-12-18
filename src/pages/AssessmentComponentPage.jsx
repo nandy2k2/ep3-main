@@ -1,3 +1,8 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import {
@@ -642,7 +647,7 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
 	  const filterSelect = (field, label, values, renderValue = (value) => value, addPath = "") => (
 	    <FormControl size="small" sx={{ flex: "1 1 180px", minWidth: 160, maxWidth: { xs: "100%", md: 240 } }}>
 	      <InputLabel>{label}</InputLabel>
-	      <Select
+	      <Localized  fields={["label"]} element={<Select
 	        label={label}
 	        value={filters[field]}
 	        renderValue={(selected) => selected ? renderValue(selected) : "All"}
@@ -654,10 +659,10 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
 	          setFilters((prev) => ({ ...prev, [field]: e.target.value }));
 	        }}
 	      >
-	        <MenuItem value="">All</MenuItem>
-	        {addPath && <MenuItem value="__add_filter_option" sx={{ fontWeight: 800, color: "#2563eb" }}>Add {label}</MenuItem>}
+	        <MenuItem value=""><UiText text="All"/></MenuItem>
+	        {addPath && <MenuItem value="__add_filter_option" sx={{ fontWeight: 800, color: "#2563eb" }}><UiText text="Add "/>{label}</MenuItem>}
 	        {values.map((value) => <MenuItem key={value} value={value}>{renderValue(value)}</MenuItem>)}
-	      </Select>
+	      </Select>}/>
 	    </FormControl>
 	  );
 
@@ -669,12 +674,12 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
       sortable: false,
       renderCell: (params) => (
         <Stack direction="row" spacing={0.5}>
-          <Tooltip title="Edit">
+          <Localized  fields={["title"]} element={<Tooltip title="Edit">
             <IconButton size="small" color="primary" onClick={() => editRow(params.row)}><Edit fontSize="small" /></IconButton>
-          </Tooltip>
-          <Tooltip title="Delete">
+          </Tooltip>}/>
+          <Localized  fields={["title"]} element={<Tooltip title="Delete">
             <IconButton size="small" color="error" onClick={() => deleteRow(params.row)}><Delete fontSize="small" /></IconButton>
-          </Tooltip>
+          </Tooltip>}/>
         </Stack>
       )
     },
@@ -700,34 +705,34 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
   ];
 
   return (
-    <MenuPageShell title={programwiseOnly ? "Programwise Assessment Components" : "Assessment Component"}>
+    <Localized  fields={["title"]} element={<MenuPageShell title={programwiseOnly ? "Programwise Assessment Components" : "Assessment Component"}>
     <Container maxWidth="xl" sx={{ py: 3 }}>
       <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5" fontWeight={700}>{programwiseOnly ? "Programwise Assessment Components" : "Assessment Components"}</Typography>
+          <Typography variant="h5" fontWeight={700}><UiText text={programwiseOnly ? "Programwise Assessment Components" : "Assessment Components"}/></Typography>
           <Typography variant="body2" color="text.secondary">
-            {programwiseOnly
+            <UiText text={programwiseOnly
               ? "Configure assessment components only for programs assigned to you in programwise access."
-              : "Configure assessment components, marks and weightage for mapped courses."}
+              : "Configure assessment components, marks and weightage for mapped courses."}/>
           </Typography>
         </Box>
-        <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
+        <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
       </Stack>
 
-      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
       {programwiseOnly && accessLoaded && !allowedProgramCodes.length && (
-        <Alert severity="warning" sx={{ mb: 2 }}>No programwise access is assigned to your user. Please assign programs in Programwise access first.</Alert>
+        <Alert severity="warning" sx={{ mb: 2 }}><UiText text="No programwise access is assigned to your user. Please assign programs in Programwise access first."/></Alert>
       )}
 
       <Paper component="form" onSubmit={saveRow} sx={{ p: 2, mb: 2 }}>
         <Grid container spacing={2}>
           <Grid item xs={12} md={2.4}>
             <FormControl fullWidth required>
-              <InputLabel>Academic Year</InputLabel>
-              <Select label="Academic Year" value={form.academicyear} onChange={(e) => updateFormValue("academicyear", e.target.value)}>
+              <InputLabel><UiText text="Academic Year"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Academic Year" value={form.academicyear} onChange={(e) => updateFormValue("academicyear", e.target.value)}>
                 {yearOptions.map((year) => <MenuItem key={year} value={year}>{year}</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
 	          </Grid>
 	          <Grid item xs={12} md={2.4}>
@@ -741,7 +746,7 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
 	              getOptionLabel={(option) => option?.__addOption ? option.label : String(option || "")}
 	              isOptionEqualToValue={(option, value) => String(option || "") === String(value || "")}
 	              renderOption={(props, option) => renderAddOption(props, option)}
-	              renderInput={(params) => <TextField {...params} required label="Regulation" />}
+	              renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} required label={<UiText text="Regulation"/>}  />}/>}
 	            />
 	          </Grid>
 	          <Grid item xs={12} md={3.2}>
@@ -757,12 +762,12 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
 	              renderOption={(props, option) => option?.__addOption
 	                ? renderAddOption(props, option)
 	                : <li {...props}>{option.programcode}{option.program ? ` - ${option.program}` : ""}</li>}
-	              renderInput={(params) => <TextField {...params} required label="Search Program / Program Code" />}
+	              renderInput={(params) => <TextField {...params} required label={<UiText text="Search Program / Program Code"/>}  />}
 	            />
 	          </Grid>
           <Grid item xs={12} md={2}>
             <FormControl fullWidth required>
-              <InputLabel>Type</InputLabel>
+              <InputLabel><UiText text="Type"/></InputLabel>
               <Select label="Type" value={form.type} onChange={(e) => updateFormValue("type", e.target.value)}>
                 {typeOptions.map((type) => <MenuItem key={type} value={type}>{type}</MenuItem>)}
               </Select>
@@ -780,15 +785,15 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
 	              getOptionLabel={(option) => option?.__addOption ? option.label : String(option || "")}
 	              isOptionEqualToValue={(option, value) => String(option || "") === String(value || "")}
 	              renderOption={(props, option) => renderAddOption(props, option)}
-	              renderInput={(params) => <TextField {...params} required label="Subject" />}
+	              renderInput={(params) => <TextField {...params} required label={<UiText text="Subject"/>}  />}
 	            />
 	          </Grid>
           <Grid item xs={12} md={2}>
             <FormControl fullWidth required>
-              <InputLabel>Semester</InputLabel>
-              <Select label="Semester" value={form.semester} onChange={(e) => updateFormValue("semester", e.target.value)} disabled={!form.subject}>
+              <InputLabel><UiText text="Semester"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Semester" value={form.semester} onChange={(e) => updateFormValue("semester", e.target.value)} disabled={!form.subject}>
                 {semesterOptions.map((semester) => <MenuItem key={semester} value={semester}>{semester}</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
 	          </Grid>
 	          <Grid item xs={12} md={3}>
@@ -815,13 +820,13 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
 	                    {option.coursecode} - {option.course}
 	                  </li>
 	                )}
-	              renderInput={(params) => <TextField {...params} label="Search Course / Course Code" helperText="Select one or more courses" />}
+	              renderInput={(params) => <TextField {...params} label={<UiText text="Search Course / Course Code"/>}  helperText={<UiText text="Select one or more courses"/>}  />}
 	            />
 	          </Grid>
           <Grid item xs={12} md={3}>
             <TextField
               fullWidth
-              label="Assessment Group"
+              label={<UiText text="Assessment Group"/>} 
               value={form.assessmentgroup}
               onChange={(e) => updateFormValue("assessmentgroup", e.target.value)}
               helperText={assessmentGroupOptions.length ? `Existing: ${assessmentGroupOptions.slice(0, 3).join(", ")}` : ""}
@@ -829,7 +834,7 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
           </Grid>
           <Grid item xs={12} md={2}>
             <FormControl fullWidth required>
-              <InputLabel>Group Type</InputLabel>
+              <InputLabel><UiText text="Group Type"/></InputLabel>
               <Select label="Group Type" value={form.grouptype} onChange={(e) => updateFormValue("grouptype", e.target.value)}>
                 {groupTypeOptions.map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
               </Select>
@@ -837,7 +842,7 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
           </Grid>
           <Grid item xs={12} md={2}>
             <FormControl fullWidth required>
-              <InputLabel>Score Type</InputLabel>
+              <InputLabel><UiText text="Score Type"/></InputLabel>
               <Select label="Score Type" value={form.scoretype} onChange={(e) => updateFormValue("scoretype", e.target.value)}>
                 {scoreTypeOptions.map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
               </Select>
@@ -845,27 +850,27 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
           </Grid>
           <Grid item xs={12} md={2}>
             <FormControl fullWidth required>
-              <InputLabel>Component Type</InputLabel>
+              <InputLabel><UiText text="Component Type"/></InputLabel>
               <Select label="Component Type" value={form.componenttype} onChange={(e) => updateFormValue("componenttype", e.target.value)}>
                 {componentTypeOptions.map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
               </Select>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={3}>
-            <TextField fullWidth required label="Assessment Component" value={form.assessmentcomponent} onChange={(e) => updateFormValue("assessmentcomponent", e.target.value)} />
+            <Localized  fields={["label"]} element={<TextField fullWidth required label={<UiText text="Assessment Component"/>}  value={form.assessmentcomponent} onChange={(e) => updateFormValue("assessmentcomponent", e.target.value)} />}/>
           </Grid>
           <Grid item xs={12} md={2}>
-            <TextField fullWidth required type="number" label="Marks" value={form.marks} onChange={(e) => updateFormValue("marks", e.target.value)} />
+            <Localized  fields={["label"]} element={<TextField fullWidth required type="number" label={<UiText text="Marks"/>}  value={form.marks} onChange={(e) => updateFormValue("marks", e.target.value)} />}/>
           </Grid>
           <Grid item xs={12} md={2}>
-            <TextField fullWidth type="number" label="Passmarks" value={form.passmarks} onChange={(e) => updateFormValue("passmarks", e.target.value)} />
+            <TextField fullWidth type="number" label={<UiText text="Passmarks"/>}  value={form.passmarks} onChange={(e) => updateFormValue("passmarks", e.target.value)} />
           </Grid>
           <Grid item xs={12} md={2}>
             <TextField
               fullWidth
               required
               type="number"
-              label="Weightage"
+              label={<UiText text="Weightage"/>} 
               value={form.weightage === undefined || form.weightage === null ? 1 : form.weightage}
               inputProps={{
                 min: 0,
@@ -879,34 +884,32 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
             />
           </Grid>
           <Grid item xs={12} md={2}>
-            <TextField fullWidth type="number" label="Credits" value={form.credits} onChange={(e) => updateFormValue("credits", e.target.value)} />
+            <TextField fullWidth type="number" label={<UiText text="Credits"/>}  value={form.credits} onChange={(e) => updateFormValue("credits", e.target.value)} />
           </Grid>
         </Grid>
         <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
-          <Button type="submit" variant="contained" startIcon={<Save />}>{editingId ? "Update" : "Save"}</Button>
-          <Button variant="outlined" startIcon={<Cancel />} onClick={resetForm}>Cancel</Button>
+          <Button type="submit" variant="contained" startIcon={<Save />}><UiText text={editingId ? "Update" : "Save"}/></Button>
+          <Button variant="outlined" startIcon={<Cancel />} onClick={resetForm}><UiText text="Cancel"/></Button>
         </Stack>
       </Paper>
 
       <Paper sx={{ p: 2, mb: 2 }}>
         <Stack spacing={1.5}>
           <Box>
-            <Typography variant="h6" fontWeight={800}>AI Assessment Component Validation</Typography>
-            <Typography variant="body2" color="text.secondary">
-              Select an academic year and program to validate all assessment component schemes with Gemini or Ollama.
-            </Typography>
+            <Typography variant="h6" fontWeight={800}><UiText text="AI Assessment Component Validation"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Select an academic year and program to validate all assessment component schemes with Gemini or Ollama."/></Typography>
           </Box>
           <Grid container spacing={2}>
             <Grid item xs={12} md={2}>
               <FormControl fullWidth>
-                <InputLabel>Academic Year</InputLabel>
-                <Select
+                <InputLabel><UiText text="Academic Year"/></InputLabel>
+                <Localized  fields={["label"]} element={<Select
                   label="Academic Year"
                   value={validationForm.academicyear}
                   onChange={(e) => setValidationForm((prev) => ({ ...prev, academicyear: e.target.value, programcode: "" }))}
                 >
                   {yearOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                </Select>
+                </Select>}/>
               </FormControl>
             </Grid>
             <Grid item xs={12} md={4}>
@@ -922,19 +925,19 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
 	                renderOption={(props, option) => option?.__addOption
 	                  ? renderAddOption(props, option)
 	                  : <li {...props}>{option.programcode}{option.program ? ` - ${option.program}` : ""}</li>}
-	                renderInput={(params) => <TextField {...params} label="Search Program / Program Code" />}
+	                renderInput={(params) => <TextField {...params} label={<UiText text="Search Program / Program Code"/>}  />}
 	              />
             </Grid>
             <Grid item xs={12} md={2}>
               <TextField
                 select
                 fullWidth
-                label="AI Provider"
+                label={<UiText text="AI Provider"/>} 
                 value={validationForm.provider}
                 onChange={(e) => setValidationForm((prev) => ({ ...prev, provider: e.target.value }))}
               >
-                <MenuItem value="Gemini">Gemini</MenuItem>
-                <MenuItem value="Ollama">Ollama</MenuItem>
+                <MenuItem value="Gemini"><UiText text="Gemini"/></MenuItem>
+                <MenuItem value="Ollama"><UiText text="Ollama"/></MenuItem>
               </TextField>
             </Grid>
             {validationForm.provider === "Gemini" ? (
@@ -942,7 +945,7 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
                 <TextField
                   select
                   fullWidth
-                  label="Gemini Model"
+                  label={<UiText text="Gemini Model"/>} 
                   value={validationForm.geminiModel}
                   onChange={(e) => setValidationForm((prev) => ({ ...prev, geminiModel: e.target.value }))}
                 >
@@ -956,7 +959,7 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
                 <TextField
                   select
                   fullWidth
-                  label="Ollama Config"
+                  label={<UiText text="Ollama Config"/>} 
                   value={validationForm.ollamaId}
                   onChange={(e) => setValidationForm((prev) => ({ ...prev, ollamaId: e.target.value }))}
                 >
@@ -975,7 +978,7 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
                 disabled={validating}
                 sx={{ height: "100%" }}
               >
-                {validating ? "Validating..." : "Validate"}
+                <UiText text={validating ? "Validating..." : "Validate"}/>
               </Button>
             </Grid>
             <Grid item xs={12}>
@@ -983,7 +986,7 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
                 fullWidth
                 multiline
                 minRows={3}
-                label="Validation Rules"
+                label={<UiText text="Validation Rules"/>} 
                 value={validationForm.rules}
                 onChange={(e) => setValidationForm((prev) => ({ ...prev, rules: e.target.value }))}
               />
@@ -996,7 +999,7 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
                     fullWidth
                     multiline
                     minRows={8}
-                    label="Validation Report"
+                    label={<UiText text="Validation Report"/>} 
                     value={validationReport}
                     InputProps={{ readOnly: true }}
                   />
@@ -1010,7 +1013,7 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
       <Paper sx={{ p: 2, mb: 2 }}>
         <Stack spacing={1.5}>
           <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} alignItems={{ md: "center" }} flexWrap={{ md: "wrap" }} useFlexGap>
-            <Chip label={`${rows.length} records`} sx={{ flex: "0 0 auto" }} />
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="__ARG_0__ records" values={[rows.length]}/>}  sx={{ flex: "0 0 auto" }} />}/>
             {filterSelect("academicyear", "Academic Year", yearOptions)}
 	            {filterSelect("regulation", "Regulation", regulationOptions, (value) => value, "/regulationmaster")}
 	            {filterSelect("programcode", "Program", programOptions.map((item) => item.programcode), (value) => {
@@ -1028,28 +1031,25 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
             {filterSelect("grouptype", "Group Type", groupTypeOptions)}
             {filterSelect("scoretype", "Score Type", scoreTypeOptions)}
             {filterSelect("componenttype", "Component Type", componentTypeOptions)}
-          <Button variant="contained" startIcon={<Refresh />} onClick={() => loadRows()}>Load</Button>
-          <Button variant="outlined" onClick={() => { const next = { academicyear: "", regulation: "", programcode: "", type: "", coursecode: "", assessmentgroup: "", grouptype: "", scoretype: "", componenttype: "" }; setFilters(next); loadRows(next); }}>Clear</Button>
+          <Button variant="contained" startIcon={<Refresh />} onClick={() => loadRows()}><UiText text="Load"/></Button>
+          <Button variant="outlined" onClick={() => { const next = { academicyear: "", regulation: "", programcode: "", type: "", coursecode: "", assessmentgroup: "", grouptype: "", scoretype: "", componenttype: "" }; setFilters(next); loadRows(next); }}><UiText text="Clear"/></Button>
           </Stack>
         </Stack>
       </Paper>
 
       <Paper sx={{ p: 2, mb: 2 }}>
         <Stack direction={{ xs: "column", md: "row" }} spacing={1} alignItems={{ md: "center" }}>
-          <Button variant="outlined" startIcon={<FileDownload />} onClick={buildTemplate}>Template</Button>
-          <Button variant="outlined" component="label" startIcon={<UploadFile />}>
-            Choose Excel
-            <input hidden type="file" accept=".xlsx,.xls" onChange={readExcel} />
+          <Button variant="outlined" startIcon={<FileDownload />} onClick={buildTemplate}><UiText text="Template"/></Button>
+          <Button variant="outlined" component="label" startIcon={<UploadFile />}><UiText text="Choose Excel"/><input hidden type="file" accept=".xlsx,.xls" onChange={readExcel} />
           </Button>
-          <Button variant="contained" startIcon={<Add />} onClick={uploadExcelRows} disabled={!uploadRows.length}>Upload {uploadRows.length ? `(${uploadRows.length})` : ""}</Button>
-          <Button variant="outlined" color="error" startIcon={<Delete />} onClick={bulkDeleteRows} disabled={!selectedIds.length || loading}>
-            Delete Selected {selectedIds.length ? `(${selectedIds.length})` : ""}
+          <Button variant="contained" startIcon={<Add />} onClick={uploadExcelRows} disabled={!uploadRows.length}><UiText text="Upload "/><UiText text={uploadRows.length ? `(${uploadRows.length})` : ""}/></Button>
+          <Button variant="outlined" color="error" startIcon={<Delete />} onClick={bulkDeleteRows} disabled={!selectedIds.length || loading}><UiText text="Delete Selected "/><UiText text={selectedIds.length ? `(${selectedIds.length})` : ""}/>
           </Button>
         </Stack>
       </Paper>
 
       <Paper sx={{ p: 1, overflowX: "auto" }}>
-        <DataGrid
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={rows.map((row) => ({ ...row, id: row._id }))}
           columns={columns}
           loading={loading}
@@ -1063,10 +1063,10 @@ function AssessmentComponentPage({ programwiseOnly = false } = {}) {
           pageSizeOptions={[10, 25, 50, 100]}
           initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
           sx={{ minWidth: 2300 }}
-        />
+        />}/>
       </Paper>
     </Container>
-    </MenuPageShell>
+    </MenuPageShell>}/>
   );
 }
 

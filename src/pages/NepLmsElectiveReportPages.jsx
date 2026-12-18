@@ -1,3 +1,7 @@
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -151,7 +155,7 @@ function ReportPage({ approvedOnly = false }) {
   ];
 
   return (
-    <MenuPageShell title={title}>
+    <Localized  fields={["title"]} element={<MenuPageShell title={title}>
       <Container maxWidth="xl" sx={{ py: 3 }}>
         <style>{`
           @media print {
@@ -164,21 +168,21 @@ function ReportPage({ approvedOnly = false }) {
         <Stack className="no-print" direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
           <Box>
             <Typography variant="h5" fontWeight={900}>{title}</Typography>
-            <Typography color="text.secondary">Select filters, load elective applications, and review coursewise summary with charts and details.</Typography>
+            <Typography color="text.secondary"><UiText text="Select filters, load elective applications, and review coursewise summary with charts and details."/></Typography>
           </Box>
-          <Button variant="outlined" startIcon={<Print />} onClick={() => window.print()}>Print Preview</Button>
+          <Button variant="outlined" startIcon={<Print />} onClick={() => window.print()}><UiText text="Print Preview"/></Button>
         </Stack>
         {loading && <LinearProgress className="no-print" sx={{ mb: 2 }} />}
-        {message && <Alert className="no-print" severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert className="no-print" severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={2}>
             <Grid item xs={12} md={2.2}>
-              <Autocomplete options={options.academicyears || []} value={filters.academicyear || null} onChange={(_, value) => update("academicyear", value || "")} renderInput={(params) => <TextField {...params} label="Academic Year" />} />
+              <Autocomplete options={options.academicyears || []} value={filters.academicyear || null} onChange={(_, value) => update("academicyear", value || "")} renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Academic Year"/>}  />}/>} />
             </Grid>
             <Grid item xs={12} md={2.2}>
-              <Autocomplete options={options.regulations || []} value={filters.regulation || null} onChange={(_, value) => update("regulation", value || "")} renderInput={(params) => <TextField {...params} label="Regulation" />} />
+              <Autocomplete options={options.regulations || []} value={filters.regulation || null} onChange={(_, value) => update("regulation", value || "")} renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Regulation"/>}  />}/>} />
             </Grid>
             <Grid item xs={12} md={3.2}>
               <Autocomplete
@@ -189,14 +193,14 @@ function ReportPage({ approvedOnly = false }) {
                   const [program, programcode] = safe(option).split("|||");
                   return programcode ? `${program} (${programcode})` : safe(option);
                 }}
-                renderInput={(params) => <TextField {...params} label="Program" />}
+                renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Program"/>}  />}/>}
               />
             </Grid>
             <Grid item xs={12} md={2}>
-              <Autocomplete options={options.semesters || []} value={filters.semester || null} onChange={(_, value) => update("semester", value || "")} renderInput={(params) => <TextField {...params} label="Semester" />} />
+              <Autocomplete options={options.semesters || []} value={filters.semester || null} onChange={(_, value) => update("semester", value || "")} renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Semester"/>}  />}/>} />
             </Grid>
             <Grid item xs={12} md={2.4}>
-              <Button fullWidth variant="contained" startIcon={<Refresh />} disabled={loading} onClick={loadReport} sx={{ minHeight: 56 }}>{loading ? "Loading..." : "Load Report"}</Button>
+              <Button fullWidth variant="contained" startIcon={<Refresh />} disabled={loading} onClick={loadReport} sx={{ minHeight: 56 }}><UiText text={loading ? "Loading..." : "Load Report"}/></Button>
             </Grid>
           </Grid>
         </Paper>
@@ -211,16 +215,16 @@ function ReportPage({ approvedOnly = false }) {
           </Box>
 
           <Grid container spacing={2} sx={{ mb: 2 }}>
-            <Grid item xs={12} md={3}><StatCard label={approvedOnly ? "Approved Applications" : "Total Applications"} value={approvedOnly ? totals.approved || 0 : totals.applications || 0} color="#2563eb" /></Grid>
+            <Grid item xs={12} md={3}><Localized  fields={["label"]} element={<StatCard label={approvedOnly ? "Approved Applications" : "Total Applications"} value={approvedOnly ? totals.approved || 0 : totals.applications || 0} color="#2563eb" />}/></Grid>
             <Grid item xs={12} md={3}><StatCard label="Courses" value={summary.length} color="#0f766e" /></Grid>
-            {!approvedOnly && <Grid item xs={12} md={3}><StatCard label="Approved" value={totals.approved || 0} color="#16a34a" /></Grid>}
+            {!approvedOnly && <Grid item xs={12} md={3}><Localized  fields={["label"]} element={<StatCard label="Approved" value={totals.approved || 0} color="#16a34a" />}/></Grid>}
             {!approvedOnly && <Grid item xs={12} md={3}><StatCard label="Pending / Rejected" value={`${Number(totals.applied || 0) + Number(totals.submitted || 0)} / ${totals.rejected || 0}`} color="#dc2626" /></Grid>}
           </Grid>
 
           <Grid container spacing={2} sx={{ mb: 2 }}>
             <Grid item xs={12} lg={7}>
               <Paper sx={{ p: 2, height: 340 }}>
-                <Typography fontWeight={900} sx={{ mb: 1 }}>Coursewise Applications</Typography>
+                <Typography fontWeight={900} sx={{ mb: 1 }}><UiText text="Coursewise Applications"/></Typography>
                 <BarChart
                   dataset={barData}
                   xAxis={[{ scaleType: "band", dataKey: "course", tickLabelStyle: { angle: -35, textAnchor: "end", fontSize: 10 } }]}
@@ -232,24 +236,24 @@ function ReportPage({ approvedOnly = false }) {
             </Grid>
             <Grid item xs={12} lg={5}>
               <Paper sx={{ p: 2, height: 340 }}>
-                <Typography fontWeight={900} sx={{ mb: 1 }}>{approvedOnly ? "Approved Share" : "Status Share"}</Typography>
+                <Typography fontWeight={900} sx={{ mb: 1 }}><UiText text={approvedOnly ? "Approved Share" : "Status Share"}/></Typography>
                 <PieChart series={[{ data: pieData, innerRadius: 35, paddingAngle: 2 }]} height={270} />
               </Paper>
             </Grid>
           </Grid>
 
           <Paper sx={{ p: 1, mb: 2, overflowX: "auto" }}>
-            <Typography fontWeight={900} sx={{ px: 1, py: 1 }}>Coursewise Summary</Typography>
-            <DataGrid rows={summary} columns={summaryColumns} loading={loading} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: approvedOnly ? "elective_report" : "elective_application_report" } } }} pageSizeOptions={[10, 25, 50, 100]} sx={{ minWidth: 980, ...gridSx }} />
+            <Typography fontWeight={900} sx={{ px: 1, py: 1 }}><UiText text="Coursewise Summary"/></Typography>
+            <Localized  fields={["columns"]} element={<DataGrid rows={summary} columns={summaryColumns} loading={loading} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: approvedOnly ? "elective_report" : "elective_application_report" } } }} pageSizeOptions={[10, 25, 50, 100]} sx={{ minWidth: 980, ...gridSx }} />}/>
           </Paper>
 
           <Paper sx={{ p: 1, overflowX: "auto" }}>
-            <Typography fontWeight={900} sx={{ px: 1, py: 1 }}>Application Details</Typography>
-            <DataGrid rows={rows} columns={detailColumns} loading={loading} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: approvedOnly ? "elective_approved_details" : "elective_application_details" } } }} pageSizeOptions={[10, 25, 50, 100]} sx={{ minWidth: 1480, ...gridSx }} />
+            <Typography fontWeight={900} sx={{ px: 1, py: 1 }}><UiText text="Application Details"/></Typography>
+            <Localized  fields={["columns"]} element={<DataGrid rows={rows} columns={detailColumns} loading={loading} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: approvedOnly ? "elective_approved_details" : "elective_application_details" } } }} pageSizeOptions={[10, 25, 50, 100]} sx={{ minWidth: 1480, ...gridSx }} />}/>
           </Paper>
         </Box>
       </Container>
-    </MenuPageShell>
+    </MenuPageShell>}/>
   );
 }
 

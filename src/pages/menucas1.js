@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { orderMenuTree } from './menuOrder';
+import { orderMenuTree as originalOrderMenuTree } from './menuOrder';
+import {localizeMenu} from '../localization/menu';
+import { explicitRolePaths, roleMenuRules as orderedRoleRules } from '../utils/menuPresentation';
 import { styled } from '@mui/material/styles';
 import MuiAccordion from '@mui/material/Accordion';
 import MuiAccordionSummary from '@mui/material/AccordionSummary';
@@ -18,7 +20,8 @@ import BusinessIcon from '@mui/icons-material/Business';
 import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import HostelIcon from '@mui/icons-material/Hotel';
 import AssignmentIcon from '@mui/icons-material/Assignment';
-import { Typography} from '@mui/material';
+import { Alert,Box,Button,LinearProgress,Skeleton,Typography} from '@mui/material';
+import {loadEffectiveMenu} from '../utils/effectiveMenuAccess';
 import AcUnitIcon from '@mui/icons-material/AcUnit';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import AddTaskIcon from '@mui/icons-material/AddTask';
@@ -35,7 +38,6 @@ import AvTimerIcon from '@mui/icons-material/AvTimer';
 import Battery4BarIcon from '@mui/icons-material/Battery4Bar';
 import BookIcon from '@mui/icons-material/Book';
 import BrightnessHighIcon from '@mui/icons-material/BrightnessHigh';
-import ep1 from '../api/ep1';
 import global1 from './global1';
 
 import { menuitems } from './menufaculty';
@@ -50,6 +52,7 @@ import { menuaccounts } from './menuaccounts';
 import { menumanagement } from './menumanagement';
 import { menubudget } from './menubudget';
 
+const orderMenuTree=(tree,rules,role)=>localizeMenu(originalOrderMenuTree(tree,rules,role),rules);
 const getlink=()=>{
   return '/eventlistwithcolid/' + global1.colid;
 }
@@ -96,6 +99,27 @@ const AccordionDetails = styled(MuiAccordionDetails)(({ theme }) => ({
 }));
 
 const normalizeMenuText = (value) => String(value || '').trim().toLowerCase();
+const restrictIntegratedLms = (tree,rules,role) => {
+  const allowed=explicitRolePaths(rules,role);
+  const children=flattenChildren(tree.props.children).map(accordion=>{
+    if(!React.isValidElement(accordion))return accordion;
+    const parts=flattenChildren(accordion.props.children),group=getElementText(parts[0]).trim();
+    if(normalizeMenuText(group)!=='integrated lms')return accordion;
+    const details=filterNode(parts[1],group,new Set(),allowed,new Set(),new Set(),'',new Map(),new Map());
+    return collectListItems(details).length?React.cloneElement(accordion,accordion.props,[parts[0],details]):null;
+  });
+  return React.cloneElement(tree,tree.props,children);
+};
+const applyUnrestrictedDisplayGroups = (tree, rules, role) => {
+  const paths = new Set(collectListItems(tree).map(page => normalizeMenuText(page.path)));
+  const groups = new Map();
+  const effective = new Map(orderedRoleRules(rules, role).map(rule => [normalizeMenuText(rule.path), rule]));
+  if (![...effective.values()].some(rule => rule.access === 'Allow' && (rule.groupdisplaytitle || (rule.groupname && rule.groupname !== rule.menugroup)))) return tree;
+  for (const rule of effective.values()) if (rule.access === 'Allow') groups.set(normalizeMenuText(rule.path), rule.groupdisplaytitle || rule.groupname || rule.menugroup);
+  const filtered = filterMenuTree(tree, new Set(), paths, new Set(), new Set(), new Map(), groups);
+  const styles = flattenChildren(tree.props.children).filter(node => node.type === 'style');
+  return React.cloneElement(filtered, filtered.props, [...styles, ...flattenChildren(filtered.props.children)]);
+};
 
 const flattenChildren = (children) => React.Children.toArray(children).filter(Boolean);
 
@@ -145,6 +169,7 @@ const hasMenuAccess = (group, page, allowedKeys, allowedPaths, deniedKeys, denie
   const titleKey = normalizeMenuText(page.title);
   const pathKey = normalizeMenuText(page.path);
   const groupTitleKey = `${groupKey}|${titleKey}`;
+  if (['/temporary-access-request','/temporary-access-approvals'].includes(pathKey)) return true;
 
   if (pathKey === '/menusearch') {
     return normalizeMenuText(global1.role) !== 'student';
@@ -201,7 +226,13 @@ const mergeAccordionDetails = (detailsList) => {
   const firstDetails = detailsList[0];
   if (!React.isValidElement(firstDetails)) return firstDetails;
   const mergedChildren = detailsList.flatMap((details) => flattenChildren(details.props?.children));
-  return React.cloneElement(firstDetails, firstDetails.props, mergedChildren);
+  const seen=new Set();
+  const deduplicate=node=>{
+    if(!React.isValidElement(node))return node;
+    if(node.props.to){const path=typeof node.props.to==='string'?node.props.to:node.props.to.pathname;if(seen.has(path))return null;seen.add(path);return node;}
+    return React.cloneElement(node,node.props,flattenChildren(node.props.children).map(deduplicate).filter(Boolean));
+  };
+  return React.cloneElement(firstDetails, firstDetails.props, mergedChildren.map(deduplicate).filter(Boolean));
 };
 
 const filterMenuTree = (menuTree, allowedKeys, allowedPaths, deniedKeys, deniedPaths, displayGroupsByKey, displayGroupsByPath) => {
@@ -250,6 +281,7 @@ const filterMenuTree = (menuTree, allowedKeys, allowedPaths, deniedKeys, deniedP
 
 const allRoleMenuStorageKey = 'campus_all_role_active_menu_group';
 const allRoleCommonGroups = new Set([
+  'additional access',
   'help',
   'dashboard',
   'ai help',
@@ -302,21 +334,42 @@ const MenuCas1FilteredTree = () => {
   const role = global1.role || '';
   const normalizedRole = normalizeMenuText(role);
   const [rules, setRules] = useState([]);
+  const [menuLoading,setMenuLoading]=useState(true);
+  const [menuError,setMenuError]=useState(false);
+  const [retry,setRetry]=useState(0);
 
   useEffect(() => {
+    if(normalizedRole==='sysadmin'){setRules([]);setMenuLoading(false);setMenuError(false);return;}
+    let active=true;
+    let pending=false;
+    setMenuLoading(true);setMenuError(false);
     const loadRules = async () => {
+      if(pending)return;
+      pending=true;
       try {
-        const res = await ep1.get('/api/v2/menu-access', {
-          params: { colid: global1.colid }
-        });
-        setRules(res.data?.data || []);
+        const data=await loadEffectiveMenu();
+        if(active){setRules(data);setMenuError(false);}
       } catch (err) {
-        setRules([]);
+        if(active){setRules([]);setMenuError(true);}
+      } finally {
+        pending=false;
+        if(active)setMenuLoading(false);
       }
     };
 
     loadRules();
-  }, [normalizedRole]);
+    const timer=setInterval(loadRules,30000);
+    window.addEventListener('focus',loadRules);
+    window.addEventListener('campus-menu-access-updated',loadRules);
+    return ()=>{active=false;clearInterval(timer);window.removeEventListener('focus',loadRules);window.removeEventListener('campus-menu-access-updated',loadRules);};
+  }, [normalizedRole,retry]);
+
+  if(normalizedRole==='sysadmin')return localizeMenu(menuitemsall());
+  if(menuLoading)return <Box role="status" aria-live="polite" sx={{p:2}}>
+    <Typography variant="body2" sx={{mb:1}}>Loading menu…</Typography><LinearProgress/>
+    {Array.from({length:7},(_,index)=><Skeleton key={index} height={42} sx={{mt:1}}/>)}
+  </Box>;
+  if(menuError)return <Box sx={{p:1}}><Alert severity="error">Unable to load menu.</Alert><Button onClick={()=>setRetry(value=>value+1)}>Retry</Button></Box>;
 
   if (normalizedRole === 'all') {
     const selectedGroup = (() => {
@@ -326,14 +379,14 @@ const MenuCas1FilteredTree = () => {
         return '';
       }
     })();
-    return orderMenuTree(filterAllRoleMenuTree(menuitemsall(), selectedGroup), rules, role);
+    return orderMenuTree(applyUnrestrictedDisplayGroups(filterAllRoleMenuTree(menuitemsall(), selectedGroup), rules, role), rules, role);
   }
 
   if (normalizedRole === 'admin') {
-    return orderMenuTree(menuitemsall(), rules, role);
+    return orderMenuTree(applyUnrestrictedDisplayGroups(restrictIntegratedLms(menuitemsall(),rules,role), rules, role), rules, role);
   }
 
-  const { allowedKeys, allowedPaths, deniedKeys, deniedPaths, displayGroupsByKey, displayGroupsByPath } = rules.reduce((acc, rule) => {
+  const { allowedKeys, allowedPaths, deniedKeys, deniedPaths, displayGroupsByKey, displayGroupsByPath } = orderedRoleRules(rules, role).reduce((acc, rule) => {
     const ruleRole = normalizeMenuText(rule.role);
     if (ruleRole !== normalizedRole && ruleRole !== 'all') {
       return acc;
@@ -341,7 +394,7 @@ const MenuCas1FilteredTree = () => {
 
     const key = `${normalizeMenuText(rule.menugroup)}|${normalizeMenuText(rule.title)}`;
     const path = normalizeMenuText(rule.path);
-    const displayGroup = rule.groupname || rule.menugroup;
+    const displayGroup = rule.groupdisplaytitle || rule.groupname || rule.menugroup;
 
     if (normalizeMenuText(rule.access) === 'allow') {
       acc.allowedKeys.add(key);
@@ -378,7 +431,7 @@ const MenuCas1FilteredTree = () => {
 
 export function mainListItems({ open }) {
   return (
-    <div className="menucas1-menu-wrap" style={{overflowY: 'scroll', height: 600, width: 300, fontSize:10}}>
+    <div className="menucas1-menu-wrap" style={{width: '100%', fontSize:10}}>
       <style>
         {`
           .menucas1-menu-wrap .MuiListItem-root {

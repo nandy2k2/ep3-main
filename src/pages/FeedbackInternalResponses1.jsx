@@ -1,3 +1,7 @@
+import {UiTemplate} from '../localization/Localized';
+import {UiText} from '../localization/Localized';
+/* localized dynamic props */
+import Localized from '../localization/Localized';
 import React, { useState, useEffect } from "react";
 import {
   Container, Typography, Card, CardContent, Box, IconButton, 
@@ -75,28 +79,23 @@ export default function FeedbackInternalResponses1() {
 
     return (
       <Box sx={{ p: 2 }}>
-        <Typography variant="h6" gutterBottom sx={{ color: 'primary.main', mb: 3 }}>
-          📝 Response Details for {response.respondentname}
+        <Typography variant="h6" gutterBottom sx={{ color: 'primary.main', mb: 3 }}><UiText text="📝 Response Details for "/>{response.respondentname}
         </Typography>
 
         {/* Auto-Generated CO/PO Rating Summary */}
         {((coratings && Object.keys(coratings).length > 0) || (poratings && Object.keys(poratings).length > 0)) && (
           <Card sx={{ mb: 3, backgroundColor: '#f0f8ff', border: '2px solid #2196f3' }}>
             <CardContent>
-              <Typography variant="h6" fontWeight={600} mb={2} color="primary.main">
-                🎯 Auto-Generated CO/PO Ratings (from question responses)
-              </Typography>
+              <Typography variant="h6" fontWeight={600} mb={2} color="primary.main"><UiText text="🎯 Auto-Generated CO/PO Ratings (from question responses)"/></Typography>
               
               <Grid container spacing={2}>
                 {/* CO Ratings */}
                 {coratings && Object.keys(coratings).length > 0 && (
                   <Grid item xs={12} md={6}>
-                    <Typography variant="subtitle1" fontWeight={600} mb={1} color="primary.main">
-                      Course Outcome Ratings:
-                    </Typography>
+                    <Typography variant="subtitle1" fontWeight={600} mb={1} color="primary.main"><UiText text="Course Outcome Ratings:"/></Typography>
                     {Object.entries(coratings).map(([co, rating]) => (
                       <Box key={co} display="flex" alignItems="center" gap={2} mb={1}>
-                        <Chip label={co} size="small" color="primary" />
+                        <Localized  fields={["label"]} element={<Chip label={co} size="small" color="primary" />}/>
                         <Rating value={rating} readOnly size="small" />
                         <Typography variant="body2" fontWeight={600}>
                           {rating}/5
@@ -109,12 +108,10 @@ export default function FeedbackInternalResponses1() {
                 {/* PO Ratings */}
                 {poratings && Object.keys(poratings).length > 0 && (
                   <Grid item xs={12} md={6}>
-                    <Typography variant="subtitle1" fontWeight={600} mb={1} color="secondary.main">
-                      Program Outcome Ratings:
-                    </Typography>
+                    <Typography variant="subtitle1" fontWeight={600} mb={1} color="secondary.main"><UiText text="Program Outcome Ratings:"/></Typography>
                     {Object.entries(poratings).map(([po, rating]) => (
                       <Box key={po} display="flex" alignItems="center" gap={2} mb={1}>
-                        <Chip label={po} size="small" color="secondary" />
+                        <Localized  fields={["label"]} element={<Chip label={po} size="small" color="secondary" />}/>
                         <Rating value={rating} readOnly size="small" />
                         <Typography variant="body2" fontWeight={600}>
                           {rating}/5
@@ -125,17 +122,13 @@ export default function FeedbackInternalResponses1() {
                 )}
               </Grid>
               
-              <Typography variant="caption" color="text.secondary" mt={2} display="block">
-                💡 These CO/PO ratings are automatically generated from the user's question ratings
-              </Typography>
+              <Typography variant="caption" color="text.secondary" mt={2} display="block"><UiText text="💡 These CO/PO ratings are automatically generated from the user's question ratings"/></Typography>
             </CardContent>
           </Card>
         )}
         
         {/* Individual Question Responses */}
-        <Typography variant="h6" gutterBottom sx={{ color: 'secondary.main', mb: 2 }}>
-          📋 Individual Question Responses
-        </Typography>
+        <Typography variant="h6" gutterBottom sx={{ color: 'secondary.main', mb: 2 }}><UiText text="📋 Individual Question Responses"/></Typography>
         
         {feedbackDetails?.questions?.map((question) => {
           const questionId = question._id.toString();
@@ -149,28 +142,28 @@ export default function FeedbackInternalResponses1() {
                     {question.questiontext}
                   </Typography>
                   <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
-                    <Chip 
-                      label={`Type: ${question.questiontype}`} 
+                    <Localized  fields={["label"]} element={<Chip 
+                      label={<UiTemplate template="Type: __ARG_0__" values={[question.questiontype]}/>}  
                       size="small" 
                       variant="outlined" 
-                    />
+                    />}/>
                     {question.co && question.co.split(',').map(co => (
-                      <Chip 
+                      <Localized key={co} fields={["label"]} element={<Chip 
                         key={co}
-                        label={`CO: ${co.trim()}`} 
+                        label={<UiTemplate template="CO: __ARG_0__" values={[co.trim()]}/>}  
                         size="small" 
                         color="primary" 
                         variant="outlined" 
-                      />
+                      />}/>
                     ))}
                     {question.po && question.po.split(',').map(po => (
-                      <Chip 
+                      <Localized key={po} fields={["label"]} element={<Chip 
                         key={po}
-                        label={`PO: ${po.trim()}`} 
+                        label={<UiTemplate template="PO: __ARG_0__" values={[po.trim()]}/>}  
                         size="small" 
                         color="secondary" 
                         variant="outlined" 
-                      />
+                      />}/>
                     ))}
                   </Box>
                 </Box>
@@ -179,7 +172,7 @@ export default function FeedbackInternalResponses1() {
                   <Table size="small">
                     <TableHead>
                       <TableRow sx={{ backgroundColor: '#f5f5f5' }}>
-                        <TableCell><strong>Response</strong></TableCell>
+                        <TableCell><strong><UiText text="Response"/></strong></TableCell>
                       </TableRow>
                     </TableHead>
                     <TableBody>
@@ -197,7 +190,7 @@ export default function FeedbackInternalResponses1() {
                               </Typography>
                               {((question.co && question.co.trim()) || (question.po && question.po.trim())) && (
                                 <Chip 
-                                  label="Used for CO/PO" 
+                                  label={<UiText text="Used for CO/PO"/>}  
                                   size="small" 
                                   color="success"
                                   variant="outlined"
@@ -240,9 +233,7 @@ export default function FeedbackInternalResponses1() {
             <IconButton color="inherit" onClick={() => navigate('/feedbackinternalmanagement1')}>
               <ArrowBack />
             </IconButton>
-            <Typography variant="h5" fontWeight={600}>
-              👥 Internal Feedback Responses
-            </Typography>
+            <Typography variant="h5" fontWeight={600}><UiText text="👥 Internal Feedback Responses"/></Typography>
           </Box>
           
           {feedbackDetails && (
@@ -262,27 +253,25 @@ export default function FeedbackInternalResponses1() {
                   const { cos, pos } = getAllCOPOMappings();
                   return (
                     <Box>
-                      <Typography variant="subtitle2" gutterBottom color="text.secondary">
-                        📊 CO/PO Outcomes tracked in this feedback:
-                      </Typography>
+                      <Typography variant="subtitle2" gutterBottom color="text.secondary"><UiText text="📊 CO/PO Outcomes tracked in this feedback:"/></Typography>
                       <Box display="flex" gap={1} flexWrap="wrap">
                         {cos.map(co => (
-                          <Chip
+                          <Localized key={co} fields={["label"]} element={<Chip
                             key={co}
-                            label={`CO: ${co}`}
+                            label={<UiTemplate template="CO: __ARG_0__" values={[co]}/>} 
                             color="primary"
                             size="small"
                             variant="outlined"
-                          />
+                          />}/>
                         ))}
                         {pos.map(po => (
-                          <Chip
+                          <Localized key={po} fields={["label"]} element={<Chip
                             key={po}
-                            label={`PO: ${po}`}
+                            label={<UiTemplate template="PO: __ARG_0__" values={[po]}/>} 
                             color="secondary"
                             size="small"
                             variant="outlined"
-                          />
+                          />}/>
                         ))}
                       </Box>
                     </Box>
@@ -293,9 +282,7 @@ export default function FeedbackInternalResponses1() {
           )}
           
           <Box sx={{ p: 3 }}>
-            <Typography variant="h6" gutterBottom sx={{ mb: 3 }}>
-              📊 Responses Overview ({responses.length} total)
-            </Typography>
+            <Typography variant="h6" gutterBottom sx={{ mb: 3 }}><UiText text="📊 Responses Overview ("/>{responses.length}<UiText text=" total)"/></Typography>
             
             {responses.map((response) => (
               <Accordion key={response._id} sx={{ mb: 2 }}>
@@ -314,29 +301,29 @@ export default function FeedbackInternalResponses1() {
                     {/* Show CO/PO rating counts */}
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       {response.coratings && Object.keys(response.coratings).length > 0 && (
-                        <Chip 
-                          label={`${Object.keys(response.coratings).length} CO`}
+                        <Localized  fields={["label"]} element={<Chip 
+                          label={<UiTemplate template="__ARG_0__ CO" values={[Object.keys(response.coratings).length]}/>} 
                           size="small" 
                           color="primary"
                           variant="filled"
-                        />
+                        />}/>
                       )}
                       {response.poratings && Object.keys(response.poratings).length > 0 && (
-                        <Chip 
-                          label={`${Object.keys(response.poratings).length} PO`}
+                        <Localized  fields={["label"]} element={<Chip 
+                          label={<UiTemplate template="__ARG_0__ PO" values={[Object.keys(response.poratings).length]}/>} 
                           size="small" 
                           color="secondary"
                           variant="filled"
-                        />
+                        />}/>
                       )}
                     </Box>
                     
                     <Box sx={{ ml: 'auto' }}>
-                      <Chip 
+                      <Localized  fields={["label"]} element={<Chip 
                         label={dayjs(response.createdAt).format("DD/MM/YYYY HH:mm")} 
                         size="small" 
                         variant="outlined" 
-                      />
+                      />}/>
                     </Box>
                   </Box>
                 </AccordionSummary>

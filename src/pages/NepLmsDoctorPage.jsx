@@ -1,3 +1,12 @@
+/* localized enum labels */
+/* localized dynamic presentation */
+/* localized report labels */
+import {printUi} from '../localization/printUi';
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -81,13 +90,13 @@ const exportRows = (rows, filename) => {
 const StatusChip = ({ value }) => {
   const ready = value === true || String(value || "").toLowerCase() === "ready";
   return (
-    <Chip
+    <Localized  fields={["label"]} element={<Chip
       size="small"
       label={value === true ? "Ready" : value || "Pending"}
       color={ready ? "success" : "error"}
       variant={ready ? "filled" : "outlined"}
       sx={{ fontWeight: 800 }}
-    />
+    />}/>
   );
 };
 
@@ -101,7 +110,7 @@ const ChartCard = ({ title, children }) => (
 const LoadingPanel = ({ label }) => (
   <Paper elevation={0} sx={{ p: 3, mb: 2, borderRadius: 2, border: "1px dashed #cbd5e1", bgcolor: "white" }}>
     <Typography fontWeight={850}>{label}</Typography>
-    <Typography variant="body2" color="text.secondary">This section will appear as soon as the LMS doctor prepares it.</Typography>
+    <Typography variant="body2" color="text.secondary"><UiText text="This section will appear as soon as the LMS doctor prepares it."/></Typography>
   </Paper>
 );
 
@@ -111,7 +120,7 @@ const popupLinks = [
   { label: "Timetable sectionwise", path: "/neplmssectionwisetimetable" }
 ];
 
-export default function NepLmsDoctorPage() {
+export default function NepLmsDoctorPage() {useUiLocale();
   const [filters, setFilters] = useState(emptyFilters);
   const [options, setOptions] = useState({});
   const [summary, setSummary] = useState({});
@@ -242,7 +251,7 @@ export default function NepLmsDoctorPage() {
         options={options[field] || []}
         value={filters[field] || null}
         onChange={(_, value) => setFilter(field, value)}
-        renderInput={(params) => <TextField {...params} label={label} />}
+        renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={label} />}/>}
       />
     </Grid>
   );
@@ -308,7 +317,7 @@ export default function NepLmsDoctorPage() {
     const html = `
       <html>
       <head>
-        <title>LMS Doctor</title>
+        <title>${printUi("LMS Doctor")}</title>
         <style>
           body { font-family: Arial, sans-serif; color: #111; background: #fff; margin: 0; }
           .actions { padding: 12px; text-align: right; border-bottom: 1px solid #ddd; }
@@ -335,33 +344,33 @@ export default function NepLmsDoctorPage() {
         </style>
       </head>
       <body>
-        <div class="actions"><button onclick="window.print()">Print</button><button onclick="window.close()">Close</button></div>
+        <div class="actions"><button onclick="window.print()">${printUi("Print")}</button><button onclick="window.close()">${printUi("Close")}</button></div>
         <div class="page">
           <div class="header">
             ${logo ? `<img class="logo" src="${safe(logo)}" />` : ""}
             <h1>${safe(inst.institutionname || inst.institution || "Institution")}</h1>
             <div>${safe(headerLines)}</div>
-            <h2>LMS Doctor Report</h2>
+            <h2>${printUi("LMS Doctor Report")}</h2>
           </div>
           <div class="meta">
-            <div class="box"><b>Academic Year</b><br />${safe(filters.academicyear)}</div>
-            <div class="box"><b>Regulation</b><br />${safe(filters.regulation)}</div>
-            <div class="box"><b>Program</b><br />${safe(filters.program)}</div>
-            <div class="box"><b>Program Code</b><br />${safe(filters.programcode)}</div>
+            <div class="box"><b>${printUi("Academic Year")}</b><br />${safe(filters.academicyear)}</div>
+            <div class="box"><b>${printUi("Regulation")}</b><br />${safe(filters.regulation)}</div>
+            <div class="box"><b>${printUi("Program")}</b><br />${safe(filters.program)}</div>
+            <div class="box"><b>${printUi("Program Code")}</b><br />${safe(filters.programcode)}</div>
           </div>
           <div class="cards">
             ${cards.map((card) => `<div class="box"><b>${safe(card.label)}</b><br />${safe(card.value)}</div>`).join("")}
           </div>
-          <h2>Faculty Summary</h2>
-          <table><thead><tr><th>Sr</th><th>Faculty</th><th>Email</th><th>Courses</th><th>Ready</th><th>Not Ready</th><th>Ready %</th><th>Course List</th></tr></thead><tbody>
+          <h2>${printUi("Faculty Summary")}</h2>
+          <table><thead><tr><th>${printUi("Sr")}</th><th>${printUi("Faculty")}</th><th>${printUi("Email")}</th><th>${printUi("Courses")}</th><th>${printUi("Ready")}</th><th>${printUi("Not Ready")}</th><th>${printUi("Ready %")}</th><th>${printUi("Course List")}</th></tr></thead><tbody>
             ${htmlRows(facultySummary, ["facultyname", "facultyemail", "coursecount", "readycourses", "notreadycourses", "readinesspercent", "courses"])}
           </tbody></table>
-          <h2>Course Diagnostic</h2>
-          <table><thead><tr><th>Sr</th><th>Faculty</th><th>Semester</th><th>Subject</th><th>Course Code</th><th>Course</th><th>Students</th><th>Classes</th><th>Student Mapping</th><th>Timetable</th><th>Remarks</th></tr></thead><tbody>
+          <h2>${printUi("Course Diagnostic")}</h2>
+          <table><thead><tr><th>${printUi("Sr")}</th><th>${printUi("Faculty")}</th><th>${printUi("Semester")}</th><th>${printUi("Subject")}</th><th>${printUi("Course Code")}</th><th>${printUi("Course")}</th><th>${printUi("Students")}</th><th>${printUi("Classes")}</th><th>${printUi("Student Mapping")}</th><th>${printUi("Timetable")}</th><th>${printUi("Remarks")}</th></tr></thead><tbody>
             ${htmlRows(courseDetails, ["facultyname", "semester", "subject", "coursecode", "course", "workloadstudentcount", "timetableclasscount", "workloadstatus", "timetablestatus", "remarks"])}
           </tbody></table>
-          <h2>Sectionwise Monthwise Timetable Diagnostic</h2>
-          <table><thead><tr><th>Sr</th><th>Faculty</th><th>Semester</th><th>Section</th><th>Month</th><th>Course Code</th><th>Course</th><th>Classes</th><th>Matching Students</th><th>Status</th></tr></thead><tbody>
+          <h2>${printUi("Sectionwise Monthwise Timetable Diagnostic")}</h2>
+          <table><thead><tr><th>${printUi("Sr")}</th><th>${printUi("Faculty")}</th><th>${printUi("Semester")}</th><th>${printUi("Section")}</th><th>${printUi("Month")}</th><th>${printUi("Course Code")}</th><th>${printUi("Course")}</th><th>${printUi("Classes")}</th><th>${printUi("Matching Students")}</th><th>${printUi("Status")}</th></tr></thead><tbody>
             ${htmlRows(timetableDetails, ["facultyname", "semester", "section", "month", "coursecode", "course", "classcount", "studentcount", "status"])}
           </tbody></table>
         </div>
@@ -384,26 +393,26 @@ export default function NepLmsDoctorPage() {
             </IconButton>
           </DialogTitle>
           <DialogContent dividers sx={{ p: 0, height: "82vh" }}>
-            {popup && <Box component="iframe" title={popup.label} src={`${popup.path}?embedded=1`} sx={{ width: "100%", height: "100%", border: 0 }} />}
+            {popup && <Localized  fields={["title"]} element={<Box component="iframe" title={popup.label} src={`${popup.path}?embedded=1`} sx={{ width: "100%", height: "100%", border: 0 }} />}/>}
           </DialogContent>
         </Dialog>
         <Paper elevation={0} sx={{ p: 2.5, mb: 2, borderRadius: 2, border: "1px solid #e5e7eb" }}>
           <Stack direction={{ xs: "column", lg: "row" }} justifyContent="space-between" spacing={2}>
             <Box>
-              <Typography variant="h4" fontWeight={950}>LMS doctor</Typography>
-              <Typography color="text.secondary">Diagnose workload, student mapping, and sectionwise timetable readiness for the selected program.</Typography>
+              <Typography variant="h4" fontWeight={950}><UiText text="LMS doctor"/></Typography>
+              <Typography color="text.secondary"><UiText text="Diagnose workload, student mapping, and sectionwise timetable readiness for the selected program."/></Typography>
             </Box>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-              <Button variant="outlined" startIcon={<RefreshIcon />} onClick={() => loadOptions()} disabled={loading}>Refresh filters</Button>
-              <Button variant="outlined" startIcon={<DownloadIcon />} onClick={() => exportRows(courseDetails, "lms_doctor_course_details.csv")} disabled={!courseDetails.length || loading}>Export</Button>
-              <Button variant="outlined" startIcon={<PrintIcon />} onClick={printPreview} disabled={!courseDetails.length || loading}>Print preview</Button>
-              <Button variant="contained" startIcon={<FactCheckIcon />} onClick={runDoctor} disabled={loading}>{loading ? "Checking..." : "LMS doctor"}</Button>
+              <Button variant="outlined" startIcon={<RefreshIcon />} onClick={() => loadOptions()} disabled={loading}><UiText text="Refresh filters"/></Button>
+              <Button variant="outlined" startIcon={<DownloadIcon />} onClick={() => exportRows(courseDetails, "lms_doctor_course_details.csv")} disabled={!courseDetails.length || loading}><UiText text="Export"/></Button>
+              <Button variant="outlined" startIcon={<PrintIcon />} onClick={printPreview} disabled={!courseDetails.length || loading}><UiText text="Print preview"/></Button>
+              <Button variant="contained" startIcon={<FactCheckIcon />} onClick={runDoctor} disabled={loading}><UiText text={loading ? "Checking..." : "LMS doctor"}/></Button>
             </Stack>
           </Stack>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 2 }}>
             {popupLinks.map((link) => (
               <Button key={link.path} variant="outlined" size="small" startIcon={<OpenInNewIcon />} onClick={() => setPopup(link)}>
-                {link.label}
+                <UiText text={link.label}/>
               </Button>
             ))}
           </Stack>
@@ -428,7 +437,7 @@ export default function NepLmsDoctorPage() {
           )}
         </Paper>
 
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         {loading && !visibleSections.cards ? <LoadingPanel label="Preparing summary cards..." /> : (
           <Grid container spacing={2} sx={{ mb: 2 }}>
@@ -474,7 +483,7 @@ export default function NepLmsDoctorPage() {
                     <XAxis dataKey="name" interval={0} angle={-18} textAnchor="end" height={72} />
                     <YAxis allowDecimals={false} />
                     <Tooltip />
-                    <Bar dataKey="count" fill="#2563eb" radius={[6, 6, 0, 0]} />
+                    <Bar name={translateUi("count")} dataKey="count" fill="#2563eb" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </ChartCard>
@@ -488,8 +497,8 @@ export default function NepLmsDoctorPage() {
                     <YAxis allowDecimals={false} />
                     <Tooltip />
                     <Legend />
-                    <Bar dataKey="ready" stackId="a" fill="#16a34a" />
-                    <Bar dataKey="notready" stackId="a" fill="#dc2626" />
+                    <Bar name={translateUi("ready")} dataKey="ready" stackId="a" fill="#16a34a" />
+                    <Bar name={translateUi("notready")} dataKey="notready" stackId="a" fill="#dc2626" />
                   </BarChart>
                 </ResponsiveContainer>
               </ChartCard>
@@ -498,9 +507,9 @@ export default function NepLmsDoctorPage() {
         )}
 
         {loading && !visibleSections.faculty ? <LoadingPanel label="Preparing faculty summary..." /> : <Paper elevation={0} sx={{ p: 2, mb: 2, borderRadius: 2, border: "1px solid #e5e7eb" }}>
-          <Typography variant="h6" fontWeight={900} sx={{ mb: 1 }}>Faculty Summary</Typography>
+          <Typography variant="h6" fontWeight={900} sx={{ mb: 1 }}><UiText text="Faculty Summary"/></Typography>
           <Box sx={{ height: 430, width: "100%" }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={facultySummary}
               columns={facultyColumns}
               loading={loading}
@@ -508,14 +517,14 @@ export default function NepLmsDoctorPage() {
               disableRowSelectionOnClick
               slots={{ toolbar: GridToolbar }}
               sx={{ bgcolor: "white", "& .MuiDataGrid-cell": { whiteSpace: "normal", alignItems: "flex-start", py: 1 } }}
-            />
+            />}/>
           </Box>
         </Paper>}
 
         {loading && !visibleSections.courses ? <LoadingPanel label="Preparing course diagnostics..." /> : <Paper elevation={0} sx={{ p: 2, mb: 2, borderRadius: 2, border: "1px solid #e5e7eb" }}>
-          <Typography variant="h6" fontWeight={900} sx={{ mb: 1 }}>Course Diagnostic</Typography>
+          <Typography variant="h6" fontWeight={900} sx={{ mb: 1 }}><UiText text="Course Diagnostic"/></Typography>
           <Box sx={{ height: 520, width: "100%" }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={courseDetails}
               columns={courseColumns}
               loading={loading}
@@ -529,14 +538,14 @@ export default function NepLmsDoctorPage() {
                 "& .ready-row": { bgcolor: "rgba(22, 163, 74, 0.06)" },
                 "& .error-row": { bgcolor: "rgba(220, 38, 38, 0.06)" }
               }}
-            />
+            />}/>
           </Box>
         </Paper>}
 
         {loading && !visibleSections.timetable ? <LoadingPanel label="Preparing sectionwise monthwise timetable diagnostics..." /> : <Paper elevation={0} sx={{ p: 2, borderRadius: 2, border: "1px solid #e5e7eb" }}>
-          <Typography variant="h6" fontWeight={900} sx={{ mb: 1 }}>Sectionwise Monthwise Timetable Diagnostic</Typography>
+          <Typography variant="h6" fontWeight={900} sx={{ mb: 1 }}><UiText text="Sectionwise Monthwise Timetable Diagnostic"/></Typography>
           <Box sx={{ height: 520, width: "100%" }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={timetableDetails}
               columns={timetableColumns}
               loading={loading}
@@ -550,7 +559,7 @@ export default function NepLmsDoctorPage() {
                 "& .ready-row": { bgcolor: "rgba(22, 163, 74, 0.06)" },
                 "& .error-row": { bgcolor: "rgba(220, 38, 38, 0.06)" }
               }}
-            />
+            />}/>
           </Box>
         </Paper>}
       </Box>

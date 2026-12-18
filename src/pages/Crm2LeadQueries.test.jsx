@@ -1,0 +1,43 @@
+import React from 'react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import LeadQueryInbox from './Crm2LeadQueries';
+jest.mock('../api/ep1', () => ({ get: jest.fn(), post: jest.fn() }));
+jest.mock('./MenuPageShell', () => ({ children }) => <div>{children}</div>);
+jest.mock('./global1', () => ({ token: 'staff', colid: 42 }));
+beforeEach(() => Object.defineProperty(window, 'crypto', { configurable: true, value: { getRandomValues: bytes => bytes.fill(1) } }));
+const row = { _id: 'thread1', subject: 'Admission help', leadname: 'Ann', counsellorname: 'Sam', unreadLead: true, unreadStaff: true, updatedAt: '2026-11-30T10:00:00Z' };
+const thread = { ...row, messages: [{ _id: 'm1', name: 'Sam', sender: 'Counsellor', body: 'Please attach the offer', sentat: row.updatedAt, attachments: [] }] };
+test('status tabs include legacy Open rows and staff status changes move the thread', async () => {
+  let status;
+  const api = { get: jest.fn(async url => ({ data: { data: url.endsWith('/thread1') ? { ...thread, status } : [{ ...row, status }] } })), post: jest.fn(async (_, body) => { status = body.status; return { data: { data: { ...thread, status } } }; }) };
+  render(<LeadQueryInbox api={api}/>);
+  fireEvent.click(await screen.findByText('Admission help'));
+  await screen.findByText('Please attach the offer');
+  fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Query status' }));
+  fireEvent.click(screen.getByRole('option', { name: 'Closed' }));
+  await waitFor(() => expect(screen.getByRole('tab', { name: 'Closed (1)' })).toHaveAttribute('aria-selected', 'true'));
+  expect(api.post).toHaveBeenCalledWith('/api/v2/crm2-lead-queries/thread1/status', { status: 'Closed' });
+  expect(screen.getByRole('tab', { name: 'Open (0)' })).toBeInTheDocument();
+});
+test('subject opens conversation; typing is local and latest reply is saved', async () => {
+  const api = { get: jest.fn(async url => ({ data: { data: url.endsWith('/thread1') ? thread : [row] } })), post: jest.fn(async () => ({ data: { data: thread } })) };
+  render(<LeadQueryInbox api={api} portal/>);
+  fireEvent.click(await screen.findByText('Admission help'));
+  await screen.findByText('Please attach the offer');
+  const count = api.get.mock.calls.length;
+  fireEvent.change(screen.getByLabelText('Reply'), { target: { value: 'Latest reply' } });
+  expect(api.get).toHaveBeenCalledTimes(count);
+  fireEvent.click(screen.getByRole('button', { name: 'Send reply' }));
+  await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/v2/lead-portal/queries/thread1/replies', expect.objectContaining({ body: 'Latest reply', attachments: [], requestid: expect.any(String) })));
+});
+test('lead can raise a query with an AWS document without changing profile data', async () => {
+  const api = { get: jest.fn(async url => ({ data: { data: url.endsWith('/thread1') ? thread : [] } })), post: jest.fn(async url => ({ data: url.endsWith('/upload') ? { url: 'https://bucket.s3.amazonaws.com/offer.pdf' } : { data: thread } })) };
+  render(<LeadQueryInbox api={api} portal/>);
+  fireEvent.click(screen.getByRole('button', { name: 'New query' }));
+  fireEvent.change(screen.getByLabelText('Subject'), { target: { value: 'Admission help' } });
+  fireEvent.change(screen.getByLabelText('Your query'), { target: { value: 'Please review' } });
+  fireEvent.change(screen.getByLabelText('Attach documents'), { target: { files: [new File(['pdf'], 'offer.pdf', { type: 'application/pdf' })] } });
+  await screen.findByText('offer.pdf');
+  fireEvent.click(screen.getByRole('button', { name: 'Raise query' }));
+  await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/v2/lead-portal/queries', expect.objectContaining({ subject: 'Admission help', body: 'Please review', attachments: [{ name: 'offer.pdf', url: 'https://bucket.s3.amazonaws.com/offer.pdf' }] })));
+});

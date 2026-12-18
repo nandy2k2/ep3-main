@@ -1,3 +1,5 @@
+/* localized report labels */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useMemo, useState } from 'react';
 import { Alert, Box, Button, Checkbox, LinearProgress, Snackbar, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import { Merge, Search } from '@mui/icons-material';
@@ -42,19 +44,19 @@ export default function Crm2MergeLeadsPage() {
     finally { setBusy(false); }
   };
   return <MenuPageShell title="Merge leads"><Stack spacing={2} sx={{ p: 3 }}>
-    <Typography variant="h5">Merge leads</Typography>
+    <Typography variant="h5"><UiText text="Merge leads"/></Typography>
     <Stack direction={{ xs: 'column', md: 'row' }} gap={2} alignItems={{ md: 'center' }}>
-      <Box sx={{ minWidth: 240 }}><ProgramChoice title="Academic year" endpoint="/api/v2/crm2-programs/academic-years" value={year} addPath="/programmanagement" disabled={busy} onChange={value => { setYear(value); reset(); }} /></Box>
-      <TextField size="small" label="Lead name" value={name} disabled={busy} onChange={event => { setName(event.target.value); reset(); }} />
-      <Button variant="contained" startIcon={<Search />} disabled={busy || !year || !name.trim()} onClick={load}>Find matching leads</Button>
-      <Button variant="contained" startIcon={<Merge />} disabled={busy || rows.length < 2 || !primary} onClick={merge}>Merge leads</Button>
+      <Box sx={{ minWidth: 240 }}><Localized  fields={["title"]} element={<ProgramChoice title="Academic year" endpoint="/api/v2/crm2-programs/academic-years" value={year} addPath="/programmanagement" disabled={busy} onChange={value => { setYear(value); reset(); }} />}/></Box>
+      <TextField size="small" label={<UiText text="Lead name"/>}  value={name} disabled={busy} onChange={event => { setName(event.target.value); reset(); }} />
+      <Button variant="contained" startIcon={<Search />} disabled={busy || !year || !name.trim()} onClick={load}><UiText text="Find matching leads"/></Button>
+      <Button variant="contained" startIcon={<Merge />} disabled={busy || rows.length < 2 || !primary} onClick={merge}><UiText text="Merge leads"/></Button>
     </Stack>
     {busy && <LinearProgress />}
-    {searched && !rows.length && <Alert severity="info">No matching leads found.</Alert>}
+    {searched && !rows.length && <Alert severity="info"><UiText text="No matching leads found."/></Alert>}
     {rows.length > 0 && <Box sx={{ overflow: 'auto', maxHeight: '75vh', border: '1px solid', borderColor: 'divider' }}><Table stickyHeader size="small" sx={{ tableLayout: 'fixed', minWidth: 180 + rows.length * 290 }}>
-      <TableHead><TableRow><TableCell sx={{ width: 180 }}>Details</TableCell>{rows.map(row => <TableCell key={row._id} sx={{ width: 290, bgcolor: row._id === primary ? 'action.selected' : 'background.paper' }}><Typography fontWeight={700}>{row.name}</Typography><Typography variant="caption">{row.email}</Typography><Box><Checkbox disabled={busy} checked={primary === row._id} onChange={(_, checked) => setPrimary(checked ? row._id : '')} inputProps={{ 'aria-label': `Primary lead ${row.email}` }} />Primary lead</Box></TableCell>)}</TableRow></TableHead>
+      <TableHead><TableRow><TableCell sx={{ width: 180 }}><UiText text="Details"/></TableCell>{rows.map(row => <TableCell key={row._id} sx={{ width: 290, bgcolor: row._id === primary ? 'action.selected' : 'background.paper' }}><Typography fontWeight={700}>{row.name}</Typography><Typography variant="caption">{row.email}</Typography><Box><Checkbox disabled={busy} checked={primary === row._id} onChange={(_, checked) => setPrimary(checked ? row._id : '')} inputProps={{ 'aria-label': `Primary lead ${row.email}` }} /><UiText text="Primary lead"/></Box></TableCell>)}</TableRow></TableHead>
       <TableBody>{fields.map(field => <TableRow key={field}><TableCell sx={{ verticalAlign: 'top', fontWeight: 600 }}>{label(field)}</TableCell>{rows.map(row => <TableCell key={row._id} sx={{ verticalAlign: 'top', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', bgcolor: row._id === primary ? 'action.selected' : undefined }}><Value value={row[field]} /></TableCell>)}</TableRow>)}</TableBody>
     </Table></Box>}
-    <Snackbar open={Boolean(notice)} autoHideDuration={7000} anchorOrigin={{ vertical: 'top', horizontal: 'center' }} onClose={() => setNotice(null)}><Alert variant="filled" severity={notice?.severity || 'success'} onClose={() => setNotice(null)}>{notice?.message}</Alert></Snackbar>
+    <Snackbar open={Boolean(notice)} autoHideDuration={7000} anchorOrigin={{ vertical: 'top', horizontal: 'center' }} onClose={() => setNotice(null)}><Alert variant="filled" severity={notice?.severity || 'success'} onClose={() => setNotice(null)}><UiText text={notice?.message}/></Alert></Snackbar>
   </Stack></MenuPageShell>;
 }

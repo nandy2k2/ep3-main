@@ -63,6 +63,21 @@ export const applyLoginSession = async (responseData, options = {}) => {
   global1.bulkuploadurl = "https://canvasapi5u.azurewebsites.net/";
   persistGlobalSession();
 
+  try {
+    const {setLanguage,validLanguage,i18n,consumeLoginLanguage}=await import('../localization');
+    const {setAdditionalTranslation}=await import('../localization/cloud');
+    setAdditionalTranslation(false);
+    const chosen=consumeLoginLanguage();
+    if(chosen){
+      await setLanguage(chosen);
+      await ep1.put('/api/v2/ui-language',{language:chosen},{headers:{Authorization:`Bearer ${responseData.token}`},timeout:4000});
+    }else{
+    const {data}=await ep1.get('/api/v2/ui-language',{headers:{Authorization:`Bearer ${responseData.token}`},timeout:4000});
+    if(validLanguage(data.language))await setLanguage(data.language);
+    else await ep1.put('/api/v2/ui-language',{language:i18n.language},{headers:{Authorization:`Bearer ${responseData.token}`},timeout:4000});
+    }
+  } catch { /* Optional preference must never prevent login. */ }
+
   if (responseData.lastlogin) {
     const lastlogin = new Date(responseData.lastlogin);
     global1.lastlogin = lastlogin.toString();
@@ -99,6 +114,9 @@ export const applyLoginSession = async (responseData, options = {}) => {
   }
 
   let configuredDashboard = null;
+  if(responseData.institutiondashboardid&&!responseLoginExpired&&subscriptiondeactivated!=='Yes'&&normalizedRole!=='student'){
+    return `/institution-dashboard?institutionid=${encodeURIComponent(responseData.institutiondashboardid)}`;
+  }
   if (!responseLoginExpired && subscriptiondeactivated !== 'Yes') {
     try {
       const result = await ep1.get('/api/v2/rolewise-dashboard/landing', { params: { token: responseData.token }, timeout: 5000 });
@@ -131,6 +149,7 @@ export const applyLoginSession = async (responseData, options = {}) => {
     catch { /* Sign-in history must not prevent login when unavailable. */ }
   }
 
+  if (normalizedRole === 'sysadmin') return '/all-role-menu-groups';
   if (configuredDashboard) return configuredDashboard;
 
   if (normalizedRole === "all") {

@@ -1,3 +1,11 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useState, useEffect } from "react";
 import {
   Container,
@@ -29,7 +37,7 @@ import { ArrowBack } from "@mui/icons-material";
 import ep1 from "../api/ep1";
 import global1 from "./global1";
 
-export default function FeedbackInternalAnalytics1() {
+export default function FeedbackInternalAnalytics1() {useUiLocale();
   const { feedbackId } = useParams();
   const navigate = useNavigate();
   const [analytics, setAnalytics] = useState(null);
@@ -94,7 +102,7 @@ export default function FeedbackInternalAnalytics1() {
 
   const fetchCOReport = async () => {
     if (!coFilters.programcode || !coFilters.year || !coFilters.coursecode) {
-      alert("Please fill all CO filter fields");
+      alert(translateUi("Please fill all CO filter fields"));
       return;
     }
 
@@ -112,7 +120,7 @@ export default function FeedbackInternalAnalytics1() {
 
   const fetchPOReport = async () => {
     if (!poFilters.programcode || !poFilters.year) {
-      alert("Please fill all PO filter fields");
+      alert(translateUi("Please fill all PO filter fields"));
       return;
     }
 
@@ -137,7 +145,7 @@ export default function FeedbackInternalAnalytics1() {
   if (loading || !analytics) {
     return (
       <Container maxWidth="xl" sx={{ py: 4 }}>
-        <Typography>Loading analytics...</Typography>
+        <Typography><UiText text="Loading analytics..."/></Typography>
       </Container>
     );
   }
@@ -162,12 +170,8 @@ export default function FeedbackInternalAnalytics1() {
               onClick={() => navigate("/feedbackinternalmanagement1")}
               startIcon={<ArrowBack />}
               sx={{ mr: 2 }}
-            >
-              Back
-            </Button>
-            <Typography variant="h5" fontWeight={600}>
-              📊 Feedback Analytics Dashboard
-            </Typography>
+            ><UiText text="Back"/></Button>
+            <Typography variant="h5" fontWeight={600}><UiText text="📊 Feedback Analytics Dashboard"/></Typography>
           </Box>
 
           <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
@@ -176,17 +180,16 @@ export default function FeedbackInternalAnalytics1() {
               onChange={(e, newValue) => setTabValue(newValue)}
               sx={{ px: 3 }}
             >
-              <Tab label="📋 Question Analytics" />
-              <Tab label="🎯 CO Reports" />
-              <Tab label="🏆 PO Reports" />
+              <Tab label={<UiText text="📋 Question Analytics"/>}  />
+              <Tab label={<UiText text="🎯 CO Reports"/>}  />
+              <Tab label={<UiText text="🏆 PO Reports"/>}  />
             </Tabs>
           </Box>
 
           {/* Tab 1: Question Analytics */}
           <TabPanel value={tabValue} index={0}>
             <Typography variant="h6" gutterBottom>
-              📋 {analytics.feedbackTitle} - Question Analysis
-            </Typography>
+              📋 {analytics.feedbackTitle}<UiText text="- Question Analysis"/></Typography>
 
             <Grid container spacing={3} mb={4}>
               <Grid item xs={12} md={4}>
@@ -197,9 +200,7 @@ export default function FeedbackInternalAnalytics1() {
                   <Typography variant="h3" color="primary" fontWeight={700}>
                     {analytics.totalResponses}
                   </Typography>
-                  <Typography variant="h6" color="text.secondary">
-                    Total Responses
-                  </Typography>
+                  <Typography variant="h6" color="text.secondary"><UiText text="Total Responses"/></Typography>
                 </Card>
               </Grid>
 
@@ -215,9 +216,7 @@ export default function FeedbackInternalAnalytics1() {
                   >
                     {analytics.questions.length}
                   </Typography>
-                  <Typography variant="h6" color="text.secondary">
-                    Total Questions
-                  </Typography>
+                  <Typography variant="h6" color="text.secondary"><UiText text="Total Questions"/></Typography>
                 </Card>
               </Grid>
 
@@ -233,9 +232,7 @@ export default function FeedbackInternalAnalytics1() {
                   >
                     {analytics.questions.filter((q) => q.co || q.po).length}
                   </Typography>
-                  <Typography variant="h6" color="text.secondary">
-                    CO/PO Mapped Questions
-                  </Typography>
+                  <Typography variant="h6" color="text.secondary"><UiText text="CO/PO Mapped Questions"/></Typography>
                 </Card>
               </Grid>
             </Grid>
@@ -254,28 +251,28 @@ export default function FeedbackInternalAnalytics1() {
                       {index + 1}. {question.questionText}
                     </Typography>
                     <Box display="flex" gap={1}>
-                      <Chip label={question.type} size="small" color="info" />
+                      <Localized  fields={["label"]} element={<Chip label={question.type} size="small" color="info" />}/>
                       {question.co &&
                         question.co
                           .split(",")
                           .map((co) => (
-                            <Chip
+                            <Localized key={co} fields={["label"]} element={<Chip
                               key={co}
-                              label={`CO: ${co.trim()}`}
+                              label={<UiTemplate template="CO: __ARG_0__" values={[co.trim()]}/>} 
                               size="small"
                               color="primary"
-                            />
+                            />}/>
                           ))}
                       {question.po &&
                         question.po
                           .split(",")
                           .map((po) => (
-                            <Chip
+                            <Localized key={po} fields={["label"]} element={<Chip
                               key={po}
-                              label={`PO: ${po.trim()}`}
+                              label={<UiTemplate template="PO: __ARG_0__" values={[po.trim()]}/>} 
                               size="small"
                               color="secondary"
-                            />
+                            />}/>
                           ))}
                     </Box>
                   </Box>
@@ -301,10 +298,7 @@ export default function FeedbackInternalAnalytics1() {
                             precision={0.1}
                             readOnly
                           />
-                          <Typography variant="body2" color="text.secondary">
-                            Average Rating ({question.regular.totalResponses}{" "}
-                            responses)
-                          </Typography>
+                          <Typography variant="body2" color="text.secondary"><UiText text="Average Rating ("/>{question.regular.totalResponses}<UiText text={" "}/><UiText text=" responses)"/></Typography>
                         </Box>
                       </Grid>
                       <Grid item xs={12} md={8}>
@@ -337,15 +331,14 @@ export default function FeedbackInternalAnalytics1() {
                             <XAxis dataKey="name" />
                             <YAxis />
                             <Tooltip />
-                            <Bar dataKey="count" fill="#2196f3" />
+                            <Bar name={translateUi("count")} dataKey="count" fill="#2196f3" />
                           </BarChart>
                         </ResponsiveContainer>
                       </Grid>
                     </Grid>
                   ) : (
                     <Box>
-                      <Typography variant="subtitle2" gutterBottom>
-                        Responses ({question.regular.totalResponses}):
+                      <Typography variant="subtitle2" gutterBottom><UiText text="Responses ("/>{question.regular.totalResponses}):
                       </Typography>
                       <Box sx={{ maxHeight: 200, overflow: "auto" }}>
                         {question.regular.responses &&
@@ -363,9 +356,7 @@ export default function FeedbackInternalAnalytics1() {
                               </Paper>
                             ))
                         ) : (
-                          <Typography variant="body2" color="text.secondary">
-                            No responses yet
-                          </Typography>
+                          <Typography variant="body2" color="text.secondary"><UiText text="No responses yet"/></Typography>
                         )}
                       </Box>
                     </Box>
@@ -377,22 +368,18 @@ export default function FeedbackInternalAnalytics1() {
 
           {/* Tab 2: CO Reports */}
           <TabPanel value={tabValue} index={1}>
-            <Typography variant="h6" gutterBottom mb={3}>
-              🎯 Course Outcome (CO) Performance Report
-            </Typography>
+            <Typography variant="h6" gutterBottom mb={3}><UiText text="🎯 Course Outcome (CO) Performance Report"/></Typography>
 
             {/* CO Filter Section */}
             <Card
               elevation={3}
               sx={{ mb: 4, p: 3, backgroundColor: "#e8f5e8" }}
             >
-              <Typography variant="h6" fontWeight={600} mb={2}>
-                🔍 CO Report Filters
-              </Typography>
+              <Typography variant="h6" fontWeight={600} mb={2}><UiText text="🔍 CO Report Filters"/></Typography>
               <Grid container spacing={3}>
                 <Grid item xs={12} md={4}>
-                  <TextField
-                    label="Program Code"
+                  <Localized  fields={["label"]} element={<TextField
+                    label={<UiText text="Program Code"/>} 
                     value={coFilters.programcode}
                     onChange={(e) =>
                       setCoFilters({
@@ -402,22 +389,22 @@ export default function FeedbackInternalAnalytics1() {
                     }
                     fullWidth
                     size="small"
-                  />
+                  />}/>
                 </Grid>
                 <Grid item xs={12} md={4}>
-                  <TextField
-                    label="Course Code"
+                  <Localized  fields={["label"]} element={<TextField
+                    label={<UiText text="Course Code"/>} 
                     value={coFilters.coursecode}
                     onChange={(e) =>
                       setCoFilters({ ...coFilters, coursecode: e.target.value })
                     }
                     fullWidth
                     size="small"
-                  />
+                  />}/>
                 </Grid>
                 <Grid item xs={12} md={4}>
                   <TextField
-                    label="Year"
+                    label={<UiText text="Year"/>} 
                     value={coFilters.year}
                     onChange={(e) =>
                       setCoFilters({ ...coFilters, year: e.target.value })
@@ -431,16 +418,13 @@ export default function FeedbackInternalAnalytics1() {
                 variant="contained"
                 onClick={fetchCOReport}
                 sx={{ mt: 2 }}
-              >
-                Generate CO Report
-              </Button>
+              ><UiText text="Generate CO Report"/></Button>
             </Card>
 
             {/* CO Results */}
             {coData && (
               <Box>
-                <Typography variant="h6" gutterBottom mb={2}>
-                  📊 CO Performance Results for {coData.programcode} -{" "}
+                <Typography variant="h6" gutterBottom mb={2}><UiText text="📊 CO Performance Results for "/>{coData.programcode} -<UiText text={" "}/>
                   {coData.coursecode} ({coData.year})
                 </Typography>
 
@@ -471,26 +455,22 @@ export default function FeedbackInternalAnalytics1() {
                               precision={0.1}
                               readOnly
                             />
-                            <Typography variant="body2" color="text.secondary">
-                              Average Rating ({co.totalRatings} ratings from{" "}
-                              {co.uniqueRespondents} users)
-                            </Typography>
+                            <Typography variant="body2" color="text.secondary"><UiText text="Average Rating ("/>{co.totalRatings}<UiText text=" ratings from "/><UiText text={" "}/>
+                              {co.uniqueRespondents}<UiText text=" users)"/></Typography>
                           </Box>
 
                           <Divider sx={{ my: 2 }} />
 
-                          <Typography variant="subtitle2" gutterBottom>
-                            Rating Distribution:
-                          </Typography>
+                          <Typography variant="subtitle2" gutterBottom><UiText text="Rating Distribution:"/></Typography>
                           <Grid container spacing={1} sx={{ mb: 2 }}>
                             {[1, 2, 3, 4, 5].map((star) => (
                               <Grid item xs key={star}>
                                 <Box textAlign="center">
                                   <Typography variant="caption">
-                                    {star}⭐
+                                    <UiText text={star}/>⭐
                                   </Typography>
                                   <Typography variant="h6" color="primary">
-                                    {co.ratingDistribution[`rating${star}`]}
+                                    <UiText text={co.ratingDistribution[`rating${star}`]}/>
                                   </Typography>
                                 </Box>
                               </Grid>
@@ -526,7 +506,7 @@ export default function FeedbackInternalAnalytics1() {
                               <XAxis dataKey="name" />
                               <YAxis />
                               <Tooltip />
-                              <Bar dataKey="count" fill="#2196f3" />
+                              <Bar name={translateUi("count")} dataKey="count" fill="#2196f3" />
                             </BarChart>
                           </ResponsiveContainer>
                         </CardContent>
@@ -540,22 +520,18 @@ export default function FeedbackInternalAnalytics1() {
 
           {/* Tab 3: PO Reports */}
           <TabPanel value={tabValue} index={2}>
-            <Typography variant="h6" gutterBottom mb={3}>
-              🏆 Program Outcome (PO) Performance Report
-            </Typography>
+            <Typography variant="h6" gutterBottom mb={3}><UiText text="🏆 Program Outcome (PO) Performance Report"/></Typography>
 
             {/* PO Filter Section */}
             <Card
               elevation={3}
               sx={{ mb: 4, p: 3, backgroundColor: "#fce4ec" }}
             >
-              <Typography variant="h6" fontWeight={600} mb={2}>
-                🔍 PO Report Filters
-              </Typography>
+              <Typography variant="h6" fontWeight={600} mb={2}><UiText text="🔍 PO Report Filters"/></Typography>
               <Grid container spacing={3}>
                 <Grid item xs={12} md={6}>
-                  <TextField
-                    label="Program Code"
+                  <Localized  fields={["label"]} element={<TextField
+                    label={<UiText text="Program Code"/>} 
                     value={poFilters.programcode}
                     onChange={(e) =>
                       setPoFilters({
@@ -565,11 +541,11 @@ export default function FeedbackInternalAnalytics1() {
                     }
                     fullWidth
                     size="small"
-                  />
+                  />}/>
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <TextField
-                    label="Year"
+                    label={<UiText text="Year"/>} 
                     value={poFilters.year}
                     onChange={(e) =>
                       setPoFilters({ ...poFilters, year: e.target.value })
@@ -584,16 +560,13 @@ export default function FeedbackInternalAnalytics1() {
                 color="secondary"
                 onClick={fetchPOReport}
                 sx={{ mt: 2 }}
-              >
-                Generate PO Report
-              </Button>
+              ><UiText text="Generate PO Report"/></Button>
             </Card>
 
             {/* PO Results */}
             {poData && (
               <Box>
-                <Typography variant="h6" gutterBottom mb={2}>
-                  📊 PO Performance Results for {poData.programcode} (
+                <Typography variant="h6" gutterBottom mb={2}><UiText text="📊 PO Performance Results for "/>{poData.programcode} (
                   {poData.year})
                 </Typography>
 
@@ -624,45 +597,39 @@ export default function FeedbackInternalAnalytics1() {
                               precision={0.1}
                               readOnly
                             />
-                            <Typography variant="body2" color="text.secondary">
-                              Average Rating ({po.totalRatings} ratings from{" "}
-                              {po.uniqueRespondents} users)
-                            </Typography>
+                            <Typography variant="body2" color="text.secondary"><UiText text="Average Rating ("/>{po.totalRatings}<UiText text=" ratings from "/><UiText text={" "}/>
+                              {po.uniqueRespondents}<UiText text=" users)"/></Typography>
                           </Box>
 
                           <Divider sx={{ my: 2 }} />
 
-                          <Typography variant="subtitle2" gutterBottom>
-                            Rating Distribution:
-                          </Typography>
+                          <Typography variant="subtitle2" gutterBottom><UiText text="Rating Distribution:"/></Typography>
                           <Grid container spacing={1} sx={{ mb: 2 }}>
                             {[1, 2, 3, 4, 5].map((star) => (
                               <Grid item xs key={star}>
                                 <Box textAlign="center">
                                   <Typography variant="caption">
-                                    {star}⭐
+                                    <UiText text={star}/>⭐
                                   </Typography>
                                   <Typography variant="h6" color="secondary">
-                                    {po.ratingDistribution[`rating${star}`]}
+                                    <UiText text={po.ratingDistribution[`rating${star}`]}/>
                                   </Typography>
                                 </Box>
                               </Grid>
                             ))}
                           </Grid>
 
-                          <Typography variant="subtitle2" gutterBottom>
-                            Courses Covered:
-                          </Typography>
+                          <Typography variant="subtitle2" gutterBottom><UiText text="Courses Covered:"/></Typography>
                           <Box mb={2}>
                             {po.courses.map((course, idx) => (
-                              <Chip
+                              <Localized key={idx} fields={["label"]} element={<Chip
                                 key={idx}
                                 label={course}
                                 size="small"
                                 color="secondary"
                                 sx={{ m: 0.5 }}
                                 variant="outlined"
-                              />
+                              />}/>
                             ))}
                           </Box>
 
@@ -695,7 +662,7 @@ export default function FeedbackInternalAnalytics1() {
                               <XAxis dataKey="name" />
                               <YAxis />
                               <Tooltip />
-                              <Bar dataKey="count" fill="#e91e63" />
+                              <Bar name={translateUi("count")} dataKey="count" fill="#e91e63" />
                             </BarChart>
                           </ResponsiveContainer>
                         </CardContent>

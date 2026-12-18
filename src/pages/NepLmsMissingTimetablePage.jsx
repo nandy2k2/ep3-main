@@ -1,3 +1,10 @@
+/* localized dynamic presentation */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -67,7 +74,7 @@ const ChartCard = ({ title, children }) => (
   </Paper>
 );
 
-export default function NepLmsMissingTimetablePage() {
+export default function NepLmsMissingTimetablePage() {useUiLocale();
   const [filters, setFilters] = useState(defaultFilters);
   const [options, setOptions] = useState({});
   const [rows, setRows] = useState([]);
@@ -126,10 +133,10 @@ export default function NepLmsMissingTimetablePage() {
 
   const optionField = (field, label, md = 2) => (
     <Grid item xs={12} sm={6} md={md}>
-      <TextField select fullWidth label={label} value={filters[field]} onChange={(event) => setFilter(field, event.target.value)}>
-        <MenuItem value="">All</MenuItem>
+      <Localized  fields={["label"]} element={<TextField select fullWidth label={label} value={filters[field]} onChange={(event) => setFilter(field, event.target.value)}>
+        <MenuItem value=""><UiText text="All"/></MenuItem>
         {(options[field] || []).map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-      </TextField>
+      </TextField>}/>
     </Grid>
   );
 
@@ -169,12 +176,12 @@ export default function NepLmsMissingTimetablePage() {
         <Paper elevation={0} sx={{ p: 2.5, mb: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
           <Stack direction={{ xs: "column", lg: "row" }} justifyContent="space-between" spacing={2}>
             <Box>
-              <Typography variant="h4" fontWeight={950}>Missing Timetable</Typography>
-              <Typography color="text.secondary">Check which mapped courses and assigned faculty have timetable entries uploaded.</Typography>
+              <Typography variant="h4" fontWeight={950}><UiText text="Missing Timetable"/></Typography>
+              <Typography color="text.secondary"><UiText text="Check which mapped courses and assigned faculty have timetable entries uploaded."/></Typography>
             </Box>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-              <Button variant="outlined" startIcon={<DownloadIcon />} onClick={() => exportRows(rows, "missing_timetable.csv")} disabled={!rows.length}>Export</Button>
-              <Button variant="contained" onClick={loadReport} disabled={loading}>{loading ? "Loading..." : "Apply"}</Button>
+              <Button variant="outlined" startIcon={<DownloadIcon />} onClick={() => exportRows(rows, "missing_timetable.csv")} disabled={!rows.length}><UiText text="Export"/></Button>
+              <Button variant="contained" onClick={loadReport} disabled={loading}><UiText text={loading ? "Loading..." : "Apply"}/></Button>
             </Stack>
           </Stack>
           <Grid container spacing={1.5} sx={{ mt: 1.5 }}>
@@ -188,7 +195,7 @@ export default function NepLmsMissingTimetablePage() {
           </Grid>
         </Paper>
 
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Grid container spacing={2} sx={{ mb: 2 }}>
           {cards.map((card) => {
@@ -244,7 +251,7 @@ export default function NepLmsMissingTimetablePage() {
                   <XAxis dataKey="name" />
                   <YAxis />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#dc2626" radius={[8, 8, 0, 0]} />
+                  <Bar name={translateUi("count")} dataKey="count" fill="#dc2626" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -257,7 +264,7 @@ export default function NepLmsMissingTimetablePage() {
                   <XAxis dataKey="name" />
                   <YAxis />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#2563eb" radius={[8, 8, 0, 0]} />
+                  <Bar name={translateUi("count")} dataKey="count" fill="#2563eb" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -267,13 +274,13 @@ export default function NepLmsMissingTimetablePage() {
         <Paper elevation={0} sx={{ p: 2, mt: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1} sx={{ mb: 1 }}>
             <Box>
-              <Typography variant="h6" fontWeight={900}>Course Timetable Upload Details</Typography>
-              <Typography color="text.secondary">Rows compare regulation course map, workload assignment and timetable upload status.</Typography>
+              <Typography variant="h6" fontWeight={900}><UiText text="Course Timetable Upload Details"/></Typography>
+              <Typography color="text.secondary"><UiText text="Rows compare regulation course map, workload assignment and timetable upload status."/></Typography>
             </Box>
-            <Button startIcon={<DownloadIcon />} onClick={() => exportRows(rows, "missing_timetable_details.csv")} disabled={!rows.length}>Export Details</Button>
+            <Button startIcon={<DownloadIcon />} onClick={() => exportRows(rows, "missing_timetable_details.csv")} disabled={!rows.length}><UiText text="Export Details"/></Button>
           </Stack>
           <Box sx={{ height: 620, width: "100%" }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={rows}
               columns={columns}
               loading={loading}
@@ -282,7 +289,7 @@ export default function NepLmsMissingTimetablePage() {
               pageSizeOptions={[10, 25, 50, 100]}
               initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }}
               disableRowSelectionOnClick
-            />
+            />}/>
           </Box>
         </Paper>
       </Box>

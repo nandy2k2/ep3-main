@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import useSemesterMaster from "./useSemesterMaster";
 import {
   Alert,
   Autocomplete,
@@ -37,7 +38,6 @@ const defaultFields = [
 ];
 
 const blankFilter = { field: "academicyear", value: "" };
-const semesters = Array.from({ length: 10 }, (_, index) => String(index + 1));
 
 const columns = [
   { field: "name", headerName: "Name", minWidth: 180, flex: 1 },
@@ -59,6 +59,7 @@ const columns = [
 ];
 
 export default function StudentPromotionPage() {
+  const semesters=useSemesterMaster();
   const [fields, setFields] = useState(defaultFields);
   const [options, setOptions] = useState({});
   const [filters, setFilters] = useState([{ ...blankFilter }]);

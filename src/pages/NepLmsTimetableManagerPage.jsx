@@ -1,3 +1,10 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import * as XLSX from "xlsx";
@@ -500,7 +507,7 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
   };
 
   const deleteRow = async (row) => {
-    if (!window.confirm("Delete this class?")) return;
+    if (!window.confirm(translateUi("Delete this class?"))) return;
     try {
       await ep1.post("/api/v2/neplms/timetable/delete", { id: row._id, colid: global1.colid });
       setMessage("Class deleted");
@@ -730,8 +737,8 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
       width: 150,
       getActions: (params) => [
         <GridActionsCellItem icon={<PlayArrow />} label="Start Online Class" onClick={() => { window.location.href = `/neplmsonlineclass?classid=${params.row._id}&role=faculty`; }} />,
-        <GridActionsCellItem icon={<Edit />} label="Edit" onClick={() => editRow(params.row)} />,
-        <GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteRow(params.row)} />
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Edit />} label="Edit" onClick={() => editRow(params.row)} />}/>,
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteRow(params.row)} />}/>
       ]
     }
   ];
@@ -766,26 +773,24 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
       <Stack className="no-print" direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
         <Box>
           <Typography variant="h5" fontWeight={700}>{pageTitle}</Typography>
-          <Typography variant="body2" color="text.secondary">Bulk upload, CRUD, swap classes, filter and print calendar view.</Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Bulk upload, CRUD, swap classes, filter and print calendar view."/></Typography>
         </Box>
         <Stack direction="row" spacing={1}>
-          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
-          <Button variant="outlined" startIcon={<Refresh />} onClick={loadRows}>Reload</Button>
-          <Button variant="contained" startIcon={<Print />} onClick={() => window.print()}>Print {calendarView}</Button>
+          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
+          <Button variant="outlined" startIcon={<Refresh />} onClick={loadRows}><UiText text="Reload"/></Button>
+          <Button variant="contained" startIcon={<Print />} onClick={() => window.print()}><UiText text="Print "/>{calendarView}</Button>
         </Stack>
       </Stack>
 
-      {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
-      {message && <Alert className="no-print" severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
+      {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
+      {message && <Alert className="no-print" severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
 
       <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1} sx={{ mb: 2 }}>
-          <Typography variant="h6">{editingId ? "Edit Class" : "Add Class"}</Typography>
+          <Typography variant="h6"><UiText text={editingId ? "Edit Class" : "Add Class"}/></Typography>
           <Stack direction="row" spacing={1}>
-            <Button variant="outlined" startIcon={<FileDownload />} onClick={downloadTemplate}>Template</Button>
-            <Button component="label" variant="contained" startIcon={<UploadFile />}>
-              Bulk Upload
-              <input hidden type="file" accept=".xlsx,.xls,.csv" onChange={uploadExcel} />
+            <Button variant="outlined" startIcon={<FileDownload />} onClick={downloadTemplate}><UiText text="Template"/></Button>
+            <Button component="label" variant="contained" startIcon={<UploadFile />}><UiText text="Bulk Upload"/><input hidden type="file" accept=".xlsx,.xls,.csv" onChange={uploadExcel} />
             </Button>
           </Stack>
         </Stack>
@@ -794,16 +799,16 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
             if (courseMapDropdownFields.has(field)) {
               return (
                 <Grid item xs={12} md={field === "course" ? 4 : 2} key={field}>
-                  <TextField
+                  <Localized  fields={["label"]} element={<TextField
                     select
                     fullWidth
                     label={label}
                     value={form[field]}
                     onChange={(e) => updateCourseMapField(field, e.target.value)}
                   >
-                    <MenuItem value="">Select</MenuItem>
+                    <MenuItem value=""><UiText text="Select"/></MenuItem>
                     {courseMapOptions(field).map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                  </TextField>
+                  </TextField>}/>
                 </Grid>
               );
             }
@@ -816,7 +821,7 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
                     onChange={(event, value) => selectFaculty(value)}
                     getOptionLabel={(option) => `${option.name || ""}${option.email || option.user ? ` (${option.email || option.user})` : ""}`}
                     isOptionEqualToValue={(option, value) => (option._id && value._id ? option._id === value._id : (option.email || option.user) === (value.email || value.user))}
-                    renderInput={(params) => <TextField {...params} label="Faculty" />}
+                    renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Faculty"/>}  />}/>}
                   />
                 </Grid>
               );
@@ -828,7 +833,7 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
                     options={allTimezoneOptions}
                     value={form.timezone || "Asia/Kolkata"}
                     onChange={(event, value) => updateForm("timezone", value || "Asia/Kolkata")}
-                    renderInput={(params) => <TextField {...params} label="Timezone" helperText={`${timezoneOffsetLabel(form.timezone)} from server timezone UTC. Saved class date/time is converted to UTC.`} />}
+                    renderInput={(params) => <TextField {...params} label={<UiText text="Timezone"/>}  helperText={`${timezoneOffsetLabel(form.timezone)} from server timezone UTC. Saved class date/time is converted to UTC.`} />}
                   />
                 </Grid>
               );
@@ -836,29 +841,29 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
             if (field === "section") {
               return (
                 <Grid item xs={12} md={2} key={field}>
-                  <TextField select fullWidth label={label} value={form.section} onChange={(e) => updateForm("section", e.target.value)}>
-                    <MenuItem value="">Select</MenuItem>
+                  <Localized  fields={["label"]} element={<TextField select fullWidth label={label} value={form.section} onChange={(e) => updateForm("section", e.target.value)}>
+                    <MenuItem value=""><UiText text="Select"/></MenuItem>
                     {sectionOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                  </TextField>
+                  </TextField>}/>
                 </Grid>
               );
             }
             if (field === "lecturetype") {
               return (
                 <Grid item xs={12} md={2} key={field}>
-                  <TextField select fullWidth label={label} value={form.lecturetype} onChange={(e) => updateForm("lecturetype", e.target.value)}>
-                    {["Theory", "Practical", "Additional"].map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                  </TextField>
+                  <Localized  fields={["label"]} element={<TextField select fullWidth label={label} value={form.lecturetype} onChange={(e) => updateForm("lecturetype", e.target.value)}>
+                    {["Theory", "Practical", "Additional"].map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}
+                  </TextField>}/>
                 </Grid>
               );
             }
             if (field === "classgroup") {
               return (
                 <Grid item xs={12} md={2} key={field}>
-                  <TextField select fullWidth label={label} value={form.classgroup} onChange={(e) => updateForm("classgroup", e.target.value)}>
-                    <MenuItem value="">Select</MenuItem>
+                  <Localized  fields={["label"]} element={<TextField select fullWidth label={label} value={form.classgroup} onChange={(e) => updateForm("classgroup", e.target.value)}>
+                    <MenuItem value=""><UiText text="Select"/></MenuItem>
                     {classGroupOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                  </TextField>
+                  </TextField>}/>
                 </Grid>
               );
             }
@@ -866,15 +871,15 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
               const options = field === "onlineenabled" ? ["Yes", "No"] : ["Scheduled", "Live", "Ended"];
               return (
                 <Grid item xs={12} md={2} key={field}>
-                  <TextField select fullWidth label={label} value={form[field]} onChange={(e) => updateForm(field, e.target.value)}>
+                  <Localized  fields={["label"]} element={<TextField select fullWidth label={label} value={form[field]} onChange={(e) => updateForm(field, e.target.value)}>
                     {options.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                  </TextField>
+                  </TextField>}/>
                 </Grid>
               );
             }
             return (
               <Grid item xs={12} md={field === "workcompleted" ? 6 : field === "facultyemail" ? 3 : 2} key={field}>
-                <TextField
+                <Localized  fields={["label"]} element={<TextField
                   fullWidth
                   multiline={field === "workcompleted"}
                   minRows={field === "workcompleted" ? 2 : undefined}
@@ -884,14 +889,14 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
                   onChange={(e) => updateForm(field, e.target.value)}
                   InputLabelProps={type === "date" || type === "time" ? { shrink: true } : undefined}
                   InputProps={field === "facultyemail" ? { readOnly: true } : undefined}
-                />
+                />}/>
               </Grid>
             );
           })}
           <Grid item xs={12}>
             <Stack direction="row" spacing={1}>
-              <Button variant="contained" startIcon={<Save />} onClick={saveRow}>{editingId ? "Update" : "Save"}</Button>
-              {editingId && <Button variant="outlined" onClick={resetForm}>Cancel</Button>}
+              <Button variant="contained" startIcon={<Save />} onClick={saveRow}><UiText text={editingId ? "Update" : "Save"}/></Button>
+              {editingId && <Button variant="outlined" onClick={resetForm}><UiText text="Cancel"/></Button>}
             </Stack>
           </Grid>
         </Grid>
@@ -900,52 +905,48 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
       <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h6">Create Timetable From Weekly Pattern</Typography>
-            <Typography variant="body2" color="text.secondary">Upload one week using day of week. The page will create classes for every matching date in the selected range.</Typography>
+            <Typography variant="h6"><UiText text="Create Timetable From Weekly Pattern"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Upload one week using day of week. The page will create classes for every matching date in the selected range."/></Typography>
           </Box>
           <Stack direction="row" spacing={1}>
-            <Button variant="outlined" startIcon={<FileDownload />} onClick={downloadWeeklyTemplate}>Weekly Template</Button>
-            <Button component="label" variant="contained" startIcon={<UploadFile />} disabled={!weeklyFromDate || !weeklyToDate}>
-              Upload Weekly
-              <input hidden type="file" accept=".xlsx,.xls,.csv" onChange={uploadWeeklyExcel} />
+            <Button variant="outlined" startIcon={<FileDownload />} onClick={downloadWeeklyTemplate}><UiText text="Weekly Template"/></Button>
+            <Button component="label" variant="contained" startIcon={<UploadFile />} disabled={!weeklyFromDate || !weeklyToDate}><UiText text="Upload Weekly"/><input hidden type="file" accept=".xlsx,.xls,.csv" onChange={uploadWeeklyExcel} />
             </Button>
           </Stack>
         </Stack>
         <Grid container spacing={2}>
           <Grid item xs={12} md={3}>
-            <TextField
+            <Localized  fields={["label"]} element={<TextField
               fullWidth
               type="date"
-              label="From Date"
+              label={<UiText text="From Date"/>} 
               value={weeklyFromDate}
               onChange={(e) => setWeeklyFromDate(e.target.value)}
               InputLabelProps={{ shrink: true }}
-            />
+            />}/>
           </Grid>
           <Grid item xs={12} md={3}>
-            <TextField
+            <Localized  fields={["label"]} element={<TextField
               fullWidth
               type="date"
-              label="To Date"
+              label={<UiText text="To Date"/>} 
               value={weeklyToDate}
               onChange={(e) => setWeeklyToDate(e.target.value)}
               InputLabelProps={{ shrink: true }}
-            />
+            />}/>
           </Grid>
           <Grid item xs={12} md={6}>
-            <Alert severity="info">
-              Template column `dayofweek` accepts Monday, Tuesday, Wednesday, Thursday, Friday, Saturday or Sunday.
-            </Alert>
+            <Alert severity="info"><UiText text="Template column `dayofweek` accepts Monday, Tuesday, Wednesday, Thursday, Friday, Saturday or Sunday."/></Alert>
           </Grid>
         </Grid>
       </Paper>
 
       <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
-        <Typography variant="h6" sx={{ mb: 2 }}>Swap Classes</Typography>
+        <Typography variant="h6" sx={{ mb: 2 }}><UiText text="Swap Classes"/></Typography>
         <Grid container spacing={2}>
           <Grid item xs={12} md={5}>
             <FormControl fullWidth>
-              <InputLabel>First Class</InputLabel>
+              <InputLabel><UiText text="First Class"/></InputLabel>
               <Select label="First Class" value={swapFirst} onChange={(e) => setSwapFirst(e.target.value)}>
                 {filteredRows.map((row) => <MenuItem key={row._id} value={row._id}>{classLabel(row)}</MenuItem>)}
               </Select>
@@ -953,31 +954,31 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
           </Grid>
           <Grid item xs={12} md={5}>
             <FormControl fullWidth>
-              <InputLabel>Second Class</InputLabel>
+              <InputLabel><UiText text="Second Class"/></InputLabel>
               <Select label="Second Class" value={swapSecond} onChange={(e) => setSwapSecond(e.target.value)}>
                 {filteredRows.map((row) => <MenuItem key={row._id} value={row._id}>{classLabel(row)}</MenuItem>)}
               </Select>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={2}>
-            <Button fullWidth variant="contained" startIcon={<SwapHoriz />} sx={{ height: 56 }} onClick={swapClasses}>Swap</Button>
+            <Button fullWidth variant="contained" startIcon={<SwapHoriz />} sx={{ height: 56 }} onClick={swapClasses}><UiText text="Swap"/></Button>
           </Grid>
         </Grid>
       </Paper>
 
       <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
         <Stack direction="row" justifyContent="space-between" sx={{ mb: 2 }}>
-          <Typography variant="h6">Dynamic Filters</Typography>
-          <Button startIcon={<Add />} variant="contained" onClick={() => setFilters((prev) => [...prev, makeFilter()])}>Add Filter</Button>
+          <Typography variant="h6"><UiText text="Dynamic Filters"/></Typography>
+          <Button startIcon={<Add />} variant="contained" onClick={() => setFilters((prev) => [...prev, makeFilter()])}><UiText text="Add Filter"/></Button>
         </Stack>
         <Grid container spacing={2}>
           {filters.map((filter) => (
             <React.Fragment key={filter.id}>
               <Grid item xs={12} md={4}>
                 <FormControl fullWidth>
-                  <InputLabel>Field</InputLabel>
+                  <InputLabel><UiText text="Field"/></InputLabel>
                   <Select label="Field" value={filter.field} onChange={(e) => updateFilter(filter.id, "field", e.target.value)}>
-                    {filterFields.map((item) => <MenuItem key={item.field} value={item.field}>{item.label}</MenuItem>)}
+                    {filterFields.map((item) => <MenuItem key={item.field} value={item.field}><UiText text={item.label}/></MenuItem>)}
                   </Select>
                 </FormControl>
               </Grid>
@@ -986,58 +987,58 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
                   <TextField
                     fullWidth
                     type="date"
-                    label="Value"
+                    label={<UiText text="Value"/>} 
                     value={filter.value}
                     onChange={(e) => updateFilter(filter.id, "value", e.target.value)}
                     InputLabelProps={{ shrink: true }}
                   />
                 ) : (
                   <FormControl fullWidth>
-                    <InputLabel>Value</InputLabel>
+                    <InputLabel><UiText text="Value"/></InputLabel>
                     <Select label="Value" value={filter.value} onChange={(e) => updateFilter(filter.id, "value", e.target.value)}>
-                      <MenuItem value="">All</MenuItem>
+                      <MenuItem value=""><UiText text="All"/></MenuItem>
                       {valueOptions(filter.field).map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                     </Select>
                   </FormControl>
                 )}
               </Grid>
               <Grid item xs={12} md={2}>
-                <Button fullWidth color="error" variant="outlined" startIcon={<Delete />} onClick={() => removeFilter(filter.id)} sx={{ height: 56 }}>Remove</Button>
+                <Button fullWidth color="error" variant="outlined" startIcon={<Delete />} onClick={() => removeFilter(filter.id)} sx={{ height: 56 }}><UiText text="Remove"/></Button>
               </Grid>
             </React.Fragment>
           ))}
         </Grid>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 2 }}>
-          <Chip label={`Classes: ${filteredRows.length}`} />
-          <Chip label={`Dates: ${calendarGroups.length}`} />
-          <Chip label={`Courses: ${uniqueSorted(filteredRows.map((row) => row.coursecode)).length}`} />
+          <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Classes: __ARG_0__" values={[filteredRows.length]}/>}  />}/>
+          <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Dates: __ARG_0__" values={[calendarGroups.length]}/>}  />}/>
+          <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Courses: __ARG_0__" values={[uniqueSorted(filteredRows.map((row) => row.coursecode)).length]}/>}  />}/>
         </Stack>
       </Paper>
 
       <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
         <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ xs: "stretch", md: "center" }} justifyContent="space-between">
           <Box>
-            <Typography variant="h6">Calendar View</Typography>
-            <Typography variant="body2" color="text.secondary">Choose how the class schedule should appear in the preview and print.</Typography>
+            <Typography variant="h6"><UiText text="Calendar View"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Choose how the class schedule should appear in the preview and print."/></Typography>
           </Box>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
             <FormControl sx={{ minWidth: 180 }}>
-              <InputLabel>View</InputLabel>
+              <InputLabel><UiText text="View"/></InputLabel>
               <Select label="View" value={calendarView} onChange={(e) => setCalendarView(e.target.value)}>
-                <MenuItem value="Daily">Daily</MenuItem>
-                <MenuItem value="Weekly">Weekly</MenuItem>
-                <MenuItem value="Monthly">Monthly</MenuItem>
+                <MenuItem value="Daily"><UiText text="Daily"/></MenuItem>
+                <MenuItem value="Weekly"><UiText text="Weekly"/></MenuItem>
+                <MenuItem value="Monthly"><UiText text="Monthly"/></MenuItem>
               </Select>
             </FormControl>
             {calendarView !== "Monthly" && (
-              <TextField
+              <Localized  fields={["label"]} element={<TextField
                 type="date"
                 label={calendarView === "Daily" ? "Date" : "Week Date"}
                 value={dateToInput(activeCalendarDate)}
                 onChange={(e) => setCalendarDate(e.target.value)}
                 InputLabelProps={{ shrink: true }}
                 sx={{ minWidth: 180 }}
-              />
+              />}/>
             )}
           </Stack>
         </Stack>
@@ -1047,7 +1048,7 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
         {bulkDeleting && <LinearProgress sx={{ mb: 1 }} />}
         <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} spacing={1} sx={{ p: 1 }}>
           <Typography variant="body2" color="text.secondary">
-            {selectedClassIds.length ? `${selectedClassIds.length} class${selectedClassIds.length === 1 ? "" : "es"} selected` : "Select classes with the checkbox for bulk delete"}
+            <UiText text={selectedClassIds.length ? `${selectedClassIds.length} class${selectedClassIds.length === 1 ? "" : "es"} selected` : "Select classes with the checkbox for bulk delete"}/>
           </Typography>
           <Button
             color="error"
@@ -1056,10 +1057,10 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
             onClick={bulkDeleteRows}
             disabled={!selectedClassIds.length || bulkDeleting}
           >
-            {bulkDeleting ? "Deleting..." : "Bulk Delete"}
+            <UiText text={bulkDeleting ? "Deleting..." : "Bulk Delete"}/>
           </Button>
         </Stack>
-        <DataGrid
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={filteredRows.map((row) => ({ ...row, id: row._id }))}
           columns={columns}
           loading={loading}
@@ -1073,7 +1074,7 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
           pageSizeOptions={[10, 25, 50, 100]}
           initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
           sx={{ minWidth: 3300 }}
-        />
+        />}/>
       </Paper>
 
       <Paper id="nep-timetable-print" sx={{ maxWidth: "297mm", mx: "auto", p: 3, bgcolor: "#fff", color: "#111827", border: "1px solid #d1d5db" }}>
@@ -1081,14 +1082,14 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
           {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ width: 64, height: 64, objectFit: "contain" }} />}
           <Typography variant="h6" fontWeight={900}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
           <Typography variant="body2">{institution?.address || ""}</Typography>
-          <Typography variant="subtitle1" fontWeight={900}>NEP LMS {calendarView} Calendar View</Typography>
+          <Typography variant="subtitle1" fontWeight={900}><UiText text="NEP LMS "/>{calendarView}<UiText text=" Calendar View"/></Typography>
         </Stack>
 
         <Grid container spacing={1} sx={{ mb: 2 }}>
-          <Grid item xs={3}><Chip label={`Classes: ${filteredRows.length}`} sx={{ width: "100%" }} /></Grid>
-          <Grid item xs={3}><Chip label={`Dates: ${calendarGroups.length}`} sx={{ width: "100%" }} /></Grid>
-          <Grid item xs={3}><Chip label={`Courses: ${uniqueSorted(filteredRows.map((row) => row.coursecode)).length}`} sx={{ width: "100%" }} /></Grid>
-          <Grid item xs={3}><Chip label={`Printed: ${new Date().toLocaleDateString()}`} sx={{ width: "100%" }} /></Grid>
+          <Grid item xs={3}><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Classes: __ARG_0__" values={[filteredRows.length]}/>}  sx={{ width: "100%" }} />}/></Grid>
+          <Grid item xs={3}><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Dates: __ARG_0__" values={[calendarGroups.length]}/>}  sx={{ width: "100%" }} />}/></Grid>
+          <Grid item xs={3}><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Courses: __ARG_0__" values={[uniqueSorted(filteredRows.map((row) => row.coursecode)).length]}/>}  sx={{ width: "100%" }} />}/></Grid>
+          <Grid item xs={3}><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Printed: __ARG_0__" values={[new Date().toLocaleDateString()]}/>}  sx={{ width: "100%" }} />}/></Grid>
         </Grid>
 
         {calendarView === "Daily" && (
@@ -1098,16 +1099,16 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
             </Box>
             {dailyClasses.length === 0 ? (
               <Box sx={{ p: 2, textAlign: "center" }}>
-                <Typography variant="body2">No classes found for this date.</Typography>
+                <Typography variant="body2"><UiText text="No classes found for this date."/></Typography>
               </Box>
             ) : (
               <Grid container>
                 {dailyClasses.map((row) => (
                   <Grid item xs={12} md={6} key={row._id} sx={{ borderRight: "1px solid #e2e8f0", borderBottom: "1px solid #e2e8f0", p: 1.2 }}>
-                    <Typography variant="subtitle2" fontWeight={900}>{classDisplayTime(row) || "-"} | Period {row.period || "-"}</Typography>
+                    <Typography variant="subtitle2" fontWeight={900}>{classDisplayTime(row) || "-"}<UiText text="| Period "/>{row.period || "-"}</Typography>
                     <Typography variant="body2" fontWeight={700}>{row.coursecode} - {row.course}</Typography>
                     <Typography variant="body2">{row.topic || row.module || "-"}</Typography>
-                    <Typography variant="caption" display="block">{row.programcode || row.program} | Sem {row.semester} | {row.faculty}</Typography>
+                    <Typography variant="caption" display="block">{row.programcode || row.program}<UiText text="| Sem "/>{row.semester} | {row.faculty}</Typography>
                   </Grid>
                 ))}
               </Grid>
@@ -1127,7 +1128,7 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
                     {day.label}, {shortDate(day.date)}
                   </Typography>
                   <Stack spacing={0.5}>
-                    {day.items.length === 0 && <Typography variant="caption" color="text.secondary">No class</Typography>}
+                    {day.items.length === 0 && <Typography variant="caption" color="text.secondary"><UiText text="No class"/></Typography>}
                     {day.items.map((row) => (
                       <Box key={row._id} sx={{ bgcolor: "#eef2ff", borderLeft: "3px solid #4f46e5", px: 0.65, py: 0.45, borderRadius: 0.5 }}>
                         <Typography variant="caption" fontWeight={900} display="block" sx={{ lineHeight: 1.15 }}>
@@ -1137,7 +1138,7 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
                           {row.topic || row.course || "-"}
                         </Typography>
                         <Typography variant="caption" display="block" sx={{ lineHeight: 1.15, color: "#334155" }}>
-                          {row.programcode || row.program} Sem {row.semester}
+                          {row.programcode || row.program}<UiText text=" Sem "/>{row.semester}
                         </Typography>
                       </Box>
                     ))}
@@ -1150,7 +1151,7 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
 
         {calendarView === "Monthly" && printableMonths.length === 0 && (
           <Box sx={{ border: "1px solid #cbd5e1", p: 2, textAlign: "center" }}>
-            <Typography variant="body2">No dated classes found for the selected filters.</Typography>
+            <Typography variant="body2"><UiText text="No dated classes found for the selected filters."/></Typography>
           </Box>
         )}
 
@@ -1163,7 +1164,7 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
               <Box sx={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)" }}>
                 {weekdayLabels.map((label) => (
                   <Box key={label} sx={{ bgcolor: "#e2e8f0", borderRight: "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", p: 0.6, textAlign: "center" }}>
-                    <Typography variant="caption" fontWeight={900}>{label}</Typography>
+                    <Typography variant="caption" fontWeight={900}><UiText text={label}/></Typography>
                   </Box>
                 ))}
                 {month.cells.map((cell) => (
@@ -1190,7 +1191,7 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
                                 {row.topic || row.course || "-"}
                               </Typography>
                               <Typography variant="caption" display="block" sx={{ lineHeight: 1.15, color: "#334155" }}>
-                                {row.programcode || row.program} Sem {row.semester}
+                                {row.programcode || row.program}<UiText text=" Sem "/>{row.semester}
                               </Typography>
                             </Box>
                           ))}
@@ -1205,8 +1206,8 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
         </Stack>}
 
         <Grid container spacing={4} sx={{ mt: 4 }}>
-          <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1 }}><Typography variant="body2">Checked By</Typography></Box></Grid>
-          <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1 }}><Typography variant="body2">Approved By</Typography></Box></Grid>
+          <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1 }}><Typography variant="body2"><UiText text="Checked By"/></Typography></Box></Grid>
+          <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1 }}><Typography variant="body2"><UiText text="Approved By"/></Typography></Box></Grid>
         </Grid>
       </Paper>
     </Box>
@@ -1214,9 +1215,9 @@ export default function NepLmsTimetableManagerPage({ mode = "default", pageTitle
 
   if (mode === "default") return pageBody;
   return (
-    <MenuPageShell title={pageTitle}>
+    <Localized  fields={["title"]} element={<MenuPageShell title={pageTitle}>
       {pageBody}
-    </MenuPageShell>
+    </MenuPageShell>}/>
   );
 }
 

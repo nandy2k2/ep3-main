@@ -24,8 +24,8 @@ function Content({ mode }) {
   const [courseAssessments, setCourseAssessments] = useState({}), [componentIds, setComponentIds] = useState({});
   const [selected, setSelected] = useState([]), [busy, setBusy] = useState(false), [notice, setNotice] = useState(null), [loaded, setLoaded] = useState(false);
   const scope = { colid: global1.colid, user: global1.user, username: global1.name };
-  const notify = (message, severity = "success") => setNotice({ text: message, severity });
-  const fail = error => notify(error.response?.data?.message || error.message, "error");
+  const notify = (message, severity = "success") => setNotice({ text: typeof message === "string" && message.trim() ? message : "Unable to complete the request. Please try again.", severity });
+  const fail = error => notify(error?.response?.data?.message || error?.message, "error");
   useEffect(() => { ep1.get(`${root}/options`, { params: { colid: global1.colid } }).then(res => setExams(res.data.exams || [])).catch(fail); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     setCourses([]); if (!year) return;

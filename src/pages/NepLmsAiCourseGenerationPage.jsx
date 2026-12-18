@@ -1,3 +1,7 @@
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -247,7 +251,7 @@ export default function NepLmsAiCourseGenerationPage() {
   };
 
   const filterSelect = (field, label, options) => (
-    <TextField
+    <Localized  fields={["label"]} element={<TextField
       select
       fullWidth
       size="small"
@@ -255,9 +259,9 @@ export default function NepLmsAiCourseGenerationPage() {
       value={filters[field]}
       onChange={(event) => updateFilter(field, event.target.value)}
     >
-      <MenuItem value="">All</MenuItem>
+      <MenuItem value=""><UiText text="All"/></MenuItem>
       {options.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-    </TextField>
+    </TextField>}/>
   );
 
   const columns = [
@@ -270,7 +274,7 @@ export default function NepLmsAiCourseGenerationPage() {
       headerName: "Link",
       minWidth: 260,
       renderCell: (params) => params.value ? (
-        <a href={params.value} target="_blank" rel="noreferrer">Open material</a>
+        <a href={params.value} target="_blank" rel="noreferrer"><UiText text="Open material"/></a>
       ) : ""
     },
     { field: "createdAt", headerName: "Created", minWidth: 170, valueGetter: (value) => value ? new Date(value).toLocaleString() : "" }
@@ -280,22 +284,20 @@ export default function NepLmsAiCourseGenerationPage() {
     <Container maxWidth="xl" sx={{ py: 3 }}>
       <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5" fontWeight={700}>AI Course Generation</Typography>
-          <Typography variant="body2" color="text.secondary">
-            Generate course material for assigned courses and save it directly under NEP LMS course material.
-          </Typography>
+          <Typography variant="h5" fontWeight={700}><UiText text="AI Course Generation"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Generate course material for assigned courses and save it directly under NEP LMS course material."/></Typography>
         </Box>
         <Stack direction="row" spacing={1}>
-          <Button variant="outlined" startIcon={<RefreshIcon />} onClick={loadContext} disabled={loading}>Refresh</Button>
-          <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate("/dashdashfacnew")}>Back</Button>
+          <Button variant="outlined" startIcon={<RefreshIcon />} onClick={loadContext} disabled={loading}><UiText text="Refresh"/></Button>
+          <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate("/dashdashfacnew")}><UiText text="Back"/></Button>
         </Stack>
       </Stack>
 
-      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
-      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
+      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
+      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
 
       <Paper sx={{ p: 2, mb: 2 }}>
-        <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 2 }}>Assigned Course Filters</Typography>
+        <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 2 }}><UiText text="Assigned Course Filters"/></Typography>
         <Grid container spacing={2}>
           <Grid item xs={12} md={2}>{filterSelect("academicyear", "Academic year", optionValues.academicyears)}</Grid>
           <Grid item xs={12} md={2}>{filterSelect("program", "Program", optionValues.programs)}</Grid>
@@ -305,26 +307,26 @@ export default function NepLmsAiCourseGenerationPage() {
           <Grid item xs={12} md={1.5}>{filterSelect("subject", "Subject", optionValues.subjects)}</Grid>
           <Grid item xs={12} md={1}>{filterSelect("semester", "Semester", optionValues.semesters)}</Grid>
           <Grid item xs={12} md={1}>
-            <Button fullWidth variant="outlined" onClick={clearFilters} sx={{ height: 40 }}>Clear</Button>
+            <Button fullWidth variant="outlined" onClick={clearFilters} sx={{ height: 40 }}><UiText text="Clear"/></Button>
           </Grid>
           <Grid item xs={12} md={4}>
             <TextField
               select
               fullWidth
-              label="Assigned course"
+              label={<UiText text="Assigned course"/>} 
               value={selectedCourseId}
               onChange={(event) => setSelectedCourseId(event.target.value)}
             >
               {filteredCourses.map((item) => (
                 <MenuItem key={item._id} value={item._id}>
-                  {item.coursecode} - {item.course} | {item.programcode} | Sem {item.semester}
+                  {item.coursecode} - {item.course} | {item.programcode}<UiText text="| Sem "/>{item.semester}
                 </MenuItem>
               ))}
             </TextField>
           </Grid>
           <Grid item xs={12} md={4}>
             <FormControl fullWidth disabled={!selectedCourse}>
-              <InputLabel id="modules-label">Modules</InputLabel>
+              <InputLabel id="modules-label"><UiText text="Modules"/></InputLabel>
               <Select
                 labelId="modules-label"
                 label="Modules"
@@ -343,12 +345,12 @@ export default function NepLmsAiCourseGenerationPage() {
             </FormControl>
           </Grid>
           <Grid item xs={12} md={2}>
-            <TextField select fullWidth label="Language" value={language} onChange={(event) => setLanguage(event.target.value)}>
+            <Localized  fields={["label"]} element={<TextField select fullWidth label={<UiText text="Language"/>}  value={language} onChange={(event) => setLanguage(event.target.value)}>
               {languages.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-            </TextField>
+            </TextField>}/>
           </Grid>
           <Grid item xs={12} md={2}>
-            <TextField select fullWidth label="AI provider" value={provider} onChange={(event) => setProvider(event.target.value)}>
+            <TextField select fullWidth label={<UiText text="AI provider"/>}  value={provider} onChange={(event) => setProvider(event.target.value)}>
               {providers.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
             </TextField>
           </Grid>
@@ -357,7 +359,7 @@ export default function NepLmsAiCourseGenerationPage() {
               <TextField
                 select
                 fullWidth
-                label="Ollama configuration"
+                label={<UiText text="Ollama configuration"/>} 
                 value={ollamaConfigId}
                 onChange={(event) => setOllamaConfigId(event.target.value)}
               >
@@ -370,7 +372,7 @@ export default function NepLmsAiCourseGenerationPage() {
             </Grid>
           )}
           <Grid item xs={12} md={8}>
-            <TextField fullWidth label="Material title" value={title} onChange={(event) => setTitle(event.target.value)} />
+            <TextField fullWidth label={<UiText text="Material title"/>}  value={title} onChange={(event) => setTitle(event.target.value)} />
           </Grid>
           <Grid item xs={12} md={4}>
             <Button
@@ -381,7 +383,7 @@ export default function NepLmsAiCourseGenerationPage() {
               onClick={generateMaterial}
               sx={{ height: 56 }}
             >
-              {generating ? "Generating..." : "Generate and upload"}
+              <UiText text={generating ? "Generating..." : "Generate and upload"}/>
             </Button>
           </Grid>
           {generating && (
@@ -393,8 +395,8 @@ export default function NepLmsAiCourseGenerationPage() {
       </Paper>
 
       <Paper sx={{ p: 2, mb: 2 }}>
-        <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1 }}>Existing Course Material</Typography>
-        <DataGrid
+        <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1 }}><UiText text="Existing Course Material"/></Typography>
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={resources}
           getRowId={(row) => row._id}
           columns={columns}
@@ -405,12 +407,10 @@ export default function NepLmsAiCourseGenerationPage() {
           pageSizeOptions={[10, 25, 50]}
           initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
           sx={{ minWidth: 1200 }}
-        />
+        />}/>
       </Paper>
 
-      <Button component={RouterLink} to="/neplmscourseworkspace" variant="outlined">
-        Open course workspace
-      </Button>
+      <Button component={RouterLink} to="/neplmscourseworkspace" variant="outlined"><UiText text="Open course workspace"/></Button>
     </Container>
   );
 }

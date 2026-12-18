@@ -1,3 +1,7 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -228,11 +232,11 @@ export default function NepLmsComponentMarksViewPage() {
       headerName: "Pass Status",
       width: 130,
       renderCell: (params) => (
-        <Chip
+        <Localized  fields={["label"]} element={<Chip
           size="small"
           color={params.value === "Pass" ? "success" : "error"}
           label={params.value || "Fail"}
-        />
+        />}/>
       )
     },
     {
@@ -241,7 +245,7 @@ export default function NepLmsComponentMarksViewPage() {
       headerName: "Actions",
       width: 90,
       getActions: (params) => [
-        <GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteRow(params.row)} />
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteRow(params.row)} />}/>
       ]
     }
   ];
@@ -254,76 +258,74 @@ export default function NepLmsComponentMarksViewPage() {
     <Box p={3}>
       <Stack direction={{ xs: "column", md: "row" }} spacing={2} justifyContent="space-between" sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5" fontWeight={700}>View Componentwise Marks</Typography>
-          <Typography variant="body2" color="text.secondary">Processed marks grouped by assessment group.</Typography>
+          <Typography variant="h5" fontWeight={700}><UiText text="View Componentwise Marks"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Processed marks grouped by assessment group."/></Typography>
         </Box>
         <Stack direction="row" spacing={1}>
-          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
-          <Button variant="outlined" startIcon={<Refresh />} onClick={() => loadMarks(filters)}>Reload</Button>
-          <Button variant="outlined" onClick={downloadTemplate}>Download Template</Button>
-          <Button variant="contained" component="label" disabled={loading}>
-            Bulk Upload
-            <input hidden type="file" accept=".xlsx,.xls,.csv" onChange={uploadBulk} />
+          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
+          <Button variant="outlined" startIcon={<Refresh />} onClick={() => loadMarks(filters)}><UiText text="Reload"/></Button>
+          <Button variant="outlined" onClick={downloadTemplate}><UiText text="Download Template"/></Button>
+          <Button variant="contained" component="label" disabled={loading}><UiText text="Bulk Upload"/><input hidden type="file" accept=".xlsx,.xls,.csv" onChange={uploadBulk} />
           </Button>
-          <Button component={RouterLink} to="/neplmsfinalmarks" variant="outlined">View Final Marks</Button>
+          <Button component={RouterLink} to="/neplmsfinalmarks" variant="outlined"><UiText text="View Final Marks"/></Button>
         </Stack>
       </Stack>
 
-      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
       <Paper sx={{ p: 2, mb: 2 }}>
         <Grid container spacing={2}>
           <Grid item xs={12} md={2.4}>
             <FormControl fullWidth>
-              <InputLabel>Academic Year</InputLabel>
-              <Select label="Academic Year" value={filters.academicyear} onChange={(event) => changeFilter("academicyear", event.target.value)}>
-                <MenuItem value="">All</MenuItem>
+              <InputLabel><UiText text="Academic Year"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Academic Year" value={filters.academicyear} onChange={(event) => changeFilter("academicyear", event.target.value)}>
+                <MenuItem value=""><UiText text="All"/></MenuItem>
                 {options.academicyear.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={2.4}>
             <FormControl fullWidth>
-              <InputLabel>Semester</InputLabel>
-              <Select label="Semester" value={filters.semester} onChange={(event) => changeFilter("semester", event.target.value)}>
-                <MenuItem value="">All</MenuItem>
+              <InputLabel><UiText text="Semester"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Semester" value={filters.semester} onChange={(event) => changeFilter("semester", event.target.value)}>
+                <MenuItem value=""><UiText text="All"/></MenuItem>
                 {options.semester.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={2.4}>
             <FormControl fullWidth>
-              <InputLabel>Course Code</InputLabel>
-              <Select label="Course Code" value={filters.coursecode} onChange={(event) => changeFilter("coursecode", event.target.value)}>
-                <MenuItem value="">All</MenuItem>
+              <InputLabel><UiText text="Course Code"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Course Code" value={filters.coursecode} onChange={(event) => changeFilter("coursecode", event.target.value)}>
+                <MenuItem value=""><UiText text="All"/></MenuItem>
                 {options.coursecode.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={2.4}>
             <FormControl fullWidth>
-              <InputLabel>Assessment Group</InputLabel>
+              <InputLabel><UiText text="Assessment Group"/></InputLabel>
               <Select label="Assessment Group" value={filters.assessmentgroup} onChange={(event) => changeFilter("assessmentgroup", event.target.value)}>
-                <MenuItem value="">All</MenuItem>
+                <MenuItem value=""><UiText text="All"/></MenuItem>
                 {options.assessmentgroup.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
               </Select>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={2.4}>
             <FormControl fullWidth>
-              <InputLabel>Score Type</InputLabel>
+              <InputLabel><UiText text="Score Type"/></InputLabel>
               <Select label="Score Type" value={filters.scoretype} onChange={(event) => changeFilter("scoretype", event.target.value)}>
-                <MenuItem value="">All</MenuItem>
+                <MenuItem value=""><UiText text="All"/></MenuItem>
                 {options.scoretype.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
               </Select>
             </FormControl>
           </Grid>
         </Grid>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 2 }}>
-          <Chip color="primary" label={`Rows: ${rows.length}`} />
-          <Chip color="success" label={`Average marks: ${averageMarks}`} />
-          <Button size="small" variant="outlined" onClick={clearFilters}>Clear Filters</Button>
+          <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Rows: __ARG_0__" values={[rows.length]}/>}  />}/>
+          <Localized  fields={["label"]} element={<Chip color="success" label={<UiTemplate template="Average marks: __ARG_0__" values={[averageMarks]}/>}  />}/>
+          <Button size="small" variant="outlined" onClick={clearFilters}><UiText text="Clear Filters"/></Button>
         </Stack>
       </Paper>
 
@@ -331,30 +333,28 @@ export default function NepLmsComponentMarksViewPage() {
         <Grid container spacing={2} alignItems="center">
           <Grid item xs={12} md={4}>
             <FormControl fullWidth>
-              <InputLabel>Pass/Fail Rule</InputLabel>
+              <InputLabel><UiText text="Pass/Fail Rule"/></InputLabel>
               <Select label="Pass/Fail Rule" value={failMode} onChange={(event) => setFailMode(event.target.value)}>
-                <MenuItem value="Any Component">Consider fail if fails in any component</MenuItem>
-                <MenuItem value="External Only">Consider fail if fail in external only</MenuItem>
+                <MenuItem value="Any Component"><UiText text="Consider fail if fails in any component"/></MenuItem>
+                <MenuItem value="External Only"><UiText text="Consider fail if fail in external only"/></MenuItem>
               </Select>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={4}>
             <Stack direction="row" spacing={1} alignItems="center">
-              <Typography variant="body2">UGC grade</Typography>
+              <Typography variant="body2"><UiText text="UGC grade"/></Typography>
               <Switch checked={useGradeConfiguration} onChange={(event) => setUseGradeConfiguration(event.target.checked)} />
-              <Typography variant="body2">Grade configuration</Typography>
+              <Typography variant="body2"><UiText text="Grade configuration"/></Typography>
             </Stack>
           </Grid>
           <Grid item xs={12} md={4}>
-            <Button fullWidth variant="contained" startIcon={<SettingsSuggest />} onClick={processFinalMarks} disabled={loading || !rows.length}>
-              Process Final Marks
-            </Button>
+            <Button fullWidth variant="contained" startIcon={<SettingsSuggest />} onClick={processFinalMarks} disabled={loading || !rows.length}><UiText text="Process Final Marks"/></Button>
           </Grid>
         </Grid>
       </Paper>
 
       <Paper sx={{ p: 1, overflowX: "auto" }}>
-        <DataGrid
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={rows}
           getRowId={(row) => row._id}
           columns={columns}
@@ -365,7 +365,7 @@ export default function NepLmsComponentMarksViewPage() {
           pageSizeOptions={[10, 25, 50, 100]}
           initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }}
           sx={{ minWidth: 1850 }}
-        />
+        />}/>
       </Paper>
     </Box>
   );

@@ -101,15 +101,18 @@ export default function ExamrollRulesCheckPage() {
     }
   };
   const columns = [
-    { field: "_id", headerName: "Unique ID", width: 230 },
     { field: "student", headerName: "Student", width: 170 },
     { field: "regno", headerName: "Reg No", width: 130 },
+    { field: "coursecode", headerName: "Course Code", width: 140 },
+    { field: "course", headerName: "Course", width: 200 },
+    {field:"paymentstatus",headerName:"Payment Status",width:150},
+    {field:"submissionid",headerName:"Submission ID",width:250},
+    {field:"ledgerfeeid",headerName:"Ledger Fee ID",width:360},
+    { field: "_id", headerName: "Unique ID", width: 230 },
     { field: "academicyear", headerName: "Academic Year", width: 130 },
     { field: "examcode", headerName: "Exam Code", width: 120 },
     { field: "programcode", headerName: "Program Code", width: 130 },
     { field: "semester", headerName: "Semester", width: 100 },
-    { field: "coursecode", headerName: "Course Code", width: 130 },
-    { field: "course", headerName: "Course", width: 200 },
     { field: "seatno", headerName: "Seat No", width: 110 },
     { field: "attendance", headerName: "Attendance", width: 140 },
     { field: "fees", headerName: "Fees", width: 150 },
@@ -139,13 +142,37 @@ export default function ExamrollRulesCheckPage() {
               </Grid>
             ))}
           </Grid>
-          <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} sx={{ mt: 2 }}>
-            <TextField type="number" label="Attendance Threshold %" value={threshold} onChange={(e) => setThreshold(e.target.value)} sx={{ width: 220 }} />
+          <Stack spacing={2} sx={{mt:2,"& .MuiButton-root":{minHeight:38,whiteSpace:"normal",textTransform:"none"}}}>
+          <Box>
+          <Typography variant="subtitle2" color="text.secondary" sx={{mb:1}}>Load and reconcile</Typography>
+          <Stack direction={{xs:"column",sm:"row"}} spacing={1} useFlexGap flexWrap="wrap">
             <Button variant="contained" onClick={loadRows}>Load Students</Button>
+            <Button variant="outlined" disabled={!!processing||loading} onClick={async()=>{
+              if(!selectedIds.length&&(!filters.academicyear||!filters.examcode)){
+                setError("Select rows to reconcile, or select both Academic Year and Exam Code to reconcile all matching rows.");
+                return;
+              }
+              setProcessing("payments");setError("");setMessage("");
+              try{
+                const {data}=await ep1.post("/api/v2/conductexam/examroll-payment-reconcile",{...params(),ids:selectedIds},{headers:{Authorization:`Bearer ${global1.token}`}});
+                await loadRows();setMessage(`Reconciled ${data.processed} rows; ${data.unlinked} unlinked. Fees eligibility was not changed.`);
+              }catch(e){setError(e.response?.data?.message||e.message);}finally{setProcessing("");}
+            }}>Reconcile payments {selectedIds.length? "(selected)":"(filtered)"}</Button>
+          </Stack>
+          </Box>
+          <Box sx={{borderTop:1,borderColor:"divider",pt:2}}>
+          <Typography variant="subtitle2" color="text.secondary" sx={{mb:1}}>Eligibility checks</Typography>
+          <Stack direction={{xs:"column",sm:"row"}} alignItems={{sm:"center"}} spacing={1} useFlexGap flexWrap="wrap">
+            <TextField size="small" type="number" label="Attendance Threshold %" value={threshold} onChange={(e) => setThreshold(e.target.value)} sx={{width:{xs:"100%",sm:220}}} />
             <Button variant="outlined" startIcon={processing === "attendance" ? <CircularProgress size={18} /> : <RuleIcon />} disabled={!!processing} onClick={() => runCheck("attendance")}>Check Attendance</Button>
             <Button variant="outlined" startIcon={processing === "fees" ? <CircularProgress size={18} /> : <RuleIcon />} disabled={!!processing} onClick={() => runCheck("fees")}>Check Fees</Button>
             <Button variant="outlined" startIcon={processing === "disciplinary" ? <CircularProgress size={18} /> : <RuleIcon />} disabled={!!processing} onClick={() => runCheck("disciplinary")}>Check Disciplinary</Button>
             <Button variant="outlined" startIcon={processing === "backlogs" ? <CircularProgress size={18} /> : <RuleIcon />} disabled={!!processing} onClick={() => runCheck("backlogs")}>Check Backlogs</Button>
+          </Stack>
+          </Box>
+          <Box sx={{borderTop:1,borderColor:"divider",pt:2}}>
+          <Typography variant="subtitle2" color="text.secondary" sx={{mb:1}}>Update selected students ({selectedIds.length})</Typography>
+          <Box sx={{display:"grid",gridTemplateColumns:{xs:"1fr",sm:"repeat(2,minmax(0,1fr))",lg:"repeat(5,minmax(0,1fr))"},gap:1}}>
             <Button variant="contained" color="success" disabled={!!processing || !selectedIds.length} onClick={() => bulkUpdate("admiteligible")}>
               {processing === "admiteligible" ? "Updating..." : `Set Admit Eligible Yes (${selectedIds.length})`}
             </Button>
@@ -161,6 +188,8 @@ export default function ExamrollRulesCheckPage() {
             <Button variant="contained" color="success" disabled={!!processing || !selectedIds.length} onClick={() => bulkUpdate("atktyes")}>
               {processing === "atktyes" ? "Updating..." : `Set ATKT Yes (${selectedIds.length})`}
             </Button>
+          </Box>
+          </Box>
           </Stack>
         </Paper>
         <Paper sx={{ p: 1, overflowX: "auto" }}>

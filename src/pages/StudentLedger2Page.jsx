@@ -1,3 +1,8 @@
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -201,33 +206,33 @@ export default function StudentLedger2Page() {
           <Paper elevation={0} sx={{ p: 2.5, mb: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
             <Stack direction={{ xs: "column", md: "row" }} alignItems={{ xs: "stretch", md: "center" }} justifyContent="space-between" spacing={2}>
               <Box>
-                <Typography variant="h5" fontWeight={900}>Student Ledger 2</Typography>
-                <Typography color="text.secondary">Search a student, select fee items, and generate a printable fee receipt.</Typography>
+                <Typography variant="h5" fontWeight={900}><UiText text="Student Ledger 2"/></Typography>
+                <Typography color="text.secondary"><UiText text="Search a student, select fee items, and generate a printable fee receipt."/></Typography>
               </Box>
               <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-                <Button variant="outlined" startIcon={<Refresh />} onClick={resetFilters} disabled={loading}>Reset</Button>
-                <Button variant="outlined" startIcon={<Print />} onClick={printReceipt} disabled={!selectedRows.length}>Print Receipt</Button>
-                <Button variant="contained" startIcon={<Search />} onClick={searchStudents} disabled={loading}>{loading ? "Loading..." : "Apply"}</Button>
+                <Button variant="outlined" startIcon={<Refresh />} onClick={resetFilters} disabled={loading}><UiText text="Reset"/></Button>
+                <Button variant="outlined" startIcon={<Print />} onClick={printReceipt} disabled={!selectedRows.length}><UiText text="Print Receipt"/></Button>
+                <Button variant="contained" startIcon={<Search />} onClick={searchStudents} disabled={loading}><UiText text={loading ? "Loading..." : "Apply"}/></Button>
               </Stack>
             </Stack>
           </Paper>
 
-          {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-          {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+          {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+          {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
           <Paper elevation={0} sx={{ p: 2.5, mb: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
             <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
               <Stack direction="row" spacing={1} alignItems="center">
                 <FilterAlt color="primary" />
-                <Typography variant="h6" fontWeight={800}>Dynamic Student Filters</Typography>
+                <Typography variant="h6" fontWeight={800}><UiText text="Dynamic Student Filters"/></Typography>
               </Stack>
-              <Button startIcon={<Add />} onClick={() => setFilters((prev) => [...prev, { ...blankFilter }])}>Add Filter</Button>
+              <Button startIcon={<Add />} onClick={() => setFilters((prev) => [...prev, { ...blankFilter }])}><UiText text="Add Filter"/></Button>
             </Stack>
             <Grid container spacing={2}>
               {filters.map((filter, index) => (
                 <React.Fragment key={`${filter.field}-${index}`}>
                   <Grid item xs={12} md={4}>
-                    <TextField select fullWidth label="Field" value={filter.field} onChange={(event) => updateFilter(index, { field: event.target.value })}>
+                    <TextField select fullWidth label={<UiText text="Field"/>}  value={filter.field} onChange={(event) => updateFilter(index, { field: event.target.value })}>
                       {(fields.length ? fields : [{ field: "program", label: "Program" }]).map((item) => <MenuItem key={item.field} value={item.field}>{item.label}</MenuItem>)}
                     </TextField>
                   </Grid>
@@ -238,7 +243,7 @@ export default function StudentLedger2Page() {
                       value={filter.value || ""}
                       onInputChange={(_, value) => updateFilter(index, { value })}
                       onChange={(_, value) => updateFilter(index, { value: value || "" })}
-                      renderInput={(params) => <TextField {...params} label={fieldLabel(filter.field)} />}
+                      renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={fieldLabel(filter.field)} />}/>}
                     />
                   </Grid>
                   <Grid item xs={12} md={1}>
@@ -256,9 +261,9 @@ export default function StudentLedger2Page() {
           </Paper>
 
           <Paper elevation={0} sx={{ p: 2, mb: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
-            <Typography variant="h6" fontWeight={800} sx={{ mb: 1 }}>Students</Typography>
+            <Typography variant="h6" fontWeight={800} sx={{ mb: 1 }}><UiText text="Students"/></Typography>
             <Box sx={{ height: 330, width: "100%" }}>
-              <DataGrid
+              <Localized  fields={["columns"]} element={<DataGrid
                 rows={students}
                 columns={studentColumns}
                 getRowId={(row) => row._id}
@@ -267,24 +272,24 @@ export default function StudentLedger2Page() {
                 slots={{ toolbar: GridToolbar }}
                 slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "student_ledger_2_students" } } }}
                 pageSizeOptions={[10, 25, 50]}
-              />
+              />}/>
             </Box>
           </Paper>
 
           <Paper elevation={0} sx={{ p: 2, mb: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
             <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", md: "center" }} spacing={1} sx={{ mb: 1 }}>
               <Box>
-                <Typography variant="h6" fontWeight={800}>Select ledger items to include</Typography>
-                <Typography color="text.secondary">Selected: {selectedRows.length} / {ledger.length}. Total paid in receipt: Rs. {currency(receiptTotals.paid)}</Typography>
+                <Typography variant="h6" fontWeight={800}><UiText text="Select ledger items to include"/></Typography>
+                <Typography color="text.secondary"><UiText text="Selected: "/>{selectedRows.length} / {ledger.length}<UiText text=". Total paid in receipt: Rs. "/>{currency(receiptTotals.paid)}</Typography>
               </Box>
               <Stack direction="row" spacing={1}>
-                <Button variant="outlined" onClick={() => setSelection(ledger.map(rowId))} disabled={!ledger.length}>Select All</Button>
-                <Button variant="outlined" color="warning" onClick={() => setSelection([])} disabled={!ledger.length}>Clear</Button>
-                <Button variant="contained" startIcon={<Print />} onClick={printReceipt} disabled={!selectedRows.length}>Print Receipt</Button>
+                <Button variant="outlined" onClick={() => setSelection(ledger.map(rowId))} disabled={!ledger.length}><UiText text="Select All"/></Button>
+                <Button variant="outlined" color="warning" onClick={() => setSelection([])} disabled={!ledger.length}><UiText text="Clear"/></Button>
+                <Button variant="contained" startIcon={<Print />} onClick={printReceipt} disabled={!selectedRows.length}><UiText text="Print Receipt"/></Button>
               </Stack>
             </Stack>
             <Box sx={{ height: 440, width: "100%" }}>
-              <DataGrid
+              <Localized  fields={["columns"]} element={<DataGrid
                 rows={ledger}
                 columns={ledgerColumns}
                 getRowId={rowId}
@@ -295,7 +300,7 @@ export default function StudentLedger2Page() {
                 slots={{ toolbar: GridToolbar }}
                 slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "student_ledger_2_items" } } }}
                 pageSizeOptions={[10, 25, 50, 100]}
-              />
+              />}/>
             </Box>
           </Paper>
         </Box>
@@ -305,31 +310,31 @@ export default function StudentLedger2Page() {
             {logo && <Box component="img" src={logo} alt="Logo" sx={{ width: 78, height: 78, objectFit: "contain" }} />}
             <Typography variant="h5" fontWeight={900}>{institutionName}</Typography>
             {address && <Typography variant="body2" sx={{ maxWidth: 820 }}>{address}</Typography>}
-            <Typography variant="h6" fontWeight={900} sx={{ mt: 1, textTransform: "uppercase" }}>Fees Receipt</Typography>
+            <Typography variant="h6" fontWeight={900} sx={{ mt: 1, textTransform: "uppercase" }}><UiText text="Fees Receipt"/></Typography>
           </Stack>
 
           <Grid container spacing={1} sx={{ mb: 2 }}>
-            <Grid item xs={6}><Typography><b>Receipt No:</b> {receiptNo}</Typography></Grid>
-            <Grid item xs={6}><Typography textAlign="right"><b>Receipt Date:</b> {shortDate(new Date())}</Typography></Grid>
-            <Grid item xs={6}><Typography><b>Student:</b> {selectedStudent?.name || "-"}</Typography></Grid>
-            <Grid item xs={6}><Typography textAlign="right"><b>Reg No:</b> {selectedStudent?.regno || "-"}</Typography></Grid>
-            <Grid item xs={6}><Typography><b>Program:</b> {selectedStudent?.program || "-"} {selectedStudent?.programcode ? `(${selectedStudent.programcode})` : ""}</Typography></Grid>
-            <Grid item xs={6}><Typography textAlign="right"><b>Semester:</b> {selectedStudent?.semester || "-"} {selectedStudent?.section ? ` | Section ${selectedStudent.section}` : ""}</Typography></Grid>
-            <Grid item xs={6}><Typography><b>Academic Year:</b> {selectedStudent?.academicyear || selectedRows[0]?.academicyear || "-"}</Typography></Grid>
-            <Grid item xs={6}><Typography textAlign="right"><b>Phone:</b> {selectedStudent?.phone || "-"}</Typography></Grid>
+            <Grid item xs={6}><Typography><b><UiText text="Receipt No:"/></b> {receiptNo}</Typography></Grid>
+            <Grid item xs={6}><Typography textAlign="right"><b><UiText text="Receipt Date:"/></b> {shortDate(new Date())}</Typography></Grid>
+            <Grid item xs={6}><Typography><b><UiText text="Student:"/></b> {selectedStudent?.name || "-"}</Typography></Grid>
+            <Grid item xs={6}><Typography textAlign="right"><b><UiText text="Reg No:"/></b> {selectedStudent?.regno || "-"}</Typography></Grid>
+            <Grid item xs={6}><Typography><b><UiText text="Program:"/></b> {selectedStudent?.program || "-"} <UiText text={selectedStudent?.programcode ? `(${selectedStudent.programcode})` : ""}/></Typography></Grid>
+            <Grid item xs={6}><Typography textAlign="right"><b><UiText text="Semester:"/></b> {selectedStudent?.semester || "-"} <UiText text={selectedStudent?.section ? ` | Section ${selectedStudent.section}` : ""}/></Typography></Grid>
+            <Grid item xs={6}><Typography><b><UiText text="Academic Year:"/></b> {selectedStudent?.academicyear || selectedRows[0]?.academicyear || "-"}</Typography></Grid>
+            <Grid item xs={6}><Typography textAlign="right"><b><UiText text="Phone:"/></b> {selectedStudent?.phone || "-"}</Typography></Grid>
           </Grid>
 
           <table>
             <thead>
               <tr>
-                <th style={{ width: 40 }}>Sl</th>
-                <th>Fee Group</th>
-                <th>Fee Item</th>
-                <th>Year</th>
-                <th style={{ textAlign: "right" }}>Amount</th>
-                <th style={{ textAlign: "right" }}>Concession</th>
-                <th style={{ textAlign: "right" }}>Paid</th>
-                <th style={{ textAlign: "right" }}>Balance</th>
+                <th style={{ width: 40 }}><UiText text="Sl"/></th>
+                <th><UiText text="Fee Group"/></th>
+                <th><UiText text="Fee Item"/></th>
+                <th><UiText text="Year"/></th>
+                <th style={{ textAlign: "right" }}><UiText text="Amount"/></th>
+                <th style={{ textAlign: "right" }}><UiText text="Concession"/></th>
+                <th style={{ textAlign: "right" }}><UiText text="Paid"/></th>
+                <th style={{ textAlign: "right" }}><UiText text="Balance"/></th>
               </tr>
             </thead>
             <tbody>
@@ -345,10 +350,10 @@ export default function StudentLedger2Page() {
                   <td style={{ textAlign: "right" }}>{currency(row.balance)}</td>
                 </tr>
               )) : (
-                <tr><td colSpan={8} style={{ textAlign: "center" }}>No fee items selected</td></tr>
+                <tr><td colSpan={8} style={{ textAlign: "center" }}><UiText text="No fee items selected"/></td></tr>
               )}
               <tr>
-                <td colSpan={4} style={{ textAlign: "right", fontWeight: 900 }}>Total</td>
+                <td colSpan={4} style={{ textAlign: "right", fontWeight: 900 }}><UiText text="Total"/></td>
                 <td style={{ textAlign: "right", fontWeight: 900 }}>{currency(receiptTotals.amount)}</td>
                 <td style={{ textAlign: "right", fontWeight: 900 }}>{currency(receiptTotals.concession)}</td>
                 <td style={{ textAlign: "right", fontWeight: 900 }}>{currency(receiptTotals.paid)}</td>
@@ -357,18 +362,18 @@ export default function StudentLedger2Page() {
             </tbody>
           </table>
 
-          <Typography sx={{ mt: 1.5, fontWeight: 800 }}>Amount in Words: {amountInWords(receiptTotals.paid)}</Typography>
-          <Typography variant="body2" sx={{ mt: 1 }}>This receipt is generated from selected student ledger items.</Typography>
+          <Typography sx={{ mt: 1.5, fontWeight: 800 }}><UiText text="Amount in Words: "/>{amountInWords(receiptTotals.paid)}</Typography>
+          <Typography variant="body2" sx={{ mt: 1 }}><UiText text="This receipt is generated from selected student ledger items."/></Typography>
 
           <Grid container spacing={4} sx={{ mt: 7 }}>
             <Grid item xs={6}>
-              <Typography fontWeight={800}>Student Signature</Typography>
+              <Typography fontWeight={800}><UiText text="Student Signature"/></Typography>
               <Box sx={{ borderTop: "1px solid #111827", mt: 5, width: "75%" }} />
             </Grid>
             <Grid item xs={6}>
-              <Typography textAlign="right" fontWeight={800}>Authorized Signature</Typography>
+              <Typography textAlign="right" fontWeight={800}><UiText text="Authorized Signature"/></Typography>
               <Box sx={{ borderTop: "1px solid #111827", mt: 5, ml: "auto", width: "75%" }} />
-              <Typography textAlign="right" variant="body2" sx={{ mt: 0.5 }}>Seal</Typography>
+              <Typography textAlign="right" variant="body2" sx={{ mt: 0.5 }}><UiText text="Seal"/></Typography>
             </Grid>
           </Grid>
         </Box>

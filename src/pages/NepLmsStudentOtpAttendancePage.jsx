@@ -1,3 +1,9 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -101,26 +107,25 @@ export default function NepLmsStudentOtpAttendancePage() {
     <MentoringLayout title="OTP Attendance" student>
       <Box sx={{ p: 3 }}>
         <Stack spacing={2}>
-          {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
-          {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
+          {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+          {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
 
           <Paper sx={{ p: 2 }}>
             <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
               <Box>
-                <Typography variant="h6" fontWeight={800}>Enter Class OTPs</Typography>
+                <Typography variant="h6" fontWeight={800}><UiText text="Enter Class OTPs"/></Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {student.name || global1.name || "Student"} | {student.regno || global1.regno || "-"} | {student.programcode || "-"} | Sem {student.semester || "-"}
+                  {student.name || global1.name || "Student"} | {student.regno || global1.regno || "-"} | {student.programcode || "-"}<UiText text="| Sem "/>{student.semester || "-"}
                 </Typography>
               </Box>
-              <Button variant="outlined" startIcon={<Refresh />} onClick={loadSessions} disabled={loading}>Refresh</Button>
+              <Button variant="outlined" startIcon={<Refresh />} onClick={loadSessions} disabled={loading}><UiText text="Refresh"/></Button>
             </Stack>
             {loading && <LinearProgress sx={{ mb: 2 }} />}
-            <TextField select fullWidth label="Active OTP Class" value={sessionid} onChange={(event) => setSessionid(event.target.value)}>
+            <TextField select fullWidth label={<UiText text="Active OTP Class"/>}  value={sessionid} onChange={(event) => setSessionid(event.target.value)}>
               {sessions.map((row) => <MenuItem key={row._id} value={row._id}>{label(row)}</MenuItem>)}
             </TextField>
             {selectedSession && (
-              <Alert severity="info" sx={{ mt: 2 }}>
-                Selected: {label(selectedSession)}
+              <Alert severity="info" sx={{ mt: 2 }}><UiText text="Selected:"/><UiText text={label(selectedSession)}/>
               </Alert>
             )}
           </Paper>
@@ -129,18 +134,18 @@ export default function NepLmsStudentOtpAttendancePage() {
             <Grid container spacing={2}>
               {otps.slice(0, requiredOtpCount).map((otp, index) => (
                 <Grid item xs={12} sm={6} md={4} key={index}>
-                  <TextField
+                  <Localized  fields={["label"]} element={<TextField
                     fullWidth
-                    label={`OTP ${index + 1}`}
+                    label={<UiTemplate template="OTP __ARG_0__" values={[index + 1]}/>} 
                     value={otp}
                     onChange={(event) => updateOtp(index, event.target.value)}
                     inputProps={{ inputMode: "numeric", maxLength: 6, style: { letterSpacing: 4, fontWeight: 800 } }}
-                  />
+                  />}/>
                 </Grid>
               ))}
             </Grid>
             <Button sx={{ mt: 2 }} variant="contained" startIcon={<Save />} disabled={submitting || !sessionid} onClick={submitOtps}>
-              {submitting ? "Submitting..." : "Submit OTP Attendance"}
+              <UiText text={submitting ? "Submitting..." : "Submit OTP Attendance"}/>
             </Button>
             {submitting && <LinearProgress sx={{ mt: 2 }} />}
           </Paper>

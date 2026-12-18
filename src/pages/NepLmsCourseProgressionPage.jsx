@@ -1,3 +1,9 @@
+/* localized dynamic presentation */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -72,7 +78,7 @@ const ChartCard = ({ title, subtitle, children }) => (
   </Paper>
 );
 
-export default function NepLmsCourseProgressionPage() {
+export default function NepLmsCourseProgressionPage() {useUiLocale();
   const [filters, setFilters] = useState(defaultFilters);
   const [options, setOptions] = useState({});
   const [summary, setSummary] = useState({});
@@ -139,10 +145,10 @@ export default function NepLmsCourseProgressionPage() {
 
   const optionField = (field, label, md = 2) => (
     <Grid item xs={12} sm={6} md={md}>
-      <TextField select fullWidth label={label} value={filters[field]} onChange={(event) => setFilter(field, event.target.value)}>
-        <MenuItem value="">All</MenuItem>
+      <Localized  fields={["label"]} element={<TextField select fullWidth label={label} value={filters[field]} onChange={(event) => setFilter(field, event.target.value)}>
+        <MenuItem value=""><UiText text="All"/></MenuItem>
         {(options[field] || []).map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-      </TextField>
+      </TextField>}/>
     </Grid>
   );
 
@@ -191,14 +197,12 @@ export default function NepLmsCourseProgressionPage() {
         <Paper elevation={0} sx={{ p: 2.5, mb: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
           <Stack direction={{ xs: "column", lg: "row" }} justifyContent="space-between" spacing={2}>
             <Box>
-              <Typography variant="h4" fontWeight={950}>Course Progression</Typography>
-              <Typography color="text.secondary">
-                Track lesson completion, attendance, quizzes, assessment marks, CO coverage, remedial support and faculty leaves.
-              </Typography>
+              <Typography variant="h4" fontWeight={950}><UiText text="Course Progression"/></Typography>
+              <Typography color="text.secondary"><UiText text="Track lesson completion, attendance, quizzes, assessment marks, CO coverage, remedial support and faculty leaves."/></Typography>
             </Box>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-              <Button variant="outlined" startIcon={<DownloadIcon />} onClick={() => exportRows(rows, "course_progression.csv")} disabled={!rows.length}>Export</Button>
-              <Button variant="contained" onClick={loadReport} disabled={loading}>{loading ? "Loading..." : "Apply"}</Button>
+              <Button variant="outlined" startIcon={<DownloadIcon />} onClick={() => exportRows(rows, "course_progression.csv")} disabled={!rows.length}><UiText text="Export"/></Button>
+              <Button variant="contained" onClick={loadReport} disabled={loading}><UiText text={loading ? "Loading..." : "Apply"}/></Button>
             </Stack>
           </Stack>
           <Grid container spacing={1.5} sx={{ mt: 1.5 }}>
@@ -212,7 +216,7 @@ export default function NepLmsCourseProgressionPage() {
           </Grid>
         </Paper>
 
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Grid container spacing={2} sx={{ mb: 2 }}>
           {cards.map((card) => {
@@ -235,7 +239,7 @@ export default function NepLmsCourseProgressionPage() {
 
         <Grid container spacing={2}>
           <Grid item xs={12} md={4}>
-            <ChartCard title="Lesson Plan" subtitle="Scheduled vs completed">
+            <Localized  fields={["title"]} element={<ChartCard title="Lesson Plan" subtitle="Scheduled vs completed">
               <ResponsiveContainer width="100%" height="86%">
                 <PieChart>
                   <Pie data={charts.lesson || []} dataKey="value" nameKey="name" outerRadius={95} label>
@@ -245,10 +249,10 @@ export default function NepLmsCourseProgressionPage() {
                   <Legend />
                 </PieChart>
               </ResponsiveContainer>
-            </ChartCard>
+            </ChartCard>}/>
           </Grid>
           <Grid item xs={12} md={4}>
-            <ChartCard title="Attendance" subtitle="Marked vs pending classes">
+            <Localized  fields={["title"]} element={<ChartCard title="Attendance" subtitle="Marked vs pending classes">
               <ResponsiveContainer width="100%" height="86%">
                 <PieChart>
                   <Pie data={charts.attendance || []} dataKey="value" nameKey="name" outerRadius={95} label>
@@ -258,7 +262,7 @@ export default function NepLmsCourseProgressionPage() {
                   <Legend />
                 </PieChart>
               </ResponsiveContainer>
-            </ChartCard>
+            </ChartCard>}/>
           </Grid>
           <Grid item xs={12} md={4}>
             <ChartCard title="Quiz Completion" subtitle="Submissions vs expected attempts">
@@ -281,8 +285,8 @@ export default function NepLmsCourseProgressionPage() {
                   <XAxis dataKey="name" />
                   <YAxis />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#2563eb" radius={[8, 8, 0, 0]} />
-                  <Line dataKey="count" stroke="#dc2626" strokeWidth={3} dot />
+                  <Bar name={translateUi("count")} dataKey="count" fill="#2563eb" radius={[8, 8, 0, 0]} />
+                  <Line name={translateUi("count")} dataKey="count" stroke="#dc2626" strokeWidth={3} dot />
                 </ComposedChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -295,7 +299,7 @@ export default function NepLmsCourseProgressionPage() {
                   <XAxis dataKey="name" />
                   <YAxis />
                   <Tooltip />
-                  <Bar dataKey="days" fill="#7c3aed" radius={[8, 8, 0, 0]} />
+                  <Bar name={translateUi("days")} dataKey="days" fill="#7c3aed" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -309,8 +313,8 @@ export default function NepLmsCourseProgressionPage() {
                   <YAxis />
                   <Tooltip />
                   <Legend />
-                  <Bar dataKey="completed" fill="#16a34a" radius={[8, 8, 0, 0]} />
-                  <Bar dataKey="pending" fill="#dc2626" radius={[8, 8, 0, 0]} />
+                  <Bar name={translateUi("completed")} dataKey="completed" fill="#16a34a" radius={[8, 8, 0, 0]} />
+                  <Bar name={translateUi("pending")} dataKey="pending" fill="#dc2626" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -320,13 +324,13 @@ export default function NepLmsCourseProgressionPage() {
         <Paper elevation={0} sx={{ p: 2, mt: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1} sx={{ mb: 1 }}>
             <Box>
-              <Typography variant="h6" fontWeight={900}>Progression Parameters</Typography>
-              <Typography color="text.secondary">Completion, pending work, percentage and status for the selected course.</Typography>
+              <Typography variant="h6" fontWeight={900}><UiText text="Progression Parameters"/></Typography>
+              <Typography color="text.secondary"><UiText text="Completion, pending work, percentage and status for the selected course."/></Typography>
             </Box>
-            <Button startIcon={<DownloadIcon />} onClick={() => exportRows(rows, "course_progression_details.csv")} disabled={!rows.length}>Export Details</Button>
+            <Button startIcon={<DownloadIcon />} onClick={() => exportRows(rows, "course_progression_details.csv")} disabled={!rows.length}><UiText text="Export Details"/></Button>
           </Stack>
           <Box sx={{ height: 430, width: "100%" }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={rows}
               columns={progressionColumns}
               loading={loading}
@@ -335,16 +339,16 @@ export default function NepLmsCourseProgressionPage() {
               pageSizeOptions={[10, 25, 50, 100]}
               initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
               disableRowSelectionOnClick
-            />
+            />}/>
           </Box>
         </Paper>
 
         <Grid container spacing={2} sx={{ mt: 0 }}>
           <Grid item xs={12} lg={6}>
             <Paper elevation={0} sx={{ p: 2, mt: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
-              <Typography variant="h6" fontWeight={900} sx={{ mb: 1 }}>Assessment Components</Typography>
+              <Typography variant="h6" fontWeight={900} sx={{ mb: 1 }}><UiText text="Assessment Components"/></Typography>
               <Box sx={{ height: 390 }}>
-                <DataGrid
+                <Localized  fields={["columns"]} element={<DataGrid
                   rows={assessments}
                   columns={assessmentColumns}
                   loading={loading}
@@ -353,15 +357,15 @@ export default function NepLmsCourseProgressionPage() {
                   pageSizeOptions={[10, 25, 50, 100]}
                   initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
                   disableRowSelectionOnClick
-                />
+                />}/>
               </Box>
             </Paper>
           </Grid>
           <Grid item xs={12} lg={6}>
             <Paper elevation={0} sx={{ p: 2, mt: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
-              <Typography variant="h6" fontWeight={900} sx={{ mb: 1 }}>Faculty Leaves</Typography>
+              <Typography variant="h6" fontWeight={900} sx={{ mb: 1 }}><UiText text="Faculty Leaves"/></Typography>
               <Box sx={{ height: 390 }}>
-                <DataGrid
+                <Localized  fields={["columns"]} element={<DataGrid
                   rows={leaves}
                   columns={leaveColumns}
                   loading={loading}
@@ -370,7 +374,7 @@ export default function NepLmsCourseProgressionPage() {
                   pageSizeOptions={[10, 25, 50, 100]}
                   initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
                   disableRowSelectionOnClick
-                />
+                />}/>
               </Box>
             </Paper>
           </Grid>

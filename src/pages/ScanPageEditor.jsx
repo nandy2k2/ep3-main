@@ -1,0 +1,26 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {Alert,Box,Button,Dialog,DialogActions,DialogContent,DialogTitle,IconButton,LinearProgress,Stack,ToggleButton,ToggleButtonGroup,Tooltip} from '@mui/material';
+import {RotateLeft,RotateRight,CropFree,Palette,Contrast} from '@mui/icons-material';
+import {canvasBlob,clampCrop,fullCrop,rotatedScanCanvas,renderScanPage} from '../utils/scanPages';
+export default function ScanPageEditor({page,onSave,onClose}){
+  const [edit,setEdit]=useState(page.edit),[preview,setPreview]=useState(null),[busy,setBusy]=useState(true),[error,setError]=useState('');
+  const area=useRef(null),drag=useRef(null);
+  useEffect(()=>{
+    let active=true,url;setBusy(true);
+    rotatedScanCanvas(page.source,edit.rotation,1400).then(async canvas=>{url=URL.createObjectURL(await canvasBlob(canvas));if(active)setPreview({url,width:canvas.width,height:canvas.height});else URL.revokeObjectURL(url);}).catch(err=>{if(active)setError(err.message);}).finally(()=>{if(active)setBusy(false);});
+    return()=>{active=false;if(url)URL.revokeObjectURL(url);};
+  },[page.source,edit.rotation]);
+  const adjust=(corner,x,y)=>setEdit(previous=>{
+    const crop=previous.crop,left=corner.includes('w')?Math.min(x,crop.x+crop.width-.05):crop.x,top=corner.includes('n')?Math.min(y,crop.y+crop.height-.05):crop.y,right=corner.includes('e')?Math.max(x,crop.x+.05):crop.x+crop.width,bottom=corner.includes('s')?Math.max(y,crop.y+.05):crop.y+crop.height;
+    return {...previous,crop:clampCrop({x:Math.max(0,left),y:Math.max(0,top),width:Math.min(1,right)-Math.max(0,left),height:Math.min(1,bottom)-Math.max(0,top)})};
+  });
+  const point=event=>{const rect=area.current.getBoundingClientRect();return {x:Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)),y:Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height))};};
+  const rotate=amount=>setEdit(previous=>({...previous,rotation:(previous.rotation+amount+360)%360,crop:{...fullCrop}}));
+  const save=async()=>{setBusy(true);setError('');try{onSave({...page,...await renderScanPage(page.source,edit),edit});}catch(err){setError(err.message);setBusy(false);}};
+  return <Dialog open fullWidth maxWidth="md" onClose={busy?undefined:onClose}><DialogTitle component="div" sx={{fontSize:'20px !important'}}>Adjust page</DialogTitle><DialogContent>{busy&&<LinearProgress/>}{error&&<Alert severity="error">{error}</Alert>}<Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{my:1}}><Tooltip title="Rotate left"><span><IconButton aria-label="Rotate left" disabled={busy} onClick={()=>rotate(-90)}><RotateLeft/></IconButton></span></Tooltip><Tooltip title="Rotate right"><span><IconButton aria-label="Rotate right" disabled={busy} onClick={()=>rotate(90)}><RotateRight/></IconButton></span></Tooltip><Tooltip title="Reset crop"><IconButton aria-label="Reset crop" onClick={()=>setEdit(previous=>({...previous,crop:{...fullCrop}}))}><CropFree/></IconButton></Tooltip><ToggleButtonGroup size="small" exclusive value={edit.mode} onChange={(_,mode)=>{if(mode)setEdit(previous=>({...previous,mode}));}}><ToggleButton value="colour" aria-label="Colour"><Palette fontSize="small"/> Colour</ToggleButton><ToggleButton value="grayscale" aria-label="Grayscale"><Contrast fontSize="small"/> Grayscale</ToggleButton></ToggleButtonGroup></Stack>
+    {preview&&<Box sx={{maxWidth:preview.width>preview.height?'100%':460,mx:'auto'}}><Box ref={area} sx={{position:'relative',width:'100%',aspectRatio:`${preview.width} / ${preview.height}`,touchAction:'none',overflow:'hidden'}} onPointerMove={event=>{if(drag.current){const p=point(event);adjust(drag.current,p.x,p.y);}}} onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}}><Box component="img" src={preview.url} alt="Page crop preview" draggable={false} sx={{width:'100%',height:'100%',display:'block',filter:edit.mode==='grayscale'?'grayscale(1)':'none'}}/>
+    <Box aria-label="Selected crop" sx={{position:'absolute',left:`${edit.crop.x*100}%`,top:`${edit.crop.y*100}%`,width:`${edit.crop.width*100}%`,height:`${edit.crop.height*100}%`,border:'2px solid #0d9477',boxShadow:'0 0 0 2000px rgba(0,0,0,.45)',pointerEvents:'none'}}/>
+    {['nw','ne','sw','se'].map(corner=>{const x=edit.crop.x+(corner.includes('e')?edit.crop.width:0),y=edit.crop.y+(corner.includes('s')?edit.crop.height:0);return <Box component="button" type="button" key={corner} aria-label={`Crop ${corner} corner`} disabled={busy} onPointerDown={event=>{event.preventDefault();drag.current=corner;event.currentTarget.setPointerCapture(event.pointerId);}} onKeyDown={event=>{const moves={ArrowLeft:[-.01,0],ArrowRight:[.01,0],ArrowUp:[0,-.01],ArrowDown:[0,.01]};if(moves[event.key]){event.preventDefault();adjust(corner,x+moves[event.key][0],y+moves[event.key][1]);}}} sx={{position:'absolute',left:`${x*100}%`,top:`${y*100}%`,transform:`translate(${corner.includes('e')?'-100%':'0'},${corner.includes('s')?'-100%':'0'})`,width:26,height:26,p:0,border:'2px solid white',bgcolor:'#0d9477',cursor:`${corner}-resize`,touchAction:'none'}}/>;})}
+    </Box></Box>}
+  </DialogContent><DialogActions><Button disabled={busy} onClick={onClose}>Cancel</Button><Button variant="contained" disabled={busy||!preview} onClick={save}>Save page</Button></DialogActions></Dialog>;
+}

@@ -1,3 +1,7 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -115,13 +119,13 @@ export default function NepLmsAssignedCoursesPage() {
 
       <Stack className="no-print" direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5" fontWeight={700}>My Assigned Courses</Typography>
-          <Typography variant="body2" color="text.secondary">Courses assigned in workload assignment for the logged-in faculty.</Typography>
+          <Typography variant="h5" fontWeight={700}><UiText text="My Assigned Courses"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Courses assigned in workload assignment for the logged-in faculty."/></Typography>
         </Box>
         <Stack direction="row" spacing={1}>
-          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
-          <Button variant="outlined" startIcon={<Refresh />} onClick={loadRows}>Reload</Button>
-          <Button variant="contained" startIcon={<Print />} onClick={() => window.print()}>Print</Button>
+          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
+          <Button variant="outlined" startIcon={<Refresh />} onClick={loadRows}><UiText text="Reload"/></Button>
+          <Button variant="contained" startIcon={<Print />} onClick={() => window.print()}><UiText text="Print"/></Button>
         </Stack>
       </Stack>
 
@@ -131,26 +135,26 @@ export default function NepLmsAssignedCoursesPage() {
         <Grid container spacing={2} alignItems="center">
           <Grid item xs={12} md={4}>
             <FormControl fullWidth>
-              <InputLabel>Academic Year</InputLabel>
-              <Select label="Academic Year" value={academicYear} onChange={(e) => setAcademicYear(e.target.value)}>
-                <MenuItem value="">All</MenuItem>
+              <InputLabel><UiText text="Academic Year"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Academic Year" value={academicYear} onChange={(e) => setAcademicYear(e.target.value)}>
+                <MenuItem value=""><UiText text="All"/></MenuItem>
                 {academicYears.map((year) => <MenuItem key={year} value={year}>{year}</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={8}>
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-              <Chip label={`Courses: ${summary.courses}`} />
-              <Chip label={`Subjects: ${summary.subjects}`} />
-              <Chip label={`Programs: ${summary.programs}`} />
-              <Chip label={`Semesters: ${summary.semesters}`} />
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Courses: __ARG_0__" values={[summary.courses]}/>}  />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Subjects: __ARG_0__" values={[summary.subjects]}/>}  />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Programs: __ARG_0__" values={[summary.programs]}/>}  />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Semesters: __ARG_0__" values={[summary.semesters]}/>}  />}/>
             </Stack>
           </Grid>
         </Grid>
       </Paper>
 
       <Paper className="no-print" sx={{ p: 1, mb: 2, overflowX: "auto" }}>
-        <DataGrid
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={filteredRows.map((row) => ({ ...row, id: row._id }))}
           columns={columns}
           loading={loading}
@@ -160,7 +164,7 @@ export default function NepLmsAssignedCoursesPage() {
           pageSizeOptions={[10, 25, 50, 100]}
           initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
           sx={{ minWidth: 2150 }}
-        />
+        />}/>
       </Paper>
 
       <Paper id="nep-lms-print" sx={{ maxWidth: "210mm", mx: "auto", p: 3, bgcolor: "#fff", color: "#111827", border: "1px solid #d1d5db" }}>
@@ -168,21 +172,21 @@ export default function NepLmsAssignedCoursesPage() {
           {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ width: 70, height: 70, objectFit: "contain" }} />}
           <Typography variant="h6" fontWeight={900}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
           <Typography variant="body2">{institution?.address || ""}</Typography>
-          <Typography variant="subtitle1" fontWeight={900}>Assigned Courses Report</Typography>
+          <Typography variant="subtitle1" fontWeight={900}><UiText text="Assigned Courses Report"/></Typography>
         </Stack>
 
         <Grid container spacing={1} sx={{ mb: 2 }}>
-          <Grid item xs={6}><Typography variant="body2"><strong>Faculty:</strong> {facultyName || "-"}</Typography></Grid>
-          <Grid item xs={6}><Typography variant="body2"><strong>Email:</strong> {facultyEmail || "-"}</Typography></Grid>
-          <Grid item xs={6}><Typography variant="body2"><strong>Academic Year:</strong> {academicYear || "All"}</Typography></Grid>
-          <Grid item xs={6}><Typography variant="body2"><strong>Total Courses:</strong> {summary.courses}</Typography></Grid>
+          <Grid item xs={6}><Typography variant="body2"><strong><UiText text="Faculty:"/></strong> {facultyName || "-"}</Typography></Grid>
+          <Grid item xs={6}><Typography variant="body2"><strong><UiText text="Email:"/></strong> {facultyEmail || "-"}</Typography></Grid>
+          <Grid item xs={6}><Typography variant="body2"><strong><UiText text="Academic Year:"/></strong> {academicYear || "All"}</Typography></Grid>
+          <Grid item xs={6}><Typography variant="body2"><strong><UiText text="Total Courses:"/></strong> {summary.courses}</Typography></Grid>
         </Grid>
 
         <Box sx={{ border: "1px solid #cbd5e1" }}>
           <Grid container>
             {["Program", "Type", "Subject", "Sem", "Course Code", "Course", "Status"].map((heading, index) => (
               <Grid item xs={index === 5 ? 3 : index === 0 || index === 2 ? 2 : 1} key={heading} sx={{ bgcolor: "#e2e8f0", borderRight: "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", p: 0.75 }}>
-                <Typography variant="caption" fontWeight={900}>{heading}</Typography>
+                <Typography variant="caption" fontWeight={900}><UiText text={heading}/></Typography>
               </Grid>
             ))}
             {filteredRows.map((row) => (
@@ -198,8 +202,8 @@ export default function NepLmsAssignedCoursesPage() {
         </Box>
 
         <Grid container spacing={4} sx={{ mt: 4 }}>
-          <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1 }}><Typography variant="body2">Faculty Signature</Typography></Box></Grid>
-          <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1 }}><Typography variant="body2">Approved By</Typography></Box></Grid>
+          <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1 }}><Typography variant="body2"><UiText text="Faculty Signature"/></Typography></Box></Grid>
+          <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1 }}><Typography variant="body2"><UiText text="Approved By"/></Typography></Box></Grid>
         </Grid>
       </Paper>
       </Box>

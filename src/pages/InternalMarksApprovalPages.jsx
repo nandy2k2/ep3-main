@@ -1,3 +1,8 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 import {
@@ -186,8 +191,8 @@ export function InternalMarksApprovalWorkflowPage() {
       type: "actions",
       width: 110,
       getActions: ({ row }) => [
-        <GridActionsCellItem icon={<Edit />} label="Edit" onClick={() => { setEditingId(row._id); setForm({ ...blankWorkflow, ...row }); }} />,
-        <GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteRows([row._id])} />
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Edit />} label="Edit" onClick={() => { setEditingId(row._id); setForm({ ...blankWorkflow, ...row }); }} />}/>,
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteRows([row._id])} />}/>
       ]
     }
   ];
@@ -195,8 +200,8 @@ export function InternalMarksApprovalWorkflowPage() {
   return (
     <MenuPageShell title="Internal marks approval workflow" subtitle="Define dynamic user-wise levels for internal marks approval. Blank academic fields work as wildcards.">
       <Stack spacing={2}>
-        {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
-        {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
+        {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
+        {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
         <Card><CardContent>
           <Grid container spacing={2}>
             {["academicyear", "regulation", "program", "programcode", "semester", "componenttype"].map((field) => (
@@ -207,7 +212,7 @@ export function InternalMarksApprovalWorkflowPage() {
                   value={form[field] || ""}
                   onInputChange={(_, value) => setField(field, value)}
                   onChange={(_, value) => setField(field, value)}
-                  renderInput={(params) => <TextField {...params} size="small" label={field} />}
+                  renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} size="small" label={field} />}/>}
                 />
               </Grid>
             ))}
@@ -227,43 +232,43 @@ export function InternalMarksApprovalWorkflowPage() {
                   coursecode: value?.coursecode || "",
                   assessmentcomponent: ""
                 }))}
-                renderInput={(params) => <TextField {...params} size="small" label="Course" placeholder="Select course" />}
+                renderInput={(params) => <Localized  fields={["label","placeholder"]} element={<TextField {...params} size="small" label={<UiText text="Course"/>}  placeholder="Select course" />}/>}
               />
             </Grid>
             <Grid item xs={12} md={2}>
-              <TextField fullWidth size="small" label="Course code" value={form.coursecode || ""} InputProps={{ readOnly: true }} />
+              <Localized  fields={["label"]} element={<TextField fullWidth size="small" label={<UiText text="Course code"/>}  value={form.coursecode || ""} InputProps={{ readOnly: true }} />}/>
             </Grid>
             <Grid item xs={12} md={3}>
               <Autocomplete
                 options={assessmentOptions}
                 value={form.assessmentcomponent || ""}
                 onChange={(_, value) => setField("assessmentcomponent", value || "")}
-                renderInput={(params) => <TextField {...params} size="small" label="Assessment component" placeholder="Select assessment component" />}
+                renderInput={(params) => <Localized  fields={["label","placeholder"]} element={<TextField {...params} size="small" label={<UiText text="Assessment component"/>}  placeholder="Select assessment component" />}/>}
               />
             </Grid>
-            <Grid item xs={12} md={1.5}><TextField fullWidth size="small" type="number" label="Level" value={form.level || 1} onChange={(e) => setField("level", e.target.value)} /></Grid>
+            <Grid item xs={12} md={1.5}><TextField fullWidth size="small" type="number" label={<UiText text="Level"/>}  value={form.level || 1} onChange={(e) => setField("level", e.target.value)} /></Grid>
             <Grid item xs={12} md={3}>
               <Autocomplete
                 options={options.users || []}
                 value={selectedUser}
                 getOptionLabel={userLabel}
                 onChange={(_, value) => setForm((prev) => ({ ...prev, approvername: value?.name || "", approveremail: value?.email || "" }))}
-                renderInput={(params) => <TextField {...params} size="small" label="Approver" />}
+                renderInput={(params) => <TextField {...params} size="small" label={<UiText text="Approver"/>}  />}
               />
             </Grid>
-            <Grid item xs={12} md={2}><TextField select fullWidth size="small" label="Active" value={form.active || "Yes"} onChange={(e) => setField("active", e.target.value)}><MenuItem value="Yes">Yes</MenuItem><MenuItem value="No">No</MenuItem></TextField></Grid>
-            <Grid item xs={12} md={4}><TextField fullWidth size="small" label="Remarks" value={form.remarks || ""} onChange={(e) => setField("remarks", e.target.value)} /></Grid>
-            <Grid item xs={12} md={2}><Button fullWidth variant="contained" startIcon={saving ? <CircularProgress size={16} /> : <Save />} disabled={saving} onClick={save}>{editingId ? "Update" : "Save"}</Button></Grid>
+            <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<TextField select fullWidth size="small" label={<UiText text="Active"/>}  value={form.active || "Yes"} onChange={(e) => setField("active", e.target.value)}><MenuItem value="Yes"><UiText text="Yes"/></MenuItem><MenuItem value="No"><UiText text="No"/></MenuItem></TextField>}/></Grid>
+            <Grid item xs={12} md={4}><Localized  fields={["label"]} element={<TextField fullWidth size="small" label={<UiText text="Remarks"/>}  value={form.remarks || ""} onChange={(e) => setField("remarks", e.target.value)} />}/></Grid>
+            <Grid item xs={12} md={2}><Button fullWidth variant="contained" startIcon={saving ? <CircularProgress size={16} /> : <Save />} disabled={saving} onClick={save}><UiText text={editingId ? "Update" : "Save"}/></Button></Grid>
           </Grid>
         </CardContent></Card>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          <Button variant="outlined" startIcon={<Refresh />} onClick={load}>Load</Button>
-          <Button variant="outlined" startIcon={<Download />} onClick={downloadTemplate}>Template</Button>
-          <Button component="label" variant="outlined" startIcon={<UploadFile />}>Bulk upload<input hidden type="file" accept=".xlsx,.xls,.csv" onChange={uploadBulk} /></Button>
-          <Button variant="outlined" color="error" startIcon={<Delete />} disabled={!selected.length || saving} onClick={() => deleteRows(selected)}>Bulk delete</Button>
+          <Button variant="outlined" startIcon={<Refresh />} onClick={load}><UiText text="Load"/></Button>
+          <Button variant="outlined" startIcon={<Download />} onClick={downloadTemplate}><UiText text="Template"/></Button>
+          <Button component="label" variant="outlined" startIcon={<UploadFile />}><UiText text="Bulk upload"/><input hidden type="file" accept=".xlsx,.xls,.csv" onChange={uploadBulk} /></Button>
+          <Button variant="outlined" color="error" startIcon={<Delete />} disabled={!selected.length || saving} onClick={() => deleteRows(selected)}><UiText text="Bulk delete"/></Button>
         </Stack>
         <Paper sx={{ p: 1 }}>
-          <DataGrid rows={rows} columns={columns} getRowId={(row) => row._id} loading={loading || saving} checkboxSelection rowSelectionModel={selected} onRowSelectionModelChange={(model) => setSelected(normalIds(model))} autoHeight getRowHeight={() => "auto"} sx={gridSx} slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true } }} />
+          <Localized  fields={["columns"]} element={<DataGrid rows={rows} columns={columns} getRowId={(row) => row._id} loading={loading || saving} checkboxSelection rowSelectionModel={selected} onRowSelectionModelChange={(model) => setSelected(normalIds(model))} autoHeight getRowHeight={() => "auto"} sx={gridSx} slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true } }} />}/>
         </Paper>
       </Stack>
     </MenuPageShell>
@@ -330,7 +335,7 @@ export function InternalMarksApprovalPage() {
 
   const requestColumns = [
     { field: "requestno", headerName: "Request no", width: 190 },
-    { field: "approvalstatus", headerName: "Status", width: 120, renderCell: ({ value }) => <Chip size="small" label={value || "Pending"} color={value === "Approved" ? "success" : value === "Rejected" ? "error" : "warning"} /> },
+    { field: "approvalstatus", headerName: "Status", width: 120, renderCell: ({ value }) => <Localized  fields={["label"]} element={<Chip size="small" label={value || "Pending"} color={value === "Approved" ? "success" : value === "Rejected" ? "error" : "warning"} />}/> },
     { field: "currentlevel", headerName: "Level", width: 90 },
     { field: "currentapproveremail", headerName: "Current approver", width: 230 },
     { field: "submittedbyname", headerName: "Submitted by", width: 180 },
@@ -359,20 +364,20 @@ export function InternalMarksApprovalPage() {
   return (
     <MenuPageShell title="Internal marks approval" subtitle="Approve or reject submitted internal marks. Approved marks are stored with final approval status in the marks database.">
       <Stack spacing={2}>
-        {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
-        {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
+        {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
+        {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
         <Paper sx={{ p: 1 }}>
           <Stack direction="row" alignItems="center" justifyContent="space-between">
             <Tabs value={tab} onChange={(_, value) => { setTab(value); load(value); }}>
-              <Tab label="Pending for me" value="pending" />
-              <Tab label="Approved" value="Approved" />
-              <Tab label="Rejected" value="Rejected" />
-              <Tab label="All pending" value="Pending" />
+              <Tab label={<UiText text="Pending for me"/>}  value="pending" />
+              <Tab label={<UiText text={"Approved"}/>} value="Approved" />
+              <Tab label={<UiText text={"Rejected"}/>} value="Rejected" />
+              <Tab label={<UiText text="All pending"/>}  value="Pending" />
             </Tabs>
-            <Button startIcon={loading ? <CircularProgress size={16} /> : <Refresh />} onClick={() => load(tab)}>Load</Button>
+            <Button startIcon={loading ? <CircularProgress size={16} /> : <Refresh />} onClick={() => load(tab)}><UiText text="Load"/></Button>
           </Stack>
           <Box sx={{ height: 420, width: "100%" }}>
-            <DataGrid rows={rows} columns={requestColumns} getRowId={(row) => row._id} loading={loading} onRowClick={({ row }) => setSelected(row)} getRowHeight={() => "auto"} sx={gridSx} slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true } }} />
+            <Localized  fields={["columns"]} element={<DataGrid rows={rows} columns={requestColumns} getRowId={(row) => row._id} loading={loading} onRowClick={({ row }) => setSelected(row)} getRowHeight={() => "auto"} sx={gridSx} slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true } }} />}/>
           </Box>
         </Paper>
         {selected && (
@@ -380,20 +385,20 @@ export function InternalMarksApprovalPage() {
             <CardContent>
               <Stack spacing={2}>
                 <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                  <Chip label={`Request: ${selected.requestno}`} color="primary" />
-                  <Chip label={`Status: ${selected.approvalstatus}`} />
-                  <Chip label={`Course: ${selected.coursecode} - ${selected.course}`} />
-                  <Chip label={`Component: ${selected.assessmentcomponent}`} />
-                  <Chip label={`Rows: ${selected.markscount || 0}`} />
+                  <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Request: __ARG_0__" values={[selected.requestno]}/>}  color="primary" />}/>
+                  <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Status: __ARG_0__" values={[selected.approvalstatus]}/>}  />}/>
+                  <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Course: __ARG_0__ - __ARG_1__" values={[selected.coursecode,selected.course]}/>}  />}/>
+                  <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Component: __ARG_0__" values={[selected.assessmentcomponent]}/>}  />}/>
+                  <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Rows: __ARG_0__" values={[selected.markscount || 0]}/>}  />}/>
                 </Stack>
-                <TextField fullWidth multiline minRows={2} label="Approval comments" value={comments} onChange={(e) => setComments(e.target.value)} />
+                <TextField fullWidth multiline minRows={2} label={<UiText text="Approval comments"/>}  value={comments} onChange={(e) => setComments(e.target.value)} />
                 <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                  <Button variant="contained" color="success" startIcon={working ? <CircularProgress size={16} /> : <Send />} disabled={working || selected.approvalstatus !== "Pending"} onClick={() => decide("Approved")}>Approve / Forward</Button>
-                  <Button variant="outlined" color="error" disabled={working || selected.approvalstatus !== "Pending"} onClick={() => decide("Rejected")}>Reject</Button>
+                  <Button variant="contained" color="success" startIcon={working ? <CircularProgress size={16} /> : <Send />} disabled={working || selected.approvalstatus !== "Pending"} onClick={() => decide("Approved")}><UiText text="Approve / Forward"/></Button>
+                  <Button variant="outlined" color="error" disabled={working || selected.approvalstatus !== "Pending"} onClick={() => decide("Rejected")}><UiText text="Reject"/></Button>
                 </Stack>
-                <Typography variant="h6">Marks details</Typography>
+                <Typography variant="h6"><UiText text="Marks details"/></Typography>
                 <Box sx={{ height: 360, width: "100%" }}>
-                  <DataGrid rows={selected.marks || []} columns={marksColumns} getRowId={(row) => row._id} getRowHeight={() => "auto"} sx={gridSx} slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true } }} />
+                  <Localized  fields={["columns"]} element={<DataGrid rows={selected.marks || []} columns={marksColumns} getRowId={(row) => row._id} getRowHeight={() => "auto"} sx={gridSx} slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true } }} />}/>
                 </Box>
               </Stack>
             </CardContent>

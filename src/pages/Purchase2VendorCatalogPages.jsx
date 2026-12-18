@@ -3,6 +3,8 @@ import {Alert,Autocomplete,Box,Button,Checkbox,Dialog,DialogContent,DialogTitle,
 import {Add,Delete,Edit,Print,Refresh,Save} from '@mui/icons-material';
 import {DataGrid,GridToolbar} from '@mui/x-data-grid';
 import MenuPageShell from './MenuPageShell';
+import Purchase2PoAmountsEditor from './Purchase2PoAmountsEditor';
+import {resolvePoDelivery} from '../utils/purchase2Delivery';
 import ep1 from '../api/ep1';
 import global1 from './global1';
 import {calculatePoLine,summarizePo} from '../utils/purchase2Amounts';
@@ -29,11 +31,75 @@ const QuoteEditor=React.memo(function QuoteEditor({data,vendor,onSaved,onError})
  return <Paper variant="outlined" sx={{p:2}}><Typography variant="h6">Quotation · {vendorName(vendor)}</Typography>{busy&&<LinearProgress/>}<Box sx={{height:360,my:2}}><DataGrid rows={lines} processRowUpdate={row=>{const next=calculatePoLine(row,true);setLines(prev=>prev.map(l=>l.id===row.id?next:l));return next;}} onProcessRowUpdateError={e=>onError(e.message)} columns={[{field:'itemname',headerName:'Item',minWidth:180,flex:1},{field:'quantity',headerName:'Qty',width:80},...['price','discount','gst'].map(field=>({field,headerName:{price:'Unit rate',discount:'Discount',gst:'GST %'}[field],type:'number',width:110,editable:true})),{field:'discounttype',headerName:'Discount type',type:'singleSelect',valueOptions:['Percentage','Amount'],editable:true,width:150},...['subtotal','discountamount','gstamount','total'].map(field=>({field,headerName:field,width:130}))]}/></Box><TextField fullWidth multiline minRows={2} label="Payment terms" value={terms} onChange={e=>setTerms(e.target.value)}/><Typography sx={{my:1}}>Quotation total: {summarizePo(lines).total.toLocaleString('en-IN')}</Typography><Button startIcon={<Save/>} variant="contained" disabled={busy} onClick={save}>Save quotation</Button></Paper>;
 });
 export function Purchase2VendorComparisonPage(){return <MenuPageShell title="Vendor Comparison (CS)"><ComparisonContent/></MenuPageShell>;}
+function DraftPoDialog({po,onClose,onSubmitted,vendors}){
+ const [header,setHeader]=useState(null),[items,setItems]=useState([]),[busy,setBusy]=useState(false),[notice,setNotice]=useState(null);
+ const [stores,setStores]=useState([]);
+ const id=po?._id;
+ useEffect(()=>{
+  if(!id)return;
+  const controller=new AbortController();
+  setHeader(null);setItems([]);setNotice(null);setBusy(true);
+  ep1.get(`${root}/draft-po/${id}`,{...auth(),signal:controller.signal})
+   .then(({data})=>{if(!controller.signal.aborted){setHeader(data.header);setItems(data.items);}})
+   .catch(e=>{if(!controller.signal.aborted)setNotice({text:e.response?.data?.message||e.message,severity:'error'});})
+   .finally(()=>{if(!controller.signal.aborted)setBusy(false);});
+  ep1.get('/api/v2/purchase2/storemasterds2',{...auth(),params:{colid:global1.colid},signal:controller.signal})
+   .then(({data})=>{if(!controller.signal.aborted)setStores(data.data||[]);}).catch(()=>{});
+  return ()=>controller.abort();
+ },[id]);
+ const locked=!!header && String(header.postatus||'Draft').toLowerCase()!=='draft';
+ const delivery=resolvePoDelivery(header||{},stores);
+ const save=async(submit=false)=>{
+  setBusy(true);setNotice(null);
+  try{
+   const {data}=await ep1.post('/api/v2/purchase2/po-draft/save',{id,header,items},auth());
+   setHeader(data.data.header);setItems(data.data.items);
+   if(submit){
+    const response=await ep1.post('/api/v2/purchase2/po-draft/action',{id,action:'submit'},auth());
+    setHeader(response.data.data);
+    setNotice({text:'PO submitted for approval',severity:'success'});
+    await onSubmitted();
+   }else setNotice({text:'Draft PO updated',severity:'success'});
+  }catch(e){setNotice({text:e.response?.data?.message||e.message,severity:'error'});}
+  finally{setBusy(false);}
+ };
+ return <Dialog open={!!po} fullWidth maxWidth="xl" onClose={()=>{if(!busy)onClose();}}>
+  <DialogTitle><Stack direction="row" justifyContent="space-between">Draft PO {po?.poid}<Button disabled={busy} onClick={onClose}>Close</Button></Stack></DialogTitle>
+  <DialogContent><Stack spacing={2} sx={{pt:1}}>
+   {busy&&<LinearProgress/>}
+   {notice&&<Alert severity={notice.severity}>{notice.text}</Alert>}
+   {header&&<><Typography>{header.vendor} | PR {header.prnumber} | Approval: {header.approvalStatus || header.postatus}</Typography>
+    <Autocomplete options={vendors} value={vendors.find(row=>row._id===header.vendorid)||null} getOptionLabel={vendorName} disabled={busy||locked} onChange={(_,row)=>{if(row)setHeader({...header,vendorid:row._id,vendor:vendorName(row)});}} renderInput={params=><TextField {...params} label="Vendor"/>}/>
+    <Autocomplete options={stores} value={stores.find(row=>row._id===header.storeid)||null} getOptionLabel={row=>row.storename||row.name||''} disabled={busy||locked} onChange={(_,row)=>{if(row)setHeader({...header,storeid:row._id});}} renderInput={params=><TextField {...params} label="Receiving store"/>}/>
+    <Box><Typography fontWeight={700}>{delivery.deliverylocation}</Typography><Typography>{delivery.deliveryaddress}</Typography><Typography>{[delivery.deliverycontactperson,delivery.deliveryphone,delivery.deliveryemail].filter(Boolean).join(' | ')}</Typography></Box>
+    <TextField label="Payment terms" multiline minRows={2} value={header.terms||''} disabled={busy||locked} onChange={e=>setHeader({...header,terms:e.target.value})}/>
+    <TextField label="Warranty" value={header.warranty||''} disabled={busy||locked} onChange={e=>setHeader({...header,warranty:e.target.value})}/>
+    <TextField label="Delivery instructions" multiline value={header.deliveryinstructions||''} disabled={busy||locked} onChange={e=>setHeader({...header,deliveryinstructions:e.target.value})}/>
+    <Purchase2PoAmountsEditor items={items} setItems={setItems} disabled={busy||locked}/>
+    <Stack direction="row" spacing={1} flexWrap="wrap">
+     <Button startIcon={<Print/>} disabled={busy} onClick={()=>openPurchase2PrintWindow('po',{header:{...header,...delivery,...summarizePo(items)},items:items.map(item=>calculatePoLine(item)),institution:header.storeunit||{}})}>Print preview</Button>
+     <Button variant="outlined" startIcon={<Save/>} disabled={busy||locked} onClick={()=>save()}>Save draft changes</Button>
+     <Button variant="contained" disabled={busy||locked} onClick={()=>save(true)}>Submit for approval</Button>
+    </Stack>
+   </>}
+  </Stack></DialogContent>
+ </Dialog>;
+}
 function ComparisonContent(){
+ const [draftPo,setDraftPo]=useState(null);
  const [options,setOptions]=useState({vendors:[],prs:[]}),[pr,setPr]=useState(null),[vendor,setVendor]=useState(null),[data,setData]=useState(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(null),[master,setMaster]=useState(''),[revision,setRevision]=useState(0);
  const notify=(text,severity='error')=>setNotice({text,severity});const loadOptions=()=>ep1.get(`${root}/options`,auth()).then(r=>setOptions(r.data));useEffect(()=>{loadOptions().catch(e=>notify(e.message));},[]);
  const load=async()=>{setBusy(true);try{const r=await ep1.get(`${root}/comparison`,{...auth(),params:{prnumber:pr?.prnumber}});setData(r.data);setRevision(v=>v+1);}catch(e){notify(e.response?.data?.message||e.message);}finally{setBusy(false);}};
  const offers=useMemo(()=>data?data.rows.flatMap(item=>item.offers.map(offer=>({...offer,id:`${item.id}-${offer.vendorid}`,itemname:item.itemname,itemcode:item.itemcode,l1:item.l1vendors.includes(offer.vendorid)?'L1':'',paymentterms:data.quotes.find(q=>q.vendorid===offer.vendorid)?.paymentterms}))):[],[data]);
  const print=async()=>{const win=window.open('','_blank','width=1200,height=800');if(!win){notify('Allow popups to print');return;}win.document.body.textContent='Preparing comparative statement…';try{const r=await ep1.get('/api/v1/getinstitutionname',{params:{colid:global1.colid,user:global1.user,token:global1.token}});openPurchase2PrintWindow('vendorComparison',{comparison:data,institution:r.data?.data?.classes?.[0]||{}},win);}catch(e){win.close();notify(e.message);}};
- return <Stack spacing={2} sx={{p:2}}>{busy&&<LinearProgress/>}<Grid container spacing={2}><Grid item xs={12} md={6}><Lookup label="Purchase requisition" options={options.prs} value={pr} onChange={v=>{setPr(v);setData(null);setVendor(null);}} getLabel={x=>`${x.prnumber} · ${x.departmentname||''}`} onAdd={()=>setMaster('/purchase2-store-pr-request')}/></Grid><Grid item xs={12} md={6}><Button variant="contained" startIcon={<Refresh/>} disabled={busy||!pr} onClick={load}>Load PR quotations</Button></Grid></Grid>{data&&<><Lookup label="Vendor quotation" options={options.vendors} value={vendor} onChange={setVendor} getLabel={vendorName} onAdd={()=>setMaster('/purchase2/vendords2')}/>{vendor&&<QuoteEditor key={`${vendor._id}-${data.pr.prnumber}-${revision}`} data={data} vendor={vendor} onError={notify} onSaved={async()=>{await load();notify('Quotation saved','success');}}/>}<Paper sx={{p:2}}><Stack direction="row" justifyContent="space-between"><Typography variant="h6">Overall comparison</Typography><Button startIcon={<Print/>} disabled={!data.quotes.length} onClick={print}>Print Comparative Statement</Button></Stack><Box sx={{height:300}}><DataGrid rows={data.totals} sx={gridStyle} getRowClassName={p=>p.row.l1?'l1-row':''} columns={[{field:'vendor',headerName:'Vendor',minWidth:180,flex:1},{field:'total',headerName:'Grand total',width:160},{field:'complete',headerName:'Coverage',width:160,valueGetter:p=>p.row.complete?'Complete':'Incomplete'},{field:'l1',headerName:'Rank',width:100,valueGetter:p=>p.row.l1?'L1':''},{field:'paymentterms',headerName:'Payment terms',minWidth:200,flex:1}]}/></Box></Paper><Paper sx={{p:2}}><Typography variant="h6">Itemwise comparison</Typography><Box sx={{height:450}}><DataGrid rows={offers} slots={{toolbar:GridToolbar}} sx={gridStyle} getRowClassName={p=>p.row.l1?'l1-row':''} columns={['itemname','itemcode','vendor','quantity','price','discounttype','discount','discountamount','gst','gstamount','total','l1','paymentterms'].map(field=>({field,headerName:field,minWidth:130,flex:field==='itemname'?1:undefined}))}/></Box></Paper></>}<Master path={master} onClose={()=>{setMaster('');loadOptions().catch(e=>notify(e.message));}}/><Notices notice={notice} onClose={()=>setNotice(null)}/></Stack>;
+ const generateDraft=async row=>{
+  setBusy(true);
+  try{
+   const {data:result}=await ep1.post(`${root}/draft-po`,{prnumber:data.pr.prnumber,vendorid:row.id},auth());
+   await load();
+   setDraftPo(result.header);
+   notify(`Draft PO ${result.header.poid} created`,'success');
+  }catch(e){notify(e.response?.data?.message||e.message);}finally{setBusy(false);}
+ };
+ return <Stack spacing={2} sx={{p:2}}>{busy&&<LinearProgress/>}<Grid container spacing={2}><Grid item xs={12} md={6}><Lookup label="Purchase requisition" options={options.prs} value={pr} onChange={v=>{setPr(v);setData(null);setVendor(null);}} getLabel={x=>`${x.prnumber} · ${x.departmentname||''}`} onAdd={()=>setMaster('/purchase2-store-pr-request')}/></Grid><Grid item xs={12} md={6}><Button variant="contained" startIcon={<Refresh/>} disabled={busy||!pr} onClick={load}>Load PR quotations</Button></Grid></Grid>{data&&<><Lookup label="Vendor quotation" options={options.vendors} value={vendor} onChange={setVendor} getLabel={vendorName} onAdd={()=>setMaster('/purchase2/vendords2')}/>{vendor&&<QuoteEditor key={`${vendor._id}-${data.pr.prnumber}-${revision}`} data={data} vendor={vendor} onError={notify} onSaved={async()=>{await load();notify('Quotation saved','success');}}/>}<Paper sx={{p:2}}><Stack direction="row" justifyContent="space-between"><Typography variant="h6">Overall comparison</Typography><Button startIcon={<Print/>} disabled={!data.quotes.length} onClick={print}>Print Comparative Statement</Button></Stack>{data.orders?.map(po=><Stack key={po._id} direction="row" spacing={1} alignItems="center" flexWrap="wrap"><Typography>{po.poid} | Approval: {po.approvalStatus || po.postatus || 'Draft'}</Typography>{po.editable&&<Button startIcon={<Edit/>} onClick={()=>setDraftPo(po)}>Open / edit</Button>}</Stack>)}<Box sx={{height:300}}><DataGrid rows={data.totals} sx={gridStyle} getRowClassName={p=>p.row.l1?'l1-row':''} columns={[{field:'draft',headerName:'Draft PO',width:175,sortable:false,renderCell:({row})=>row.l1&&!data.drafts?.length&&<Button disabled={busy||!/^approved$/i.test(data.pr.status)} onClick={()=>generateDraft(row)}>Generate Draft PO</Button>},{field:'vendor',headerName:'Vendor',minWidth:180,flex:1},{field:'total',headerName:'Grand total',width:160},{field:'complete',headerName:'Coverage',width:160,valueGetter:p=>p.row.complete?'Complete':'Incomplete'},{field:'l1',headerName:'Rank',width:100,valueGetter:p=>p.row.l1?'L1':''},{field:'paymentterms',headerName:'Payment terms',minWidth:200,flex:1}]}/></Box></Paper><Paper sx={{p:2}}><Typography variant="h6">Itemwise comparison</Typography><Box sx={{height:450}}><DataGrid rows={offers} slots={{toolbar:GridToolbar}} sx={gridStyle} getRowClassName={p=>p.row.l1?'l1-row':''} columns={['itemname','itemcode','vendor','quantity','price','discounttype','discount','discountamount','gst','gstamount','total','l1','paymentterms'].map(field=>({field,headerName:field,minWidth:130,flex:field==='itemname'?1:undefined}))}/></Box></Paper></>}<Master path={master} onClose={()=>{setMaster('');loadOptions().catch(e=>notify(e.message));}}/><DraftPoDialog vendors={options.vendors} onSubmitted={load} po={draftPo} onClose={()=>setDraftPo(null)}/><Notices notice={notice} onClose={()=>setNotice(null)}/></Stack>;
 }

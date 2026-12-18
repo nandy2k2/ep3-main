@@ -1,3 +1,9 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -294,7 +300,7 @@ export default function NepLmsMyCourseContentPage() {
   };
 
   const deleteLessonPlan = async (row) => {
-    if (!window.confirm("Delete this lesson plan? Sequential content attached to it should be reviewed separately.")) return;
+    if (!window.confirm(translateUi("Delete this lesson plan? Sequential content attached to it should be reviewed separately."))) return;
     try {
       setError("");
       await ep1.post("/api/v2/neplms/resources/delete", { id: row._id, colid: global1.colid });
@@ -394,7 +400,7 @@ export default function NepLmsMyCourseContentPage() {
   };
 
   const deleteContent = async (row) => {
-    if (!window.confirm("Delete this content item?")) return;
+    if (!window.confirm(translateUi("Delete this content item?"))) return;
     try {
       setError("");
       await deleteSequentialContent({ id: row._id, colid: global1.colid });
@@ -476,13 +482,13 @@ export default function NepLmsMyCourseContentPage() {
       field: "filelink",
       headerName: "File",
       width: 110,
-      renderCell: (params) => params.value ? <Button size="small" href={params.value} target="_blank" rel="noreferrer">Open</Button> : "-"
+      renderCell: (params) => params.value ? <Button size="small" href={params.value} target="_blank" rel="noreferrer"><UiText text="Open"/></Button> : "-"
     },
     {
       field: "videolink",
       headerName: "Video",
       width: 110,
-      renderCell: (params) => params.value ? <Button size="small" href={params.value} target="_blank" rel="noreferrer">Open</Button> : "-"
+      renderCell: (params) => params.value ? <Button size="small" href={params.value} target="_blank" rel="noreferrer"><UiText text="Open"/></Button> : "-"
     },
     {
       field: "actions",
@@ -490,8 +496,8 @@ export default function NepLmsMyCourseContentPage() {
       headerName: "Actions",
       width: 110,
       getActions: (params) => [
-        <GridActionsCellItem icon={<Edit />} label="Edit" onClick={() => editContent(params.row)} />,
-        <GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteContent(params.row)} />
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Edit />} label="Edit" onClick={() => editContent(params.row)} />}/>,
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteContent(params.row)} />}/>
       ]
     }
   ];
@@ -499,14 +505,14 @@ export default function NepLmsMyCourseContentPage() {
   const renderSingleSelect = (label, value, onChange, options, disabled = false) => (
     <FormControl fullWidth disabled={disabled}>
       <InputLabel>{label}</InputLabel>
-      <Select label={label} value={value} onChange={(event) => onChange(event.target.value)}>
+      <Localized  fields={["label"]} element={<Select label={label} value={value} onChange={(event) => onChange(event.target.value)}>
         {options.map((option) => (
           <MenuItem key={option.value || option} value={option.value || option}>
             <Checkbox checked={String(value) === String(option.value || option)} />
             <ListItemText primary={option.label || option} />
           </MenuItem>
         ))}
-      </Select>
+      </Select>}/>
     </FormControl>
   );
 
@@ -514,22 +520,22 @@ export default function NepLmsMyCourseContentPage() {
     <MenuPageShell title="My Course Content">
       <Box sx={{ p: 3 }}>
         <Breadcrumbs sx={{ mb: 2 }}>
-          <Button size="small" component={RouterLink} to="/dashdashfacnew" startIcon={<ArrowBack />}>Dashboard</Button>
-          <Typography color="text.primary">NEP LMS</Typography>
-          <Typography color="text.primary">My Course Content</Typography>
+          <Button size="small" component={RouterLink} to="/dashdashfacnew" startIcon={<ArrowBack />}><UiText text="Dashboard"/></Button>
+          <Typography color="text.primary"><UiText text="NEP LMS"/></Typography>
+          <Typography color="text.primary"><UiText text="My Course Content"/></Typography>
         </Breadcrumbs>
 
         <Paper sx={{ p: 3, mb: 3, borderRadius: 2 }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", md: "center" }} spacing={2} sx={{ mb: 2 }}>
             <Box>
-              <Typography variant="h5" fontWeight={700}>My Course Content</Typography>
-              <Typography color="text.secondary">Choose an assigned course, open a syllabus module, then build ordered learning content topic by topic.</Typography>
+              <Typography variant="h5" fontWeight={700}><UiText text="My Course Content"/></Typography>
+              <Typography color="text.secondary"><UiText text="Choose an assigned course, open a syllabus module, then build ordered learning content topic by topic."/></Typography>
             </Box>
-            <Button variant="outlined" startIcon={<Refresh />} onClick={loadCourses}>Refresh</Button>
+            <Button variant="outlined" startIcon={<Refresh />} onClick={loadCourses}><UiText text="Refresh"/></Button>
           </Stack>
           {loading && <LinearProgress sx={{ mb: 2 }} />}
-          {message && <Alert severity="success" sx={{ mb: 2 }}>{message}</Alert>}
-          {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+          {message && <Alert severity="success" sx={{ mb: 2 }}><UiText text={message}/></Alert>}
+          {error && <Alert severity="error" sx={{ mb: 2 }}><UiText text={error}/></Alert>}
 
           <Grid container spacing={2}>
             <Grid item xs={12} md={3}>{renderSingleSelect("Academic Year", academicYear, (value) => {
@@ -556,12 +562,12 @@ export default function NepLmsMyCourseContentPage() {
             <Paper sx={{ p: 2.5, borderRadius: 2, height: "100%", transition: "all 260ms ease" }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
                 <Box>
-                  <Typography variant="h6" fontWeight={700}>Modules</Typography>
-                  <Typography variant="body2" color="text.secondary">{selectedCourse?.course || "Select a course"} {selectedCourse?.coursecode ? `(${selectedCourse.coursecode})` : ""}</Typography>
+                  <Typography variant="h6" fontWeight={700}><UiText text="Modules"/></Typography>
+                  <Typography variant="body2" color="text.secondary">{selectedCourse?.course || "Select a course"} <UiText text={selectedCourse?.coursecode ? `(${selectedCourse.coursecode})` : ""}/></Typography>
                 </Box>
-                {selectedModule && <Button size="small" onClick={() => { setSelectedModule(""); setSelectedTopic(""); }}>Clear</Button>}
+                {selectedModule && <Button size="small" onClick={() => { setSelectedModule(""); setSelectedTopic(""); }}><UiText text="Clear"/></Button>}
               </Stack>
-              {!modules.length && <Alert severity="info">No syllabus modules found for the selected course.</Alert>}
+              {!modules.length && <Alert severity="info"><UiText text="No syllabus modules found for the selected course."/></Alert>}
               <Grid container spacing={2}>
                 {modules.map((module, index) => (
                   <Grid item xs={12} sm={selectedModule ? 12 : 6} key={module}>
@@ -581,9 +587,9 @@ export default function NepLmsMyCourseContentPage() {
                           setLessonContents([]);
                         }}>
                           <CardContent>
-                            <Chip size="small" label={`Module ${index + 1}`} color={selectedModule === module ? "primary" : "default"} sx={{ mb: 1 }} />
+                            <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="Module __ARG_0__" values={[index + 1]}/>}  color={selectedModule === module ? "primary" : "default"} sx={{ mb: 1 }} />}/>
                             <Typography fontWeight={700}>{module}</Typography>
-                            <Typography variant="body2" color="text.secondary">{syllabusRows.filter((row) => String(row.module || "").trim() === module).length} topic entries</Typography>
+                            <Typography variant="body2" color="text.secondary">{syllabusRows.filter((row) => String(row.module || "").trim() === module).length}<UiText text=" topic entries"/></Typography>
                           </CardContent>
                         </CardActionArea>
                       </Card>
@@ -597,12 +603,12 @@ export default function NepLmsMyCourseContentPage() {
           <Grid item xs={12} lg={selectedModule ? 9 : 7} sx={{ transition: "all 260ms ease" }}>
             <Fade in timeout={300}>
             <Paper sx={{ p: 2.5, borderRadius: 2, minHeight: 320 }}>
-              <Typography variant="h6" fontWeight={700}>Topics</Typography>
+              <Typography variant="h6" fontWeight={700}><UiText text="Topics"/></Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                {selectedModule ? `Topics under ${selectedModule}` : "Select a module to view topic cards."}
+                <UiText text={selectedModule ? `Topics under ${selectedModule}` : "Select a module to view topic cards."}/>
               </Typography>
-              {!selectedModule && <Alert severity="info">Module cards are shown on the left. Click one to open its topics.</Alert>}
-              {selectedModule && !topics.length && <Alert severity="warning">No topics found under this module.</Alert>}
+              {!selectedModule && <Alert severity="info"><UiText text="Module cards are shown on the left. Click one to open its topics."/></Alert>}
+              {selectedModule && !topics.length && <Alert severity="warning"><UiText text="No topics found under this module."/></Alert>}
               <Grid container spacing={2}>
                 {topics.map((topic) => (
                   <Grid item xs={12} md={6} key={topic}>
@@ -619,7 +625,7 @@ export default function NepLmsMyCourseContentPage() {
                         <CardContent>
                           <Typography fontWeight={700} sx={{ mb: 1 }}>{topic}</Typography>
                           <Stack direction="row" spacing={1} flexWrap="wrap">
-                            <Chip size="small" label={selectedTopic === topic ? "Selected" : "Open content"} color={selectedTopic === topic ? "secondary" : "default"} />
+                            <Localized  fields={["label"]} element={<Chip size="small" label={selectedTopic === topic ? "Selected" : "Open content"} color={selectedTopic === topic ? "secondary" : "default"} />}/>
                           </Stack>
                         </CardContent>
                       </CardActionArea>
@@ -636,34 +642,34 @@ export default function NepLmsMyCourseContentPage() {
         <Paper ref={lessonPlanRef} sx={{ p: 3, mt: 3, borderRadius: 2, display: selectedTopic ? "block" : "none" }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", md: "center" }} spacing={2} sx={{ mb: 2 }}>
             <Box>
-              <Typography variant="h6" fontWeight={700}>Lesson plans</Typography>
+              <Typography variant="h6" fontWeight={700}><UiText text="Lesson plans"/></Typography>
               <Typography variant="body2" color="text.secondary">
-                {selectedTopic ? `${selectedModule} / ${selectedTopic}` : "Select a topic to view lesson plans."}
+                <UiText text={selectedTopic ? `${selectedModule} / ${selectedTopic}` : "Select a topic to view lesson plans."}/>
               </Typography>
             </Box>
-            {selectedLessonPlan && <Chip color="success" label={`Selected: ${selectedLessonPlan.title || "Lesson plan"}`} />}
+            {selectedLessonPlan && <Localized  fields={["label"]} element={<Chip color="success" label={<UiTemplate template="Selected: __ARG_0__" values={[selectedLessonPlan.title || "Lesson plan"]}/>}  />}/>}
           </Stack>
 
           <Grid container spacing={2} sx={{ mb: 2 }}>
             <Grid item xs={12} md={4}>
-              <TextField fullWidth label="Lesson plan title" value={lessonPlanForm.title} onChange={(e) => setLessonPlanForm((prev) => ({ ...prev, title: e.target.value }))} />
+              <TextField fullWidth label={<UiText text="Lesson plan title"/>}  value={lessonPlanForm.title} onChange={(e) => setLessonPlanForm((prev) => ({ ...prev, title: e.target.value }))} />
             </Grid>
             <Grid item xs={12} md={6}>
-              <TextField fullWidth label="Description" value={lessonPlanForm.description} onChange={(e) => setLessonPlanForm((prev) => ({ ...prev, description: e.target.value }))} />
+              <Localized  fields={["label"]} element={<TextField fullWidth label={<UiText text="Description"/>}  value={lessonPlanForm.description} onChange={(e) => setLessonPlanForm((prev) => ({ ...prev, description: e.target.value }))} />}/>
             </Grid>
             <Grid item xs={12} md={2}>
               <Button fullWidth variant="contained" startIcon={saving ? <CircularProgress size={18} color="inherit" /> : <Save />} disabled={saving || !selectedTopic} sx={{ height: 56 }} onClick={saveLessonPlan}>
-                {editingLessonPlanId ? "Update" : "Add"}
+                <UiText text={editingLessonPlanId ? "Update" : "Add"}/>
               </Button>
             </Grid>
             {editingLessonPlanId && (
               <Grid item xs={12}>
-                <Button size="small" variant="outlined" onClick={() => { setEditingLessonPlanId(""); setLessonPlanForm(blankLessonPlan); }}>Cancel lesson plan edit</Button>
+                <Button size="small" variant="outlined" onClick={() => { setEditingLessonPlanId(""); setLessonPlanForm(blankLessonPlan); }}><UiText text="Cancel lesson plan edit"/></Button>
               </Grid>
             )}
           </Grid>
 
-          {!lessonPlansForTopic.length && <Alert severity="info" sx={{ mb: 2 }}>No lesson plan exists for this topic yet. Add one above, then select it to create sequential content.</Alert>}
+          {!lessonPlansForTopic.length && <Alert severity="info" sx={{ mb: 2 }}><UiText text="No lesson plan exists for this topic yet. Add one above, then select it to create sequential content."/></Alert>}
           <Grid container spacing={2}>
             {lessonPlansForTopic.map((lesson, index) => (
               <Grid item xs={12} md={4} key={lesson._id}>
@@ -678,15 +684,15 @@ export default function NepLmsMyCourseContentPage() {
                   <CardActionArea onClick={() => selectLessonPlan(lesson)}>
                     <CardContent>
                       <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1}>
-                        <Chip size="small" label={`Plan ${index + 1}`} color={selectedLessonResourceId === lesson._id ? "success" : "default"} />
+                        <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="Plan __ARG_0__" values={[index + 1]}/>}  color={selectedLessonResourceId === lesson._id ? "success" : "default"} />}/>
                         <Stack direction="row" spacing={0.5}>
-                          <Button size="small" onClick={(event) => { event.preventDefault(); event.stopPropagation(); editLessonPlan(lesson); }}>Edit</Button>
-                          <Button size="small" color="error" onClick={(event) => { event.preventDefault(); event.stopPropagation(); deleteLessonPlan(lesson); }}>Delete</Button>
+                          <Button size="small" onClick={(event) => { event.preventDefault(); event.stopPropagation(); editLessonPlan(lesson); }}><UiText text="Edit"/></Button>
+                          <Button size="small" color="error" onClick={(event) => { event.preventDefault(); event.stopPropagation(); deleteLessonPlan(lesson); }}><UiText text="Delete"/></Button>
                         </Stack>
                       </Stack>
                       <Typography fontWeight={700} sx={{ mt: 1 }}>{lesson.title || "Untitled lesson plan"}</Typography>
                       <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{lesson.description || "No description"}</Typography>
-                      <Chip size="small" sx={{ mt: 1.5 }} label={selectedLessonResourceId === lesson._id ? "Selected for content" : "Select to create sequence"} color={selectedLessonResourceId === lesson._id ? "success" : "default"} />
+                      <Localized  fields={["label"]} element={<Chip size="small" sx={{ mt: 1.5 }} label={selectedLessonResourceId === lesson._id ? "Selected for content" : "Select to create sequence"} color={selectedLessonResourceId === lesson._id ? "success" : "default"} />}/>
                     </CardContent>
                   </CardActionArea>
                 </Card>
@@ -699,19 +705,19 @@ export default function NepLmsMyCourseContentPage() {
         <Paper ref={contentRef} sx={{ p: 3, mt: 3, borderRadius: 2, opacity: selectedLessonResourceId ? 1 : 0.58, transition: "opacity 220ms ease" }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", md: "center" }} spacing={2} sx={{ mb: 2 }}>
             <Box>
-              <Typography variant="h6" fontWeight={700}>Sequential content</Typography>
+              <Typography variant="h6" fontWeight={700}><UiText text="Sequential content"/></Typography>
               <Typography variant="body2" color="text.secondary">
-                {selectedLessonPlan ? `${selectedLessonPlan.title} | ${selectedModule} / ${selectedTopic}` : "Select a lesson plan card to add sequential content."}
+                <UiText text={selectedLessonPlan ? `${selectedLessonPlan.title} | ${selectedModule} / ${selectedTopic}` : "Select a lesson plan card to add sequential content."}/>
               </Typography>
             </Box>
-            <Button variant="outlined" disabled={!selectedLessonResourceId} onClick={() => loadLessonContent(selectedLessonResourceId)}>Reload content</Button>
+            <Button variant="outlined" disabled={!selectedLessonResourceId} onClick={() => loadLessonContent(selectedLessonResourceId)}><UiText text="Reload content"/></Button>
           </Stack>
 
           <Grid container spacing={2}>
-            <Grid item xs={12} md={2}><TextField fullWidth type="number" label="Sequence" value={contentForm.sequence} onChange={(e) => setContentForm((prev) => ({ ...prev, sequence: e.target.value }))} /></Grid>
+            <Grid item xs={12} md={2}><TextField fullWidth type="number" label={<UiText text="Sequence"/>}  value={contentForm.sequence} onChange={(e) => setContentForm((prev) => ({ ...prev, sequence: e.target.value }))} /></Grid>
             <Grid item xs={12} md={3}>
               <FormControl fullWidth>
-                <InputLabel>Content Type</InputLabel>
+                <InputLabel><UiText text="Content Type"/></InputLabel>
                 <Select label="Content Type" value={contentForm.contenttype} onChange={(e) => setContentForm((prev) => ({ ...prev, contenttype: e.target.value }))}>
                   {contentTypes.map((type) => (
                     <MenuItem key={type} value={type}>
@@ -722,30 +728,28 @@ export default function NepLmsMyCourseContentPage() {
                 </Select>
               </FormControl>
             </Grid>
-            <Grid item xs={12} md={4}><TextField fullWidth label="Title" value={contentForm.title} onChange={(e) => setContentForm((prev) => ({ ...prev, title: e.target.value }))} /></Grid>
-            <Grid item xs={12} md={3}><TextField fullWidth label="Topic" value={contentForm.topics} onChange={(e) => setContentForm((prev) => ({ ...prev, topics: e.target.value }))} /></Grid>
-            <Grid item xs={12}><TextField fullWidth multiline minRows={2} label="Description" value={contentForm.description} onChange={(e) => setContentForm((prev) => ({ ...prev, description: e.target.value }))} /></Grid>
+            <Grid item xs={12} md={4}><TextField fullWidth label={<UiText text="Title"/>}  value={contentForm.title} onChange={(e) => setContentForm((prev) => ({ ...prev, title: e.target.value }))} /></Grid>
+            <Grid item xs={12} md={3}><TextField fullWidth label={<UiText text="Topic"/>}  value={contentForm.topics} onChange={(e) => setContentForm((prev) => ({ ...prev, topics: e.target.value }))} /></Grid>
+            <Grid item xs={12}><Localized  fields={["label"]} element={<TextField fullWidth multiline minRows={2} label={<UiText text="Description"/>}  value={contentForm.description} onChange={(e) => setContentForm((prev) => ({ ...prev, description: e.target.value }))} />}/></Grid>
 
             {["Text", "File Link", "Infographics"].includes(contentForm.contenttype) && (
               <>
-                <Grid item xs={12} md={9}><TextField fullWidth label="File Link" value={contentForm.filelink} onChange={(e) => setContentForm((prev) => ({ ...prev, filelink: e.target.value }))} /></Grid>
+                <Grid item xs={12} md={9}><TextField fullWidth label={<UiText text="File Link"/>}  value={contentForm.filelink} onChange={(e) => setContentForm((prev) => ({ ...prev, filelink: e.target.value }))} /></Grid>
                 <Grid item xs={12} md={3}>
-                  <Button fullWidth component="label" variant="outlined" startIcon={<UploadFile />} sx={{ height: 56 }}>
-                    Upload
-                    <input hidden type="file" onChange={(e) => uploadFile(e.target.files?.[0], (url) => setContentForm((prev) => ({ ...prev, filelink: url })))} />
+                  <Button fullWidth component="label" variant="outlined" startIcon={<UploadFile />} sx={{ height: 56 }}><UiText text="Upload"/><input hidden type="file" onChange={(e) => uploadFile(e.target.files?.[0], (url) => setContentForm((prev) => ({ ...prev, filelink: url })))} />
                   </Button>
                 </Grid>
               </>
             )}
             {contentForm.contenttype === "Video Link" && (
-              <Grid item xs={12}><TextField fullWidth label="Video Link" value={contentForm.videolink} onChange={(e) => setContentForm((prev) => ({ ...prev, videolink: e.target.value }))} /></Grid>
+              <Grid item xs={12}><TextField fullWidth label={<UiText text="Video Link"/>}  value={contentForm.videolink} onChange={(e) => setContentForm((prev) => ({ ...prev, videolink: e.target.value }))} /></Grid>
             )}
             {contentForm.contenttype === "Quiz" && (
               <Grid item xs={12} md={6}>
                 <FormControl fullWidth>
-                  <InputLabel>Linked Quiz</InputLabel>
+                  <InputLabel><UiText text="Linked Quiz"/></InputLabel>
                   <Select label="Linked Quiz" value={String(contentForm.quizid || "")} onChange={(e) => setContentForm((prev) => ({ ...prev, quizid: e.target.value }))}>
-                    <MenuItem value="">None</MenuItem>
+                    <MenuItem value=""><UiText text="None"/></MenuItem>
                     {quizzes.map((quiz) => <MenuItem key={quiz._id} value={quiz._id}>{quiz.title}</MenuItem>)}
                   </Select>
                 </FormControl>
@@ -754,12 +758,12 @@ export default function NepLmsMyCourseContentPage() {
             {contentForm.contenttype === "Mindmap" && (
               <Grid item xs={12} md={6}>
                 <FormControl fullWidth>
-                  <InputLabel>Linked Mindmap</InputLabel>
+                  <InputLabel><UiText text="Linked Mindmap"/></InputLabel>
                   <Select label="Linked Mindmap" value={String(contentForm.mindmapid || "")} onChange={(e) => {
                     const mindmap = mindMaps.find((item) => item._id === e.target.value);
                     setContentForm((prev) => ({ ...prev, mindmapid: e.target.value, mindmaptitle: mindmap?.title || "" }));
                   }}>
-                    <MenuItem value="">None</MenuItem>
+                    <MenuItem value=""><UiText text="None"/></MenuItem>
                     {mindMaps.map((mindmap) => <MenuItem key={mindmap._id} value={mindmap._id}>{mindmap.title} | {mindmap.course} ({mindmap.coursecode})</MenuItem>)}
                   </Select>
                 </FormControl>
@@ -771,22 +775,20 @@ export default function NepLmsMyCourseContentPage() {
                   {(contentForm.flashcards || []).map((card, index) => (
                     <Paper key={`flash-${index}`} variant="outlined" sx={{ p: 2 }}>
                       <Grid container spacing={2}>
-                        <Grid item xs={12} md={5}><TextField fullWidth label="Question" value={card.question} onChange={(e) => updateFlashcard(index, "question", e.target.value)} /></Grid>
-                        <Grid item xs={12} md={5}><TextField fullWidth label="Answer" value={card.answer} onChange={(e) => updateFlashcard(index, "answer", e.target.value)} /></Grid>
+                        <Grid item xs={12} md={5}><Localized  fields={["label"]} element={<TextField fullWidth label={<UiText text="Question"/>}  value={card.question} onChange={(e) => updateFlashcard(index, "question", e.target.value)} />}/></Grid>
+                        <Grid item xs={12} md={5}><TextField fullWidth label={<UiText text="Answer"/>}  value={card.answer} onChange={(e) => updateFlashcard(index, "answer", e.target.value)} /></Grid>
                         <Grid item xs={12} md={2}>
-                          <Button fullWidth color="error" variant="outlined" sx={{ height: 56 }} onClick={() => setContentForm((prev) => ({ ...prev, flashcards: prev.flashcards.filter((_, cardIndex) => cardIndex !== index) }))}>Remove</Button>
+                          <Button fullWidth color="error" variant="outlined" sx={{ height: 56 }} onClick={() => setContentForm((prev) => ({ ...prev, flashcards: prev.flashcards.filter((_, cardIndex) => cardIndex !== index) }))}><UiText text="Remove"/></Button>
                         </Grid>
-                        <Grid item xs={12} md={8}><TextField fullWidth label="Question image link" value={card.questionimage} onChange={(e) => updateFlashcard(index, "questionimage", e.target.value)} /></Grid>
+                        <Grid item xs={12} md={8}><TextField fullWidth label={<UiText text="Question image link"/>}  value={card.questionimage} onChange={(e) => updateFlashcard(index, "questionimage", e.target.value)} /></Grid>
                         <Grid item xs={12} md={4}>
-                          <Button fullWidth component="label" variant="outlined" startIcon={<UploadFile />} sx={{ height: 56 }}>
-                            Image
-                            <input hidden type="file" accept="image/*" onChange={(e) => uploadFile(e.target.files?.[0], (url) => updateFlashcard(index, "questionimage", url))} />
+                          <Button fullWidth component="label" variant="outlined" startIcon={<UploadFile />} sx={{ height: 56 }}><UiText text="Image"/><input hidden type="file" accept="image/*" onChange={(e) => uploadFile(e.target.files?.[0], (url) => updateFlashcard(index, "questionimage", url))} />
                           </Button>
                         </Grid>
                       </Grid>
                     </Paper>
                   ))}
-                  <Button variant="outlined" startIcon={<Add />} onClick={() => setContentForm((prev) => ({ ...prev, flashcards: [...(prev.flashcards || []), { question: "", questionimage: "", answer: "" }] }))}>Add flash card</Button>
+                  <Button variant="outlined" startIcon={<Add />} onClick={() => setContentForm((prev) => ({ ...prev, flashcards: [...(prev.flashcards || []), { question: "", questionimage: "", answer: "" }] }))}><UiText text="Add flash card"/></Button>
                 </Stack>
               </Grid>
             )}
@@ -795,11 +797,11 @@ export default function NepLmsMyCourseContentPage() {
           {contentForm.contenttype !== "Mindmap" && (
           <>
           <Divider sx={{ my: 3 }} />
-          <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 2 }}>AI generation</Typography>
+          <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 2 }}><UiText text="AI generation"/></Typography>
           <Grid container spacing={2}>
             <Grid item xs={12} md={2}>
               <FormControl fullWidth>
-                <InputLabel>AI Provider</InputLabel>
+                <InputLabel><UiText text="AI Provider"/></InputLabel>
                 <Select label="AI Provider" value={aiForm.provider} onChange={(e) => setAiForm((prev) => ({ ...prev, provider: e.target.value }))}>
                   <MenuItem value="Gemini"><Checkbox checked={aiForm.provider === "Gemini"} /><ListItemText primary="Gemini" /></MenuItem>
                   <MenuItem value="Ollama"><Checkbox checked={aiForm.provider === "Ollama"} /><ListItemText primary="Ollama" /></MenuItem>
@@ -809,7 +811,7 @@ export default function NepLmsMyCourseContentPage() {
             {aiForm.provider === "Gemini" ? (
               <Grid item xs={12} md={3}>
                 <FormControl fullWidth>
-                  <InputLabel>Gemini Model</InputLabel>
+                  <InputLabel><UiText text="Gemini Model"/></InputLabel>
                   <Select label="Gemini Model" value={aiForm.geminiModel} onChange={(e) => setAiForm((prev) => ({ ...prev, geminiModel: e.target.value }))}>
                     {geminiModels.map((model) => <MenuItem key={model} value={model}><Checkbox checked={aiForm.geminiModel === model} /><ListItemText primary={model} /></MenuItem>)}
                   </Select>
@@ -818,7 +820,7 @@ export default function NepLmsMyCourseContentPage() {
             ) : (
               <Grid item xs={12} md={3}>
                 <FormControl fullWidth>
-                  <InputLabel>Ollama</InputLabel>
+                  <InputLabel><UiText text="Ollama"/></InputLabel>
                   <Select label="Ollama" value={aiForm.ollamaConfigId} onChange={(e) => setAiForm((prev) => ({ ...prev, ollamaConfigId: e.target.value }))}>
                     {ollamaConfigs.map((item) => <MenuItem key={item._id} value={item._id}><Checkbox checked={aiForm.ollamaConfigId === item._id} /><ListItemText primary={`${item.name || item.modelname} (${item.modelname})`} /></MenuItem>)}
                   </Select>
@@ -827,29 +829,29 @@ export default function NepLmsMyCourseContentPage() {
             )}
             <Grid item xs={12} md={3}>
               <FormControl fullWidth>
-                <InputLabel>Language</InputLabel>
-                <Select label="Language" value={aiForm.language} onChange={(e) => setAiForm((prev) => ({ ...prev, language: e.target.value }))}>
+                <InputLabel><UiText text="Language"/></InputLabel>
+                <Localized  fields={["label"]} element={<Select label="Language" value={aiForm.language} onChange={(e) => setAiForm((prev) => ({ ...prev, language: e.target.value }))}>
                   {languages.map((language) => <MenuItem key={language} value={language}><Checkbox checked={aiForm.language === language} /><ListItemText primary={language} /></MenuItem>)}
-                </Select>
+                </Select>}/>
               </FormControl>
             </Grid>
             {contentForm.contenttype === "Flash Card" && (
-              <Grid item xs={12} md={2}><TextField fullWidth type="number" label="No. of cards" value={aiForm.flashcardcount} onChange={(e) => setAiForm((prev) => ({ ...prev, flashcardcount: e.target.value }))} /></Grid>
+              <Grid item xs={12} md={2}><TextField fullWidth type="number" label={<UiText text="No. of cards"/>}  value={aiForm.flashcardcount} onChange={(e) => setAiForm((prev) => ({ ...prev, flashcardcount: e.target.value }))} /></Grid>
             )}
             <Grid item xs={12}>
-              <TextField
+              <Localized  fields={["placeholder"]} element={<TextField
                 fullWidth
                 multiline
                 minRows={3}
-                label="Additional AI prompt / instructions"
+                label={<UiText text="Additional AI prompt / instructions"/>} 
                 value={aiForm.additionalprompt}
                 onChange={(e) => setAiForm((prev) => ({ ...prev, additionalprompt: e.target.value }))}
                 placeholder="Add special context, style, examples, clinical scenario, local requirements, or assessment focus."
-              />
+              />}/>
             </Grid>
             <Grid item xs={12} md={2}>
               <Button fullWidth variant="outlined" startIcon={generating ? <CircularProgress size={18} /> : <AutoAwesome />} disabled={generating || !selectedLessonResourceId || (aiForm.provider === "Ollama" && !aiForm.ollamaConfigId)} sx={{ height: 56 }} onClick={generateAiContent}>
-                {generating ? "Generating" : "Generate"}
+                <UiText text={generating ? "Generating" : "Generate"}/>
               </Button>
             </Grid>
           </Grid>
@@ -858,16 +860,16 @@ export default function NepLmsMyCourseContentPage() {
 
           <Stack direction="row" spacing={1.5} sx={{ mt: 3 }}>
             <Button variant="contained" startIcon={saving ? <CircularProgress size={18} color="inherit" /> : <Save />} disabled={saving || !selectedLessonResourceId} onClick={saveContent}>
-              {editingId ? "Update content" : "Save content"}
+              <UiText text={editingId ? "Update content" : "Save content"}/>
             </Button>
-            {editingId && <Button variant="outlined" onClick={() => { setEditingId(""); setContentForm({ ...blankContent, topics: selectedTopic, sequence: String((lessonContents.length || 0) + 1) }); }}>Cancel edit</Button>}
+            {editingId && <Button variant="outlined" onClick={() => { setEditingId(""); setContentForm({ ...blankContent, topics: selectedTopic, sequence: String((lessonContents.length || 0) + 1) }); }}><UiText text="Cancel edit"/></Button>}
           </Stack>
         </Paper>
 
         <Paper sx={{ p: 2.5, mt: 3, borderRadius: 2 }}>
-          <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}>Saved sequence</Typography>
+          <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}><UiText text="Saved sequence"/></Typography>
           <Box sx={{ width: "100%", overflowX: "auto" }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               autoHeight
               rows={lessonContents.map((row) => ({ ...row, id: row._id }))}
               columns={columns}
@@ -876,7 +878,7 @@ export default function NepLmsMyCourseContentPage() {
               slots={{ toolbar: GridToolbar }}
               slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "my_course_content" } } }}
               disableRowSelectionOnClick
-            />
+            />}/>
           </Box>
         </Paper>
       </Box>

@@ -1,0 +1,91 @@
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, Autocomplete, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, IconButton, LinearProgress, Snackbar, Stack, Switch, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
+import { Delete, Edit, Refresh, Save, Visibility, UploadFile } from '@mui/icons-material';
+import { DataGrid, GridToolbar } from '@mui/x-data-grid';
+import ep1 from '../api/ep1';
+import global1 from './global1';
+import MenuPageShell from './MenuPageShell';
+import StudentDataUploadPage from './StudentDataUploadPage';
+
+const BASE = '/api/v2/enrollment-profile';
+const auth = () => ({ headers: { Authorization: `Bearer ${global1.token || ''}` } });
+const get = async path => (await ep1.get(`${BASE}/${path}`, auth())).data;
+const post = async (path, data) => (await ep1.post(`${BASE}/${path}`, data, auth())).data;
+const id = row => row._id;
+const date = value => value ? new Date(value).toLocaleString('en-IN') : '-';
+const show = value => value == null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
+const titles = { documents: 'Programwise documents', preferences: 'Profile field preferences', workflows: 'Profile approval workflow', self: 'Profile Edit', review: 'Review profile requests' };
+const Select = memo(function Select({ label, options = [], value, onChange, multiple = false, disabled = false }) {
+  return <Autocomplete multiple={multiple} disableCloseOnSelect={multiple} disabled={disabled} options={options} value={value || (multiple ? [] : null)} onChange={(_, v) => onChange(v)} isOptionEqualToValue={(a, b) => a === b} renderOption={(props, option, state) => <li {...props}>{multiple && <Checkbox checked={state.selected} />}{option}</li>} renderInput={params => <TextField {...params} label={label} />} sx={{ minWidth: 220, flex: 1 }} />;
+});
+const Grid = memo(function Grid({ rows, columns, selected, onSelect }) {
+  return <Box sx={{ height: 490, width: '100%', my: 2 }}><DataGrid rows={rows} columns={columns} getRowId={id} checkboxSelection={!!onSelect} rowSelectionModel={selected} onRowSelectionModelChange={onSelect} disableRowSelectionOnClick slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true } }} getRowHeight={() => 'auto'} sx={{ '& .MuiDataGrid-cell': { whiteSpace: 'normal', overflowWrap: 'anywhere', py: 1, alignItems: 'center' } }} /></Box>;
+});
+const initial = { academicyear: '', programcodes: [], semesters: [], document: '', required: true, role: '', kind: 'Profile', level: 1, approverid: '', active: true };
+const Config = memo(function Config({ mode, notify }) {
+  const [options, setOptions] = useState({}), [draft, setDraft] = useState(initial), [rows, setRows] = useState([]), [selected, setSelected] = useState([]), [busy, setBusy] = useState(false), [fields, setFields] = useState([]);
+  const load = useCallback(async () => { if (mode !== 'preferences') setRows((await post(`${mode}/list`, {})).rows); }, [mode]);
+  useEffect(() => { let current = true; get('options').then(data => { if (current) setOptions(data); }).catch(notify); load().catch(notify); return () => { current = false; }; }, [load, notify]);
+  useEffect(() => { let current = true; if (mode === 'preferences' && draft.role) get(`preferences?role=${encodeURIComponent(draft.role)}`).then(data => { if (current) setFields(data.fields); }).catch(notify); else setFields([]); return () => { current = false; }; }, [mode, draft.role, notify]);
+  const change = (key, value) => setDraft(d => ({ ...d, [key]: value }));
+  const save = async () => { setBusy(true); try { await post(mode === 'preferences' ? 'preferences/save' : `${mode}/save`, mode === 'preferences' ? { role: draft.role, fields: fields.map(({ field, display, editable }) => ({ field, display, editable })) } : draft); notify('Saved'); if (mode !== 'preferences') { await load(); setDraft(initial); } } catch (e) { notify(e); } finally { setBusy(false); } };
+  const programs = [...new Map((options.programs || []).filter(p => !draft.academicyear || p.year === draft.academicyear).map(p => [p.programcode, `${p.program} (${p.programcode})`])).entries()];
+  const columns = useMemo(() => [{ field: 'actions', headerName: 'Actions', width: 80, renderCell: p => <Tooltip title="Edit"><IconButton onClick={() => setDraft({ ...p.row, id: p.row._id, programcodes: [p.row.programcode], semesters: [p.row.semester] })}><Edit /></IconButton></Tooltip> }, ...['academicyear', 'program', 'programcode', ...(mode === 'documents' ? ['semester', 'document', 'required'] : ['role', 'kind', 'level', 'approvername', 'approveremail', 'active'])].map(field => ({ field, headerName: field, flex: 1, minWidth: 120, renderCell: p => show(p.value) }))], [mode]);
+  const prefColumns = [{ field: 'label', headerName: 'Field', flex: 1, minWidth: 180 }, { field: 'field', headerName: 'Database field', flex: 1, minWidth: 180 }, ...['display', 'editable'].map(flag => ({ field: flag, headerName: flag === 'display' ? 'Display' : 'Editable', width: 130, renderCell: p => <Switch inputProps={{ 'aria-label': `${p.row.label} ${flag}` }} checked={!!p.value} disabled={p.row.hidden || (flag === 'editable' && (p.row.protected || !p.row.display))} onChange={(_, checked) => setFields(all => all.map(f => f.field === p.row.field ? { ...f, [flag]: checked, ...(flag === 'display' && !checked ? { editable: false } : {}) } : f))} /> })), { field: 'protected', headerName: 'Control', minWidth: 170, renderCell: p => p.row.hidden ? 'Security field (hidden)' : p.value ? 'Administrator managed' : 'Role preference' }];
+  return <Stack spacing={2}>
+    {busy && <LinearProgress />}
+    <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
+      {mode !== 'preferences' && <Select label={mode === 'workflows' ? 'Academic year (blank: all)' : 'Academic year'} options={options.years} value={draft.academicyear} onChange={v => setDraft(d => ({ ...d, academicyear: v || '', programcodes: [] }))} />}
+      {mode !== 'documents' && <Select label="Role" options={options.roles} value={draft.role} onChange={v => change('role', v || '')} />}
+      {mode !== 'preferences' && <Select label="Programs / auto-selected codes" multiple options={[...(mode === 'workflows' ? ['All programs'] : []), ...programs.map(p => p[1])]} value={draft.programcodes.map(code => code === '' ? 'All programs' : programs.find(p => p[0] === code)?.[1]).filter(Boolean)} onChange={v => change('programcodes', v.includes('All programs') ? [''] : v.map(label => programs.find(p => p[1] === label)[0]))} />}
+    </Stack>
+    {mode === 'documents' && <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}><Select label="Semesters" multiple options={options.semesters} value={draft.semesters} onChange={v => change('semesters', v)} /><TextField label="Document" value={draft.document} onChange={e => change('document', e.target.value)} /><FormControlLabel label="Required" control={<Switch checked={draft.required} onChange={(_, v) => change('required', v)} />} /></Stack>}
+    {mode === 'workflows' && <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}><Select label="Approval track" options={['Profile', 'Documents']} value={draft.kind} onChange={v => change('kind', v)} /><TextField label="Level" type="number" value={draft.level} onChange={e => change('level', e.target.value)} /><Select label="Approver / email" options={(options.approvers || []).map(p => `${p.name} (${p.email})`)} value={(options.approvers || []).filter(p => p._id === draft.approverid).map(p => `${p.name} (${p.email})`)[0]} onChange={v => change('approverid', (options.approvers || []).find(p => `${p.name} (${p.email})` === v)?._id || '')} /><FormControlLabel label="Active" control={<Switch checked={draft.active} onChange={(_, v) => change('active', v)} />} /></Stack>}
+    <Stack direction="row" spacing={1}><Button disabled={busy || (mode === 'preferences' && !draft.role)} variant="contained" startIcon={<Save />} onClick={save}>Save</Button><Button startIcon={<Refresh />} onClick={() => { setDraft(initial); load().catch(notify); }}>Reset</Button>{mode !== 'preferences' && <Button color="error" disabled={!selected.length || busy} startIcon={<Delete />} onClick={async () => { if (!window.confirm('Delete selected configuration rows?')) return; setBusy(true); try { await post(`${mode}/delete`, { ids: selected }); setSelected([]); await load(); notify('Deleted'); } catch (e) { notify(e); } finally { setBusy(false); } }}>Delete selected</Button>}</Stack>
+    {mode === 'preferences' ? <Grid rows={fields.map(f => ({ ...f, _id: f.field }))} columns={prefColumns} /> : <Grid rows={rows} columns={columns} selected={selected} onSelect={setSelected} />}
+  </Stack>;
+});
+
+const Detail = memo(function Detail({ request, notify, actorid, onDecision }) {
+  const [comments, setComments] = useState(''), [busy, setBusy] = useState(false), [preview, setPreview] = useState('');
+  const view = async assetid => { try { setPreview((await get(`assets/${assetid}/link`)).url); } catch (e) { notify(e); } };
+  return <Stack spacing={2}>
+    <Typography>{request.ownername} / {request.regno} / {request.academicyear} / {request.programcode} / {request.status}</Typography>
+    <Box component="table" sx={{ borderCollapse: 'collapse', width: '100%', '& td, & th': { border: '1px solid #ccc', p: 1, overflowWrap: 'anywhere' } }}><thead><tr><th>Field</th><th>Current value at submission</th><th>Requested value</th></tr></thead><tbody>{request.changes.map(c => <tr key={c.field}><td>{c.label}</td><td>{show(c.oldvalue)}</td><td>{show(c.newvalue)}</td></tr>)}</tbody></Box>
+    {request.documents.map(d => <Button key={d.requirementid} startIcon={<Visibility />} onClick={() => view(d.assetid)}>{d.document}</Button>)}
+    {request.tracks.map(track => <Box key={track.kind}><Typography fontWeight={700}>{track.kind}: {track.status}</Typography>{track.levels.map(l => <Typography key={l.level}>Level {l.level}: {l.approvername} ({l.approveremail}) — {l.decision}</Typography>)}{request.status === 'Pending' && track.status === 'Pending' && track.levels[track.index]?.approverid === actorid && <Stack spacing={1}><TextField multiline label="Review comments (required for rejection)" value={comments} onChange={e => setComments(e.target.value)} /><Stack direction="row" spacing={1}>{['Approve', 'Reject'].map(action => <Button key={action} disabled={busy} color={action === 'Reject' ? 'error' : 'primary'} onClick={async () => { setBusy(true); try { await onDecision({ id: request._id, revision: request.revision, kind: track.kind, action, comments }); setComments(''); } catch (e) { notify(e); } finally { setBusy(false); } }}>{action}</Button>)}</Stack></Stack>}</Box>)}
+    <Typography fontWeight={700}>History</Typography>{request.history.map((h, i) => <Typography key={i}>{date(h.date)} • {h.actor} • {h.action} {h.kind} {h.comments}</Typography>)}
+    <Dialog open={!!preview} onClose={() => setPreview('')} fullWidth maxWidth="lg"><DialogTitle>Document</DialogTitle><DialogContent><iframe title="Submitted document" src={preview} style={{ width: '100%', height: '70vh', border: 0 }} /></DialogContent><DialogActions><Button onClick={() => setPreview('')}>Close</Button></DialogActions></Dialog>
+  </Stack>;
+});
+const Requests = memo(function Requests({ rows, notify, actorid, onDecision, cancel }) {
+  const [selected, setSelected] = useState(null), [tab, setTab] = useState('Pending');
+  const request = rows.find(r => r._id === selected);
+  return <Box><Tabs value={tab} onChange={(_, value) => setTab(value)} variant="scrollable">{['Pending', 'Approved', 'Rejected', 'Cancelled'].map(status => <Tab key={status} label={`${status} (${rows.filter(r => r.status === status).length})`} value={status} />)}</Tabs><Grid rows={rows.filter(r => r.status === tab)} columns={[{ field: 'view', headerName: 'Details', width: 95, renderCell: p => <Tooltip title="View request"><IconButton onClick={() => setSelected(p.row._id)}><Visibility /></IconButton></Tooltip> }, ...['ownername', 'regno', 'programcode', 'status'].map(field => ({ field, headerName: field, flex: 1, minWidth: 120 })), { field: 'createdAt', headerName: 'Submitted', width: 200, renderCell: p => date(p.value) }]} /><Dialog open={!!request} onClose={() => setSelected(null)} fullWidth maxWidth="lg"><DialogTitle sx={{ fontSize: '20px !important' }}>Profile change request</DialogTitle><DialogContent>{request && <Detail key={request._id} request={request} notify={notify} actorid={actorid} onDecision={onDecision} />}</DialogContent><DialogActions>{request?.status === 'Pending' && cancel && <Button color="error" onClick={() => cancel(request._id)}>Cancel request</Button>}<Button onClick={() => setSelected(null)}>Close</Button></DialogActions></Dialog></Box>;
+});
+const Self = memo(function Self({ notify }) {
+  const [data, setData] = useState(null), [values, setValues] = useState({}), [documents, setDocuments] = useState({}), [busy, setBusy] = useState(false), [key, setKey] = useState(() => crypto.randomUUID());
+  const load = useCallback(async () => { const d = await get('self'); setData(d); setValues(Object.fromEntries(d.fields.map(f => [f.field, show(f.value)]))); setDocuments({}); setKey(crypto.randomUUID()); }, []);
+  const cancel = useCallback(async requestid => { try { await post('cancel', { id: requestid }); await load(); notify('Request cancelled'); } catch (e) { notify(e); } }, [load, notify]);
+  useEffect(() => { load().catch(notify); }, [load, notify]);
+  if (!data) return <LinearProgress />;
+  const pending = data.requests.some(r => r.status === 'Pending');
+  const save = async () => { setBusy(true); try { const changes = Object.fromEntries(data.fields.filter(f => f.editable && values[f.field] !== show(f.value)).map(f => [f.field, values[f.field]])); await post('submit', { requestkey: key, changes, documents: Object.entries(documents).map(([requirementid, assetid]) => ({ requirementid, assetid })) }); await load(); notify('Submitted for approval. Your live profile has not changed.'); } catch (e) { notify(e); } finally { setBusy(false); } };
+  return <Stack spacing={2}><Typography>{data.identity.name} • {data.identity.programcode} • {data.identity.academicyear} • Semester {data.identity.semester}</Typography>{pending && <Alert severity="info">A request is awaiting approval. Cancel it before submitting further changes.</Alert>}<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>{data.fields.map(f => <TextField key={f.field} label={f.label} value={f.type === 'date' ? values[f.field]?.slice(0, 10) : values[f.field]} disabled={!f.editable || busy || pending} select={f.type === 'select'} SelectProps={f.type === 'select' ? { native: true } : undefined} type={['date', 'number'].includes(f.type) ? f.type : 'text'} InputLabelProps={{ shrink: true }} multiline={f.type === 'textarea'} onChange={e => setValues(v => ({ ...v, [f.field]: e.target.value }))}>{f.type === 'select' ? [<option key="empty" value="" />, ...(f.options || []).map(o => <option key={o} value={o}>{o}</option>)] : undefined}</TextField>)}</Box>
+    {data.identity.role.toLowerCase() === 'student' && <Box><Typography variant="h6">Program documents</Typography>{data.requirements.map(r => <Stack key={r._id} direction="row" spacing={2} alignItems="center" sx={{ my: 1, flexWrap: 'wrap' }}><Typography>{r.document}{r.required ? ' *' : ''}</Typography><Button component="label" disabled={busy || pending} startIcon={<UploadFile />}>{documents[r._id] ? 'Uploaded (pending submission)' : 'Upload PDF / JPG / PNG'}<input hidden type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={async e => { const file = e.target.files[0]; e.target.value = ''; if (!file) return; setBusy(true); try { const form = new FormData(); form.append('file', file); form.append('requirementid', r._id); const out = (await ep1.post(`${BASE}/assets`, form, auth())).data; setDocuments(d => ({ ...d, [r._id]: out.assetid })); notify('Document staged. Submit the request to send it for approval.'); } catch (error) { notify(error); } finally { setBusy(false); } }} /></Button><Typography>{data.approvedDocuments.some(d => d.requirementid === r._id) ? 'Approved document on file' : 'No approved document'}</Typography></Stack>)}</Box>}
+    {busy && <LinearProgress />}<Stack direction="row" spacing={1}><Button variant="contained" startIcon={<Save />} disabled={busy || pending} onClick={save}>Submit for approval</Button><Button startIcon={<Refresh />} disabled={busy} onClick={() => load().catch(notify)}>Reset</Button></Stack>
+    <Typography variant="h6">My requests</Typography><Requests rows={data.requests} notify={notify} cancel={cancel} />
+  </Stack>;
+});
+const Reviews = memo(function Reviews({ notify }) {
+  const [data, setData] = useState({ rows: [], actorid: '' });
+  const load = useCallback(async () => setData(await get('reviews')), []);
+  useEffect(() => { load().catch(notify); }, [load, notify]);
+  return <><Button startIcon={<Refresh />} onClick={() => load().catch(notify)}>Refresh</Button><Requests {...data} notify={notify} onDecision={async payload => { await post('review', payload); await load(); notify('Decision recorded'); }} /></>;
+});
+export default function EnrollmentProfilePage({ mode = 'self' }) {
+  const [toast, setToast] = useState(null);
+  const notify = useCallback(value => setToast(typeof value === 'string' ? { message: value, severity: 'success' } : { message: value?.response?.data?.message || value?.message || 'Request failed', severity: 'error' }), []);
+  if (mode === 'upload') return <StudentDataUploadPage pageTitle="Enrollment student data upload" />;
+  return <MenuPageShell title={titles[mode]}><Box sx={{ p: { xs: 2, md: 3 } }}><Typography variant="h5" sx={{ mb: 2 }}>{titles[mode]}</Typography>{mode === 'self' ? <Self notify={notify} /> : mode === 'review' ? <Reviews notify={notify} /> : <Config key={mode} mode={mode} notify={notify} />}<Snackbar open={!!toast} autoHideDuration={6000} anchorOrigin={{ vertical: 'top', horizontal: 'center' }} onClose={() => setToast(null)}><Alert variant="filled" severity={toast?.severity || 'info'} onClose={() => setToast(null)} sx={{ minWidth: 300, maxWidth: '90vw' }}>{toast?.message}</Alert></Snackbar></Box></MenuPageShell>;
+}

@@ -1,3 +1,9 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink, useSearchParams } from "react-router-dom";
 import {
@@ -348,7 +354,7 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
       data.append("file", file);
       await ep1.post("/api/v2/neplms/student-workspace/assignment-submit", data, { headers: { "Content-Type": "multipart/form-data" } });
       setMessage("Assignment submitted successfully.");
-      window.alert("Assignment is submitted");
+      window.alert(translateUi("Assignment is submitted"));
       setFile(null);
       setComments("");
       setSelectedAssignmentId("");
@@ -407,10 +413,10 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
   const filterSelect = (field, label, values) => (
     <FormControl fullWidth size="small">
       <InputLabel>{label}</InputLabel>
-      <Select label={label} value={filters[field]} onChange={(event) => updateFilter(field, event.target.value)}>
-        <MenuItem value="">All</MenuItem>
+      <Localized  fields={["label"]} element={<Select label={label} value={filters[field]} onChange={(event) => updateFilter(field, event.target.value)}>
+        <MenuItem value=""><UiText text="All"/></MenuItem>
         {values.map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
-      </Select>
+      </Select>}/>
     </FormControl>
   );
 
@@ -426,7 +432,7 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
       field: "url",
       headerName: "Link",
       minWidth: 120,
-      renderCell: (params) => params.value ? <Button size="small" href={params.value} target="_blank" rel="noreferrer">Open</Button> : "-"
+      renderCell: (params) => params.value ? <Button size="small" href={params.value} target="_blank" rel="noreferrer"><UiText text="Open"/></Button> : "-"
     }
   ];
 
@@ -444,9 +450,7 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
           component={RouterLink}
           to={`/neplmsonlineclass?classid=${params.row._id}&role=student`}
           disabled={params.row.onlineenabled === "No"}
-        >
-          Join
-        </Button>
+        ><UiText text="Join"/></Button>
       )
     },
     { field: "classdate", headerName: "Class Date", minWidth: 130 },
@@ -471,7 +475,7 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
       field: "url",
       headerName: "Submission",
       minWidth: 140,
-      renderCell: (params) => params.value ? <Button size="small" href={params.value} target="_blank" rel="noreferrer">Open</Button> : "-"
+      renderCell: (params) => params.value ? <Button size="small" href={params.value} target="_blank" rel="noreferrer"><UiText text="Open"/></Button> : "-"
     }
   ];
 
@@ -486,7 +490,7 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
 
   const renderResourceGrid = (type) => (
     <Paper sx={{ p: 1, overflowX: "auto" }}>
-      <DataGrid
+      <Localized  fields={["columns"]} element={<DataGrid
         rows={sortResourcesForStudent(resources.filter((row) => row.resourcetype === type)).map((row) => ({ ...row, id: row._id }))}
         columns={resourceColumns}
         autoHeight
@@ -495,13 +499,13 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
         slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: `student_${type}` } } }}
         pageSizeOptions={[10, 25, 50]}
         sx={{ minWidth: 1250 }}
-      />
+      />}/>
     </Paper>
   );
 
   const renderTimetableGrid = (rows, fileName) => (
     <Paper sx={{ p: 1, overflowX: "auto" }}>
-      <DataGrid
+      <Localized  fields={["columns"]} element={<DataGrid
         rows={rows.map((row) => ({ ...row, id: row._id }))}
         columns={timetableColumns}
         autoHeight
@@ -509,7 +513,7 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
         slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName } } }}
         pageSizeOptions={[10, 25, 50]}
         sx={{ minWidth: 1250 }}
-      />
+      />}/>
     </Paper>
   );
 
@@ -532,11 +536,11 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1} sx={{ mb: 1 }}>
           <Box>
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
-              <Chip size="small" label={`Seq ${item.sequence}`} color={completed ? "success" : locked ? "default" : "primary"} />
-              <Chip size="small" label={item.contenttype} />
-              {item.totalsteps ? <Chip size="small" label={`Progress ${item.completedsteps || 0}/${item.totalsteps}`} /> : null}
-              {completed && <Chip size="small" label={`Completed ${item.completedat ? new Date(item.completedat).toLocaleString() : ""}`} color="success" />}
-              {locked && <Chip size="small" label="Locked" />}
+              <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="Seq __ARG_0__" values={[item.sequence]}/>}  color={completed ? "success" : locked ? "default" : "primary"} />}/>
+              <Localized  fields={["label"]} element={<Chip size="small" label={item.contenttype} />}/>
+              {item.totalsteps ? <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="Progress __ARG_0__/__ARG_1__" values={[item.completedsteps || 0,item.totalsteps]}/>}  />}/> : null}
+              {completed && <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="Completed __ARG_0__" values={[item.completedat ? new Date(item.completedat).toLocaleString() : ""]}/>}  color="success" />}/>}
+              {locked && <Chip size="small" label={<UiText text="Locked"/>}  />}
             </Stack>
             <Typography variant="h6">{item.title}</Typography>
             <Typography variant="body2" color="text.secondary">{item.lessonplantitle}</Typography>
@@ -546,29 +550,29 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
             disabled={locked || completed || submitting || (isQuiz && !linkedQuizAttempted)}
             onClick={() => completeLessonContent(item)}
           >
-            {completed ? "Completed" : isQuiz && !linkedQuizAttempted ? "Submit quiz first" : "Mark complete"}
+            <UiText text={completed ? "Completed" : isQuiz && !linkedQuizAttempted ? "Submit quiz first" : "Mark complete"}/>
           </Button>
         </Stack>
         {item.description && <Typography variant="body2" sx={{ mb: 1 }}>{item.description}</Typography>}
-        {item.topics && <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Topics: {item.topics}</Typography>}
+        {item.topics && <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}><UiText text="Topics: "/>{item.topics}</Typography>}
         {locked ? (
-          <Alert severity="info">Complete the previous content item to access this item.</Alert>
+          <Alert severity="info"><UiText text="Complete the previous content item to access this item."/></Alert>
         ) : (
           <Box>
             {["Text", "File Link", "Infographics"].includes(item.contenttype) && item.filelink && (
-              <Button variant="outlined" href={item.filelink} target="_blank" rel="noreferrer">Open file</Button>
+              <Button variant="outlined" href={item.filelink} target="_blank" rel="noreferrer"><UiText text="Open file"/></Button>
             )}
             {item.contenttype === "Video Link" && item.videolink && (
               <Box>
-                <Button variant="outlined" href={item.videolink} target="_blank" rel="noreferrer" sx={{ mb: 1 }}>Open video</Button>
+                <Button variant="outlined" href={item.videolink} target="_blank" rel="noreferrer" sx={{ mb: 1 }}><UiText text="Open video"/></Button>
                 {/^https?:\/\//i.test(item.videolink) && (
-                  <Typography variant="caption" display="block" color="text.secondary">After watching the video, mark this item complete.</Typography>
+                  <Typography variant="caption" display="block" color="text.secondary"><UiText text="After watching the video, mark this item complete."/></Typography>
                 )}
               </Box>
             )}
             {item.contenttype === "Quiz" && (
               <Alert severity={linkedQuizAttempted ? "success" : "warning"}>
-                {linkedQuizAttempted ? "Linked quiz has been submitted. You may mark this item complete." : `Complete the linked quiz: ${item.quiztitle || "Quiz"}.`}
+                <UiText text={linkedQuizAttempted ? "Linked quiz has been submitted. You may mark this item complete." : `Complete the linked quiz: ${item.quiztitle || "Quiz"}.`}/>
               </Alert>
             )}
             {item.contenttype === "Mindmap" && (
@@ -576,8 +580,7 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
                 variant="outlined"
                 component={RouterLink}
                 to={`/studentneplmsmindmaps?coursecode=${encodeURIComponent(item.coursecode || selectedCourse?.coursecode || "")}&mindmapid=${encodeURIComponent(item.mindmapid || "")}`}
-              >
-                Open mindmap: {item.mindmaptitle || item.title || "Mindmap"}
+              ><UiText text="Open mindmap: "/>{item.mindmaptitle || item.title || "Mindmap"}
               </Button>
             )}
             {item.contenttype === "Flash Card" && (
@@ -635,10 +638,10 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
                           >
                             <Box>
                               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
-                                <Chip size="small" color="primary" label={`Card ${index + 1}`} />
-                                <Typography variant="caption" color="text.secondary">Click to flip</Typography>
+                                <Localized  fields={["label"]} element={<Chip size="small" color="primary" label={<UiTemplate template="Card __ARG_0__" values={[index + 1]}/>}  />}/>
+                                <Typography variant="caption" color="text.secondary"><UiText text="Click to flip"/></Typography>
                               </Stack>
-                              <Typography variant="overline" color="primary">Question</Typography>
+                              <Typography variant="overline" color="primary"><UiText text="Question"/></Typography>
                               <Typography variant="h6" fontWeight={800} sx={{ mt: 1 }}>{card.question}</Typography>
                               {card.questionimage && (
                                 <Box
@@ -649,7 +652,7 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
                                 />
                               )}
                             </Box>
-                            <Typography variant="caption" color="text.secondary">Reveal the answer after trying it yourself.</Typography>
+                            <Typography variant="caption" color="text.secondary"><UiText text="Reveal the answer after trying it yourself."/></Typography>
                           </Paper>
                           <Paper
                             sx={{
@@ -669,13 +672,13 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
                           >
                             <Box>
                               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
-                                <Chip size="small" color="success" label={`Card ${index + 1}`} />
-                                <Typography variant="caption" color="text.secondary">Click to return</Typography>
+                                <Localized  fields={["label"]} element={<Chip size="small" color="success" label={<UiTemplate template="Card __ARG_0__" values={[index + 1]}/>}  />}/>
+                                <Typography variant="caption" color="text.secondary"><UiText text="Click to return"/></Typography>
                               </Stack>
-                              <Typography variant="overline" color="success.main">Answer</Typography>
+                              <Typography variant="overline" color="success.main"><UiText text="Answer"/></Typography>
                               <Typography variant="h6" fontWeight={800} sx={{ mt: 1 }}>{card.answer}</Typography>
                             </Box>
-                            <Typography variant="caption" color="text.secondary">Use this for quick recall before marking the item complete.</Typography>
+                            <Typography variant="caption" color="text.secondary"><UiText text="Use this for quick recall before marking the item complete."/></Typography>
                           </Paper>
                         </Box>
                       </Box>
@@ -705,7 +708,7 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
     }, {});
     return (
       <Box>
-        {!lessonContent.length && <Alert severity="info">No sequential lesson content is available for this course yet.</Alert>}
+        {!lessonContent.length && <Alert severity="info"><UiText text="No sequential lesson content is available for this course yet."/></Alert>}
         {Object.entries(lessonGroups).map(([key, group]) => (
           <Paper key={key} sx={{ p: 2, mb: 2 }}>
             <Typography variant="h6" sx={{ mb: 2 }}>{group.title}</Typography>
@@ -722,7 +725,7 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
     : "View assigned courses, materials, timetable and submit assignments.";
 
   return (
-    <MenuPageShell title={pageTitle} menuType="student">
+    <Localized  fields={["title"]} element={<MenuPageShell title={pageTitle} menuType="student">
     <Box sx={{ p: { xs: 1.5, md: 3 } }}>
       <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
         <Box>
@@ -730,21 +733,21 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
           <Typography variant="body2" color="text.secondary">{pageSubtitle}</Typography>
         </Box>
         <Stack direction="row" spacing={1}>
-          <Button variant="outlined" startIcon={<Refresh />} onClick={loadCourses}>Refresh</Button>
+          <Button variant="outlined" startIcon={<Refresh />} onClick={loadCourses}><UiText text="Refresh"/></Button>
         </Stack>
       </Stack>
 
-      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
-      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
+      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
+      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
 
       {student && (
         <Paper sx={{ p: 2, mb: 2 }}>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-            <Chip label={`Student: ${student.name}`} />
-            <Chip label={`Reg No: ${student.regno}`} />
-            <Chip label={`Program: ${student.programcode || student.program}`} />
-            <Chip label={`Major: ${student.major}`} />
-            <Chip label={`Semester: ${student.semester}`} />
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Student: __ARG_0__" values={[student.name]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Reg No: __ARG_0__" values={[student.regno]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Program: __ARG_0__" values={[student.programcode || student.program]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Major: __ARG_0__" values={[student.major]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Semester: __ARG_0__" values={[student.semester]}/>}  />}/>
           </Stack>
         </Paper>
       )}
@@ -756,11 +759,11 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
           <Grid item xs={12} md={2}>{filterSelect("programcode", "Program Code", options.programcodes)}</Grid>
           <Grid item xs={12} md={2}>{filterSelect("major", "Major", options.majors)}</Grid>
           <Grid item xs={12} md={2}>{filterSelect("semester", "Semester", options.semesters)}</Grid>
-          <Grid item xs={12} md={2}><Button fullWidth variant="outlined" onClick={clearFilters} sx={{ height: 40 }}>Clear</Button></Grid>
+          <Grid item xs={12} md={2}><Button fullWidth variant="outlined" onClick={clearFilters} sx={{ height: 40 }}><UiText text="Clear"/></Button></Grid>
           <Grid item xs={12}>
             <FormControl fullWidth>
-              <InputLabel>Course</InputLabel>
-              <Select
+              <InputLabel><UiText text="Course"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select
                 label="Course"
                 value={courseId}
                 onChange={(event) => {
@@ -770,10 +773,10 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
               >
                 {filteredCourses.map((course) => (
                   <MenuItem key={course._id} value={course._id}>
-                    {course.coursecode} - {course.course} | {course.subject} | Sem {course.semester}
+                    {course.coursecode} - {course.course} | {course.subject}<UiText text="| Sem "/>{course.semester}
                   </MenuItem>
                 ))}
-              </Select>
+              </Select>}/>
             </FormControl>
           </Grid>
           {courseGroupMode && (
@@ -782,71 +785,69 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
                 options={courseGroups}
                 value={courseGroup || null}
                 onChange={(event, value) => setCourseGroup(value || "")}
-                renderInput={(params) => <TextField {...params} label="Course Group" />}
+                renderInput={(params) => <TextField {...params} label={<UiText text="Course Group"/>}  />}
                 noOptionsText={selectedCourse ? "No course group assigned to you for this course" : "Select course first"}
               />
             </Grid>
           )}
         </Grid>
         {courseGroupMode && selectedCourse && !courseGroup && (
-          <Alert severity="info" sx={{ mt: 2 }}>Select a course group to view group-specific content.</Alert>
+          <Alert severity="info" sx={{ mt: 2 }}><UiText text="Select a course group to view group-specific content."/></Alert>
         )}
       </Paper>
 
       {selectedCourse && (
         <Paper sx={{ p: 2, mb: 2 }}>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-            <Chip label={`Course: ${selectedCourse.coursecode} - ${selectedCourse.course}`} />
-            <Chip label={`Faculty: ${selectedCourse.facultyname}`} />
-            <Chip label={`Faculty Email: ${selectedCourse.facultyemail}`} />
-            {courseGroupMode && courseGroup && <Chip color="primary" label={`Course Group: ${courseGroup}`} />}
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Course: __ARG_0__ - __ARG_1__" values={[selectedCourse.coursecode,selectedCourse.course]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Faculty: __ARG_0__" values={[selectedCourse.facultyname]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Faculty Email: __ARG_0__" values={[selectedCourse.facultyemail]}/>}  />}/>
+            {courseGroupMode && courseGroup && <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Course Group: __ARG_0__" values={[courseGroup]}/>}  />}/>}
           </Stack>
         </Paper>
       )}
 
       <Paper sx={{ mb: 2 }}>
         <Tabs value={tab} onChange={(event, value) => setTab(value)} variant="scrollable" scrollButtons="auto">
-          <Tab label="Upcoming Assignments" />
-          <Tab label="Assignments" />
-          <Tab label="Course Material" />
-          <Tab label="Lesson Plan" />
-          <Tab label="Timetable" />
-          <Tab label="My Submissions" />
-          <Tab label="Quiz" />
-          <Tab label="Sequential Content" />
+          <Tab label={<UiText text="Upcoming Assignments"/>}  />
+          <Tab label={<UiText text={"Assignments"}/>} />
+          <Tab label={<UiText text={"Course Material"}/>} />
+          <Tab label={<UiText text={"Lesson Plan"}/>} />
+          <Tab label={<UiText text="Timetable"/>}  />
+          <Tab label={<UiText text="My Submissions"/>}  />
+          <Tab label={<UiText text={"Quiz"}/>} />
+          <Tab label={<UiText text="Sequential Content"/>}  />
         </Tabs>
       </Paper>
 
       {tab === 0 && (
         <Box>
           <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="h6" sx={{ mb: 2 }}>Submit Assignment</Typography>
+            <Typography variant="h6" sx={{ mb: 2 }}><UiText text="Submit Assignment"/></Typography>
             <Grid container spacing={2}>
               <Grid item xs={12} md={4}>
                 <FormControl fullWidth>
-                  <InputLabel>Assignment</InputLabel>
-                  <Select label="Assignment" value={selectedAssignmentId} onChange={(event) => setSelectedAssignmentId(event.target.value)}>
+                  <InputLabel><UiText text="Assignment"/></InputLabel>
+                  <Localized  fields={["label"]} element={<Select label="Assignment" value={selectedAssignmentId} onChange={(event) => setSelectedAssignmentId(event.target.value)}>
                     {upcomingAssignments.map((assignment) => (
                       <MenuItem key={assignment._id} value={assignment._id}>
-                        {assignment.title || assignment.topic} {assignment.duedate ? `(Due ${assignment.duedate})` : ""}{assignment.fullmarks ? ` | ${assignment.fullmarks} marks` : ""}
+                        {assignment.title || assignment.topic} <UiText text={assignment.duedate ? `(Due ${assignment.duedate})` : ""}/><UiText text={assignment.fullmarks ? ` | ${assignment.fullmarks} marks` : ""}/>
                       </MenuItem>
                     ))}
-                  </Select>
+                  </Select>}/>
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={4}>
-                <TextField fullWidth label="Comments" value={comments} onChange={(event) => setComments(event.target.value)} />
+                <TextField fullWidth label={<UiText text="Comments"/>}  value={comments} onChange={(event) => setComments(event.target.value)} />
               </Grid>
               <Grid item xs={12} md={2}>
                 <Button fullWidth component="label" variant="outlined" startIcon={<UploadFile />} sx={{ height: 56 }}>
-                  {file ? file.name : "Upload file"}
+                  <UiText text={file ? file.name : "Upload file"}/>
                   <input hidden type="file" onChange={(event) => setFile(event.target.files?.[0] || null)} />
                 </Button>
               </Grid>
               <Grid item xs={12} md={2}>
-                <Button fullWidth variant="contained" disabled={submitting || !selectedAssignmentId || !file} onClick={submitAssignment} sx={{ height: 56 }}>
-                  Submit
-                </Button>
+                <Button fullWidth variant="contained" disabled={submitting || !selectedAssignmentId || !file} onClick={submitAssignment} sx={{ height: 56 }}><UiText text="Submit"/></Button>
               </Grid>
             </Grid>
           </Paper>
@@ -860,8 +861,8 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
         <Box>
           <Paper sx={{ mb: 2 }}>
             <Tabs value={timetableTab} onChange={(event, value) => setTimetableTab(value)} variant="scrollable" scrollButtons="auto">
-              <Tab label={`Upcoming Classes (${upcomingTimetable.length})`} />
-              <Tab label={`Past Classes (${pastTimetable.length})`} />
+              <Tab label={<UiText text={`Upcoming Classes (${upcomingTimetable.length})`}/>} />
+              <Tab label={<UiText text={`Past Classes (${pastTimetable.length})`}/>} />
             </Tabs>
           </Paper>
           {timetableTab === 0 && renderTimetableGrid(upcomingTimetable, "student_upcoming_classes")}
@@ -870,32 +871,32 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
       )}
       {tab === 5 && (
         <Paper sx={{ p: 1, overflowX: "auto" }}>
-          <DataGrid rows={submissions.map((row) => ({ ...row, id: row._id }))} columns={submissionColumns} autoHeight slots={{ toolbar: GridToolbar }} sx={{ minWidth: 1000 }} />
+          <Localized  fields={["columns"]} element={<DataGrid rows={submissions.map((row) => ({ ...row, id: row._id }))} columns={submissionColumns} autoHeight slots={{ toolbar: GridToolbar }} sx={{ minWidth: 1000 }} />}/>
         </Paper>
       )}
       {tab === 6 && (
         <Box>
           <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="h6" sx={{ mb: 2 }}>Active Quiz</Typography>
+            <Typography variant="h6" sx={{ mb: 2 }}><UiText text="Active Quiz"/></Typography>
             <Grid container spacing={2} alignItems="center">
               <Grid item xs={12} md={8}>
                 <FormControl fullWidth>
-                  <InputLabel>Quiz</InputLabel>
-                  <Select label="Quiz" value={selectedQuizId} onChange={(event) => { setSelectedQuizId(event.target.value); setQuizAnswers({}); }}>
+                  <InputLabel><UiText text="Quiz"/></InputLabel>
+                  <Localized  fields={["label"]} element={<Select label="Quiz" value={selectedQuizId} onChange={(event) => { setSelectedQuizId(event.target.value); setQuizAnswers({}); }}>
                     {activeQuizzes.map((quiz) => (
                       <MenuItem key={quiz._id} value={quiz._id}>
-                        {quiz.title} | Ends {quiz.enddatetime ? new Date(quiz.enddatetime).toLocaleString() : ""}
+                        {quiz.title}<UiText text="| Ends "/><UiText text={quiz.enddatetime ? new Date(quiz.enddatetime).toLocaleString() : ""}/>
                       </MenuItem>
                     ))}
-                  </Select>
+                  </Select>}/>
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={4}>
-                <Chip label={`Completed Quizzes: ${quizAttempts.length}`} sx={{ height: 40 }} />
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Completed Quizzes: __ARG_0__" values={[quizAttempts.length]}/>}  sx={{ height: 40 }} />}/>
               </Grid>
               {!activeQuizzes.length && (
                 <Grid item xs={12}>
-                  <Alert severity="info">No active quiz is available for this course right now.</Alert>
+                  <Alert severity="info"><UiText text="No active quiz is available for this course right now."/></Alert>
                 </Grid>
               )}
             </Grid>
@@ -904,10 +905,10 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
           {selectedQuiz && (
             <Paper sx={{ p: 2, mb: 2 }}>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
-                <Chip label={`Quiz: ${selectedQuiz.title}`} />
-                <Chip label={`Module: ${selectedQuiz.module || "-"}`} />
-                <Chip label={`Topic: ${selectedQuiz.topic || "-"}`} />
-                <Chip label={`Ends: ${selectedQuiz.enddatetime ? new Date(selectedQuiz.enddatetime).toLocaleString() : "-"}`} />
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Quiz: __ARG_0__" values={[selectedQuiz.title]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Module: __ARG_0__" values={[selectedQuiz.module || "-"]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Topic: __ARG_0__" values={[selectedQuiz.topic || "-"]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Ends: __ARG_0__" values={[selectedQuiz.enddatetime ? new Date(selectedQuiz.enddatetime).toLocaleString() : "-"]}/>}  />}/>
               </Stack>
               {(selectedQuiz.sections || []).map((section) => (
                 <Box key={section._id} sx={{ border: "1px solid #ddd", borderRadius: 1, p: 2, mb: 2 }}>
@@ -915,14 +916,13 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
                   {(section.questions || []).map((question, index) => (
                     <Box key={question._id} sx={{ p: 1, mb: 1, bgcolor: "#fafafa", borderRadius: 1 }}>
                       <Typography variant="body2" fontWeight={600} sx={{ mb: 1 }}>
-                        Q{index + 1}. {question.question} ({question.score} marks)
-                      </Typography>
+                        Q{index + 1}. {question.question} ({question.score}<UiText text=" marks)"/></Typography>
                       {question.imageLink && (
                         <Box component="img" src={question.imageLink} alt="Question" sx={{ mb: 1, maxWidth: 320, maxHeight: 220, objectFit: "contain", border: "1px solid #cbd5e1", borderRadius: 1 }} />
                       )}
                       <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mb: 1 }}>
-                        {question.fileLink && <Button size="small" variant="outlined" href={question.fileLink} target="_blank" rel="noreferrer">Open question file</Button>}
-                        {question.videoLink && <Button size="small" variant="outlined" href={question.videoLink} target="_blank" rel="noreferrer">Open video</Button>}
+                        {question.fileLink && <Button size="small" variant="outlined" href={question.fileLink} target="_blank" rel="noreferrer"><UiText text="Open question file"/></Button>}
+                        {question.videoLink && <Button size="small" variant="outlined" href={question.videoLink} target="_blank" rel="noreferrer"><UiText text="Open video"/></Button>}
                       </Stack>
                       <Grid container spacing={1}>
                         {(question.options || []).map((option) => (
@@ -941,12 +941,12 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
                   ))}
                 </Box>
               ))}
-              <Button variant="contained" disabled={submitting} onClick={submitQuiz}>Submit Quiz</Button>
+              <Button variant="contained" disabled={submitting} onClick={submitQuiz}><UiText text="Submit Quiz"/></Button>
             </Paper>
           )}
 
           <Paper sx={{ p: 1, overflowX: "auto" }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={quizAttempts.map((row) => ({ ...row, id: row._id }))}
               columns={quizAttemptColumns}
               autoHeight
@@ -954,12 +954,12 @@ export default function NepLmsStudentWorkspacePage({ courseGroupMode = false }) 
               slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "my_quiz_marks" } } }}
               pageSizeOptions={[10, 25, 50]}
               sx={{ minWidth: 1000 }}
-            />
+            />}/>
           </Paper>
         </Box>
       )}
       {tab === 7 && renderLessonContentTab()}
     </Box>
-    </MenuPageShell>
+    </MenuPageShell>}/>
   );
 }

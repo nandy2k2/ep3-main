@@ -1,3 +1,8 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -250,9 +255,7 @@ export default function StudentLedgerAdjustmentPage() {
       sortable: false,
       filterable: false,
       renderCell: (params) => (
-        <Button size="small" variant="contained" startIcon={<SaveIcon />} onClick={() => saveConcession(params.row)}>
-          Save
-        </Button>
+        <Button size="small" variant="contained" startIcon={<SaveIcon />} onClick={() => saveConcession(params.row)}><UiText text="Save"/></Button>
       )
     }
   ];
@@ -274,29 +277,29 @@ export default function StudentLedgerAdjustmentPage() {
 
       <Stack className="no-print" direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5">Student Ledger Adjustment</Typography>
-          <Typography variant="body2" color="text.secondary">Adjust concession and send changed ledger entries for approval</Typography>
+          <Typography variant="h5"><UiText text="Student Ledger Adjustment"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Adjust concession and send changed ledger entries for approval"/></Typography>
         </Box>
         <Stack direction="row" spacing={1}>
-          <Button variant="outlined" startIcon={<PrintIcon />} onClick={printLedger} disabled={!selectedRows.length}>Print Ledger</Button>
-          <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate("/dashdashfacnew")}>Back</Button>
+          <Button variant="outlined" startIcon={<PrintIcon />} onClick={printLedger} disabled={!selectedRows.length}><UiText text="Print Ledger"/></Button>
+          <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate("/dashdashfacnew")}><UiText text="Back"/></Button>
         </Stack>
       </Stack>
 
-      {message && <Alert className="no-print" severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-      {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+      {message && <Alert className="no-print" severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+      {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
       <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1.5} sx={{ mb: 1.5 }}>
           <Stack direction="row" spacing={1} alignItems="center">
             <FilterListIcon color="primary" />
-            <Typography variant="h6">Dynamic Filters</Typography>
-            <Chip size="small" label={`${rows.length} loaded`} variant="outlined" />
+            <Typography variant="h6"><UiText text="Dynamic Filters"/></Typography>
+            <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="__ARG_0__ loaded" values={[rows.length]}/>}  variant="outlined" />}/>
           </Stack>
           <Stack direction="row" spacing={1}>
-            <Button variant="outlined" startIcon={<AddIcon />} onClick={addFilter}>Add Filter</Button>
-            <Button variant="outlined" startIcon={<RefreshIcon />} onClick={loadRows}>Load</Button>
-            <Button variant="text" onClick={clearFilters}>Clear</Button>
+            <Button variant="outlined" startIcon={<AddIcon />} onClick={addFilter}><UiText text="Add Filter"/></Button>
+            <Button variant="outlined" startIcon={<RefreshIcon />} onClick={loadRows}><UiText text="Load"/></Button>
+            <Button variant="text" onClick={clearFilters}><UiText text="Clear"/></Button>
           </Stack>
         </Stack>
 
@@ -304,13 +307,13 @@ export default function StudentLedgerAdjustmentPage() {
           {filters.map((filter, index) => (
             <Stack key={`${index}-${filter.field}`} direction={{ xs: "column", md: "row" }} spacing={1.5} alignItems={{ md: "center" }}>
               <FormControl size="small" sx={{ minWidth: 220 }}>
-                <InputLabel>Filter By</InputLabel>
+                <InputLabel><UiText text="Filter By"/></InputLabel>
                 <Select label="Filter By" value={filter.field} onChange={(event) => updateFilter(index, "field", event.target.value)}>
-                  {filterFields.map((item) => <MenuItem key={item.field} value={item.field}>{item.label}</MenuItem>)}
+                  {filterFields.map((item) => <MenuItem key={item.field} value={item.field}><UiText text={item.label}/></MenuItem>)}
                 </Select>
               </FormControl>
               <FormControl size="small" sx={{ minWidth: 260 }} disabled={!filter.field}>
-                <InputLabel>Value</InputLabel>
+                <InputLabel><UiText text="Value"/></InputLabel>
                 <Select label="Value" value={filter.value} onChange={(event) => updateFilter(index, "value", event.target.value)}>
                   {uniqueValues(rows, filter.field).map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
                 </Select>
@@ -330,29 +333,29 @@ export default function StudentLedgerAdjustmentPage() {
       <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
         <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
           <FormControl fullWidth>
-            <InputLabel>Student</InputLabel>
-            <Select label="Student" value={selectedRegno} onChange={(event) => setSelectedRegno(event.target.value)}>
-              <MenuItem value="">All Students</MenuItem>
+            <InputLabel><UiText text="Student"/></InputLabel>
+            <Localized  fields={["label"]} element={<Select label="Student" value={selectedRegno} onChange={(event) => setSelectedRegno(event.target.value)}>
+              <MenuItem value=""><UiText text="All Students"/></MenuItem>
               {students.map((student) => (
                 <MenuItem key={student.regno || student.student} value={student.regno}>
                   {student.student} - {student.regno} - {student.programcode}
                 </MenuItem>
               ))}
-            </Select>
+            </Select>}/>
           </FormControl>
-          <TextField fullWidth label="Remarks for approval" value={remarks} onChange={(event) => setRemarks(event.target.value)} />
+          <TextField fullWidth label={<UiText text="Remarks for approval"/>}  value={remarks} onChange={(event) => setRemarks(event.target.value)} />
         </Stack>
       </Paper>
 
       <Stack className="no-print" direction={{ xs: "column", md: "row" }} spacing={1} sx={{ mb: 2 }}>
-        <Chip label={`Amount: ${totals.amount}`} />
-        <Chip label={`Concession: ${totals.concession}`} color={totals.concession > 0 ? "warning" : "default"} />
-        <Chip label={`Paid: ${totals.paid}`} color="success" />
-        <Chip label={`Balance: ${totals.balance}`} color="primary" />
+        <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Amount: __ARG_0__" values={[totals.amount]}/>}  />}/>
+        <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Concession: __ARG_0__" values={[totals.concession]}/>}  color={totals.concession > 0 ? "warning" : "default"} />}/>
+        <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Paid: __ARG_0__" values={[totals.paid]}/>}  color="success" />}/>
+        <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Balance: __ARG_0__" values={[totals.balance]}/>}  color="primary" />}/>
       </Stack>
 
       <Paper className="no-print" sx={{ p: 1, mb: 2, overflowX: "auto" }}>
-        <DataGrid
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={selectedRows}
           columns={ledgerColumns}
           loading={loading}
@@ -363,17 +366,17 @@ export default function StudentLedgerAdjustmentPage() {
           initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
           disableRowSelectionOnClick
           sx={{ minWidth: 1650 }}
-        />
+        />}/>
       </Paper>
 
       <Stack className="no-print" direction={{ xs: "column", lg: "row" }} spacing={2} sx={{ mb: 2 }}>
         <Paper sx={{ p: 1, flex: 1 }}>
-          <Typography variant="h6" sx={{ p: 1 }}>Fee Item Summary</Typography>
-          <DataGrid rows={feeItemSummary} columns={summaryColumns} autoHeight hideFooter slots={{ toolbar: GridToolbar }} />
+          <Typography variant="h6" sx={{ p: 1 }}><UiText text="Fee Item Summary"/></Typography>
+          <Localized  fields={["columns"]} element={<DataGrid rows={feeItemSummary} columns={summaryColumns} autoHeight hideFooter slots={{ toolbar: GridToolbar }} />}/>
         </Paper>
         <Paper sx={{ p: 1, flex: 1 }}>
-          <Typography variant="h6" sx={{ p: 1 }}>Fee Group Summary</Typography>
-          <DataGrid rows={feeGroupSummary} columns={summaryColumns} autoHeight hideFooter slots={{ toolbar: GridToolbar }} />
+          <Typography variant="h6" sx={{ p: 1 }}><UiText text="Fee Group Summary"/></Typography>
+          <Localized  fields={["columns"]} element={<DataGrid rows={feeGroupSummary} columns={summaryColumns} autoHeight hideFooter slots={{ toolbar: GridToolbar }} />}/>
         </Paper>
       </Stack>
 
@@ -393,14 +396,14 @@ export default function StudentLedgerAdjustmentPage() {
           {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ width: 70, height: 70, objectFit: "contain" }} />}
           <Typography variant="h6" fontWeight={800}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
           <Typography variant="body2" sx={{ maxWidth: 680 }}>{institution?.address || ""}</Typography>
-          <Typography variant="subtitle1" fontWeight={800} sx={{ mt: 1 }}>Student Ledger</Typography>
-          <Typography variant="body2"><b>Academic Year:</b> {printAcademicYear}</Typography>
+          <Typography variant="subtitle1" fontWeight={800} sx={{ mt: 1 }}><UiText text="Student Ledger"/></Typography>
+          <Typography variant="body2"><b><UiText text="Academic Year:"/></b> {printAcademicYear}</Typography>
         </Stack>
 
         <Grid container spacing={1} sx={{ mb: 1.5, borderTop: "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", py: 1 }}>
-          <Grid item xs={12} sm={5}><Typography variant="body2"><b>Student:</b> {selectedStudent.student || "All Students"}</Typography></Grid>
-          <Grid item xs={6} sm={3}><Typography variant="body2"><b>Reg No:</b> {selectedStudent.regno}</Typography></Grid>
-          <Grid item xs={6} sm={4}><Typography variant="body2"><b>Program:</b> {selectedStudent.programcode}</Typography></Grid>
+          <Grid item xs={12} sm={5}><Typography variant="body2"><b><UiText text="Student:"/></b> {selectedStudent.student || "All Students"}</Typography></Grid>
+          <Grid item xs={6} sm={3}><Typography variant="body2"><b><UiText text="Reg No:"/></b> {selectedStudent.regno}</Typography></Grid>
+          <Grid item xs={6} sm={4}><Typography variant="body2"><b><UiText text="Program:"/></b> {selectedStudent.programcode}</Typography></Grid>
         </Grid>
 
         <Grid container sx={{ border: "1px solid #cbd5e1", borderBottom: 0, fontSize: 12 }}>
@@ -424,7 +427,7 @@ export default function StudentLedgerAdjustmentPage() {
               <Grid item xs={1.625} sx={{ borderBottom: "1px solid #cbd5e1", p: 0.75, textAlign: "right" }}>{toNumber(row.balance)}</Grid>
             </React.Fragment>
           ))}
-          <Grid item xs={5.5} sx={{ bgcolor: "#eef3f7", borderRight: "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", p: 0.75, fontWeight: 800 }}>Total</Grid>
+          <Grid item xs={5.5} sx={{ bgcolor: "#eef3f7", borderRight: "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", p: 0.75, fontWeight: 800 }}><UiText text="Total"/></Grid>
           <Grid item xs={1.625} sx={{ bgcolor: "#eef3f7", borderRight: "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", p: 0.75, textAlign: "right", fontWeight: 800 }}>{totals.amount}</Grid>
           <Grid item xs={1.625} sx={{ bgcolor: "#eef3f7", borderRight: "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", p: 0.75, textAlign: "right", fontWeight: 800 }}>{totals.paid}</Grid>
           <Grid item xs={1.625} sx={{ bgcolor: "#eef3f7", borderRight: "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", p: 0.75, textAlign: "right", fontWeight: 800 }}>{totals.concession}</Grid>
@@ -433,10 +436,10 @@ export default function StudentLedgerAdjustmentPage() {
 
         <Grid container spacing={6} sx={{ mt: 7 }}>
           <Grid item xs={6}>
-            <Box sx={{ borderTop: "1px solid #111827", pt: 1, textAlign: "center", fontWeight: 700 }}>Checked by</Box>
+            <Box sx={{ borderTop: "1px solid #111827", pt: 1, textAlign: "center", fontWeight: 700 }}><UiText text="Checked by"/></Box>
           </Grid>
           <Grid item xs={6}>
-            <Box sx={{ borderTop: "1px solid #111827", pt: 1, textAlign: "center", fontWeight: 700 }}>Approved by</Box>
+            <Box sx={{ borderTop: "1px solid #111827", pt: 1, textAlign: "center", fontWeight: 700 }}><UiText text="Approved by"/></Box>
           </Grid>
         </Grid>
       </Box>

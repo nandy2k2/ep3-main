@@ -1,3 +1,10 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -354,7 +361,7 @@ export default function NepLmsPhotoAttendancePage() {
       field: "photo",
       headerName: "Photo",
       minWidth: 140,
-      renderCell: (params) => params.value ? <a href={params.value} target="_blank" rel="noreferrer">View</a> : "Missing"
+      renderCell: (params) => params.value ? <a href={params.value} target="_blank" rel="noreferrer"><UiText text="View"/></a> : "Missing"
     }
   ];
 
@@ -373,8 +380,8 @@ export default function NepLmsPhotoAttendancePage() {
           value={Number(params.row.attendance) === 1 ? 1 : 0}
           onChange={(event) => updateResult(params.row.studentid, event.target.value)}
         >
-          <MenuItem value={1}>Present</MenuItem>
-          <MenuItem value={0}>Absent</MenuItem>
+          <MenuItem value={1}><UiText text="Present"/></MenuItem>
+          <MenuItem value={0}><UiText text="Absent"/></MenuItem>
         </TextField>
       )
     },
@@ -385,35 +392,35 @@ export default function NepLmsPhotoAttendancePage() {
   return (
     <MenuPageShell title="Photo Attendance">
       <Stack spacing={2}>
-        {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="success" onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <AttendanceDiagnosticHelp selectedClass={selectedClass} filters={filters} />
 
         <Paper sx={{ p: 2 }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1} sx={{ mb: 2 }}>
-            <Typography variant="h6" fontWeight={800}>Select Class</Typography>
-            <Button variant="outlined" startIcon={<Refresh />} onClick={loadContext} disabled={loading}>Refresh</Button>
+            <Typography variant="h6" fontWeight={800}><UiText text="Select Class"/></Typography>
+            <Button variant="outlined" startIcon={<Refresh />} onClick={loadContext} disabled={loading}><UiText text="Refresh"/></Button>
           </Stack>
           <Grid container spacing={2}>
             {["academicyear", "programcode", "coursecode", "semester"].map((field) => (
               <Grid item xs={12} md={3} key={field}>
-                <TextField
+                <Localized  fields={["label"]} element={<TextField
                   select
                   fullWidth
                   label={field}
                   value={filters[field]}
                   onChange={(event) => setFilters((prev) => ({ ...prev, [field]: event.target.value }))}
                 >
-                  <MenuItem value="">All</MenuItem>
+                  <MenuItem value=""><UiText text="All"/></MenuItem>
                   {optionValues[field].map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                </TextField>
+                </TextField>}/>
               </Grid>
             ))}
             <Grid item xs={12} md={3}>
-              <TextField select fullWidth label="Attendance type" value={attendanceType} onChange={(event) => setAttendanceType(event.target.value)}>
-                <MenuItem value="Regular">Regular</MenuItem>
-                <MenuItem value="Supplementary">Supplementary</MenuItem>
+              <TextField select fullWidth label={<UiText text="Attendance type"/>}  value={attendanceType} onChange={(event) => setAttendanceType(event.target.value)}>
+                <MenuItem value="Regular"><UiText text="Regular"/></MenuItem>
+                <MenuItem value="Supplementary"><UiText text="Supplementary"/></MenuItem>
               </TextField>
             </Grid>
           </Grid>
@@ -422,34 +429,34 @@ export default function NepLmsPhotoAttendancePage() {
           <Box sx={{ mt: 2 }}>
             <Stack direction={{ xs: "column", lg: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", lg: "center" }} spacing={2} sx={{ mb: 2 }}>
               <Box>
-                <Typography fontWeight={800}>Class Calendar</Typography>
-                <Typography variant="body2" color="text.secondary">Click a class in the calendar to load students.</Typography>
+                <Typography fontWeight={800}><UiText text="Class Calendar"/></Typography>
+                <Typography variant="body2" color="text.secondary"><UiText text="Click a class in the calendar to load students."/></Typography>
               </Box>
               <Stack direction={{ xs: "column", sm: "row" }} spacing={1} alignItems={{ xs: "stretch", sm: "center" }}>
-                <Button variant="outlined" onClick={() => shiftCalendar(-1)}>Previous</Button>
+                <Button variant="outlined" onClick={() => shiftCalendar(-1)}><UiText text="Previous"/></Button>
                 <TextField
                   type="date"
-                  label="Select date"
+                  label={<UiText text="Select date"/>} 
                   value={calendarDate}
                   onChange={(event) => setCalendarDate(event.target.value)}
                   InputLabelProps={{ shrink: true }}
                   sx={{ minWidth: 180 }}
                 />
                 <FormControl sx={{ minWidth: 150 }}>
-                  <InputLabel>View</InputLabel>
+                  <InputLabel><UiText text="View"/></InputLabel>
                   <Select label="View" value={calendarView} onChange={(event) => setCalendarView(event.target.value)}>
-                    <MenuItem value="day">Daily</MenuItem>
-                    <MenuItem value="week">Weekly</MenuItem>
-                    <MenuItem value="month">Monthly</MenuItem>
+                    <MenuItem value="day"><UiText text="Daily"/></MenuItem>
+                    <MenuItem value="week"><UiText text="Weekly"/></MenuItem>
+                    <MenuItem value="month"><UiText text="Monthly"/></MenuItem>
                   </Select>
                 </FormControl>
-                <Button variant="outlined" onClick={() => shiftCalendar(1)}>Next</Button>
+                <Button variant="outlined" onClick={() => shiftCalendar(1)}><UiText text="Next"/></Button>
               </Stack>
             </Stack>
 
             {filteredClasses.length === 0 ? (
               <Box sx={{ p: 2, textAlign: "center", border: "1px dashed #cbd5e1" }}>
-                <Typography variant="body2">No timetable classes found for the selected filters.</Typography>
+                <Typography variant="body2"><UiText text="No timetable classes found for the selected filters."/></Typography>
               </Box>
             ) : (
               <Box sx={{ border: "1px solid #cbd5e1", overflowX: "auto" }}>
@@ -480,11 +487,11 @@ export default function NepLmsPhotoAttendancePage() {
                       {!cell.blank && (
                         <>
                           <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.5 }}>
-                            <Typography variant="caption" fontWeight={900}>{calendarView === "month" ? cell.day : cell.label}</Typography>
-                            {cell.isToday && <Chip size="small" color="primary" label="Today" sx={{ height: 20 }} />}
+                            <Typography variant="caption" fontWeight={900}><UiText text={calendarView === "month" ? cell.day : cell.label}/></Typography>
+                            {cell.isToday && <Chip size="small" color="primary" label={<UiText text="Today"/>}  sx={{ height: 20 }} />}
                           </Stack>
                           <Stack spacing={0.5}>
-                            {cell.items.length === 0 && <Typography variant="caption" color="text.secondary">No class</Typography>}
+                            {cell.items.length === 0 && <Typography variant="caption" color="text.secondary"><UiText text="No class"/></Typography>}
                             {cell.items.map((item) => {
                               const active = selectedClassId === item._id;
                               return (
@@ -506,7 +513,7 @@ export default function NepLmsPhotoAttendancePage() {
                                 >
                                   <Typography variant="caption" fontWeight={900} display="block">{classDisplayTime(item) || "-"} | {item.coursecode}</Typography>
                                   <Typography variant="caption" display="block">{item.course || item.topic || "-"}</Typography>
-                                  <Typography variant="caption" display="block" color="text.secondary">{programDisplay(item)} | Sem {item.semester} | {item.major}</Typography>
+                                  <Typography variant="caption" display="block" color="text.secondary">{programDisplay(item)}<UiText text="| Sem "/>{item.semester} | {item.major}</Typography>
                                 </Box>
                               );
                             })}
@@ -520,8 +527,7 @@ export default function NepLmsPhotoAttendancePage() {
             )}
           </Box>
           {selectedClass && (
-            <Alert severity="info" sx={{ mt: 2 }}>
-              Selected class: {classLabel(selectedClass)}
+            <Alert severity="info" sx={{ mt: 2 }}><UiText text="Selected class:"/><UiText text={classLabel(selectedClass)}/>
             </Alert>
           )}
         </Paper>
@@ -529,33 +535,33 @@ export default function NepLmsPhotoAttendancePage() {
         <Paper sx={{ p: 2 }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1} sx={{ mb: 2 }}>
             <Box>
-              <Typography variant="h6" fontWeight={800}>Students for Attendance</Typography>
-              <Typography variant="body2" color="text.secondary">Select students, optionally add filters, then upload the group photo.</Typography>
+              <Typography variant="h6" fontWeight={800}><UiText text="Students for Attendance"/></Typography>
+              <Typography variant="body2" color="text.secondary"><UiText text="Select students, optionally add filters, then upload the group photo."/></Typography>
             </Box>
-            <Button variant="outlined" onClick={() => setStudentFilters((prev) => [...prev, makeFilter("name")])}>Add Student Filter</Button>
+            <Button variant="outlined" onClick={() => setStudentFilters((prev) => [...prev, makeFilter("name")])}><UiText text="Add Student Filter"/></Button>
           </Stack>
           <Grid container spacing={2} sx={{ mb: 2 }}>
             {studentFilters.map((filter) => (
               <React.Fragment key={filter.id}>
                 <Grid item xs={12} md={4}>
                   <FormControl fullWidth>
-                    <InputLabel>Field</InputLabel>
+                    <InputLabel><UiText text="Field"/></InputLabel>
                     <Select label="Field" value={filter.field} onChange={(event) => updateStudentFilter(filter.id, "field", event.target.value)}>
-                      {filterFields.map((item) => <MenuItem key={item.field} value={item.field}>{item.label}</MenuItem>)}
+                      {filterFields.map((item) => <MenuItem key={item.field} value={item.field}><UiText text={item.label}/></MenuItem>)}
                     </Select>
                   </FormControl>
                 </Grid>
                 <Grid item xs={12} md={8}>
-                  <TextField fullWidth label="Value" value={filter.value} onChange={(event) => updateStudentFilter(filter.id, "value", event.target.value)} />
+                  <TextField fullWidth label={<UiText text="Value"/>}  value={filter.value} onChange={(event) => updateStudentFilter(filter.id, "value", event.target.value)} />
                 </Grid>
               </React.Fragment>
             ))}
           </Grid>
           <Stack spacing={1.5} sx={{ mb: 2 }}>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ xs: "stretch", sm: "center" }}>
-              <Chip label={`${selectedIds.length} selected`} color="primary" variant="outlined" />
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="__ARG_0__ selected" values={[selectedIds.length]}/>}  color="primary" variant="outlined" />}/>
               <Button component="label" variant="outlined" startIcon={<UploadFile />} sx={{ minHeight: 44 }}>
-                {groupPhotos.length ? `${groupPhotos.length} group photos selected` : "Upload group photos"}
+                <UiText text={groupPhotos.length ? `${groupPhotos.length} group photos selected` : "Upload group photos"}/>
                 <input hidden multiple type="file" accept="image/*" onChange={(event) => setGroupPhotos(Array.from(event.target.files || []))} />
               </Button>
             </Stack>
@@ -564,16 +570,16 @@ export default function NepLmsPhotoAttendancePage() {
                 {groupPhotos.map((photo) => photo.name).join(", ")}
               </Typography>
             )}
-            <TextField fullWidth multiline minRows={2} label="Comments" value={comments} onChange={(event) => setComments(event.target.value)} />
+            <TextField fullWidth multiline minRows={2} label={<UiText text="Comments"/>}  value={comments} onChange={(event) => setComments(event.target.value)} />
             <Box>
               <Button variant="contained" startIcon={<AutoAwesome />} onClick={analyzePhoto} disabled={analyzing || !selectedClass || !groupPhotos.length || !selectedIds.length}>
-                {analyzing ? "Analyzing..." : "Analyze"}
+                <UiText text={analyzing ? "Analyzing..." : "Analyze"}/>
               </Button>
             </Box>
           </Stack>
           {(studentLoading || analyzing) && <LinearProgress sx={{ mb: 2 }} />}
           <Box sx={{ height: 430 }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={filteredStudents}
               columns={studentColumns}
               getRowId={(row) => row._id}
@@ -586,33 +592,32 @@ export default function NepLmsPhotoAttendancePage() {
               initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }}
               slots={{ toolbar: GridToolbar }}
               slotProps={{ toolbar: { showQuickFilter: true } }}
-            />
+            />}/>
           </Box>
         </Paper>
 
         <Paper sx={{ p: 2 }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1} sx={{ mb: 2 }}>
             <Box>
-              <Typography variant="h6" fontWeight={800}>AI Analysis Result</Typography>
-              <Typography variant="body2" color="text.secondary">Review and change any result before confirming attendance.</Typography>
+              <Typography variant="h6" fontWeight={800}><UiText text="AI Analysis Result"/></Typography>
+              <Typography variant="body2" color="text.secondary"><UiText text="Review and change any result before confirming attendance."/></Typography>
             </Box>
             <Button variant="contained" startIcon={<Save />} disabled={saving || !analysisRows.length} onClick={confirmAttendance}>
-              {saving ? "Saving..." : "Confirm and Save Attendance"}
+              <UiText text={saving ? "Saving..." : "Confirm and Save Attendance"}/>
             </Button>
           </Stack>
           {saving && <LinearProgress sx={{ mb: 2 }} />}
           {(groupPhotoUrls.length > 0 || groupPhotoUrl) && (
-            <Alert severity="info" sx={{ mb: 2 }}>
-              Group photos uploaded: {(groupPhotoUrls.length ? groupPhotoUrls : [groupPhotoUrl]).map((url, index) => (
+            <Alert severity="info" sx={{ mb: 2 }}><UiText text="Group photos uploaded:"/><UiText text={(groupPhotoUrls.length ? groupPhotoUrls : [groupPhotoUrl]).map((url, index) => (
                 <React.Fragment key={url}>
                   {index > 0 ? ", " : ""}
-                  <a href={url} target="_blank" rel="noreferrer">Photo {index + 1}</a>
+                  <a href={url} target="_blank" rel="noreferrer"><UiText text="Photo "/>{index + 1}</a>
                 </React.Fragment>
-              ))}
+              ))}/>
             </Alert>
           )}
           <Box sx={{ height: 430 }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={analysisRows}
               columns={resultColumns}
               getRowId={(row) => row.studentid}
@@ -620,7 +625,7 @@ export default function NepLmsPhotoAttendancePage() {
               initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }}
               slots={{ toolbar: GridToolbar }}
               slotProps={{ toolbar: { showQuickFilter: true } }}
-            />
+            />}/>
           </Box>
         </Paper>
       </Stack>

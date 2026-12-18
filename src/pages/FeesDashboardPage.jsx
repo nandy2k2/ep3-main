@@ -1,3 +1,10 @@
+/* localized dynamic presentation */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -83,7 +90,7 @@ const ChartCard = ({ title, children }) => (
   </Paper>
 );
 
-export default function FeesDashboardPage() {
+export default function FeesDashboardPage() {useUiLocale();
   const [filters, setFilters] = useState(emptyFilters);
   const [options, setOptions] = useState({});
   const [data, setData] = useState(null);
@@ -159,10 +166,10 @@ export default function FeesDashboardPage() {
 
   const optionField = (field, label, md = 2) => (
     <Grid item xs={12} sm={6} md={md}>
-      <TextField select fullWidth label={label} value={filters[field] || ""} onChange={(e) => setFilter(field, e.target.value)}>
-        <MenuItem value="">All</MenuItem>
+      <Localized  fields={["label"]} element={<TextField select fullWidth label={label} value={filters[field] || ""} onChange={(e) => setFilter(field, e.target.value)}>
+        <MenuItem value=""><UiText text="All"/></MenuItem>
         {(options[field] || []).map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-      </TextField>
+      </TextField>}/>
     </Grid>
   );
 
@@ -172,8 +179,8 @@ export default function FeesDashboardPage() {
         <Paper elevation={0} sx={{ p: 2.5, mb: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
           <Stack direction={{ xs: "column", lg: "row" }} justifyContent="space-between" spacing={2}>
             <Box>
-              <Typography variant="h4" fontWeight={950}>Fees Dashboard</Typography>
-              <Typography color="text.secondary">Accounts officer view of fee collection, pending dues, payment source, books and program exposure.</Typography>
+              <Typography variant="h4" fontWeight={950}><UiText text="Fees Dashboard"/></Typography>
+              <Typography color="text.secondary"><UiText text="Accounts officer view of fee collection, pending dues, payment source, books and program exposure."/></Typography>
             </Box>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
               <Button
@@ -181,11 +188,9 @@ export default function FeesDashboardPage() {
                 startIcon={<DownloadIcon />}
                 onClick={() => exportRows(recent, "fees_recent_collections.csv")}
                 disabled={!recent.length}
-              >
-                Export
-              </Button>
+              ><UiText text="Export"/></Button>
               <Button variant="contained" onClick={loadDashboard} disabled={loading}>
-                {loading ? "Loading..." : "Apply"}
+                <UiText text={loading ? "Loading..." : "Apply"}/>
               </Button>
             </Stack>
           </Stack>
@@ -201,15 +206,15 @@ export default function FeesDashboardPage() {
             {optionField("cashbook", "Cash Book")}
             {optionField("paymode", "Pay Mode")}
             <Grid item xs={12} sm={6} md={2}>
-              <TextField fullWidth label="From paid date" type="date" value={filters.fromdate} onChange={(e) => setFilter("fromdate", e.target.value)} InputLabelProps={{ shrink: true }} />
+              <TextField fullWidth label={<UiText text="From paid date"/>}  type="date" value={filters.fromdate} onChange={(e) => setFilter("fromdate", e.target.value)} InputLabelProps={{ shrink: true }} />
             </Grid>
             <Grid item xs={12} sm={6} md={2}>
-              <TextField fullWidth label="To paid date" type="date" value={filters.todate} onChange={(e) => setFilter("todate", e.target.value)} InputLabelProps={{ shrink: true }} />
+              <TextField fullWidth label={<UiText text="To paid date"/>}  type="date" value={filters.todate} onChange={(e) => setFilter("todate", e.target.value)} InputLabelProps={{ shrink: true }} />
             </Grid>
           </Grid>
         </Paper>
 
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Grid container spacing={2} sx={{ mb: 2 }}>
           {cards.map((card) => {
@@ -233,9 +238,9 @@ export default function FeesDashboardPage() {
                       <Icon />
                     </Stack>
                     <Typography variant="h4" fontWeight={950} sx={{ mt: 1 }}>
-                      {card.suffix ? `${Number(card.value || 0).toFixed(2)}${card.suffix}` : shortMoney(card.value)}
+                      <UiText text={card.suffix ? `${Number(card.value || 0).toFixed(2)}${card.suffix}` : shortMoney(card.value)}/>
                     </Typography>
-                    <Typography variant="caption" sx={{ opacity: 0.8 }}>Click for drilldown</Typography>
+                    <Typography variant="caption" sx={{ opacity: 0.8 }}><UiText text="Click for drilldown"/></Typography>
                   </CardContent>
                 </Card>
               </Grid>
@@ -253,7 +258,7 @@ export default function FeesDashboardPage() {
                   <YAxis />
                   <Tooltip formatter={(value) => money(value)} />
                   <Legend />
-                  <Line type="monotone" dataKey="paid" name="Collected" stroke="#15803d" strokeWidth={3} />
+                  <Line type="monotone" dataKey="paid" name={translateUi("Collected")} stroke="#15803d" strokeWidth={3} />
                 </LineChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -279,7 +284,7 @@ export default function FeesDashboardPage() {
                   <XAxis dataKey="name" />
                   <YAxis />
                   <Tooltip formatter={(value) => money(value)} />
-                  <Bar dataKey="balance" fill="#dc2626" radius={[8, 8, 0, 0]} />
+                  <Bar name={translateUi("balance")} dataKey="balance" fill="#dc2626" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -292,7 +297,7 @@ export default function FeesDashboardPage() {
                   <XAxis dataKey="name" />
                   <YAxis />
                   <Tooltip formatter={(value) => money(value)} />
-                  <Bar dataKey="paid" fill="#2563eb" radius={[8, 8, 0, 0]} />
+                  <Bar name={translateUi("paid")} dataKey="paid" fill="#2563eb" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -305,7 +310,7 @@ export default function FeesDashboardPage() {
                   <XAxis dataKey="name" />
                   <YAxis />
                   <Tooltip formatter={(value) => money(value)} />
-                  <Bar dataKey="balance" fill="#be123c" radius={[8, 8, 0, 0]} />
+                  <Bar name={translateUi("balance")} dataKey="balance" fill="#be123c" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -322,8 +327,8 @@ export default function FeesDashboardPage() {
                   <YAxis />
                   <Tooltip formatter={(value) => money(value)} />
                   <Legend />
-                  <Bar dataKey="paid" name="Fee Book" fill="#7c3aed" radius={[8, 8, 0, 0]} />
-                  <Bar dataKey="cashbook" name="Cashbook" fill="#f59e0b" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="paid" name={translateUi("Fee Book")} fill="#7c3aed" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="cashbook" name={translateUi("Cashbook")} fill="#f59e0b" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -334,11 +339,11 @@ export default function FeesDashboardPage() {
           <Grid item xs={12} lg={6}>
             <Paper elevation={0} sx={{ p: 2, mt: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
               <Stack direction="row" justifyContent="space-between" sx={{ mb: 1 }}>
-                <Typography variant="h6" fontWeight={900}>Recent Collections</Typography>
-                <Button size="small" startIcon={<DownloadIcon />} onClick={() => exportRows(recent, "recent_collections.csv")} disabled={!recent.length}>Export</Button>
+                <Typography variant="h6" fontWeight={900}><UiText text="Recent Collections"/></Typography>
+                <Button size="small" startIcon={<DownloadIcon />} onClick={() => exportRows(recent, "recent_collections.csv")} disabled={!recent.length}><UiText text="Export"/></Button>
               </Stack>
               <Box sx={{ height: 420 }}>
-                <DataGrid
+                <Localized  fields={["columns"]} element={<DataGrid
                   rows={recent.map((row, index) => ({ id: row._id || index, ...row }))}
                   columns={[
                     { field: "paiddate", headerName: "Paid Date", minWidth: 150 },
@@ -355,18 +360,18 @@ export default function FeesDashboardPage() {
                   pageSizeOptions={[10, 25, 50, 100]}
                   initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
                   disableRowSelectionOnClick
-                />
+                />}/>
               </Box>
             </Paper>
           </Grid>
           <Grid item xs={12} lg={6}>
             <Paper elevation={0} sx={{ p: 2, mt: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
               <Stack direction="row" justifyContent="space-between" sx={{ mb: 1 }}>
-                <Typography variant="h6" fontWeight={900}>Top Pending Fees</Typography>
-                <Button size="small" startIcon={<DownloadIcon />} onClick={() => exportRows(pending, "top_pending_fees.csv")} disabled={!pending.length}>Export</Button>
+                <Typography variant="h6" fontWeight={900}><UiText text="Top Pending Fees"/></Typography>
+                <Button size="small" startIcon={<DownloadIcon />} onClick={() => exportRows(pending, "top_pending_fees.csv")} disabled={!pending.length}><UiText text="Export"/></Button>
               </Stack>
               <Box sx={{ height: 420 }}>
-                <DataGrid
+                <Localized  fields={["columns"]} element={<DataGrid
                   rows={pending.map((row, index) => ({ id: row._id || index, ...row }))}
                   columns={[
                     { field: "student", headerName: "Student", minWidth: 170, flex: 1 },
@@ -383,7 +388,7 @@ export default function FeesDashboardPage() {
                   pageSizeOptions={[10, 25, 50, 100]}
                   initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
                   disableRowSelectionOnClick
-                />
+                />}/>
               </Box>
             </Paper>
           </Grid>
@@ -392,13 +397,13 @@ export default function FeesDashboardPage() {
         <Paper elevation={0} sx={{ p: 2, mt: 2, borderRadius: 3, border: "1px solid #e5e7eb" }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1} sx={{ mb: 1 }}>
             <Box>
-              <Typography variant="h6" fontWeight={900}>Drilldown Report</Typography>
+              <Typography variant="h6" fontWeight={900}><UiText text="Drilldown Report"/></Typography>
               <Typography color="text.secondary">{drill.title || "Click any card for details."}</Typography>
             </Box>
-            <Button startIcon={<DownloadIcon />} onClick={() => exportRows(drill.rows, "fees_dashboard_drilldown.csv")} disabled={!drill.rows.length}>Export Drilldown</Button>
+            <Button startIcon={<DownloadIcon />} onClick={() => exportRows(drill.rows, "fees_dashboard_drilldown.csv")} disabled={!drill.rows.length}><UiText text="Export Drilldown"/></Button>
           </Stack>
           <Box sx={{ height: 520, width: "100%" }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={(drill.rows || []).map((row, index) => ({ id: row.id || row._id || index, ...row }))}
               columns={drillColumns}
               loading={drill.loading}
@@ -407,7 +412,7 @@ export default function FeesDashboardPage() {
               pageSizeOptions={[10, 25, 50, 100]}
               initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }}
               disableRowSelectionOnClick
-            />
+            />}/>
           </Box>
         </Paper>
       </Box>

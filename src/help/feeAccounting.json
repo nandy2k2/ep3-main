@@ -1,0 +1,761 @@
+{
+  "title": "Fee accounting help",
+  "description": "Complete worked guide for colid 30 and registration number testphy@test. Amounts and references are examples, not verified live student balances.",
+  "download": "/help/Fee_Accounting_Colid30.docx",
+  "sections": [
+    {
+      "id": "fee-accounting-introduction",
+      "title": "About this worked guide",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Step-by-step test for institution colid 30"
+        },
+        {
+          "type": "paragraph",
+          "text": "Student registration number: testphy@test"
+        },
+        {
+          "type": "paragraph",
+          "text": "Prepared 15 December 2026. All amounts in this guide are sample INR values. No live student balance has been checked or changed to prepare this document."
+        }
+      ]
+    },
+    {
+      "id": "fee-accounting-1",
+      "title": "1. Prepare a safe test",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "1. Log in to the institution whose active colid is 30. Use an authorized staff account with access to the Finance pages and the existing fee collection pages."
+        },
+        {
+          "type": "paragraph",
+          "text": "2. Find the student by Reg No = testphy@test. Treat this as a registration number even though it contains @. Verify the actual student name, academic year, program and semester."
+        },
+        {
+          "type": "paragraph",
+          "text": "3. Use a test environment or obtain approval before creating the sample charge and receipts. Do not reset or overwrite an existing student payment to reproduce this example."
+        },
+        {
+          "type": "paragraph",
+          "text": "4. Confirm the backend has been restarted with the new module and MongoDB supports transactions. A standalone MongoDB server is not sufficient for posting."
+        },
+        {
+          "type": "paragraph",
+          "text": "Important scope: a mapping applies to every matching fee category/item within colid 30, not just this student. Use the dedicated category and item below, not blank wildcard fields."
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Sample scope",
+              "Enter / verify"
+            ],
+            [
+              "Academic year",
+              "2026-27, only if this is the actual year of the test ledger"
+            ],
+            [
+              "Fee category and group",
+              "FA-DEMO-30"
+            ],
+            [
+              "Fee item",
+              "Tuition-DEMO-30"
+            ],
+            [
+              "Fee ID",
+              "FEE-ACC-DEMO-30-TESTPHY-001"
+            ],
+            [
+              "Test sequence",
+              "Charge 50,000; pay 20,000; pay 10,000; cancel second receipt; concede 5,000"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Workflow: account setup, student fee entry, disabled mapping, preview, enable, verify posting, collect fees, verify reversal and reconcile."
+        }
+      ]
+    },
+    {
+      "id": "fee-accounting-2",
+      "title": "2. Create the accounting accounts",
+      "blocks": [
+        {
+          "type": "link",
+          "text": "Open Account Group Master",
+          "path": "/finance-account-groups"
+        },
+        {
+          "type": "paragraph",
+          "text": "1. Create the following groups if suitable groups do not already exist. Use the stated group type. Names below deliberately identify this test."
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Group name",
+              "Group type"
+            ],
+            [
+              "FA30 Student Receivables",
+              "Asset"
+            ],
+            [
+              "FA30 Collections",
+              "Asset"
+            ],
+            [
+              "FA30 Tuition Revenue",
+              "Income"
+            ],
+            [
+              "FA30 Concessions",
+              "Expenditure"
+            ],
+            [
+              "FA30 Refund Payables",
+              "Liability"
+            ]
+          ]
+        },
+        {
+          "type": "link",
+          "text": "Open Account Master",
+          "path": "/finance-accounts"
+        },
+        {
+          "type": "paragraph",
+          "text": "2. Create each account with the account name, account group and account type below. Select the group from the available master. Save each account separately. Reuse an existing account only if its purpose and type are appropriate."
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Account name",
+              "Account group",
+              "Account type"
+            ],
+            [
+              "FA30 Student Fees Receivable",
+              "FA30 Student Receivables",
+              "Asset"
+            ],
+            [
+              "FA30 Fee Collection Clearing",
+              "FA30 Collections",
+              "Asset"
+            ],
+            [
+              "FA30 Tuition Income",
+              "FA30 Tuition Revenue",
+              "Income"
+            ],
+            [
+              "FA30 Fee Concession",
+              "FA30 Concessions",
+              "Expenditure"
+            ],
+            [
+              "FA30 Refund Payable",
+              "FA30 Refund Payables",
+              "Liability"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "3. Confirm all five accounts belong to colid 30 and that each account name occurs only once. The four mandatory mapping accounts must be different accounts."
+        },
+        {
+          "type": "heading",
+          "text": "Choose the correct income treatment"
+        },
+        {
+          "type": "paragraph",
+          "text": "The sample uses tuition income for illustration. If the tuition relates to future teaching, use an accountant-approved deferred fee income liability account instead. Refundable security deposits also need a liability account, not tuition income. Do not copy the sample income choice without reviewing your policy."
+        },
+        {
+          "type": "paragraph",
+          "text": "The collection clearing account records recognized fee collections. Matching bank/cash movements, gateway settlements and gateway charges remain separate Finance processes; this mapping does not automatically settle clearing to a bank account."
+        }
+      ]
+    },
+    {
+      "id": "fee-accounting-3",
+      "title": "3. Add one isolated student fee entry",
+      "blocks": [
+        {
+          "type": "link",
+          "text": "Open Student Ledger CRUD",
+          "path": "/studentledgercrud"
+        },
+        {
+          "type": "paragraph",
+          "text": "1. Apply Reg No = testphy@test and the relevant Academic Year filters. Check for an existing FA-DEMO-30 / Tuition-DEMO-30 row and the sample Fee ID. If one exists, review and continue from its actual state instead of adding a duplicate."
+        },
+        {
+          "type": "paragraph",
+          "text": "2. In Add Ledger Entry, enter the following values. Keep the actual student identity and academic details from the student record; those details are not supplied by this guide."
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Field",
+              "Sample value / action"
+            ],
+            [
+              "Academic Year",
+              "2026-27, or the actual test ledger academic year"
+            ],
+            [
+              "Student",
+              "Actual name for registration number testphy@test"
+            ],
+            [
+              "Reg No",
+              "testphy@test"
+            ],
+            [
+              "Program Code / Regulation / Semester",
+              "Use the student's actual values"
+            ],
+            [
+              "Institution / Admission Year",
+              "Use actual institution and student values if available"
+            ],
+            [
+              "Created By / Email/User",
+              "Keep the current authorized staff values"
+            ],
+            [
+              "Fee Group",
+              "FA-DEMO-30"
+            ],
+            [
+              "Fee Category",
+              "FA-DEMO-30"
+            ],
+            [
+              "Fee Item",
+              "Tuition-DEMO-30"
+            ],
+            [
+              "Amount",
+              "50000"
+            ],
+            [
+              "Paid / Concession",
+              "0 / 0"
+            ],
+            [
+              "Balance",
+              "50000"
+            ],
+            [
+              "Type / Status",
+              "positive / Active"
+            ],
+            [
+              "Class/Entry Date / Due Date",
+              "2026-12-15 for this example; use an approved actual test date"
+            ],
+            [
+              "Fee ID",
+              "FEE-ACC-DEMO-30-TESTPHY-001"
+            ],
+            [
+              "Payment / Refund fields",
+              "Leave blank or zero; no receipt or refund has occurred"
+            ],
+            [
+              "Comments",
+              "Fee accounting controlled test for colid 30"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "3. Click Save once. Locate the saved row and retain its database Ledger ID. Verify Amount 50,000, Paid 0, Concession 0 and Balance 50,000."
+        },
+        {
+          "type": "paragraph",
+          "text": "A Fee Configuration template alone does not create a receivable journal. The actual student ledger row is the accounting source. The sample Fee ID is a business reference; the accounting service uses the database Ledger ID for duplicate protection."
+        }
+      ]
+    },
+    {
+      "id": "fee-accounting-4",
+      "title": "4. Configure, preview and enable the mapping",
+      "blocks": [
+        {
+          "type": "link",
+          "text": "Open Fee accounting mapping",
+          "path": "/fee-accounting-mapping"
+        },
+        {
+          "type": "paragraph",
+          "text": "1. Enter the values below. Initially leave Enabled unchecked and click Save."
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Mapping field",
+              "Select / enter"
+            ],
+            [
+              "Fee category (all)",
+              "FA-DEMO-30"
+            ],
+            [
+              "Fee item (all)",
+              "Tuition-DEMO-30"
+            ],
+            [
+              "Receivable account",
+              "FA30 Student Fees Receivable"
+            ],
+            [
+              "Income account",
+              "FA30 Tuition Income, or the approved deferred income account"
+            ],
+            [
+              "Collection account",
+              "FA30 Fee Collection Clearing"
+            ],
+            [
+              "Concession account",
+              "FA30 Fee Concession"
+            ],
+            [
+              "Refund account",
+              "FA30 Refund Payable; see optional refund instructions"
+            ],
+            [
+              "Cost center",
+              "Leave blank for this test, or select a valid existing cost center"
+            ],
+            [
+              "Enabled",
+              "Unchecked until the preview and historical review are complete"
+            ]
+          ]
+        },
+        {
+          "type": "link",
+          "text": "Open Fee accounting posting",
+          "path": "/fee-accounting-posting"
+        },
+        {
+          "type": "paragraph",
+          "text": "2. Enter Academic year = the test ledger year, Registration number = testphy@test, Fee category = FA-DEMO-30 and Fee item = Tuition-DEMO-30. Click Preview. Confirm that only the intended test ledger row is returned."
+        },
+        {
+          "type": "paragraph",
+          "text": "3. Verify the source arithmetic: 50,000 minus 0 concession minus 0 paid equals 50,000 balance. No mapping/account/source error should appear. Before activation, the test row is normally Unposted. Posting a disabled mapping is skipped."
+        },
+        {
+          "type": "paragraph",
+          "text": "4. Review historical manual journals for this fee. Do not import an opening receivable for the same charge as well as posting it automatically."
+        },
+        {
+          "type": "paragraph",
+          "text": "5. Return to mapping. Click the pencil icon on the saved mapping, check Enabled, then Save. Read the activation warning and click Enable and save only after approval."
+        },
+        {
+          "type": "paragraph",
+          "text": "Activation includes all existing matching fee rows in colid 30, even if you previewed only one registration number. The preview filters do not limit the automatic worker. Blank category/item means all and must not be used for this isolated test."
+        }
+      ]
+    },
+    {
+      "id": "fee-accounting-5",
+      "title": "5. Verify the first posting",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "1. After activation, allow the asynchronous worker to run. Wake-ups are normally quick; the fallback sweep runs every minute. A large backlog can take longer."
+        },
+        {
+          "type": "paragraph",
+          "text": "2. On Fee accounting posting, re-enter the same four test filters and click Preview. If required, click Post previewed scope, verify the confirmation scope and Confirm. This retries current data; it does not freeze the old preview values."
+        },
+        {
+          "type": "heading",
+          "text": "Expected initial journal"
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Account",
+              "Debit (INR)",
+              "Credit (INR)"
+            ],
+            [
+              "FA30 Student Fees Receivable",
+              "50,000",
+              "0"
+            ],
+            [
+              "FA30 Tuition Income",
+              "0",
+              "50,000"
+            ],
+            [
+              "Total",
+              "50,000",
+              "50,000"
+            ]
+          ]
+        },
+        {
+          "type": "link",
+          "text": "Open Fee accounting reconciliation",
+          "path": "/fee-accounting-reconciliation"
+        },
+        {
+          "type": "paragraph",
+          "text": "3. Apply the same academic year, registration number, category and item filters; click Load. Scroll across the grid if necessary."
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Check",
+              "Expected result before payment"
+            ],
+            [
+              "Expected receivable",
+              "50,000"
+            ],
+            [
+              "Posted receivable",
+              "50,000"
+            ],
+            [
+              "Difference",
+              "0"
+            ],
+            [
+              "State / Pending journal lines",
+              "Posted / 0"
+            ],
+            [
+              "Errors",
+              "0 for the test scope"
+            ]
+          ]
+        },
+        {
+          "type": "link",
+          "text": "Open Fee accounting log",
+          "path": "/fee-accounting-log"
+        },
+        {
+          "type": "paragraph",
+          "text": "4. Load the same filters. Open View audit entries for the test posting. Check Ledger ID, student/regno, balanced debit and credit, and the transaction reference. This page is read-only."
+        },
+        {
+          "type": "paragraph",
+          "text": "The generated reference is FEE-<LedgerID>-<revision>, for example FEE-65f0d0000000000000000030-1. This ID is illustrative, not an actual database record. Use your saved row's real Ledger ID. Never type or change the generated revision or reference manually."
+        },
+        {
+          "type": "link",
+          "text": "Open Journal Entry New to inspect the Finance ledger",
+          "path": "/finance-journal-new"
+        },
+        {
+          "type": "paragraph",
+          "text": "Use the registration number and transaction reference to locate the matching journal lines. Reconciliation compares automatic fee entries; unrelated historical manual journals are not silently matched or removed."
+        }
+      ]
+    },
+    {
+      "id": "fee-accounting-6",
+      "title": "6. Collect two partial payments",
+      "blocks": [
+        {
+          "type": "link",
+          "text": "Open Counter fee 4a",
+          "path": "/counterfee4a"
+        },
+        {
+          "type": "paragraph",
+          "text": "1. Filter students to the actual academic year and registration number testphy@test. Select the verified student and click Load Past Due Fees. The sample due date must be on or before the receipt date to appear here."
+        },
+        {
+          "type": "paragraph",
+          "text": "2. Deselect every other fee row; select only Tuition-DEMO-30 in FA-DEMO-30. The page can initially select multiple pending items. Check that the selected balance is 50,000 before entering a payment."
+        },
+        {
+          "type": "paragraph",
+          "text": "3. For the first receipt, set the amount allocated to this item to 20,000 using the partial-payment controls. Select the payment mode and enter its required details. Use a permitted receipt date, not a future date."
+        },
+        {
+          "type": "paragraph",
+          "text": "4. For a cash test, enter denomination 500 with 40 notes, total 20,000, and confirm the denomination total before posting. Do not use a real cash or online transaction unless authorized."
+        },
+        {
+          "type": "paragraph",
+          "text": "5. Click Post Payment and Generate Receipt once. Retain the generated receipt number as R1 in your test notes. R1 is a guide label, not a receipt number to type into the system."
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "After first payment",
+              "Paid",
+              "Balance"
+            ],
+            [
+              "Student fee row",
+              "20,000",
+              "30,000"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "New accounting movement: debit FA30 Fee Collection Clearing 20,000; credit FA30 Student Fees Receivable 20,000. Tuition income is not credited again."
+        },
+        {
+          "type": "paragraph",
+          "text": "6. Wait for posting, then Load reconciliation and verify expected receivable 30,000, posted receivable 30,000 and difference 0."
+        },
+        {
+          "type": "paragraph",
+          "text": "7. Repeat for a second payment of 10,000 against only the same item. For cash, 500 x 20 notes = 10,000. Retain this separate receipt number as R2."
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "After second payment",
+              "Paid",
+              "Balance"
+            ],
+            [
+              "Student fee row",
+              "30,000",
+              "20,000"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Test accounting duplicate protection"
+        },
+        {
+          "type": "paragraph",
+          "text": "Preview the same scope and run Post previewed scope again without changing source fees. No additional journal movement or revision should be created for an unchanged record. Unchanged rows may report Processed 0. This protects accounting retries; it is not permission to intentionally collect the same payment twice."
+        }
+      ]
+    },
+    {
+      "id": "fee-accounting-7",
+      "title": "7. Cancel receipt R2 and add a concession",
+      "blocks": [
+        {
+          "type": "link",
+          "text": "Open Receipt cancellation",
+          "path": "/counter-fee-receipt-cancellation"
+        },
+        {
+          "type": "paragraph",
+          "text": "1. Add filters for Regno = testphy@test and the actual Receipt no recorded as R2. Set a paid-date range covering the test date if necessary, then click Load."
+        },
+        {
+          "type": "paragraph",
+          "text": "2. Verify the receipt belongs to the test student, totals exactly 10,000 and contains only the test fee item. Cancellation reverses the entire selected receipt, not an arbitrarily selected portion."
+        },
+        {
+          "type": "paragraph",
+          "text": "3. Click Cancel for R2. Enter Cancel reason = Controlled accounting reversal test. Enter Cancel note = Reverse only the second demo receipt; retain the first 20,000 receipt. Confirm after checking the details."
+        },
+        {
+          "type": "paragraph",
+          "text": "Expected source result: Paid decreases from 30,000 to 20,000; Balance increases from 20,000 to 30,000. Expected journal: debit Receivable 10,000 and credit Collection Clearing 10,000. The original posting remains in the audit trail."
+        },
+        {
+          "type": "paragraph",
+          "text": "4. Reload reconciliation and the posting log. Verify receivable 30,000 and difference 0. Do not manually reverse the same receipt again in Finance."
+        },
+        {
+          "type": "link",
+          "text": "Open Student Ledger Adjustment",
+          "path": "/studentledgeradjustment"
+        },
+        {
+          "type": "paragraph",
+          "text": "5. Filter/select testphy@test, the test academic year and Tuition-DEMO-30. On the correct fee row, enter a total Concession value of 5,000 and click that row's Save. This is the new total concession, not an additional 5,000 on each click."
+        },
+        {
+          "type": "paragraph",
+          "text": "If you use the separate approval process for adjustments, complete it under your institution's rules. The accounting bridge follows the actual saved ledger amounts; it does not introduce a new approval gate."
+        },
+        {
+          "type": "paragraph",
+          "text": "6. Wait for posting or run the filtered posting scope, then check the final amounts below."
+        },
+        {
+          "type": "paragraph",
+          "text": "Final fee row: Amount 50,000; Concession 5,000; Paid 20,000; Balance 25,000. Reconciliation: Expected receivable 25,000; Posted receivable 25,000; Difference 0."
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Net account balances for this test",
+              "Debit (INR)",
+              "Credit (INR)"
+            ],
+            [
+              "Student Fees Receivable",
+              "25,000",
+              "0"
+            ],
+            [
+              "Fee Collection Clearing",
+              "20,000",
+              "0"
+            ],
+            [
+              "Fee Concession",
+              "5,000",
+              "0"
+            ],
+            [
+              "Tuition Income",
+              "0",
+              "50,000"
+            ],
+            [
+              "Total",
+              "50,000",
+              "50,000"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fee-accounting-8",
+      "title": "8. Optional cases and operating rules",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "A. Scholarship credits are not cash receipts"
+        },
+        {
+          "type": "paragraph",
+          "text": "The 5,000 example in section 7 changes the original row's concession. Apply Scholarship can instead create a separate negative fee row. These are different source representations; do not apply both for the same award."
+        },
+        {
+          "type": "paragraph",
+          "text": "If a separate Scholarship credit row has Amount -5,000, Paid 0 and Balance -5,000, it needs its own matching enabled accounting mapping or an appropriate fallback. Its accounting is a negative charge: credit receivable 5,000 and debit its mapped income/offset account 5,000. It does not debit Collection Clearing. Filter and reconcile both the original fee and the credit when reviewing the whole student balance."
+        },
+        {
+          "type": "heading",
+          "text": "B. Refund payment is a separate, optional test"
+        },
+        {
+          "type": "paragraph",
+          "text": "Do not perform this as a continuation of the numerical example unless a refund has been validly approved. This guide does not create refund entitlement or approve a refund. The sample charge is marked Refundable No; eligibility and workflow remain controlled by Fee Refund."
+        },
+        {
+          "type": "paragraph",
+          "text": "For an eligible, approved refund linked to the test ledger, record an actual payout of 3,000 through the existing Fee Refund payment process. If ledger.refundedamount increases by 3,000, the bridge debits FA30 Refund Payable 3,000 and credits FA30 Fee Collection Clearing 3,000. The refund payable/offset must already have the appropriate accounting basis; the bridge does not create that entitlement entry."
+        },
+        {
+          "type": "paragraph",
+          "text": "The payout does not by itself reduce ledger.amount, ledger.paid or ledger.balance. Do not interpret the unchanged fee balance as evidence of a second payment. A refund cancellation reverses the actual refund movement and keeps the original evidence. Admission cancellation and student status are not changed by this bridge."
+        },
+        {
+          "type": "heading",
+          "text": "C. Timing, history and safe corrections"
+        },
+        {
+          "type": "paragraph",
+          "text": "Automatic posting is asynchronous. If several source changes happen before a sweep, they may appear as one net adjustment. Verify the first movement in the posting log before doing the next test when you want a separate visible revision."
+        },
+        {
+          "type": "paragraph",
+          "text": "For historical records, initial payment posting uses cumulative paid and the last paid date; it does not rebuild every past receipt. New recognized collections are posted from the changed ledger. Pending cheque/gateway attempts do not count as paid until existing collection logic recognizes the payment."
+        },
+        {
+          "type": "paragraph",
+          "text": "Do not delete journal lines or the student ledger as a shortcut for cancelling a receipt. Use the approved source cancellation/correction process. Automatic fee journal lines are protected from editing and deletion."
+        }
+      ]
+    },
+    {
+      "id": "fee-accounting-9",
+      "title": "9. Troubleshooting and completion checks",
+      "blocks": [
+        {
+          "type": "table",
+          "rows": [
+            [
+              "What you see",
+              "Check / corrective action"
+            ],
+            [
+              "No student fee row in Preview",
+              "Confirm active colid 30; use the actual ledger academic year; type the exact regno testphy@test and exact category/item. Remove unnecessary program/semester/institution filters."
+            ],
+            [
+              "Mapping/account not found",
+              "Save the exact category/item mapping and create the accounts within colid 30. Account names must be unique; an account from another institution cannot be selected."
+            ],
+            [
+              "Processed 0",
+              "It may be unchanged, or skipped because the mapping is disabled. Inspect State, pending lines and reconciliation before retrying."
+            ],
+            [
+              "Amount minus concession and paid does not equal balance",
+              "Review the source fee row. For the main final example: 50,000 - 5,000 - 20,000 = 25,000. Correct through the authorized fee process; do not fabricate a journal to conceal the error."
+            ],
+            [
+              "Transaction / replica-set error",
+              "Ask the administrator to verify transaction support and database permissions. No nontransactional fallback posts half a journal. Fee collection can succeed while its accounting posting remains failed and retryable."
+            ],
+            [
+              "Nonzero reconciliation difference",
+              "Reload after the worker completes. Review the row's error and mapping; retry the filtered scope after fixing the cause. Check deleted sources awaiting reversal."
+            ],
+            [
+              "R2 not available for cancellation",
+              "Use the actual generated transaction/receipt number, correct paid-date range and colid. Confirm whether it has already been cancelled. Never cancel R1 to compensate."
+            ],
+            [
+              "Concession is counted twice",
+              "Check whether both a 5,000 concession and a separate negative scholarship entry were created. Use the institution's approved correction process for the unintended award."
+            ],
+            [
+              "Historical manual and automatic entries overlap",
+              "Stop and review the opening/cutover treatment with Finance. Reconciliation is scoped to automatic fee entries and does not remove duplicate manual journals."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Sign-off checklist"
+        },
+        {
+          "type": "paragraph",
+          "text": "Confirm the active institution is colid 30 and the correct student is selected; retain Ledger ID, Fee ID, actual R1/R2 receipt numbers and accounting references. Confirm R2 is cancelled, R1 remains valid, and the final isolated test balance is 25,000 with reconciliation difference 0. Export CSV or Print the filtered reconciliation and retain the posting log evidence."
+        },
+        {
+          "type": "paragraph",
+          "text": "The example proves only the isolated test scope. It does not establish that every fee item or every historical manual balance in colid 30 has been reconciled. Disable the dedicated test mapping after testing if required by your approved test plan; disabling does not delete or reverse existing postings."
+        }
+      ]
+    }
+  ]
+}

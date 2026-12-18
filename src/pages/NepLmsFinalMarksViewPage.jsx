@@ -1,3 +1,9 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -92,7 +98,7 @@ const binomialPmfAt = (k, n, p) => {
   return probability;
 };
 
-export default function NepLmsFinalMarksViewPage() {
+export default function NepLmsFinalMarksViewPage() {useUiLocale();
   const [allRows, setAllRows] = useState([]);
   const [rows, setRows] = useState([]);
   const [filters, setFilters] = useState({
@@ -536,7 +542,7 @@ export default function NepLmsFinalMarksViewPage() {
       field: "passstatus",
       headerName: "Pass Status",
       width: 130,
-      renderCell: (params) => <Chip size="small" color={params.value === "Pass" ? "success" : "error"} label={params.value || "Fail"} />
+      renderCell: (params) => <Localized  fields={["label"]} element={<Chip size="small" color={params.value === "Pass" ? "success" : "error"} label={params.value || "Fail"} />}/>
     },
     { field: "attempt", headerName: "Attempt", width: 110, type: "number" },
     { field: "failmode", headerName: "Fail Rule", width: 170 },
@@ -547,7 +553,7 @@ export default function NepLmsFinalMarksViewPage() {
       headerName: "Actions",
       width: 90,
       getActions: (params) => [
-        <GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteRow(params.row)} />
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteRow(params.row)} />}/>
       ]
     }
   ];
@@ -586,196 +592,174 @@ export default function NepLmsFinalMarksViewPage() {
     <Box p={3}>
       <Stack direction={{ xs: "column", md: "row" }} spacing={2} justifyContent="space-between" sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5" fontWeight={700}>View Final Marks</Typography>
-          <Typography variant="body2" color="text.secondary">Final marks generated from componentwise internal and external totals.</Typography>
+          <Typography variant="h5" fontWeight={700}><UiText text="View Final Marks"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Final marks generated from componentwise internal and external totals."/></Typography>
         </Box>
         <Stack direction="row" spacing={1}>
-          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
-          <Button variant="outlined" startIcon={<Download />} onClick={downloadTemplate}>Template</Button>
-          <Button variant="outlined" component="label" startIcon={<UploadFile />}>
-            Bulk Upload
-            <input hidden type="file" accept=".xlsx,.xls" onChange={readExcel} />
+          <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
+          <Button variant="outlined" startIcon={<Download />} onClick={downloadTemplate}><UiText text="Template"/></Button>
+          <Button variant="outlined" component="label" startIcon={<UploadFile />}><UiText text="Bulk Upload"/><input hidden type="file" accept=".xlsx,.xls" onChange={readExcel} />
           </Button>
-          <Button variant="outlined" startIcon={<Refresh />} onClick={() => loadMarks(filters)}>Reload</Button>
+          <Button variant="outlined" startIcon={<Refresh />} onClick={() => loadMarks(filters)}><UiText text="Reload"/></Button>
         </Stack>
       </Stack>
 
-      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
       <Paper sx={{ p: 2, mb: 2 }}>
         <Grid container spacing={2}>
           <Grid item xs={12} md={2.4}>
             <FormControl fullWidth>
-              <InputLabel>Academic Year</InputLabel>
-              <Select label="Academic Year" value={filters.academicyear} onChange={(event) => changeFilter("academicyear", event.target.value)}>
-                <MenuItem value="">All</MenuItem>
+              <InputLabel><UiText text="Academic Year"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Academic Year" value={filters.academicyear} onChange={(event) => changeFilter("academicyear", event.target.value)}>
+                <MenuItem value=""><UiText text="All"/></MenuItem>
                 {options.academicyear.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={2.4}>
             <FormControl fullWidth>
-              <InputLabel>Semester</InputLabel>
-              <Select label="Semester" value={filters.semester} onChange={(event) => changeFilter("semester", event.target.value)}>
-                <MenuItem value="">All</MenuItem>
+              <InputLabel><UiText text="Semester"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Semester" value={filters.semester} onChange={(event) => changeFilter("semester", event.target.value)}>
+                <MenuItem value=""><UiText text="All"/></MenuItem>
                 {options.semester.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={2.4}>
             <FormControl fullWidth>
-              <InputLabel>Program Code</InputLabel>
-              <Select label="Program Code" value={filters.programcode} onChange={(event) => changeFilter("programcode", event.target.value)}>
-                <MenuItem value="">All</MenuItem>
+              <InputLabel><UiText text="Program Code"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Program Code" value={filters.programcode} onChange={(event) => changeFilter("programcode", event.target.value)}>
+                <MenuItem value=""><UiText text="All"/></MenuItem>
                 {options.programcode.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={2.4}>
             <FormControl fullWidth>
-              <InputLabel>Course Code</InputLabel>
-              <Select label="Course Code" value={filters.coursecode} onChange={(event) => changeFilter("coursecode", event.target.value)}>
-                <MenuItem value="">All</MenuItem>
+              <InputLabel><UiText text="Course Code"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Course Code" value={filters.coursecode} onChange={(event) => changeFilter("coursecode", event.target.value)}>
+                <MenuItem value=""><UiText text="All"/></MenuItem>
                 {options.coursecode.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={2.4}>
             <FormControl fullWidth>
-              <InputLabel>Pass Status</InputLabel>
+              <InputLabel><UiText text="Pass Status"/></InputLabel>
               <Select label="Pass Status" value={filters.passstatus} onChange={(event) => changeFilter("passstatus", event.target.value)}>
-                <MenuItem value="">All</MenuItem>
+                <MenuItem value=""><UiText text="All"/></MenuItem>
                 {options.passstatus.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
               </Select>
             </FormControl>
           </Grid>
         </Grid>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 2 }}>
-          <Chip color="primary" label={`Rows: ${rows.length}`} />
-          <Chip color="success" label={`Pass: ${passCount}`} />
-          <Chip color="error" label={`Fail: ${failCount}`} />
-          <Chip color="warning" variant="outlined" label={`Selected: ${selectedIds.length}`} />
-          <Button size="small" variant="contained" color="error" disabled={loading || !selectedIds.length} onClick={bulkDeleteRows}>
-            Delete Selected
-          </Button>
-          <Button size="small" variant="outlined" onClick={clearFilters}>Clear Filters</Button>
+          <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Rows: __ARG_0__" values={[rows.length]}/>}  />}/>
+          <Localized  fields={["label"]} element={<Chip color="success" label={<UiTemplate template="Pass: __ARG_0__" values={[passCount]}/>}  />}/>
+          <Localized  fields={["label"]} element={<Chip color="error" label={<UiTemplate template="Fail: __ARG_0__" values={[failCount]}/>}  />}/>
+          <Localized  fields={["label"]} element={<Chip color="warning" variant="outlined" label={<UiTemplate template="Selected: __ARG_0__" values={[selectedIds.length]}/>}  />}/>
+          <Button size="small" variant="contained" color="error" disabled={loading || !selectedIds.length} onClick={bulkDeleteRows}><UiText text="Delete Selected"/></Button>
+          <Button size="small" variant="outlined" onClick={clearFilters}><UiText text="Clear Filters"/></Button>
         </Stack>
       </Paper>
 
       <Paper sx={{ p: 2, mb: 2 }}>
         <Stack spacing={0.5} sx={{ mb: 2 }}>
-          <Typography variant="h6" fontWeight={700}>Bulk Update Final Marks</Typography>
-          <Typography variant="body2" color="text.secondary">
-            Select Academic Year, Program Code and Course Code above, then update regulation or program for all matching rows.
-          </Typography>
+          <Typography variant="h6" fontWeight={700}><UiText text="Bulk Update Final Marks"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Select Academic Year, Program Code and Course Code above, then update regulation or program for all matching rows."/></Typography>
         </Stack>
         <Grid container spacing={2} alignItems="center">
           <Grid item xs={12} md={4}>
             <TextField
               fullWidth
-              label="New Regulation"
+              label={<UiText text="New Regulation"/>} 
               value={bulkUpdate.regulation}
               onChange={(event) => setBulkUpdate((prev) => ({ ...prev, regulation: event.target.value }))}
             />
           </Grid>
           <Grid item xs={12} md={2}>
-            <Button fullWidth variant="contained" disabled={loading} onClick={() => bulkUpdateField("regulation")}>
-              Update Regulation
-            </Button>
+            <Button fullWidth variant="contained" disabled={loading} onClick={() => bulkUpdateField("regulation")}><UiText text="Update Regulation"/></Button>
           </Grid>
           <Grid item xs={12} md={4}>
             <TextField
               fullWidth
-              label="New Program"
+              label={<UiText text="New Program"/>} 
               value={bulkUpdate.program}
               onChange={(event) => setBulkUpdate((prev) => ({ ...prev, program: event.target.value }))}
             />
           </Grid>
           <Grid item xs={12} md={2}>
-            <Button fullWidth variant="contained" color="secondary" disabled={loading} onClick={() => bulkUpdateField("program")}>
-              Update Program
-            </Button>
+            <Button fullWidth variant="contained" color="secondary" disabled={loading} onClick={() => bulkUpdateField("program")}><UiText text="Update Program"/></Button>
           </Grid>
         </Grid>
       </Paper>
 
       <Paper sx={{ p: 2, mb: 2 }}>
         <Stack spacing={0.5} sx={{ mb: 2 }}>
-          <Typography variant="h6" fontWeight={700}>Process Relative Grading</Typography>
-          <Typography variant="body2" color="text.secondary">
-            Select one course scope, then process grades using relative bands, z-score bands, UGC scale, or grade configuration.
-          </Typography>
+          <Typography variant="h6" fontWeight={700}><UiText text="Process Relative Grading"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Select one course scope, then process grades using relative bands, z-score bands, UGC scale, or grade configuration."/></Typography>
         </Stack>
         <Grid container spacing={2}>
           <Grid item xs={12} md={2}>
             <FormControl fullWidth>
-              <InputLabel>Academic Year</InputLabel>
-              <Select label="Academic Year" value={relativeForm.academicyear} onChange={(event) => updateRelativeForm("academicyear", event.target.value)}>
-                <MenuItem value="">Select</MenuItem>
+              <InputLabel><UiText text="Academic Year"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Academic Year" value={relativeForm.academicyear} onChange={(event) => updateRelativeForm("academicyear", event.target.value)}>
+                <MenuItem value=""><UiText text="Select"/></MenuItem>
                 {relativeOptions.academicyears.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={2}>
             <FormControl fullWidth>
-              <InputLabel>Regulation</InputLabel>
-              <Select label="Regulation" value={relativeForm.regulation} onChange={(event) => updateRelativeForm("regulation", event.target.value)}>
-                <MenuItem value="">Select</MenuItem>
+              <InputLabel><UiText text="Regulation"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Regulation" value={relativeForm.regulation} onChange={(event) => updateRelativeForm("regulation", event.target.value)}>
+                <MenuItem value=""><UiText text="Select"/></MenuItem>
                 {relativeOptions.regulations.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={2.5}>
             <FormControl fullWidth>
-              <InputLabel>Program</InputLabel>
-              <Select label="Program" value={relativeForm.programcode} onChange={(event) => updateRelativeForm("programcode", event.target.value)}>
-                <MenuItem value="">Select</MenuItem>
+              <InputLabel><UiText text="Program"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Program" value={relativeForm.programcode} onChange={(event) => updateRelativeForm("programcode", event.target.value)}>
+                <MenuItem value=""><UiText text="Select"/></MenuItem>
                 {relativeOptions.programs.map((item) => <MenuItem key={item.programcode} value={item.programcode}>{item.program} ({item.programcode})</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={2.5}>
             <FormControl fullWidth>
-              <InputLabel>Course</InputLabel>
-              <Select label="Course" value={relativeForm.coursecode} onChange={(event) => updateRelativeForm("coursecode", event.target.value)}>
-                <MenuItem value="">Select</MenuItem>
+              <InputLabel><UiText text="Course"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Course" value={relativeForm.coursecode} onChange={(event) => updateRelativeForm("coursecode", event.target.value)}>
+                <MenuItem value=""><UiText text="Select"/></MenuItem>
                 {relativeOptions.courses.map((item) => <MenuItem key={item.coursecode} value={item.coursecode}>{item.course} ({item.coursecode})</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
           </Grid>
           <Grid item xs={12}>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems="center" justifyContent="flex-start">
-              <Button variant="contained" onClick={processRelativeGrading} disabled={loading} sx={{ minWidth: 240, whiteSpace: "nowrap" }}>
-                Process Relative Grading
-              </Button>
-              <Button variant="outlined" onClick={processAutomaticZScoreGrading} disabled={loading} sx={{ minWidth: 260, whiteSpace: "nowrap" }}>
-                Automatic Z Score Grade
-              </Button>
-              <Button variant="outlined" color="success" onClick={processUgcGradeScale} disabled={loading} sx={{ minWidth: 230, whiteSpace: "nowrap" }}>
-                Process UGC Grade
-              </Button>
-              <Button variant="outlined" color="secondary" onClick={processConfiguredGradeScale} disabled={loading} sx={{ minWidth: 280, whiteSpace: "nowrap" }}>
-                Process Configured Grade
-              </Button>
-              <Button variant="outlined" color="info" onClick={processConfiguredZScoreScale} disabled={loading} sx={{ minWidth: 300, whiteSpace: "nowrap" }}>
-                Process Configured Z Score
-              </Button>
+              <Button variant="contained" onClick={processRelativeGrading} disabled={loading} sx={{ minWidth: 240, whiteSpace: "nowrap" }}><UiText text="Process Relative Grading"/></Button>
+              <Button variant="outlined" onClick={processAutomaticZScoreGrading} disabled={loading} sx={{ minWidth: 260, whiteSpace: "nowrap" }}><UiText text="Automatic Z Score Grade"/></Button>
+              <Button variant="outlined" color="success" onClick={processUgcGradeScale} disabled={loading} sx={{ minWidth: 230, whiteSpace: "nowrap" }}><UiText text="Process UGC Grade"/></Button>
+              <Button variant="outlined" color="secondary" onClick={processConfiguredGradeScale} disabled={loading} sx={{ minWidth: 280, whiteSpace: "nowrap" }}><UiText text="Process Configured Grade"/></Button>
+              <Button variant="outlined" color="info" onClick={processConfiguredZScoreScale} disabled={loading} sx={{ minWidth: 300, whiteSpace: "nowrap" }}><UiText text="Process Configured Z Score"/></Button>
             </Stack>
           </Grid>
         </Grid>
         {relativeStats && (
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 2 }}>
-            {relativeStats.mean !== undefined && <Chip color="primary" label={`Mean: ${relativeStats.mean}`} />}
-            {relativeStats.standardDeviation !== undefined && <Chip color="secondary" label={`Standard Deviation: ${relativeStats.standardDeviation}`} />}
-            <Chip color="success" label={`Rows: ${relativeStats.count}`} />
-            {relativeStats.noConfigCount !== undefined && <Chip color="error" label={`No Config: ${relativeStats.noConfigCount}`} />}
-            {relativeStats.minZScore !== undefined && <Chip color="info" label={`Min Z: ${relativeStats.minZScore}`} />}
-            {relativeStats.maxZScore !== undefined && <Chip color="info" label={`Max Z: ${relativeStats.maxZScore}`} />}
-            {relativeStats.spread !== undefined && <Chip color="warning" label={`Spread: ${relativeStats.spread}`} />}
-            {relativeStats.interval !== undefined && <Chip color="warning" label={`Band Width: ${relativeStats.interval}`} />}
+            {relativeStats.mean !== undefined && <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Mean: __ARG_0__" values={[relativeStats.mean]}/>}  />}/>}
+            {relativeStats.standardDeviation !== undefined && <Localized  fields={["label"]} element={<Chip color="secondary" label={<UiTemplate template="Standard Deviation: __ARG_0__" values={[relativeStats.standardDeviation]}/>}  />}/>}
+            <Localized  fields={["label"]} element={<Chip color="success" label={<UiTemplate template="Rows: __ARG_0__" values={[relativeStats.count]}/>}  />}/>
+            {relativeStats.noConfigCount !== undefined && <Localized  fields={["label"]} element={<Chip color="error" label={<UiTemplate template="No Config: __ARG_0__" values={[relativeStats.noConfigCount]}/>}  />}/>}
+            {relativeStats.minZScore !== undefined && <Localized  fields={["label"]} element={<Chip color="info" label={<UiTemplate template="Min Z: __ARG_0__" values={[relativeStats.minZScore]}/>}  />}/>}
+            {relativeStats.maxZScore !== undefined && <Localized  fields={["label"]} element={<Chip color="info" label={<UiTemplate template="Max Z: __ARG_0__" values={[relativeStats.maxZScore]}/>}  />}/>}
+            {relativeStats.spread !== undefined && <Localized  fields={["label"]} element={<Chip color="warning" label={<UiTemplate template="Spread: __ARG_0__" values={[relativeStats.spread]}/>}  />}/>}
+            {relativeStats.interval !== undefined && <Localized  fields={["label"]} element={<Chip color="warning" label={<UiTemplate template="Band Width: __ARG_0__" values={[relativeStats.interval]}/>}  />}/>}
             {(relativeStats.bands || []).map((band) => (
-              <Chip key={`${band.grade}-${band.label}`} variant="outlined" label={`${band.grade} (${band.gradepoint}): ${band.lower} to ${band.upper}`} />
+              <Localized key={`${band.grade}-${band.label}`} fields={["label"]} element={<Chip key={`${band.grade}-${band.label}`} variant="outlined" label={<UiTemplate template="__ARG_0__ (__ARG_1__): __ARG_2__ to __ARG_3__" values={[band.grade,band.gradepoint,band.lower,band.upper]}/>}  />}/>
             ))}
           </Stack>
         )}
@@ -783,8 +767,8 @@ export default function NepLmsFinalMarksViewPage() {
 
       <Paper sx={{ p: 2, mb: 2 }}>
         <Stack spacing={0.5} sx={{ mb: 2 }}>
-          <Typography variant="h6" fontWeight={700}>Total Marks Distribution</Typography>
-          <Typography variant="body2" color="text.secondary">Histogram, normal curve and binomial distribution update from the selected filters.</Typography>
+          <Typography variant="h6" fontWeight={700}><UiText text="Total Marks Distribution"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Histogram, normal curve and binomial distribution update from the selected filters."/></Typography>
         </Stack>
         <Box sx={{ width: "100%", height: 340 }}>
           <ResponsiveContainer>
@@ -794,18 +778,18 @@ export default function NepLmsFinalMarksViewPage() {
               <YAxis allowDecimals={false} />
               <RechartsTooltip />
               <Legend />
-              <Bar dataKey="count" name="Students" radius={[6, 6, 0, 0]}>
+              <Bar dataKey="count" name={translateUi("Students")} radius={[6, 6, 0, 0]}>
                 {distributionData.map((entry, index) => <Cell key={entry.band} fill={chartColors[index % chartColors.length]} />)}
               </Bar>
-              <Line type="monotone" dataKey="normal" name="Normal Curve" stroke="#111827" strokeWidth={3} dot={false} />
-              <Line type="monotone" dataKey="binomial" name="Binomial Curve" stroke="#e11d48" strokeWidth={3} dot={false} />
+              <Line type="monotone" dataKey="normal" name={translateUi("Normal Curve")} stroke="#111827" strokeWidth={3} dot={false} />
+              <Line type="monotone" dataKey="binomial" name={translateUi("Binomial Curve")} stroke="#e11d48" strokeWidth={3} dot={false} />
             </ComposedChart>
           </ResponsiveContainer>
         </Box>
       </Paper>
 
       <Paper sx={{ p: 1, overflowX: "auto" }}>
-        <DataGrid
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={rows}
           getRowId={(row) => row._id}
           columns={columns}
@@ -820,7 +804,7 @@ export default function NepLmsFinalMarksViewPage() {
           pageSizeOptions={[10, 25, 50, 100]}
           initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }}
           sx={{ minWidth: 2150 }}
-        />
+        />}/>
       </Paper>
     </Box>
   );

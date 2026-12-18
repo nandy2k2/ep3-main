@@ -1,3 +1,6 @@
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useState, useEffect } from "react";
 import {
   Container, Typography, Button, Card, CardContent, Grid, Box,
@@ -129,7 +132,7 @@ export default function FeedbackInternalManagement1() {
       headerName: "Program", 
       width: 100,
       renderCell: ({ value }) => (
-        <Chip label={value || "All"} size="small" color="primary" />
+        <Localized  fields={["label"]} element={<Chip label={value || "All"} size="small" color="primary" />}/>
       )
     },
     { 
@@ -137,7 +140,7 @@ export default function FeedbackInternalManagement1() {
       headerName: "Course", 
       width: 100,
       renderCell: ({ value }) => (
-        <Chip label={value || "All"} size="small" color="secondary" />
+        <Localized  fields={["label"]} element={<Chip label={value || "All"} size="small" color="secondary" />}/>
       )
     },
     { 
@@ -145,7 +148,7 @@ export default function FeedbackInternalManagement1() {
       headerName: "Year", 
       width: 80,
       renderCell: ({ value }) => (
-        <Chip label={value || "All"} size="small" color="info" />
+        <Localized  fields={["label"]} element={<Chip label={value || "All"} size="small" color="info" />}/>
       )
     },
     { 
@@ -153,7 +156,7 @@ export default function FeedbackInternalManagement1() {
       headerName: "Sem", 
       width: 80,
       renderCell: ({ value }) => (
-        <Chip label={value || "All"} size="small" color="success" />
+        <Localized  fields={["label"]} element={<Chip label={value || "All"} size="small" color="success" />}/>
       )
     },
     { 
@@ -161,7 +164,7 @@ export default function FeedbackInternalManagement1() {
       headerName: "Questions", 
       width: 100,
       renderCell: ({ value }) => (
-        <Chip label={value?.length || 0} size="small" color="warning" />
+        <Localized  fields={["label"]} element={<Chip label={value?.length || 0} size="small" color="warning" />}/>
       )
     },
     { 
@@ -219,15 +222,9 @@ export default function FeedbackInternalManagement1() {
   return (
     <Container maxWidth="xl" sx={{ py: 4 }}>
       <Box textAlign="center" mb={4}>
-        <Button startIcon={<ArrowBack />} onClick={() => navigate("/dashdashfacnew")}>
-          Back
-        </Button>
-        <Typography variant="h3" fontWeight={700} color="primary.main" gutterBottom>
-          📝 Internal Feedback Management
-        </Typography>
-        <Typography variant="subtitle1" color="text.secondary">
-          Create and manage internal feedback forms with advanced filtering
-        </Typography>
+        <Button startIcon={<ArrowBack />} onClick={() => navigate("/dashdashfacnew")}><UiText text="Back"/></Button>
+        <Typography variant="h3" fontWeight={700} color="primary.main" gutterBottom><UiText text="📝 Internal Feedback Management"/></Typography>
+        <Typography variant="subtitle1" color="text.secondary"><UiText text="Create and manage internal feedback forms with advanced filtering"/></Typography>
       </Box>
 
       {/* Filter Section */}
@@ -235,15 +232,13 @@ export default function FeedbackInternalManagement1() {
         <CardContent sx={{ p: 4 }}>
           <Box display="flex" alignItems="center" gap={2} mb={3}>
             <FilterList color="primary" />
-            <Typography variant="h6" fontWeight={600} color="primary.main">
-              Filter Feedback Forms
-            </Typography>
+            <Typography variant="h6" fontWeight={600} color="primary.main"><UiText text="Filter Feedback Forms"/></Typography>
           </Box>
           
           <Grid container spacing={3}>
             {filterFields.map((field) => (
               <Grid item xs={12} sm={6} md={3} key={field.name}>
-                <TextField
+                <Localized  fields={["label"]} element={<TextField
                   label={field.label}
                   name={field.name}
                   value={filters[field.name]}
@@ -256,7 +251,7 @@ export default function FeedbackInternalManagement1() {
                       borderRadius: 2,
                     }
                   }}
-                />
+                />}/>
               </Grid>
             ))}
           </Grid>
@@ -270,18 +265,14 @@ export default function FeedbackInternalManagement1() {
                 borderRadius: 2,
                 fontWeight: 600
               }}
-            >
-              Apply Filters
-            </Button>
+            ><UiText text="Apply Filters"/></Button>
             <Button 
               onClick={handleClearFilter} 
               variant="outlined"
               sx={{ 
                 borderRadius: 2
               }}
-            >
-              Clear All
-            </Button>
+            ><UiText text="Clear All"/></Button>
           </Box>
 
           {filterApplied && (
@@ -295,9 +286,7 @@ export default function FeedbackInternalManagement1() {
                 borderColor: 'success.main'
               }}
             >
-              <Typography variant="body2" color="success.dark" textAlign="center">
-                ✅ Filters applied! Found {feedbacks.length} feedback forms.
-              </Typography>
+              <Typography variant="body2" color="success.dark" textAlign="center"><UiText text="✅ Filters applied! Found "/>{feedbacks.length}<UiText text=" feedback forms."/></Typography>
             </Box>
           )}
         </CardContent>
@@ -311,9 +300,7 @@ export default function FeedbackInternalManagement1() {
               <Typography variant="h4" color="primary.main" fontWeight={700}>
                 {feedbacks.length}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Total Feedbacks
-              </Typography>
+              <Typography variant="body2" color="text.secondary"><UiText text="Total Feedbacks"/></Typography>
             </CardContent>
           </Card>
         </Grid>
@@ -323,9 +310,7 @@ export default function FeedbackInternalManagement1() {
               <Typography variant="h4" color="secondary.main" fontWeight={700}>
                 {feedbacks.filter(f => f.programcode).length}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Program Specific
-              </Typography>
+              <Typography variant="body2" color="text.secondary"><UiText text="Program Specific"/></Typography>
             </CardContent>
           </Card>
         </Grid>
@@ -335,9 +320,7 @@ export default function FeedbackInternalManagement1() {
               <Typography variant="h4" color="success.main" fontWeight={700}>
                 {feedbacks.filter(f => f.coursecode).length}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Course Specific
-              </Typography>
+              <Typography variant="body2" color="text.secondary"><UiText text="Course Specific"/></Typography>
             </CardContent>
           </Card>
         </Grid>
@@ -347,9 +330,7 @@ export default function FeedbackInternalManagement1() {
               <Typography variant="h4" color="warning.main" fontWeight={700}>
                 {feedbacks.reduce((acc, f) => acc + (f.questions?.length || 0), 0)}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Total Questions
-              </Typography>
+              <Typography variant="body2" color="text.secondary"><UiText text="Total Questions"/></Typography>
             </CardContent>
           </Card>
         </Grid>
@@ -369,22 +350,18 @@ export default function FeedbackInternalManagement1() {
               alignItems: 'center'
             }}
           >
-            <Typography variant="h6" fontWeight={600}>
-              📋 Internal Feedback Forms
-            </Typography>
+            <Typography variant="h6" fontWeight={600}><UiText text="📋 Internal Feedback Forms"/></Typography>
             <Button
               variant="contained"
               color="secondary"
               startIcon={<Add />}
               onClick={handleCreateNew}
               sx={{ fontWeight: 600 }}
-            >
-              Create Feedback
-            </Button>
+            ><UiText text="Create Feedback"/></Button>
           </Box>
           
           <Box sx={{ p: 3 }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={feedbacks}
               columns={columns}
               getRowId={(row) => row._id}
@@ -401,19 +378,19 @@ export default function FeedbackInternalManagement1() {
                   backgroundColor: '#f8f9fa',
                 }
               }}
-            />
+            />}/>
           </Box>
         </CardContent>
       </Card>
 
-      <Fab
+      <Localized  fields={["aria-label"]} element={<Fab
         color="primary"
         aria-label="add"
         sx={{ position: 'fixed', bottom: 16, right: 16 }}
         onClick={handleCreateNew}
       >
         <Add />
-      </Fab>
+      </Fab>}/>
 
       {/* Share Link Dialog */}
       <Dialog 
@@ -422,16 +399,12 @@ export default function FeedbackInternalManagement1() {
         maxWidth="md"
         fullWidth
       >
-        <DialogTitle sx={{ backgroundColor: 'primary.main', color: 'white', fontWeight: 600 }}>
-          🔗 Share Internal Feedback Form
-        </DialogTitle>
+        <DialogTitle sx={{ backgroundColor: 'primary.main', color: 'white', fontWeight: 600 }}><UiText text="🔗 Share Internal Feedback Form"/></DialogTitle>
         <DialogContent sx={{ pt: 3 }}>
           <Typography variant="h6" gutterBottom>
             {shareDialog.title}
           </Typography>
-          <Typography variant="body2" color="text.secondary" mb={2}>
-            Share this link with internal users to collect their feedback:
-          </Typography>
+          <Typography variant="body2" color="text.secondary" mb={2}><UiText text="Share this link with internal users to collect their feedback:"/></Typography>
           
           <Paper 
             elevation={1} 
@@ -461,38 +434,28 @@ export default function FeedbackInternalManagement1() {
               startIcon={<ContentCopy />}
               onClick={copyLinkToClipboard}
               sx={{ borderRadius: 2 }}
-            >
-              Copy Link
-            </Button>
+            ><UiText text="Copy Link"/></Button>
             <Button
               variant="outlined"
               onClick={() => window.open(generateShareLink(shareDialog.feedbackId), '_blank')}
               sx={{ borderRadius: 2 }}
-            >
-              Open Preview
-            </Button>
+            ><UiText text="Open Preview"/></Button>
           </Box>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setShareDialog({ open: false, feedbackId: null, title: "" })}>
-            Close
-          </Button>
+          <Button onClick={() => setShareDialog({ open: false, feedbackId: null, title: "" })}><UiText text="Close"/></Button>
         </DialogActions>
       </Dialog>
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialog.open} onClose={() => setDeleteDialog({ open: false, feedbackId: null })}>
-        <DialogTitle>Confirm Delete</DialogTitle>
+        <DialogTitle><UiText text="Confirm Delete"/></DialogTitle>
         <DialogContent>
-          <Typography>Are you sure you want to delete this feedback? This action cannot be undone.</Typography>
+          <Typography><UiText text="Are you sure you want to delete this feedback? This action cannot be undone."/></Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDeleteDialog({ open: false, feedbackId: null })}>
-            Cancel
-          </Button>
-          <Button variant="contained" color="error" onClick={handleDelete}>
-            Delete
-          </Button>
+          <Button onClick={() => setDeleteDialog({ open: false, feedbackId: null })}><UiText text="Cancel"/></Button>
+          <Button variant="contained" color="error" onClick={handleDelete}><UiText text="Delete"/></Button>
         </DialogActions>
       </Dialog>
 
@@ -502,7 +465,7 @@ export default function FeedbackInternalManagement1() {
         onClose={() => setSnackbar({ ...snackbar, open: false })}
       >
         <Alert severity={snackbar.severity}>
-          {snackbar.message}
+          <UiText text={snackbar.message}/>
         </Alert>
       </Snackbar>
     </Container>

@@ -1,3 +1,10 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -194,7 +201,7 @@ function PreReadingManager({ admin = false }) {
   };
 
   const remove = async (row) => {
-    if (!window.confirm("Delete this pre-reading item?")) return;
+    if (!window.confirm(translateUi("Delete this pre-reading item?"))) return;
     await ep1.post("/api/v2/neplms/pre-reading/delete", { id: row._id, colid: global1.colid });
     loadRows();
   };
@@ -216,27 +223,27 @@ function PreReadingManager({ admin = false }) {
     { field: "contenttype", headerName: "Type", minWidth: 150 },
     { field: "title", headerName: "Title", minWidth: 220, flex: 1 },
     { field: "topics", headerName: "Topics", minWidth: 180 },
-    { field: "filelink", headerName: "File", minWidth: 120, renderCell: (p) => p.row.filelink ? <Button size="small" href={p.row.filelink} target="_blank" rel="noreferrer">Open</Button> : "" },
-    { field: "videolink", headerName: "Video", minWidth: 120, renderCell: (p) => p.row.videolink ? <Button size="small" href={p.row.videolink} target="_blank" rel="noreferrer">Open</Button> : "" },
+    { field: "filelink", headerName: "File", minWidth: 120, renderCell: (p) => p.row.filelink ? <Button size="small" href={p.row.filelink} target="_blank" rel="noreferrer"><UiText text="Open"/></Button> : "" },
+    { field: "videolink", headerName: "Video", minWidth: 120, renderCell: (p) => p.row.videolink ? <Button size="small" href={p.row.videolink} target="_blank" rel="noreferrer"><UiText text="Open"/></Button> : "" },
     { field: "status", headerName: "Status", minWidth: 110 },
     { field: "actions", type: "actions", width: 110, getActions: (p) => [
-      <GridActionsCellItem icon={<Edit />} label="Edit" onClick={() => edit(p.row)} />,
-      <GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => remove(p.row)} />
+      <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Edit />} label="Edit" onClick={() => edit(p.row)} />}/>,
+      <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => remove(p.row)} />}/>
     ] }
   ];
 
   return (
-    <MenuPageShell title={admin ? "Admin Pre Reading Material" : "Pre Reading Material"}>
+    <Localized  fields={["title"]} element={<MenuPageShell title={admin ? "Admin Pre Reading Material" : "Pre Reading Material"}>
       <Box p={3}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={900}>{admin ? "Admin Pre Reading Material" : "Pre Reading Material"}</Typography>
-            <Typography variant="body2" color="text.secondary">Add preparatory content before class: files, videos, assignments, flash cards, infographics and mind maps.</Typography>
+            <Typography variant="h5" fontWeight={900}><UiText text={admin ? "Admin Pre Reading Material" : "Pre Reading Material"}/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Add preparatory content before class: files, videos, assignments, flash cards, infographics and mind maps."/></Typography>
           </Box>
-          <Button variant="outlined" startIcon={<Refresh />} onClick={() => { loadRows(); loadMindmaps(); }}>Reload</Button>
+          <Button variant="outlined" startIcon={<Refresh />} onClick={() => { loadRows(); loadMindmaps(); }}><UiText text="Reload"/></Button>
         </Stack>
-        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Paper sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={2}>
@@ -254,7 +261,7 @@ function PreReadingManager({ admin = false }) {
                   }}
                   getOptionLabel={(option) => `${option.name || ""}${option.email ? ` - ${option.email}` : ""}${option.department ? ` (${option.department})` : ""}`}
                   isOptionEqualToValue={(option, value) => option.email === value.email}
-                  renderInput={(params) => <TextField {...params} label="Select Faculty" />}
+                  renderInput={(params) => <TextField {...params} label={<UiText text="Select Faculty"/>}  />}
                 />
               </Grid>
             )}
@@ -266,7 +273,7 @@ function PreReadingManager({ admin = false }) {
                 getOptionLabel={(option) => courseLabel(option)}
                 isOptionEqualToValue={(option, value) => option._id === value._id}
                 disabled={admin && !selectedFacultyEmail}
-                renderInput={(params) => <TextField {...params} label={admin && !selectedFacultyEmail ? "Select faculty first" : "Select Course"} />}
+                renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={admin && !selectedFacultyEmail ? "Select faculty first" : "Select Course"} />}/>}
               />
             </Grid>
           </Grid>
@@ -274,24 +281,24 @@ function PreReadingManager({ admin = false }) {
 
         <Paper sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={2}>
-            <Grid item xs={12} md={2}><TextField select fullWidth label="Content Type" value={form.contenttype} onChange={(e) => setForm((prev) => ({ ...prev, contenttype: e.target.value }))}>{contentTypes.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</TextField></Grid>
-            <Grid item xs={12} md={4}><TextField fullWidth label="Title" value={form.title} onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))} /></Grid>
-            <Grid item xs={12} md={2}><TextField fullWidth type="number" label="Sequence" value={form.sequence} onChange={(e) => setForm((prev) => ({ ...prev, sequence: e.target.value }))} /></Grid>
-            <Grid item xs={12} md={2}><TextField select fullWidth label="Status" value={form.status} onChange={(e) => setForm((prev) => ({ ...prev, status: e.target.value }))}><MenuItem value="Active">Active</MenuItem><MenuItem value="Inactive">Inactive</MenuItem></TextField></Grid>
-            <Grid item xs={12} md={2}><Button fullWidth variant="contained" startIcon={<Save />} sx={{ height: 56 }} disabled={loading} onClick={save}>{loading ? "Saving..." : editingId ? "Update" : "Save"}</Button></Grid>
-            <Grid item xs={12} md={4}><TextField fullWidth label="Topics" value={form.topics} onChange={(e) => setForm((prev) => ({ ...prev, topics: e.target.value }))} /></Grid>
-            <Grid item xs={12} md={8}><TextField fullWidth multiline minRows={2} label="Description" value={form.description} onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))} /></Grid>
+            <Grid item xs={12} md={2}><TextField select fullWidth label={<UiText text="Content Type"/>}  value={form.contenttype} onChange={(e) => setForm((prev) => ({ ...prev, contenttype: e.target.value }))}>{contentTypes.map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}</TextField></Grid>
+            <Grid item xs={12} md={4}><TextField fullWidth label={<UiText text="Title"/>}  value={form.title} onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))} /></Grid>
+            <Grid item xs={12} md={2}><TextField fullWidth type="number" label={<UiText text="Sequence"/>}  value={form.sequence} onChange={(e) => setForm((prev) => ({ ...prev, sequence: e.target.value }))} /></Grid>
+            <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<TextField select fullWidth label={<UiText text="Status"/>}  value={form.status} onChange={(e) => setForm((prev) => ({ ...prev, status: e.target.value }))}><MenuItem value="Active"><UiText text="Active"/></MenuItem><MenuItem value="Inactive"><UiText text="Inactive"/></MenuItem></TextField>}/></Grid>
+            <Grid item xs={12} md={2}><Button fullWidth variant="contained" startIcon={<Save />} sx={{ height: 56 }} disabled={loading} onClick={save}><UiText text={loading ? "Saving..." : editingId ? "Update" : "Save"}/></Button></Grid>
+            <Grid item xs={12} md={4}><TextField fullWidth label={<UiText text="Topics"/>}  value={form.topics} onChange={(e) => setForm((prev) => ({ ...prev, topics: e.target.value }))} /></Grid>
+            <Grid item xs={12} md={8}><Localized  fields={["label"]} element={<TextField fullWidth multiline minRows={2} label={<UiText text="Description"/>}  value={form.description} onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))} />}/></Grid>
             {["Course Material", "Assignment", "Text", "Infographics"].includes(form.contenttype) && (
               <>
-                <Grid item xs={12} md={8}><TextField fullWidth label="File / Content Link" value={form.filelink} onChange={(e) => setForm((prev) => ({ ...prev, filelink: e.target.value }))} /></Grid>
+                <Grid item xs={12} md={8}><TextField fullWidth label={<UiText text="File / Content Link"/>}  value={form.filelink} onChange={(e) => setForm((prev) => ({ ...prev, filelink: e.target.value }))} /></Grid>
                 <Grid item xs={12} md={4}><Button component="label" fullWidth variant="outlined" startIcon={<UploadFile />} sx={{ height: 56 }}>{file?.name || "Upload file"}<input hidden type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} /></Button></Grid>
               </>
             )}
-            {form.contenttype === "Video Link" && <Grid item xs={12}><TextField fullWidth label="Video Link" value={form.videolink} onChange={(e) => setForm((prev) => ({ ...prev, videolink: e.target.value }))} /></Grid>}
+            {form.contenttype === "Video Link" && <Grid item xs={12}><TextField fullWidth label={<UiText text="Video Link"/>}  value={form.videolink} onChange={(e) => setForm((prev) => ({ ...prev, videolink: e.target.value }))} /></Grid>}
             {form.contenttype === "Mindmap" && (
               <Grid item xs={12}>
                 <FormControl fullWidth>
-                  <InputLabel>Mindmap</InputLabel>
+                  <InputLabel><UiText text="Mindmap"/></InputLabel>
                   <Select label="Mindmap" value={form.mindmapid} onChange={(e) => selectMindmap(e.target.value)}>
                     {mindmaps.map((item) => <MenuItem key={item._id} value={item._id}>{item.title}</MenuItem>)}
                   </Select>
@@ -304,14 +311,14 @@ function PreReadingManager({ admin = false }) {
                   {(form.flashcards || []).map((card, index) => (
                     <Paper key={index} variant="outlined" sx={{ p: 2 }}>
                       <Grid container spacing={1}>
-                        <Grid item xs={12} md={4}><TextField fullWidth label="Question" value={card.question || ""} onChange={(e) => updateFlashcard(index, "question", e.target.value)} /></Grid>
-                        <Grid item xs={12} md={3}><TextField fullWidth label="Question Image Link" value={card.questionimage || ""} onChange={(e) => updateFlashcard(index, "questionimage", e.target.value)} /></Grid>
-                        <Grid item xs={12} md={4}><TextField fullWidth label="Answer" value={card.answer || ""} onChange={(e) => updateFlashcard(index, "answer", e.target.value)} /></Grid>
+                        <Grid item xs={12} md={4}><Localized  fields={["label"]} element={<TextField fullWidth label={<UiText text="Question"/>}  value={card.question || ""} onChange={(e) => updateFlashcard(index, "question", e.target.value)} />}/></Grid>
+                        <Grid item xs={12} md={3}><TextField fullWidth label={<UiText text="Question Image Link"/>}  value={card.questionimage || ""} onChange={(e) => updateFlashcard(index, "questionimage", e.target.value)} /></Grid>
+                        <Grid item xs={12} md={4}><TextField fullWidth label={<UiText text="Answer"/>}  value={card.answer || ""} onChange={(e) => updateFlashcard(index, "answer", e.target.value)} /></Grid>
                         <Grid item xs={12} md={1}><Button fullWidth color="error" variant="outlined" sx={{ height: 56 }} onClick={() => setForm((prev) => ({ ...prev, flashcards: prev.flashcards.filter((_, i) => i !== index) }))}>X</Button></Grid>
                       </Grid>
                     </Paper>
                   ))}
-                  <Button startIcon={<Add />} variant="outlined" onClick={() => setForm((prev) => ({ ...prev, flashcards: [...(prev.flashcards || []), { question: "", questionimage: "", answer: "" }] }))}>Add flash card</Button>
+                  <Button startIcon={<Add />} variant="outlined" onClick={() => setForm((prev) => ({ ...prev, flashcards: [...(prev.flashcards || []), { question: "", questionimage: "", answer: "" }] }))}><UiText text="Add flash card"/></Button>
                 </Stack>
               </Grid>
             )}
@@ -319,10 +326,10 @@ function PreReadingManager({ admin = false }) {
         </Paper>
 
         <Paper sx={{ p: 1, overflowX: "auto" }}>
-          <DataGrid rows={rows.map((row) => ({ ...row, id: row._id }))} columns={columns} loading={loading} autoHeight slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50, 100]} sx={{ minWidth: 1000 }} />
+          <Localized  fields={["columns"]} element={<DataGrid rows={rows.map((row) => ({ ...row, id: row._id }))} columns={columns} loading={loading} autoHeight slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50, 100]} sx={{ minWidth: 1000 }} />}/>
         </Paper>
       </Box>
-    </MenuPageShell>
+    </MenuPageShell>}/>
   );
 }
 
@@ -339,9 +346,9 @@ function FlashCards({ cards = [] }) {
             <Box sx={{ position: "relative", width: "100%", minHeight: 190, transition: "transform .5s", transformStyle: "preserve-3d", transform: flipped[index] ? "rotateY(180deg)" : "rotateY(0deg)" }}>
               {[false, true].map((back) => (
                 <Paper key={String(back)} sx={{ position: "absolute", inset: 0, p: 2, display: "flex", flexDirection: "column", justifyContent: "center", backfaceVisibility: "hidden", transform: back ? "rotateY(180deg)" : "none", bgcolor: back ? "#ecfdf5" : "#eff6ff" }}>
-                  <Typography fontWeight={900}>{back ? "Answer" : "Question"}</Typography>
+                  <Typography fontWeight={900}><UiText text={back ? "Answer" : "Question"}/></Typography>
                   {!back && card.questionimage && <Box component="img" src={card.questionimage} alt="" sx={{ maxHeight: 80, objectFit: "contain", my: 1 }} />}
-                  <Typography>{back ? card.answer : card.question}</Typography>
+                  <Typography><UiText text={back ? card.answer : card.question}/></Typography>
                 </Paper>
               ))}
             </Box>
@@ -383,39 +390,39 @@ export function StudentPreReadingPage() {
       <Box p={3}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={900}>Pre Reading Material</Typography>
-            <Typography variant="body2" color="text.secondary">Review preparation material shared before class.</Typography>
+            <Typography variant="h5" fontWeight={900}><UiText text="Pre Reading Material"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Review preparation material shared before class."/></Typography>
           </Box>
-          <Button variant="outlined" startIcon={<Refresh />} onClick={load}>Reload</Button>
+          <Button variant="outlined" startIcon={<Refresh />} onClick={load}><UiText text="Reload"/></Button>
         </Stack>
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
         <Paper sx={{ p: 2, mb: 2 }}>
           <FormControl fullWidth>
-            <InputLabel>Course</InputLabel>
-            <Select label="Course" value={coursecode} onChange={(e) => setCoursecode(e.target.value)}>
-              <MenuItem value="">All courses</MenuItem>
+            <InputLabel><UiText text="Course"/></InputLabel>
+            <Localized  fields={["label"]} element={<Select label="Course" value={coursecode} onChange={(e) => setCoursecode(e.target.value)}>
+              <MenuItem value=""><UiText text="All courses"/></MenuItem>
               {courseOptions.map((course) => <MenuItem key={course.coursecode} value={course.coursecode}>{course.coursecode} - {course.course}</MenuItem>)}
-            </Select>
+            </Select>}/>
           </FormControl>
         </Paper>
-        {loading && <Alert severity="info">Loading pre-reading material...</Alert>}
+        {loading && <Alert severity="info"><UiText text="Loading pre-reading material..."/></Alert>}
         <Grid container spacing={2}>
           {filteredRows.map((item) => (
             <Grid item xs={12} md={6} lg={4} key={item._id}>
               <Card sx={{ height: "100%", borderTop: "5px solid #2563eb" }}>
                 <CardContent>
                   <Stack direction="row" justifyContent="space-between" spacing={1} sx={{ mb: 1 }}>
-                    <Chip label={item.contenttype} size="small" color="primary" />
-                    <Chip label={`Seq ${item.sequence || 1}`} size="small" />
+                    <Localized  fields={["label"]} element={<Chip label={item.contenttype} size="small" color="primary" />}/>
+                    <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Seq __ARG_0__" values={[item.sequence || 1]}/>}  size="small" />}/>
                   </Stack>
                   <Typography variant="h6" fontWeight={900}>{item.title}</Typography>
                   <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{item.coursecode} - {item.course}</Typography>
                   <Typography variant="body2" sx={{ mb: 1 }}>{item.description}</Typography>
-                  {item.topics && <Typography variant="caption">Topics: {item.topics}</Typography>}
+                  {item.topics && <Typography variant="caption"><UiText text="Topics: "/>{item.topics}</Typography>}
                   <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 2 }}>
-                    {item.filelink && <Button size="small" variant="outlined" href={item.filelink} target="_blank" rel="noreferrer">Open file</Button>}
-                    {item.videolink && <Button size="small" variant="outlined" href={item.videolink} target="_blank" rel="noreferrer">Open video</Button>}
-                    {item.mindmapid && <Button size="small" variant="outlined" href={`/studentneplmsmindmaps?coursecode=${encodeURIComponent(item.coursecode || "")}`} target="_blank" rel="noreferrer">Open mindmap</Button>}
+                    {item.filelink && <Button size="small" variant="outlined" href={item.filelink} target="_blank" rel="noreferrer"><UiText text="Open file"/></Button>}
+                    {item.videolink && <Button size="small" variant="outlined" href={item.videolink} target="_blank" rel="noreferrer"><UiText text="Open video"/></Button>}
+                    {item.mindmapid && <Button size="small" variant="outlined" href={`/studentneplmsmindmaps?coursecode=${encodeURIComponent(item.coursecode || "")}`} target="_blank" rel="noreferrer"><UiText text="Open mindmap"/></Button>}
                   </Stack>
                   {item.contenttype === "Flash Card" && <Box sx={{ mt: 2 }}><FlashCards cards={item.flashcards || []} /></Box>}
                 </CardContent>
@@ -423,7 +430,7 @@ export function StudentPreReadingPage() {
             </Grid>
           ))}
         </Grid>
-        {!loading && !filteredRows.length && <Alert severity="info">No pre-reading material is available for the selected course.</Alert>}
+        {!loading && !filteredRows.length && <Alert severity="info"><UiText text="No pre-reading material is available for the selected course."/></Alert>}
       </Box>
     </MenuPageShell>
   );

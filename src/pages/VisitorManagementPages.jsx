@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
+  Avatar,
   Autocomplete,
   Box,
   Button,
@@ -24,6 +25,7 @@ import * as XLSX from "xlsx";
 import MenuPageShell from "./MenuPageShell";
 import ep1 from "../api/ep1";
 import global1 from "./global1";
+import { VisitorPhotoInput } from './VisitorPublicPages';
 
 const initialForm = {
   visitdate: new Date().toISOString().slice(0, 10),
@@ -31,6 +33,7 @@ const initialForm = {
   visitorname: "",
   visitoremail: "",
   visitorphone: "",
+  photo: "",
   organization: "",
   visitoridtype: "",
   visitoridno: "",
@@ -227,7 +230,7 @@ function useVisitorRows(extra = {}) {
   const loadRows = async (params = {}) => {
     setLoading(true);
     try {
-      const res = await ep1.get("/api/v2/visitor-management/list", { params: { colid: global1.colid, ...extra, ...params } });
+      const res = await ep1.get("/api/v2/visitor-management/list", { params: { colid: global1.colid, ...extra, ...params }, headers: { Authorization: `Bearer ${global1.token}` } });
       setRows(res.data?.data || []);
     } catch (error) {
       setMessage(error.response?.data?.message || "Unable to load visitor records.");
@@ -243,6 +246,7 @@ export function VisitorManagementPage() {
   const [options, setOptions] = useState({});
   const [form, setForm] = useState(initialForm);
   const [editingId, setEditingId] = useState("");
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   const [filters, setFilters] = useState([{ field: "visitdate", operator: "contains", value: "" }]);
   const [message, setMessage] = useState("");
@@ -294,7 +298,7 @@ export function VisitorManagementPage() {
   const save = async () => {
     setLoading(true);
     try {
-      await ep1.post("/api/v2/visitor-management/save", { ...form, id: editingId, colid: global1.colid, name: global1.name, user: global1.user });
+      await ep1.post("/api/v2/visitor-management/save", { ...form, id: editingId, colid: global1.colid, name: global1.name, user: global1.user }, { headers: { Authorization: `Bearer ${global1.token}` } });
       setForm(initialForm);
       setEditingId("");
       setMessage("Visitor gate pass saved.");
@@ -308,8 +312,10 @@ export function VisitorManagementPage() {
 
   const action = async (row, actionName) => {
     const remarks = actionName === "reject" || actionName === "checkout" ? window.prompt("Remarks", "") || "" : "";
-    await ep1.post("/api/v2/visitor-management/action", { colid: global1.colid, id: row._id, action: actionName, remarks, name: global1.name, user: global1.user });
-    await load();
+    try {
+      await ep1.post("/api/v2/visitor-management/action", { colid: global1.colid, id: row._id, action: actionName, remarks, name: global1.name, user: global1.user }, { headers: { Authorization: `Bearer ${global1.token}` } });
+      await load();
+    } catch (e) { setMessage(e.response?.data?.message || 'Unable to update visitor'); }
   };
 
   const edit = (row) => {
@@ -339,6 +345,7 @@ export function VisitorManagementPage() {
   const printGatePass = (row) => printHtml({ title: "Visitor Gate Pass", institution: options.institution || {}, rows: [row], summary: { total: 1, approved: row.approvalstatus === "Approved" ? 1 : 0, pending: row.approvalstatus === "Pending" ? 1 : 0, checkedIn: row.passstatus === "Checked In" ? 1 : 0 } });
 
   const columns = [
+    { field: 'photo', headerName: 'Photo', width: 95, renderCell: ({ value }) => <Avatar variant="rounded" src={/^https?:\/\//i.test(value || '') ? value : ''} alt="Visitor photo" /> },
     { field: "gatepassno", headerName: "Gate Pass No", minWidth: 160 },
     { field: "visitdate", headerName: "Visit Date", minWidth: 130, valueFormatter: ({ value }) => fmtDate(value) },
     { field: "visitorname", headerName: "Visitor", minWidth: 170, flex: 1 },
@@ -375,6 +382,7 @@ export function VisitorManagementPage() {
           {message && <Alert severity={/unable|required|delete/i.test(message) ? "warning" : "success"} onClose={() => setMessage("")}>{message}</Alert>}
 
           <Paper sx={{ p: 2 }}>
+            <Box sx={{ mb: 2 }}><VisitorPhotoInput value={form.photo} allowLink onChange={photo => setForm(p => ({ ...p, photo }))} onBusy={setUploadingPhoto} /></Box>
             <Grid container spacing={1.5}>
               <Grid item xs={12} md={2}><TextField fullWidth type="date" label="Visit date" InputLabelProps={{ shrink: true }} value={form.visitdate} onChange={(e) => setForm((p) => ({ ...p, visitdate: e.target.value }))} /></Grid>
               {["gatepassno", "visitorname", "visitoremail", "visitorphone", "organization"].map((field) => <Grid item xs={12} md={2} key={field}><TextField fullWidth label={field} value={form[field]} onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.value }))} /></Grid>)}
@@ -396,7 +404,7 @@ export function VisitorManagementPage() {
               <Grid item xs={12} md={2}><TextField select fullWidth label="Vehicle type" value={form.vehicletype} onChange={(e) => setForm((p) => ({ ...p, vehicletype: e.target.value }))}>{(options.vehicletypes || []).map((x) => <MenuItem key={x} value={x}>{x}</MenuItem>)}</TextField></Grid>
               {["vehicleno", "drivername", "driverphone", "itemsbrought", "laptopserial"].map((field) => <Grid item xs={12} md={2} key={field}><TextField fullWidth label={field} value={form[field]} onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.value }))} /></Grid>)}
               <Grid item xs={12} md={6}><TextField fullWidth label="Remarks" value={form.remarks} onChange={(e) => setForm((p) => ({ ...p, remarks: e.target.value }))} /></Grid>
-              <Grid item xs={12} md={2}><Button fullWidth sx={{ height: 56 }} variant="contained" startIcon={<Save />} onClick={save}>{editingId ? "Update" : "Save"}</Button></Grid>
+              <Grid item xs={12} md={2}><Button fullWidth sx={{ height: 56 }} variant="contained" startIcon={<Save />} disabled={loading || uploadingPhoto} onClick={save}>{editingId ? "Update" : "Save"}</Button></Grid>
               {editingId && <Grid item xs={12} md={2}><Button fullWidth sx={{ height: 56 }} variant="outlined" onClick={() => { setEditingId(""); setForm(initialForm); }}>Cancel edit</Button></Grid>}
             </Grid>
           </Paper>
@@ -508,6 +516,7 @@ export function VisitorManagementReportPage() {
 }
 
 const approvalColumns = (onApprove, onReject) => [
+  { field: 'photo', headerName: 'Photo', width: 95, renderCell: ({ value }) => <Avatar variant="rounded" src={/^https?:\/\//i.test(value || '') ? value : ''} alt="Visitor photo" /> },
   { field: "gatepassno", headerName: "Gate Pass No", minWidth: 150 },
   { field: "visitdate", headerName: "Visit Date", minWidth: 130, valueFormatter: ({ value }) => fmtDate(value) },
   { field: "visitorname", headerName: "Visitor", minWidth: 170, flex: 1 },
@@ -528,7 +537,7 @@ const approvalColumns = (onApprove, onReject) => [
 
 export function VisitorApprovalPage() {
   const options = useVisitorOptions();
-  const { rows, loading, message, setMessage, loadRows } = useVisitorRows();
+  const { rows, loading, message, setMessage, loadRows } = useVisitorRows({ approvalinbox: 'Yes' });
   const [filters, setFilters] = useState([{ field: "approvalstatus", operator: "equals", value: "Pending" }]);
   const [fromdate, setFromdate] = useState("");
   const [todate, setTodate] = useState("");
@@ -540,9 +549,11 @@ export function VisitorApprovalPage() {
   };
   const doAction = async (row, actionName) => {
     const remarks = window.prompt(actionName === "approve" ? "Approval remarks" : "Rejection reason", row.approvalremarks || "") || "";
-    await ep1.post("/api/v2/visitor-management/action", { colid: global1.colid, id: row._id, action: actionName, remarks, name: global1.name, user: global1.user });
-    setMessage(actionName === "approve" ? "Visitor approved." : "Visitor rejected.");
-    apply();
+    try {
+      await ep1.post("/api/v2/visitor-management/action", { colid: global1.colid, id: row._id, action: actionName, remarks, name: global1.name, user: global1.user }, { headers: { Authorization: `Bearer ${global1.token}` } });
+      setMessage(actionName === "approve" ? "Visitor approved." : "Visitor rejected.");
+      apply();
+    } catch (e) { setMessage(e.response?.data?.message || 'Unable to update visitor'); }
   };
   return (
     <MenuPageShell title="Visitor Approval">
@@ -580,7 +591,7 @@ export function VisitorGatePassGenerationPage() {
   const generatePasses = async () => {
     if (!selectedRows.length) return setMessage("Select approved visitors first.");
     for (const row of selectedRows) {
-      await ep1.post("/api/v2/visitor-management/action", { colid: global1.colid, id: row._id, action: "generatepass", name: global1.name, user: global1.user });
+      await ep1.post("/api/v2/visitor-management/action", { colid: global1.colid, id: row._id, action: "generatepass", name: global1.name, user: global1.user }, { headers: { Authorization: `Bearer ${global1.token}` } });
     }
     setMessage("Gate pass generated for selected visitor(s).");
     await apply();
@@ -652,7 +663,7 @@ export function VisitorMyMeetingsPage() {
   const updateMeeting = async (row) => {
     const meetingdetails = window.prompt("Meeting details", row.meetingdetails || "") || "";
     const meetingoutcome = window.prompt("Meeting outcome", row.meetingoutcome || "") || "";
-    await ep1.post("/api/v2/visitor-management/action", { colid: global1.colid, id: row._id, action: "meetingupdate", meetingdetails, meetingoutcome, name: global1.name, user: global1.user });
+    await ep1.post("/api/v2/visitor-management/action", { colid: global1.colid, id: row._id, action: "meetingupdate", meetingdetails, meetingoutcome, name: global1.name, user: global1.user }, { headers: { Authorization: `Bearer ${global1.token}` } });
     setMessage("Meeting details updated.");
     apply();
   };

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import MessageTemplateSelect from './MessageTemplateSelect';
 import {
   Alert,
   Autocomplete,
@@ -161,10 +162,11 @@ function UploadLinks({ links, setLinks, disabled }) {
   );
 }
 
-function MailComposer({ configs, emailconfigid, setEmailconfigid, subject, setSubject, body, setBody, filelinks, setFilelinks, attachmentlinks, setAttachmentlinks, onSend, sending, disabled }) {
+export function MailComposer({ configs, emailconfigid, setEmailconfigid, subject, setSubject, body, setBody, filelinks, setFilelinks, attachmentlinks, setAttachmentlinks, onSend, sending, disabled }) {
   return (
     <Paper sx={{ p: 2, mb: 2 }}>
       <Grid container spacing={2}>
+        <Grid item xs={12}><MessageTemplateSelect disabled={sending} onSelect={template=>{setSubject(template.subject||'');setBody(template.message||'');}}/></Grid>
         <Grid item xs={12} md={4}><EmailConfigSelect value={emailconfigid} onChange={setEmailconfigid} configs={configs} /></Grid>
         <Grid item xs={12} md={8}><TextField fullWidth size="small" label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} /></Grid>
         <Grid item xs={12}><TextField fullWidth multiline minRows={5} label="Body text" value={body} onChange={(e) => setBody(e.target.value)} /></Grid>

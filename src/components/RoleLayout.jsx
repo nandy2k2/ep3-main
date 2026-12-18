@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
+import {mainListItems as fullMenuItems} from '../pages/menucas1';
 import { styled, createTheme, ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import MuiDrawer from '@mui/material/Drawer';
@@ -104,7 +105,7 @@ function RoleLayoutContent({ children, customMenu }) {
 
     const navigate = useNavigate();
     const location = useLocation();
-    const isAllRole = String(role || global1.role || '').trim().toLowerCase() === 'all';
+    const isAllRole = ['all','sysadmin'].includes(String(role || global1.role || '').trim().toLowerCase());
     const billingOnly = String(global1.subscriptiondeactivated || '').trim().toLowerCase() === 'yes';
 
     const handleLogout = () => {
@@ -142,6 +143,7 @@ function RoleLayoutContent({ children, customMenu }) {
     }, []);
 
     const getMenuComponent = () => {
+        if(String(role||global1.role||'').trim().toLowerCase()==='sysadmin')return fullMenuItems({open});
         if (customMenu) {
             const CustomMenu = customMenu;
             return <CustomMenu />;

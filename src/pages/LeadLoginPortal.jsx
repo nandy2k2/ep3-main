@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, AppBar, Autocomplete, Box, Button, CircularProgress, Container, Grid, IconButton, InputAdornment, LinearProgress, Paper, Snackbar, Stack, Tab, Tabs, TextField, Toolbar, Typography } from '@mui/material';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, AppBar, Autocomplete, Badge, Box, Button, CircularProgress, Container, Grid, IconButton, InputAdornment, LinearProgress, Paper, Snackbar, Stack, Tab, Tabs, TextField, Toolbar, Typography } from '@mui/material';
 import { Delete, Home, Login, Logout, Save, UploadFile, Visibility, VisibilityOff } from '@mui/icons-material';
 import { Link } from 'react-router-dom';
 import ep1 from '../api/ep1';
@@ -8,6 +8,7 @@ import Crm2ProgramsInterested from './Crm2ProgramsInterested';
 import Crm2Education from './Crm2Education';
 import Crm2Applications from './Crm2Applications';
 import LeadPhotoAvatar from './LeadPhotoAvatar';
+import LeadQueryInbox from './Crm2LeadQueries';
 const root = '/api/v2/lead-portal', storage = 'crm2LeadPortalToken';
 const readable = field => field.label.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, text => text.toUpperCase());
 const dateInput = value => value ? String(value).slice(0,10) : '';
@@ -15,6 +16,7 @@ export default function LeadLoginPortal() {
   const [token, setToken] = useState(() => sessionStorage.getItem(storage) || '');
   const [credentials, setCredentials] = useState(() => ({ email: '', password: '', colid: new URLSearchParams(window.location.search).get('colid') || '' }));
   const [visible, setVisible] = useState(false), [lead, setLead] = useState(null), [fields, setFields] = useState([]), [tab, setTab] = useState('Identity');
+  const [unreadReplies, setUnreadReplies] = useState(0);
   const [busy, setBusy] = useState(false), [uploading, setUploading] = useState(false), [dirty, setDirty] = useState(false), [notice, setNotice] = useState(null), [documentType, setDocumentType] = useState(null);
   const toast = (text, severity = 'success') => setNotice({ text, severity });
   const clear = () => { sessionStorage.removeItem(storage); setToken(''); setLead(null); setDirty(false); };
@@ -25,6 +27,18 @@ export default function LeadLoginPortal() {
     };
     return { get: (url, config) => request('get', url, undefined, config), post: (url, data, config) => request('post', url, data, config) };
   }, [token]);
+  const refreshUnread = useCallback(async () => {
+    if (!token) return;
+    try { const result = await api.get(`${root}/queries/unread-count`); setUnreadReplies(Number(result.data.count) || 0); }
+    catch { /* The inbox reports request errors; background badge polling remains quiet. */ }
+  }, [api, token]);
+  useEffect(() => {
+    if (!token) { setUnreadReplies(0); return undefined; }
+    refreshUnread();
+    const interval = setInterval(refreshUnread, 30000);
+    window.addEventListener('focus', refreshUnread);
+    return () => { clearInterval(interval); window.removeEventListener('focus', refreshUnread); };
+  }, [token, refreshUnread]);
   useEffect(() => {
     if (!token) return undefined;
     const controller = new AbortController(); setBusy(true);
@@ -76,14 +90,15 @@ export default function LeadLoginPortal() {
     {busy && <LinearProgress />}
     {!token ? <Container maxWidth="sm" sx={{ py: 6 }}><Paper component="form" onSubmit={login} variant="outlined" sx={{ p: { xs: 2, sm: 4 } }}><Stack spacing={3}><Typography variant="h5">Lead login</Typography><TextField required type="email" autoComplete="username" label="Email" value={credentials.email} onChange={event => setCredentials(previous => ({ ...previous, email: event.target.value }))} /><TextField required autoComplete="current-password" label="Password" type={visible ? 'text' : 'password'} value={credentials.password} onChange={event => setCredentials(previous => ({ ...previous, password: event.target.value }))} InputProps={{ endAdornment: <InputAdornment position="end"><IconButton title={visible ? 'Hide password' : 'Show password'} onClick={() => setVisible(previous => !previous)}>{visible ? <VisibilityOff /> : <Visibility />}</IconButton></InputAdornment> }} /><TextField label="Institution ID (optional)" value={credentials.colid} onChange={event => setCredentials(previous => ({ ...previous, colid: event.target.value }))} /><Button type="submit" variant="contained" size="large" disabled={busy} startIcon={busy ? <CircularProgress size={18} /> : <Login />}>Log in</Button></Stack></Paper></Container>
       : lead && <Container maxWidth="xl" sx={{ py: 3 }}><Stack spacing={2}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={2}><Stack direction="row" alignItems="center" spacing={2}><LeadPhotoAvatar photo={lead.photo} name={lead.name} size={64} /><Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}><Typography variant="h5">{lead.name}</Typography><Typography color="text.secondary">{lead.email}</Typography></Box></Stack>{tab !== 'Applications' && <Button startIcon={<Save />} variant="contained" disabled={busy || uploading} onClick={save}>Save profile</Button>}</Stack>
-        <Paper variant="outlined"><Tabs value={tab} onChange={changeTab} variant="scrollable" scrollButtons="auto">{[...groups, 'Education', 'Documents', 'Programs interested', 'Applications'].map(group => <Tab key={group} value={group} label={group} />)}</Tabs>
+        <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={2}><Stack direction="row" alignItems="center" spacing={2}><LeadPhotoAvatar photo={lead.photo} name={lead.name} size={64} /><Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}><Typography variant="h5">{lead.name}</Typography><Typography color="text.secondary">{lead.email}</Typography></Box></Stack>{!['Applications', 'Queries'].includes(tab) && <Button startIcon={<Save />} variant="contained" disabled={busy || uploading} onClick={save}>Save profile</Button>}</Stack>
+        <Paper variant="outlined"><Tabs value={tab} onChange={changeTab} variant="scrollable" scrollButtons="auto">{[...groups, 'Education', 'Documents', 'Programs interested', 'Applications', 'Queries'].map(group => <Tab key={group} value={group} aria-label={group === 'Queries' ? `Queries, ${unreadReplies} unread replies` : undefined} label={group === 'Queries' ? <Badge badgeContent={unreadReplies} color="error" max={999} sx={{ pr: 1 }}>Queries</Badge> : group} />)}</Tabs>
           <Box sx={{ p: { xs: 2, md: 3 } }}><Grid container spacing={2}>
             {groups.includes(tab) && fields.filter(field => field.group === tab && field.field !== 'photo').sort((a,b) => ({ country: 0, state: 1, city: 2 }[a.field] ?? 3) - ({ country: 0, state: 1, city: 2 }[b.field] ?? 3)).map(field => <Grid item xs={12} sm={6} md={4} key={field.field}>{renderField(field)}</Grid>)}
             {tab === 'Identity' && <Grid item xs={12} sm={6} md={4}><Stack spacing={1}><TextField fullWidth size="small" label="Photo link" value={lead.photo || ''} onChange={event => change('photo', event.target.value)} /><Button component="label" disabled={busy || uploading} startIcon={<UploadFile />}>Upload photo to AWS<input hidden type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={event => upload(event, true)} /></Button>{uploading && <LinearProgress />}</Stack></Grid>}
             {tab === 'Education' && <Crm2Education allowAi={false} value={lead.education || []} onChange={value => change('education', value)} />}
             {tab === 'Programs interested' && <Crm2ProgramsInterested api={api} portal value={lead.programsinterested || []} onChange={value => change('programsinterested', value)} />}
             {tab === 'Applications' && <Grid item xs={12}><Crm2Applications lead={lead} api={api} portal /></Grid>}
+            {tab === 'Queries' && <Grid item xs={12}><LeadQueryInbox api={api} portal onRead={refreshUnread}/></Grid>}
             {tab === 'Documents' && <Grid item xs={12}><Stack spacing={2}><ProgramChoice api={api} title="Document type" endpoint={`${root}/options`} params={{ field: 'document' }} value={documentType} onChange={setDocumentType} /><Button component="label" disabled={!documentType || uploading} startIcon={<UploadFile />}>Upload document<input hidden type="file" onChange={event => upload(event)} /></Button>{uploading && <LinearProgress />}{(lead.documents || []).map((document, index) => <Stack key={`${document.url}-${index}`} direction="row" alignItems="center" spacing={2}><Typography sx={{ flex: 1 }}>{document.documentname} · <a href={document.url} target="_blank" rel="noreferrer">{document.title || 'View document'}</a></Typography><IconButton title="Remove document" onClick={() => change('documents', lead.documents.filter((_, i) => i !== index))}><Delete /></IconButton></Stack>)}</Stack></Grid>}
           </Grid></Box>
         </Paper>

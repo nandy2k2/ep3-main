@@ -183,7 +183,7 @@ const valueFromRow = (row, field) => {
   return "";
 };
 
-export default function StudentDataUploadPage() {
+export default function StudentDataUploadPage({ pageTitle = 'Student Data Upload' }) {
   const navigate = useNavigate();
   const [rows, setRows] = useState([]);
   const [form, setForm] = useState(blankForm);
@@ -814,11 +814,11 @@ export default function StudentDataUploadPage() {
   ], [customFields]);
 
   return (
-    <MenuPageShell title="Student Data Upload">
+    <MenuPageShell title={pageTitle}>
     <Box p={3}>
       <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5" fontWeight={700}>Student Data Upload</Typography>
+          <Typography variant="h5" fontWeight={700}>{pageTitle}</Typography>
           <Typography variant="body2" color="text.secondary">Maintain student records with limited fields. Required hidden user fields are auto-filled.</Typography>
         </Box>
         <Stack direction="row" spacing={1}>

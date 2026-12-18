@@ -18,3 +18,50 @@ input[type=text] {
   margin: 8px 0;
   box-sizing: border-box;
 }
+
+/* Keep permanent left navigation viewport-sized, including legacy page shells. */
+.MuiDrawer-docked:has(> .MuiDrawer-paperAnchorLeft) {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  height: 100dvh;
+  flex-shrink: 0;
+}
+
+.MuiDrawer-docked > .MuiDrawer-paperAnchorLeft {
+  position: relative !important;
+  top: 0;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+  box-sizing: border-box;
+}
+
+.MuiDrawer-docked > .MuiDrawer-paperAnchorLeft > .MuiToolbar-root,
+.MuiDrawer-docked > .MuiDrawer-paperAnchorLeft > .MuiDivider-root {
+  flex-shrink: 0;
+}
+
+.MuiDrawer-docked > .MuiDrawer-paperAnchorLeft > .MuiList-root {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+}
+
+.MuiDrawer-docked > .MuiDrawer-paperAnchorLeft > .MuiList-root ~ .MuiList-root {
+  flex: 0 0 auto;
+}
+
+/* Old role menus set an inline 600px height and create a second scrollbar. */
+.MuiDrawer-docked > .MuiDrawer-paperAnchorLeft > .MuiList-root > div {
+  height: auto !important;
+  min-height: 100%;
+  width: 100% !important;
+  overflow: visible !important;
+}

@@ -1,3 +1,5 @@
+/* localized dynamic presentation */
+import {UiText} from '../localization/Localized';
 import React from "react";
 import {
   Box,
@@ -27,7 +29,7 @@ export default function CounterFee2ReceiptView({ receipt, institution, note }) {
   return (
     <Box>
       <Stack direction="row" justifyContent="flex-end" className="no-print" sx={{ mb: 1 }}>
-        <Button variant="contained" startIcon={<PrintIcon />} onClick={() => window.print()}>Print Receipt</Button>
+        <Button variant="contained" startIcon={<PrintIcon />} onClick={() => window.print()}><UiText text="Print Receipt"/></Button>
       </Stack>
       <Paper
         id="counter-fee-2-receipt"
@@ -63,30 +65,31 @@ export default function CounterFee2ReceiptView({ receipt, institution, note }) {
           )}
           <Typography variant="h5" fontWeight={900}>{institution?.institutionname || receipt.institution || "Institution"}</Typography>
           <Typography variant="body2">{institution?.address || ""}</Typography>
-          <Typography variant="h6" fontWeight={900} sx={{ mt: 1 }}>Counter Fee Receipt</Typography>
+          <Typography variant="h6" fontWeight={900} sx={{ mt: 1 }}><UiText text="Counter Fee Receipt"/></Typography>
+          {receipt.cancelled && <Typography color="error" fontWeight={900}><UiText text="CANCELLED —"/>{receipt.cancelreason}</Typography>}
         </Stack>
 
         <Divider sx={{ my: 1.5 }} />
         <Grid container spacing={1.2} sx={{ mb: 1.5 }}>
-          <Grid item xs={12} sm={6}><Typography><b>Transaction ID:</b> {receipt.transactionid}</Typography></Grid>
-          <Grid item xs={12} sm={6}><Typography><b>Payment Date:</b> {dateText(receipt.paiddate)}</Typography></Grid>
-          <Grid item xs={12} sm={6}><Typography><b>Reference No:</b> {receipt.referenceNumber || receipt.chequenumber || receipt.paydetails || "NA"}</Typography></Grid>
-          <Grid item xs={12} sm={6}><Typography><b>Mode:</b> {receipt.paymode || "NA"}</Typography></Grid>
-          {receipt.chequenumber && <Grid item xs={12} sm={6}><Typography><b>Cheque No:</b> {receipt.chequenumber}</Typography></Grid>}
-          {receipt.paydetails && <Grid item xs={12} sm={6}><Typography><b>Pay Details:</b> {receipt.paydetails}</Typography></Grid>}
+          <Grid item xs={12} sm={6}><Typography><b><UiText text="Transaction ID:"/></b> {receipt.transactionid}</Typography></Grid>
+          <Grid item xs={12} sm={6}><Typography><b><UiText text="Payment Date:"/></b> {dateText(receipt.paiddate)}</Typography></Grid>
+          <Grid item xs={12} sm={6}><Typography><b><UiText text="Reference No:"/></b> {receipt.referenceNumber || receipt.chequenumber || receipt.paydetails || "NA"}</Typography></Grid>
+          <Grid item xs={12} sm={6}><Typography><b><UiText text="Mode:"/></b> {receipt.paymode || "NA"}</Typography></Grid>
+          {receipt.chequenumber && <Grid item xs={12} sm={6}><Typography><b><UiText text="Cheque No:"/></b> {receipt.chequenumber}</Typography></Grid>}
+          {receipt.paydetails && <Grid item xs={12} sm={6}><Typography><b><UiText text="Pay Details:"/></b> {receipt.paydetails}</Typography></Grid>}
         </Grid>
 
         <Box sx={{ border: "1px solid #d7dee8", borderRadius: 1, p: 1.5, mb: 1.5 }}>
           <Grid container spacing={1}>
-            <Grid item xs={12} sm={6}><Typography><b>Student:</b> {receipt.student}</Typography></Grid>
-            <Grid item xs={12} sm={6}><Typography><b>Reg No:</b> {receipt.regno}</Typography></Grid>
-            <Grid item xs={12} sm={6}><Typography><b>Email:</b> {receipt.email || "NA"}</Typography></Grid>
-            <Grid item xs={12} sm={6}><Typography><b>Phone:</b> {receipt.phone || "NA"}</Typography></Grid>
-            <Grid item xs={12} sm={6}><Typography><b>Program:</b> {receipt.program || "NA"} {receipt.programcode ? `(${receipt.programcode})` : ""}</Typography></Grid>
-            <Grid item xs={12} sm={6}><Typography><b>Academic Year:</b> {receipt.academicyear || "NA"}</Typography></Grid>
-            <Grid item xs={12} sm={6}><Typography><b>Regulation:</b> {receipt.regulation || "NA"}</Typography></Grid>
-            <Grid item xs={12} sm={6}><Typography><b>Semester:</b> {receipt.semester || "NA"} {receipt.section ? ` | Section ${receipt.section}` : ""}</Typography></Grid>
-            <Grid item xs={12}><Typography><b>Address:</b> {receipt.address || "NA"}</Typography></Grid>
+            <Grid item xs={12} sm={6}><Typography><b><UiText text="Student:"/></b> {receipt.student}</Typography></Grid>
+            <Grid item xs={12} sm={6}><Typography><b><UiText text="Reg No:"/></b> {receipt.regno}</Typography></Grid>
+            <Grid item xs={12} sm={6}><Typography><b><UiText text="Email:"/></b> {receipt.email || "NA"}</Typography></Grid>
+            <Grid item xs={12} sm={6}><Typography><b><UiText text="Phone:"/></b> {receipt.phone || "NA"}</Typography></Grid>
+            <Grid item xs={12} sm={6}><Typography><b><UiText text="Program:"/></b> {receipt.program || "NA"} <UiText text={receipt.programcode ? `(${receipt.programcode})` : ""}/></Typography></Grid>
+            <Grid item xs={12} sm={6}><Typography><b><UiText text="Academic Year:"/></b> {receipt.academicyear || "NA"}</Typography></Grid>
+            <Grid item xs={12} sm={6}><Typography><b><UiText text="Regulation:"/></b> {receipt.regulation || "NA"}</Typography></Grid>
+            <Grid item xs={12} sm={6}><Typography><b><UiText text="Semester:"/></b> {receipt.semester || "NA"} <UiText text={receipt.section ? ` | Section ${receipt.section}` : ""}/></Typography></Grid>
+            <Grid item xs={12}><Typography><b><UiText text="Address:"/></b> {receipt.address || "NA"}</Typography></Grid>
           </Grid>
         </Box>
 
@@ -140,12 +143,12 @@ export default function CounterFee2ReceiptView({ receipt, institution, note }) {
             <TableHead>
               <TableRow>
                 <TableCell sx={{ width: "5%" }}>#</TableCell>
-                <TableCell sx={{ width: "16%" }}>Fee Group</TableCell>
-                <TableCell sx={{ width: "23%" }}>Fee Item</TableCell>
-                <TableCell align="right" sx={{ width: "13%" }}>Amount</TableCell>
-                <TableCell align="right" sx={{ width: "16%" }}>Previous Balance</TableCell>
-                <TableCell align="right" sx={{ width: "13%" }}>Paid</TableCell>
-                <TableCell align="right" sx={{ width: "14%" }}>Balance</TableCell>
+                <TableCell sx={{ width: "16%" }}><UiText text="Fee Group"/></TableCell>
+                <TableCell sx={{ width: "23%" }}><UiText text="Fee Item"/></TableCell>
+                <TableCell align="right" sx={{ width: "13%" }}><UiText text="Amount"/></TableCell>
+                <TableCell align="right" sx={{ width: "16%" }}><UiText text="Previous Balance"/></TableCell>
+                <TableCell align="right" sx={{ width: "13%" }}><UiText text="Paid"/></TableCell>
+                <TableCell align="right" sx={{ width: "14%" }}><UiText text="Balance"/></TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -161,7 +164,7 @@ export default function CounterFee2ReceiptView({ receipt, institution, note }) {
                 </TableRow>
               ))}
               <TableRow>
-                <TableCell colSpan={5} align="right" sx={{ fontWeight: 900 }}>Total Paid</TableCell>
+                <TableCell colSpan={5} align="right" sx={{ fontWeight: 900 }}><UiText text="Total Paid"/></TableCell>
                 <TableCell align="right" sx={{ fontWeight: 900 }}>{fmt(receipt.totalpaid)}</TableCell>
                 <TableCell />
               </TableRow>
@@ -170,21 +173,21 @@ export default function CounterFee2ReceiptView({ receipt, institution, note }) {
         </TableContainer>
 
         <Stack direction="row" justifyContent="flex-end" sx={{ mt: 1.5 }}>
-          <Typography variant="h6" fontWeight={900}>Total Paid: Rs. {fmt(receipt.totalpaid)}</Typography>
+          <Typography variant="h6" fontWeight={900}><UiText text="Total Paid: Rs. "/>{fmt(receipt.totalpaid)}</Typography>
         </Stack>
-        <Typography sx={{ mt: 0.75, fontWeight: 800 }}>Amount in Words: {amountInWords(receipt.totalpaid)}</Typography>
+        <Typography sx={{ mt: 0.75, fontWeight: 800 }}><UiText text="Amount in Words: "/>{amountInWords(receipt.totalpaid)}</Typography>
 
         {note?.note && (
           <Box sx={{ mt: 2, border: "1px solid #d7dee8", borderRadius: 1, p: 1.25 }}>
-            <Typography fontWeight={900}>Note</Typography>
+            <Typography fontWeight={900}><UiText text="Note"/></Typography>
             <Typography sx={{ whiteSpace: "pre-wrap" }}>{note.note}</Typography>
           </Box>
         )}
 
         <Grid container spacing={4} sx={{ mt: 4 }}>
-          <Grid item xs={4}><Typography sx={{ borderTop: "1px solid #111", pt: 0.5, textAlign: "center" }}>Prepared By</Typography></Grid>
-          <Grid item xs={4}><Typography sx={{ borderTop: "1px solid #111", pt: 0.5, textAlign: "center" }}>Checked By</Typography></Grid>
-          <Grid item xs={4}><Typography sx={{ borderTop: "1px solid #111", pt: 0.5, textAlign: "center" }}>Authorized Signatory</Typography></Grid>
+          <Grid item xs={4}><Typography sx={{ borderTop: "1px solid #111", pt: 0.5, textAlign: "center" }}><UiText text="Prepared By"/></Typography></Grid>
+          <Grid item xs={4}><Typography sx={{ borderTop: "1px solid #111", pt: 0.5, textAlign: "center" }}><UiText text="Checked By"/></Typography></Grid>
+          <Grid item xs={4}><Typography sx={{ borderTop: "1px solid #111", pt: 0.5, textAlign: "center" }}><UiText text="Authorized Signatory"/></Typography></Grid>
         </Grid>
       </Paper>
     </Box>

@@ -1,3 +1,10 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -26,7 +33,7 @@ const blankFilters = { academicyear: "", semester: "" };
 const uniqueSorted = (values = []) => [...new Set(values.map((item) => String(item || "").trim()).filter(Boolean))]
   .sort((a, b) => a.localeCompare(b));
 
-export default function NepLmsStudentLiveQuizPage() {
+export default function NepLmsStudentLiveQuizPage() {useUiLocale();
   const [student, setStudent] = useState(null);
   const [courses, setCourses] = useState([]);
   const [filters, setFilters] = useState(blankFilters);
@@ -192,8 +199,8 @@ export default function NepLmsStudentLiveQuizPage() {
           />
         )}
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          {question.videoLink && <Button size="small" variant="outlined" href={question.videoLink} target="_blank" rel="noreferrer">Open video</Button>}
-          {question.fileLink && <Button size="small" variant="outlined" href={question.fileLink} target="_blank" rel="noreferrer">Open file</Button>}
+          {question.videoLink && <Button size="small" variant="outlined" href={question.videoLink} target="_blank" rel="noreferrer"><UiText text="Open video"/></Button>}
+          {question.fileLink && <Button size="small" variant="outlined" href={question.fileLink} target="_blank" rel="noreferrer"><UiText text="Open file"/></Button>}
         </Stack>
       </Stack>
     ) : null
@@ -229,41 +236,41 @@ export default function NepLmsStudentLiveQuizPage() {
       <Box p={3}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={900}>Live Quiz</Typography>
-            <Typography variant="body2" color="text.secondary">Answer active live quizzes and watch the class score dashboard update.</Typography>
+            <Typography variant="h5" fontWeight={900}><UiText text="Live Quiz"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Answer active live quizzes and watch the class score dashboard update."/></Typography>
           </Box>
           <Stack direction="row" spacing={1}>
-            <Button component={RouterLink} to="/dashmclassenr1stud" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
-            <Button variant="outlined" startIcon={<Refresh />} onClick={() => loadLiveQuizzes(selectedCourse)}>Reload</Button>
+            <Button component={RouterLink} to="/dashmclassenr1stud" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
+            <Button variant="outlined" startIcon={<Refresh />} onClick={() => loadLiveQuizzes(selectedCourse)}><UiText text="Reload"/></Button>
           </Stack>
         </Stack>
-        {student && <Paper sx={{ p: 2, mb: 2 }}><Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap><Chip label={`Student: ${student.name}`} /><Chip label={`Reg No: ${student.regno}`} /><Chip label={`Current Score: ${attempt?.obtainedmarks || 0}/${attempt?.totalmarks || 0}`} color="primary" />{submitted && <Chip label="Submitted" color="success" />}</Stack></Paper>}
-        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {student && <Paper sx={{ p: 2, mb: 2 }}><Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Student: __ARG_0__" values={[student.name]}/>}  />}/><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Reg No: __ARG_0__" values={[student.regno]}/>}  />}/><Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Current Score: __ARG_0__/__ARG_1__" values={[attempt?.obtainedmarks || 0,attempt?.totalmarks || 0]}/>}  color="primary" />}/>{submitted && <Chip label={<UiText text="Submitted"/>}  color="success" />}</Stack></Paper>}
+        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Paper sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={2}>
-            <Grid item xs={12} md={2.5}><FormControl fullWidth><InputLabel>Academic Year</InputLabel><Select label="Academic Year" value={filters.academicyear} onChange={(e) => updateFilter("academicyear", e.target.value)}>{options.academicyears.map((year) => <MenuItem key={year} value={year}>{year}</MenuItem>)}</Select></FormControl></Grid>
-            <Grid item xs={12} md={2}><FormControl fullWidth><InputLabel>Semester</InputLabel><Select label="Semester" value={filters.semester} onChange={(e) => updateFilter("semester", e.target.value)}>{options.semesters.map((sem) => <MenuItem key={sem} value={sem}>{sem}</MenuItem>)}</Select></FormControl></Grid>
-            <Grid item xs={12} md={4}><FormControl fullWidth><InputLabel>Assigned Course</InputLabel><Select label="Assigned Course" value={courseId} onChange={(e) => setCourseId(e.target.value)}>{filteredCourses.map((course) => <MenuItem key={course._id} value={course._id}>{course.coursecode} - {course.course}</MenuItem>)}</Select></FormControl></Grid>
-            <Grid item xs={12} md={3.5}><FormControl fullWidth><InputLabel>Available Live Quiz</InputLabel><Select label="Available Live Quiz" value={livequizid} onChange={(e) => setLivequizid(e.target.value)}>{quizzes.map((quiz) => <MenuItem key={quiz._id} value={quiz._id}>{quiz.title}</MenuItem>)}</Select></FormControl></Grid>
+            <Grid item xs={12} md={2.5}><FormControl fullWidth><InputLabel><UiText text="Academic Year"/></InputLabel><Localized  fields={["label"]} element={<Select label="Academic Year" value={filters.academicyear} onChange={(e) => updateFilter("academicyear", e.target.value)}>{options.academicyears.map((year) => <MenuItem key={year} value={year}>{year}</MenuItem>)}</Select>}/></FormControl></Grid>
+            <Grid item xs={12} md={2}><FormControl fullWidth><InputLabel><UiText text="Semester"/></InputLabel><Localized  fields={["label"]} element={<Select label="Semester" value={filters.semester} onChange={(e) => updateFilter("semester", e.target.value)}>{options.semesters.map((sem) => <MenuItem key={sem} value={sem}>{sem}</MenuItem>)}</Select>}/></FormControl></Grid>
+            <Grid item xs={12} md={4}><FormControl fullWidth><InputLabel><UiText text="Assigned Course"/></InputLabel><Select label="Assigned Course" value={courseId} onChange={(e) => setCourseId(e.target.value)}>{filteredCourses.map((course) => <MenuItem key={course._id} value={course._id}>{course.coursecode} - {course.course}</MenuItem>)}</Select></FormControl></Grid>
+            <Grid item xs={12} md={3.5}><FormControl fullWidth><InputLabel><UiText text="Available Live Quiz"/></InputLabel><Select label="Available Live Quiz" value={livequizid} onChange={(e) => setLivequizid(e.target.value)}>{quizzes.map((quiz) => <MenuItem key={quiz._id} value={quiz._id}>{quiz.title}</MenuItem>)}</Select></FormControl></Grid>
           </Grid>
         </Paper>
 
         <Paper sx={{ p: 2, mb: 2 }}>
-          {!selectedQuiz && <Alert severity="info">No active live quiz is available for this course right now.</Alert>}
+          {!selectedQuiz && <Alert severity="info"><UiText text="No active live quiz is available for this course right now."/></Alert>}
           {selectedQuiz && (
             <>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
-                <Chip label={selectedQuiz.title} />
-                <Chip label={`Ends: ${selectedQuiz.enddatetime ? new Date(selectedQuiz.enddatetime).toLocaleString() : ""}`} />
+                <Localized  fields={["label"]} element={<Chip label={selectedQuiz.title} />}/>
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Ends: __ARG_0__" values={[selectedQuiz.enddatetime ? new Date(selectedQuiz.enddatetime).toLocaleString() : ""]}/>}  />}/>
               </Stack>
               {(selectedQuiz.sections || []).map((section) => (
                 <Box key={section._id} sx={{ mb: 2 }}>
                   <Typography variant="h6" fontWeight={800} sx={{ mb: 1 }}>{section.title}</Typography>
                   {(section.questions || []).map((question, index) => (
                     <Paper key={question._id} variant="outlined" sx={{ p: 2, mb: 1.5, bgcolor: submitted ? "#f8fafc" : "#fff" }}>
-                      <Typography fontWeight={800} sx={{ mb: 1 }}>Q{index + 1}. {question.question} ({question.score} marks)</Typography>
+                      <Typography fontWeight={800} sx={{ mb: 1 }}>Q{index + 1}. {question.question} ({question.score}<UiText text=" marks)"/></Typography>
                       {questionMedia(question)}
                       <Grid container spacing={1}>
                         {(question.options || []).map((option) => (
@@ -283,27 +290,27 @@ export default function NepLmsStudentLiveQuizPage() {
                   ))}
                 </Box>
               ))}
-              <Button variant="contained" startIcon={<Send />} disabled={submitting || submitted} onClick={submitQuiz}>{submitted ? "Submitted" : "Submit Final"}</Button>
+              <Button variant="contained" startIcon={<Send />} disabled={submitting || submitted} onClick={submitQuiz}><UiText text={submitted ? "Submitted" : "Submit Final"}/></Button>
             </>
           )}
         </Paper>
 
         <Paper sx={{ p: 2, mb: 2 }}>
-          <Typography variant="h6" fontWeight={900}>Live Score Dashboard</Typography>
+          <Typography variant="h6" fontWeight={900}><UiText text="Live Score Dashboard"/></Typography>
           <ResponsiveContainer width="100%" height={340}>
             <BarChart data={leaderboardRows.slice(0, 30)}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="student" hide />
               <YAxis />
               <Tooltip />
-              <Bar dataKey="obtainedmarks" name="Score">
+              <Bar dataKey="obtainedmarks" name={translateUi("Score")}>
                 {leaderboardRows.slice(0, 30).map((entry) => <Cell key={entry.id} fill={entry.isme ? "#f97316" : "#2563eb"} />)}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
         </Paper>
         <Paper sx={{ p: 1, overflowX: "auto" }}>
-          <DataGrid
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={leaderboardRows}
             columns={[
               { field: "rank", headerName: "Rank", width: 75 },
@@ -319,7 +326,7 @@ export default function NepLmsStudentLiveQuizPage() {
             pageSizeOptions={[10, 25, 50]}
             getRowClassName={(params) => params.row.isme ? "student-live-me" : ""}
             sx={{ minWidth: 820, "& .student-live-me": { bgcolor: "#fff7ed" } }}
-          />
+          />}/>
         </Paper>
       </Box>
     </MenuPageShell>

@@ -1,3 +1,9 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {UiText} from '../localization/Localized';
+/* localized dynamic props */
+import Localized from '../localization/Localized';
 import React, { useState, useEffect } from "react";
 import {
   Container,
@@ -165,7 +171,7 @@ export default function FeedbackInternalResponse1() {
     return (
       <Container maxWidth="md" sx={{ py: 4 }}>
         <Card elevation={4} sx={{ borderRadius: 3, textAlign: "center", p: 4 }}>
-          <Typography variant="h6">Loading feedback form...</Typography>
+          <Typography variant="h6"><UiText text="Loading feedback form..."/></Typography>
         </Card>
       </Container>
     );
@@ -191,9 +197,7 @@ export default function FeedbackInternalResponse1() {
                 {feedback.description}
               </Typography>
             )}
-            <Typography variant="body2" sx={{ opacity: 0.8, mt: 2 }}>
-              Internal Feedback Form with CO/PO Assessment
-            </Typography>
+            <Typography variant="body2" sx={{ opacity: 0.8, mt: 2 }}><UiText text="Internal Feedback Form with CO/PO Assessment"/></Typography>
           </Box>
 
           <Box sx={{ p: 4 }}>
@@ -213,14 +217,12 @@ export default function FeedbackInternalResponse1() {
                 fontWeight={600}
                 mb={2}
                 color="primary.main"
-              >
-                👤 Your Information (Required)
-              </Typography>
+              ><UiText text="👤 Your Information (Required)"/></Typography>
 
               <Grid container spacing={2}>
                 <Grid item xs={12} md={6}>
                   <TextField
-                    label="Full Name"
+                    label={<UiText text="Full Name"/>} 
                     name="respondentname"
                     value={userDetails.respondentname}
                     onChange={handleUserDetailsChange}
@@ -241,7 +243,7 @@ export default function FeedbackInternalResponse1() {
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <TextField
-                    label="Email Address"
+                    label={<UiText text="Email Address"/>} 
                     name="respondentemail"
                     type="email"
                     value={userDetails.respondentemail}
@@ -263,7 +265,7 @@ export default function FeedbackInternalResponse1() {
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <TextField
-                    label="Registration Number"
+                    label={<UiText text="Registration Number"/>} 
                     name="respondentregno"
                     value={userDetails.respondentregno}
                     onChange={handleUserDetailsChange}
@@ -286,8 +288,8 @@ export default function FeedbackInternalResponse1() {
               {/* Academic Details */}
               <Grid container spacing={2} mt={1}>
                 <Grid item xs={6} md={3}>
-                  <TextField
-                    label="Program"
+                  <Localized  fields={["label"]} element={<TextField
+                    label={<UiText text="Program"/>} 
                     name="programcode"
                     value={userDetails.programcode}
                     onChange={handleUserDetailsChange}
@@ -299,11 +301,11 @@ export default function FeedbackInternalResponse1() {
                         backgroundColor: "white",
                       },
                     }}
-                  />
+                  />}/>
                 </Grid>
                 <Grid item xs={6} md={3}>
-                  <TextField
-                    label="Course"
+                  <Localized  fields={["label"]} element={<TextField
+                    label={<UiText text="Course"/>} 
                     name="coursecode"
                     value={userDetails.coursecode}
                     onChange={handleUserDetailsChange}
@@ -315,11 +317,11 @@ export default function FeedbackInternalResponse1() {
                         backgroundColor: "white",
                       },
                     }}
-                  />
+                  />}/>
                 </Grid>
                 <Grid item xs={6} md={3}>
                   <TextField
-                    label="Year"
+                    label={<UiText text="Year"/>} 
                     name="year"
                     value={userDetails.year}
                     onChange={handleUserDetailsChange}
@@ -334,8 +336,8 @@ export default function FeedbackInternalResponse1() {
                   />
                 </Grid>
                 <Grid item xs={6} md={3}>
-                  <TextField
-                    label="Semester"
+                  <Localized  fields={["label"]} element={<TextField
+                    label={<UiText text="Semester"/>} 
                     name="semester"
                     value={userDetails.semester}
                     onChange={handleUserDetailsChange}
@@ -347,7 +349,7 @@ export default function FeedbackInternalResponse1() {
                         backgroundColor: "white",
                       },
                     }}
-                  />
+                  />}/>
                 </Grid>
               </Grid>
             </Paper>
@@ -358,9 +360,7 @@ export default function FeedbackInternalResponse1() {
               fontWeight={600}
               mb={3}
               color="primary.main"
-            >
-              📋 Feedback Questions
-            </Typography>
+            ><UiText text="📋 Feedback Questions"/></Typography>
 
             {feedback.questions.map((question, index) => (
               <Paper
@@ -383,7 +383,7 @@ export default function FeedbackInternalResponse1() {
                   </Typography>
                   {question.isrequired && (
                     <Chip
-                      label="Required"
+                      label={<UiText text="Required"/>} 
                       size="small"
                       color="error"
                       sx={{ fontSize: "0.7rem" }}
@@ -394,35 +394,33 @@ export default function FeedbackInternalResponse1() {
                 {/* Show CO/PO Mapping for this question */}
                 <Box display="flex" gap={1} mb={2}>
                   {question.co && question.co.split(',').map(co => (
-                    <Chip
+                    <Localized key={co} fields={["label"]} element={<Chip
                       key={co}
-                      label={`CO: ${co.trim()}`}
+                      label={<UiTemplate template="CO: __ARG_0__" values={[co.trim()]}/>} 
                       size="small"
                       color="primary"
-                    />
+                    />}/>
                   ))}
                   {question.po && question.po.split(',').map(po => (
-                    <Chip
+                    <Localized key={po} fields={["label"]} element={<Chip
                       key={po}
-                      label={`PO: ${po.trim()}`}
+                      label={<UiTemplate template="PO: __ARG_0__" values={[po.trim()]}/>} 
                       size="small"
                       color="secondary"
-                    />
+                    />}/>
                   ))}
                 </Box>
 
                 {/* Note about automatic CO/PO mapping */}
                 {((question.co && question.co.trim()) || (question.po && question.po.trim())) && (
                   <Box sx={{ mb: 2, p: 1, backgroundColor: '#e8f5e8', borderRadius: 1, border: '1px solid #4caf50' }}>
-                    <Typography variant="caption" color="success.dark">
-                      💡 Your rating for this question will automatically be used for {question.co && `CO: ${question.co}`}{question.co && question.po && ', '}{question.po && `PO: ${question.po}`} assessment.
-                    </Typography>
+                    <Typography variant="caption" color="success.dark"><UiText text="💡 Your rating for this question will automatically be used for "/>{question.co && `CO: ${question.co}`}{question.co && question.po && ', '}{question.po && `PO: ${question.po}`}<UiText text=" assessment."/></Typography>
                   </Box>
                 )}
 
                 {/* Question Response */}
                 {question.questiontype === "text" && (
-                  <TextField
+                  <Localized  fields={["placeholder"]} element={<TextField
                     fullWidth
                     placeholder="Enter your answer..."
                     value={responses[question._id] || ""}
@@ -435,11 +433,11 @@ export default function FeedbackInternalResponse1() {
                         backgroundColor: "white",
                       },
                     }}
-                  />
+                  />}/>
                 )}
 
                 {question.questiontype === "textarea" && (
-                  <TextField
+                  <Localized  fields={["placeholder"]} element={<TextField
                     fullWidth
                     multiline
                     rows={4}
@@ -454,7 +452,7 @@ export default function FeedbackInternalResponse1() {
                         backgroundColor: "white",
                       },
                     }}
-                  />
+                  />}/>
                 )}
 
                 {question.questiontype === "rating" && (
@@ -481,21 +479,15 @@ export default function FeedbackInternalResponse1() {
                       mt={1}
                       mb={1}
                     >
-                      <Typography variant="caption" color="text.secondary">
-                        Poor
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        Excellent
-                      </Typography>
+                      <Typography variant="caption" color="text.secondary"><UiText text="Poor"/></Typography>
+                      <Typography variant="caption" color="text.secondary"><UiText text="Excellent"/></Typography>
                     </Box>
                     {responses[question._id] && (
                       <Typography
                         variant="body2"
                         color="primary"
                         fontWeight={600}
-                      >
-                        ⭐ You rated: {responses[question._id]} star
-                        {responses[question._id] > 1 ? "s" : ""}
+                      ><UiText text="⭐ You rated: "/>{responses[question._id]}<UiText text=" star "/><UiText text={responses[question._id] > 1 ? "s" : ""}/>
                       </Typography>
                     )}
                   </Box>
@@ -518,7 +510,7 @@ export default function FeedbackInternalResponse1() {
                   minWidth: 200,
                 }}
               >
-                {loading ? "Submitting..." : "Submit Feedback"}
+                <UiText text={loading ? "Submitting..." : "Submit Feedback"}/>
               </Button>
             </Box>
           </Box>
@@ -534,7 +526,7 @@ export default function FeedbackInternalResponse1() {
           severity={snackbar.severity}
           onClose={() => setSnackbar({ ...snackbar, open: false })}
         >
-          {snackbar.message}
+          <UiText text={snackbar.message}/>
         </Alert>
       </Snackbar>
     </Container>

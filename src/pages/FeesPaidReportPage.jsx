@@ -1,3 +1,10 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -45,6 +52,7 @@ import global1 from "./global1";
 
 const filterFieldLabels = {
   academicyear: "Academic Year",
+  institution: "Institution",
   admissionyear: "Admission Year",
   regulation: "Regulation",
   program: "Program",
@@ -202,7 +210,9 @@ function groupStudentDateRows(sourceRows = []) {
   })).sort((a, b) => String(b.paiddate || "").localeCompare(String(a.paiddate || "")) || String(a.student || "").localeCompare(String(b.student || "")));
 }
 
-export default function FeesPaidReportPage({ report2 = false, report3 = false }) {
+export default function FeesPaidReportPage({ report2 = false, report3 = false, examFees = false, partialFees = false }) {useUiLocale();
+  const [academicYear,setAcademicYear]=useState("");
+  const endpoint=partialFees?"/api/v2/partial-fee-paid-report":examFees?"/api/v2/exam-fees-report":"/api/v2/feespaidreport";
   const [rows, setRows] = useState([]);
   const [summaries, setSummaries] = useState({});
   const [totals, setTotals] = useState({ count: 0, amount: 0, paidamount: 0, concession: 0, balance: 0 });
@@ -214,13 +224,13 @@ export default function FeesPaidReportPage({ report2 = false, report3 = false })
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const filterOptions = useMemo(() => fields.map((field) => ({
+  const filterOptions = useMemo(() => fields.filter(field=>!examFees||field!=="academicyear").map((field) => ({
     field,
     label: filterFieldLabels[field] || field
-  })).sort((a, b) => a.label.localeCompare(b.label)), [fields]);
+  })).sort((a, b) => a.label.localeCompare(b.label)), [fields,examFees]);
 
   const buildParams = () => {
-    const params = { colid: global1.colid };
+    const params = { colid: global1.colid, ...(examFees?{academicyear:academicYear}:{}) };
     if (dateRange.fromdate) params.fromdate = dateRange.fromdate;
     if (dateRange.todate) params.todate = dateRange.todate;
     filters.forEach((filter) => {
@@ -242,13 +252,14 @@ export default function FeesPaidReportPage({ report2 = false, report3 = false })
 
   const loadOptions = async () => {
     try {
-      const res = await ep1.get("/api/v2/feespaidreport/options", {
+      const res = await ep1.get(endpoint+"/options", {
         params: { colid: global1.colid, ...dateRange }
       });
       setFields(res.data?.fields || Object.keys(filterFieldLabels));
       setOptions(res.data?.options || {});
     } catch (err) {
       setOptions({});
+      if(examFees)setError(err.response?.data?.message || "Unable to load academic years and exam fee filters");
     }
   };
 
@@ -256,7 +267,7 @@ export default function FeesPaidReportPage({ report2 = false, report3 = false })
     try {
       setLoading(true);
       setError("");
-      const res = await ep1.get("/api/v2/feespaidreport", { params: buildParams() });
+      const res = await ep1.get(endpoint, { params: buildParams() });
       setRows((res.data?.data || []).map((row) => ({ ...row, id: row._id })));
       setTotals(res.data?.totals || { count: 0, amount: 0, paidamount: 0, concession: 0, balance: 0 });
       setSummaries(res.data?.summaries || {});
@@ -270,7 +281,7 @@ export default function FeesPaidReportPage({ report2 = false, report3 = false })
   useEffect(() => {
     loadInstitution();
     loadOptions();
-    loadData();
+    if(!examFees)loadData();
   }, []);
 
   const updateFilter = (index, key, value) => {
@@ -288,6 +299,7 @@ export default function FeesPaidReportPage({ report2 = false, report3 = false })
   const clearFilters = () => {
     setFilters([{ ...emptyFilter }]);
     setDateRange({ fromdate: "", todate: "" });
+    if(examFees){setAcademicYear("");setRows([]);setSummaries({});setTotals({count:0,amount:0,paidamount:0,concession:0,balance:0});return;}
     setTimeout(() => {
       loadOptions();
       loadData();
@@ -305,8 +317,8 @@ export default function FeesPaidReportPage({ report2 = false, report3 = false })
   }, [filters, dateRange]);
 
   const enhancedReport = report2 || report3;
-  const reportTitle = report3 ? "Fees paid report 3" : report2 ? "Fees paid report 2" : "Fees paid report";
-  const reportDescription = report3
+  const reportTitle = partialFees ? "Partial fee paid report" : examFees ? "Exam Fees Report" : report3 ? "Fees paid report 3" : report2 ? "Fees paid report 2" : "Fees paid report";
+  const reportDescription = partialFees ? "Fee items with an amount paid and an outstanding balance" : examFees ? "Paid exam and practical exam fees from the student ledger" : report3
     ? "Studentwise datewise paid transaction summary with payment reference details"
     : report2
       ? "Student fee paid transactions with program and payment reference details"
@@ -328,11 +340,16 @@ export default function FeesPaidReportPage({ report2 = false, report3 = false })
 
   const detailColumns = [
     { field: "academicyear", headerName: "Year", minWidth: 120 },
+    ...(partialFees ? [{field:"institution",headerName:"Institution",minWidth:180},{field:"feeid",headerName:"Ledger Fee ID",minWidth:220},{field:"duedate",headerName:"Due Date",minWidth:130,valueGetter:params=>shortDate(params.row.duedate)}] : []),
     ...(enhancedReport ? [{ field: "program", headerName: "Program", minWidth: 180, flex: 1 }] : []),
     { field: "programcode", headerName: "Program Code", minWidth: 130 },
     ...(enhancedReport ? [{ field: "semester", headerName: "Semester", minWidth: 110 }] : []),
     { field: "student", headerName: "Student", minWidth: 180, flex: 1 },
     { field: "regno", headerName: "Reg No", minWidth: 140 },
+    ...(examFees?[
+      {field:"feeid",headerName:"Fee ID",minWidth:360},
+      {field:"submissionid",headerName:"Submission ID (from Fee ID)",minWidth:260,valueGetter:params=>String(params.row.feeid||"").match(/^([a-f\d]{24})-/i)?.[1]||""}
+    ]:[]),
     ...(report3 ? [
       { field: "itemcount", headerName: "Items", minWidth: 95, type: "number" },
       { field: "feegroup", headerName: "Fee Groups", minWidth: 170 },
@@ -374,7 +391,7 @@ export default function FeesPaidReportPage({ report2 = false, report3 = false })
     <Card sx={{ borderRadius: 2, borderLeft: `6px solid ${color}`, boxShadow: "0 8px 24px rgba(15, 23, 42, 0.08)" }}>
       <CardContent sx={{ py: 1.5 }}>
         <Typography variant="body2" color="text.secondary">{label}</Typography>
-        <Typography variant="h5" fontWeight={900}>{prefix ? money(value) : value}</Typography>
+        <Typography variant="h5" fontWeight={900}><UiText text={prefix ? money(value) : value}/></Typography>
       </CardContent>
     </Card>
   );
@@ -389,9 +406,9 @@ export default function FeesPaidReportPage({ report2 = false, report3 = false })
           <YAxis tick={{ fontSize: 11 }} />
           <ChartTooltip />
           <Legend />
-          <Bar dataKey="paid" fill="#2563eb" name="Paid" />
-          <Bar dataKey="concession" fill="#16a34a" name="Concession" />
-          <Bar dataKey="balance" fill="#f59e0b" name="Balance" />
+          <Bar dataKey="paid" fill="#2563eb" name={translateUi("Paid")} />
+          <Bar dataKey="concession" fill="#16a34a" name={translateUi("Concession")} />
+          <Bar dataKey="balance" fill="#f59e0b" name={translateUi("Balance")} />
         </BarChart>
       </ResponsiveContainer>
     </Paper>
@@ -415,7 +432,7 @@ export default function FeesPaidReportPage({ report2 = false, report3 = false })
   const printRows = displayRows.slice(0, 24);
 
   return (
-    <MenuPageShell title={reportTitle}>
+    <Localized  fields={["title"]} element={<MenuPageShell title={reportTitle}>
       <style>
         {`
           @media print {
@@ -434,33 +451,34 @@ export default function FeesPaidReportPage({ report2 = false, report3 = false })
             <Typography variant="body2" color="text.secondary">{reportDescription}</Typography>
           </Box>
           <Stack direction="row" spacing={1}>
-            <Button variant="outlined" startIcon={<PrintIcon />} onClick={() => window.print()}>Print Preview</Button>
+            <Button variant="outlined" startIcon={<PrintIcon />} onClick={() => window.print()}><UiText text="Print Preview"/></Button>
           </Stack>
         </Stack>
 
-        {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Paper className="no-print" sx={{ p: 2, mb: 2, borderRadius: 2 }}>
+          {examFees&&<Localized  fields={["label"]} element={<TextField select size="small" label={<UiText text="Academic year"/>}  value={academicYear} onChange={event=>setAcademicYear(event.target.value)} sx={{mb:2,minWidth:200}}>{(options.academicyear||[]).map(year=><MenuItem key={year} value={year}>{year}</MenuItem>)}</TextField>}/>}
           <Grid container spacing={1.5} sx={{ mb: 1.5 }}>
             <Grid item xs={12} md={3}>
-              <TextField fullWidth size="small" label="From Date" type="date" value={dateRange.fromdate} onChange={(event) => setDateRange((prev) => ({ ...prev, fromdate: event.target.value }))} InputLabelProps={{ shrink: true }} />
+              <Localized  fields={["label"]} element={<TextField fullWidth size="small" label={<UiText text="From Date"/>}  type="date" value={dateRange.fromdate} onChange={(event) => setDateRange((prev) => ({ ...prev, fromdate: event.target.value }))} InputLabelProps={{ shrink: true }} />}/>
             </Grid>
             <Grid item xs={12} md={3}>
-              <TextField fullWidth size="small" label="To Date" type="date" value={dateRange.todate} onChange={(event) => setDateRange((prev) => ({ ...prev, todate: event.target.value }))} InputLabelProps={{ shrink: true }} />
+              <Localized  fields={["label"]} element={<TextField fullWidth size="small" label={<UiText text="To Date"/>}  type="date" value={dateRange.todate} onChange={(event) => setDateRange((prev) => ({ ...prev, todate: event.target.value }))} InputLabelProps={{ shrink: true }} />}/>
             </Grid>
             <Grid item xs={12} md={6}>
               <Stack direction="row" spacing={1} justifyContent="flex-end">
-                <Button variant="outlined" startIcon={<AddIcon />} onClick={addFilter}>Add Filter</Button>
-                <Button variant="contained" startIcon={<RefreshIcon />} disabled={loading} onClick={async () => { await loadOptions(); await loadData(); }}>{loading ? "Loading..." : "Apply"}</Button>
-                <Button variant="text" onClick={clearFilters}>Clear</Button>
+                <Button variant="outlined" startIcon={<AddIcon />} onClick={addFilter}><UiText text="Add Filter"/></Button>
+                <Button variant="contained" startIcon={<RefreshIcon />} disabled={loading||(examFees&&!academicYear)} onClick={async () => { if(!examFees)await loadOptions(); await loadData(); }}><UiText text={loading ? "Loading..." : "Apply"}/></Button>
+                <Button variant="text" onClick={clearFilters}><UiText text="Clear"/></Button>
               </Stack>
             </Grid>
           </Grid>
 
           <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}>
             <FilterListIcon color="primary" />
-            <Typography variant="h6" fontWeight={800}>Dynamic filters</Typography>
-            <Chip size="small" label={`${displayRows.length} rows`} variant="outlined" />
+            <Typography variant="h6" fontWeight={800}><UiText text="Dynamic filters"/></Typography>
+            <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="__ARG_0__ rows" values={[displayRows.length]}/>}  variant="outlined" />}/>
           </Stack>
 
           <Stack spacing={1.5}>
@@ -468,7 +486,7 @@ export default function FeesPaidReportPage({ report2 = false, report3 = false })
               <Grid container spacing={1.5} key={`${index}-${filter.field}`} alignItems="center">
                 <Grid item xs={12} md={3}>
                   <FormControl fullWidth size="small">
-                    <InputLabel>Filter By</InputLabel>
+                    <InputLabel><UiText text="Filter By"/></InputLabel>
                     <Select label="Filter By" value={filter.field} onChange={(event) => updateFilter(index, "field", event.target.value)}>
                       {filterOptions.map((item) => <MenuItem key={item.field} value={item.field}>{item.label}</MenuItem>)}
                     </Select>
@@ -488,7 +506,7 @@ export default function FeesPaidReportPage({ report2 = false, report3 = false })
                         {option}
                       </li>
                     )}
-                    renderInput={(params) => <TextField {...params} size="small" label="Values" placeholder="Select one or more" />}
+                    renderInput={(params) => <Localized  fields={["placeholder"]} element={<TextField {...params} size="small" label={<UiText text="Values"/>}  placeholder="Select one or more" />}/>}
                   />
                 </Grid>
                 <Grid item xs={12} md={1}>
@@ -506,11 +524,11 @@ export default function FeesPaidReportPage({ report2 = false, report3 = false })
         </Paper>
 
         <Grid className="no-print" container spacing={2} sx={{ mb: 2 }}>
-          <Grid item xs={12} md={2.4}><Metric label={report3 ? "Student Date Entries" : "Entries"} value={displayTotals.count} color="#4f46e5" prefix={false} /></Grid>
-          <Grid item xs={12} md={2.4}><Metric label="Amount" value={displayTotals.amount} color="#2563eb" /></Grid>
+          <Grid item xs={12} md={2.4}><Localized  fields={["label"]} element={<Metric label={report3 ? "Student Date Entries" : "Entries"} value={displayTotals.count} color="#4f46e5" prefix={false} />}/></Grid>
+          <Grid item xs={12} md={2.4}><Localized  fields={["label"]} element={<Metric label="Amount" value={displayTotals.amount} color="#2563eb" />}/></Grid>
           <Grid item xs={12} md={2.4}><Metric label="Paid Amount" value={displayTotals.paidamount} color="#16a34a" /></Grid>
-          <Grid item xs={12} md={2.4}><Metric label="Concession" value={displayTotals.concession} color="#f59e0b" /></Grid>
-          <Grid item xs={12} md={2.4}><Metric label="Balance" value={displayTotals.balance} color="#dc2626" /></Grid>
+          <Grid item xs={12} md={2.4}><Localized  fields={["label"]} element={<Metric label="Concession" value={displayTotals.concession} color="#f59e0b" />}/></Grid>
+          <Grid item xs={12} md={2.4}><Localized  fields={["label"]} element={<Metric label="Balance" value={displayTotals.balance} color="#dc2626" />}/></Grid>
         </Grid>
 
         <Grid className="no-print" container spacing={2} sx={{ mb: 2 }}>
@@ -521,20 +539,20 @@ export default function FeesPaidReportPage({ report2 = false, report3 = false })
         <Grid className="no-print" container spacing={2} sx={{ mb: 2 }}>
           <Grid item xs={12} lg={6}>
             <Paper sx={{ p: 1, borderRadius: 2 }}>
-              <Typography variant="h6" fontWeight={800} sx={{ p: 1 }}>Program Summary</Typography>
-              <DataGrid rows={displaySummaries.program || []} columns={summaryColumns} getRowId={(row) => row.id} autoHeight slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50]} />
+              <Typography variant="h6" fontWeight={800} sx={{ p: 1 }}><UiText text="Program Summary"/></Typography>
+              <Localized  fields={["columns"]} element={<DataGrid rows={displaySummaries.program || []} columns={summaryColumns} getRowId={(row) => row.id} autoHeight slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50]} />}/>
             </Paper>
           </Grid>
           <Grid item xs={12} lg={6}>
             <Paper sx={{ p: 1, borderRadius: 2 }}>
-              <Typography variant="h6" fontWeight={800} sx={{ p: 1 }}>Fee Category Summary</Typography>
-              <DataGrid rows={displaySummaries.feecategory || []} columns={summaryColumns} getRowId={(row) => row.id} autoHeight slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50]} />
+              <Typography variant="h6" fontWeight={800} sx={{ p: 1 }}><UiText text="Fee Category Summary"/></Typography>
+              <Localized  fields={["columns"]} element={<DataGrid rows={displaySummaries.feecategory || []} columns={summaryColumns} getRowId={(row) => row.id} autoHeight slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50]} />}/>
             </Paper>
           </Grid>
         </Grid>
 
         <Paper className="no-print" sx={{ p: 1, mb: 2, borderRadius: 2 }}>
-          <DataGrid
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={displayRows}
             columns={detailColumns}
             loading={loading}
@@ -544,7 +562,7 @@ export default function FeesPaidReportPage({ report2 = false, report3 = false })
             pageSizeOptions={[10, 25, 50, 100]}
             initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
             sx={{ minWidth: 1900, "& .MuiDataGrid-virtualScroller": { overflowX: "auto" } }}
-          />
+          />}/>
         </Paper>
 
         <Box id="fees-paid-report-print" sx={{ bgcolor: "white", p: 3, maxWidth: "210mm", mx: "auto", border: "1px solid #d1d5db", color: "#111827" }}>
@@ -552,25 +570,25 @@ export default function FeesPaidReportPage({ report2 = false, report3 = false })
             {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ width: 62, height: 62, objectFit: "contain" }} />}
             <Typography variant="h6" fontWeight={900}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
             <Typography variant="body2">{institution?.address || ""}</Typography>
-            <Typography variant="subtitle1" fontWeight={900} sx={{ mt: 0.5 }}>{report3 ? "Fees Paid Report 3" : report2 ? "Fees Paid Report 2" : "Fees Paid Report"}</Typography>
+            <Typography variant="subtitle1" fontWeight={900} sx={{ mt: 0.5 }}>{reportTitle}</Typography>
             <Typography variant="caption">{activeFilterText}</Typography>
           </Stack>
 
           <Grid container spacing={1} sx={{ mb: 1.5 }}>
-            <Grid item xs={4}><Metric label="Amount" value={displayTotals.amount} color="#2563eb" /></Grid>
-            <Grid item xs={4}><Metric label="Paid" value={displayTotals.paidamount} color="#16a34a" /></Grid>
-            <Grid item xs={4}><Metric label="Balance" value={displayTotals.balance} color="#dc2626" /></Grid>
+            <Grid item xs={4}><Localized  fields={["label"]} element={<Metric label="Amount" value={displayTotals.amount} color="#2563eb" />}/></Grid>
+            <Grid item xs={4}><Localized  fields={["label"]} element={<Metric label="Paid" value={displayTotals.paidamount} color="#16a34a" />}/></Grid>
+            <Grid item xs={4}><Localized  fields={["label"]} element={<Metric label="Balance" value={displayTotals.balance} color="#dc2626" />}/></Grid>
           </Grid>
 
           <Box sx={{ height: 230, border: "1px solid #cbd5e1", p: 1, mb: 1.5 }}>
-            <Typography variant="body2" fontWeight={900}>Programwise Paid Amount</Typography>
+            <Typography variant="body2" fontWeight={900}><UiText text="Programwise Paid Amount"/></Typography>
             <ResponsiveContainer width="100%" height={195}>
               <BarChart data={chartRows(displaySummaries.program)}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" tick={{ fontSize: 9 }} />
                 <YAxis tick={{ fontSize: 9 }} />
                 <ChartTooltip />
-                <Bar dataKey="paid" fill="#2563eb" name="Paid" />
+                <Bar dataKey="paid" fill="#2563eb" name={translateUi("Paid")} />
               </BarChart>
             </ResponsiveContainer>
           </Box>
@@ -601,11 +619,11 @@ export default function FeesPaidReportPage({ report2 = false, report3 = false })
           </Box>
 
           <Grid container spacing={6} sx={{ mt: 6 }}>
-            <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1, textAlign: "center", fontWeight: 800 }}>Checked by</Box></Grid>
-            <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1, textAlign: "center", fontWeight: 800 }}>Approved by</Box></Grid>
+            <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1, textAlign: "center", fontWeight: 800 }}><UiText text="Checked by"/></Box></Grid>
+            <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1, textAlign: "center", fontWeight: 800 }}><UiText text="Approved by"/></Box></Grid>
           </Grid>
         </Box>
       </Box>
-    </MenuPageShell>
+    </MenuPageShell>}/>
   );
 }

@@ -1,3 +1,7 @@
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, LinearProgress, MenuItem, Snackbar, Stack, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
 import { Add, Edit, PersonAdd, Refresh, Save } from '@mui/icons-material';
@@ -30,10 +34,10 @@ const rowId = row => row._id;
 const LevelsGrid = React.memo(function LevelsGrid({ rows, busy, view, onEdit }) {
   const assigning = view === 'assignments';
   const gridColumns = useMemo(() => [
-    { field: 'actions', headerName: 'Actions', width: 90, sortable: false, filterable: false, renderCell: ({ row }) => <Tooltip title={assigning ? 'Assign counsellor' : 'Edit level'}><IconButton size="small" aria-label={assigning ? 'Assign counsellor' : 'Edit level'} onClick={() => onEdit(row)}>{assigning ? <PersonAdd /> : <Edit />}</IconButton></Tooltip> },
+    { field: 'actions', headerName: 'Actions', width: 90, sortable: false, filterable: false, renderCell: ({ row }) => <Localized  fields={["title"]} element={<Tooltip title={assigning ? 'Assign counsellor' : 'Edit level'}><Localized  fields={["aria-label"]} element={<IconButton size="small" aria-label={assigning ? 'Assign counsellor' : 'Edit level'} onClick={() => onEdit(row)}>{assigning ? <PersonAdd /> : <Edit />}</IconButton>}/></Tooltip>}/> },
     ...columns, ...(assigning ? assignments : [])
   ], [assigning, onEdit]);
-  return <Box sx={{ height: 530, minWidth: 0 }}><DataGrid rows={rows} columns={gridColumns} getRowId={rowId} loading={busy} slots={slots} pageSizeOptions={pageSizes} disableRowSelectionOnClick /></Box>;
+  return <Box sx={{ height: 530, minWidth: 0 }}><Localized  fields={["columns"]} element={<DataGrid rows={rows} columns={gridColumns} getRowId={rowId} loading={busy} slots={slots} pageSizeOptions={pageSizes} disableRowSelectionOnClick />}/></Box>;
 });
 
 function LevelEditor({ record, initialProgram, assigning, onClose, onSaved }) {
@@ -57,25 +61,25 @@ function LevelEditor({ record, initialProgram, assigning, onClose, onSaved }) {
   };
   return <Dialog open fullWidth maxWidth="sm" onClose={saving ? undefined : onClose}>
     <Box component="form" onSubmit={save}>
-      <DialogTitle>{assigning ? 'Assign campus counsellor' : record?._id ? 'Edit hierarchy level' : 'Add hierarchy level'}</DialogTitle>
+      <DialogTitle><UiText text={assigning ? 'Assign campus counsellor' : record?._id ? 'Edit hierarchy level' : 'Add hierarchy level'}/></DialogTitle>
       <DialogContent dividers><Stack spacing={2} sx={{ pt: 0.5 }}>
         {saving && <LinearProgress />}
-        {error && <Alert severity="error">{error}</Alert>}
+        {error && <Alert severity="error"><UiText text={error}/></Alert>}
         {assigning ? <>
-          <Typography>{record.program} ({record.programcode}) · Level {record.level}: {record.title}</Typography>
+          <Typography>{record.program} ({record.programcode}<UiText text=") · Level "/>{record.level}: {record.title}</Typography>
           <ProgramChoice title="Campus counsellor" endpoint={`${root}/counsellors`} api={lookup} value={person} onChange={setPerson} disabled={saving} />
-          <TextField label="Counsellor email" size="small" value={person?.email || ''} InputProps={{ readOnly: true }} />
-          {record.campuscounselorid && <Button size="small" color="error" disabled={saving || !person} sx={{ alignSelf: 'flex-start' }} onClick={() => setPerson(null)}>Clear assignment</Button>}
+          <TextField label={<UiText text="Counsellor email"/>}  size="small" value={person?.email || ''} InputProps={{ readOnly: true }} />
+          {record.campuscounselorid && <Button size="small" color="error" disabled={saving || !person} sx={{ alignSelf: 'flex-start' }} onClick={() => setPerson(null)}><UiText text="Clear assignment"/></Button>}
         </> : <>
-          <ProgramChoice title="Program" endpoint={`${root}/programs`} api={lookup} value={program} onChange={setProgram} disabled={saving} />
-          <TextField label="Program code" size="small" value={program?.programcode || ''} InputProps={{ readOnly: true }} />
-          <TextField required label="Level" type="number" inputProps={{ min: 1, step: 1 }} value={draft.level} onChange={event => update('level', event.target.value)} disabled={saving} />
-          <TextField required label="Title" inputProps={{ maxLength: 150 }} value={draft.title} onChange={event => update('title', event.target.value)} disabled={saving} />
-          <TextField label="Description" multiline minRows={3} inputProps={{ maxLength: 2000 }} value={draft.description} onChange={event => update('description', event.target.value)} disabled={saving} />
-          <TextField select label="Active" value={draft.active} onChange={event => update('active', event.target.value)} disabled={saving}><MenuItem value="Yes">Yes</MenuItem><MenuItem value="No">No</MenuItem></TextField>
+          <Localized  fields={["title"]} element={<ProgramChoice title="Program" endpoint={`${root}/programs`} api={lookup} value={program} onChange={setProgram} disabled={saving} />}/>
+          <Localized  fields={["label"]} element={<TextField label={<UiText text="Program code"/>}  size="small" value={program?.programcode || ''} InputProps={{ readOnly: true }} />}/>
+          <TextField required label={<UiText text="Level"/>}  type="number" inputProps={{ min: 1, step: 1 }} value={draft.level} onChange={event => update('level', event.target.value)} disabled={saving} />
+          <TextField required label={<UiText text="Title"/>}  inputProps={{ maxLength: 150 }} value={draft.title} onChange={event => update('title', event.target.value)} disabled={saving} />
+          <Localized  fields={["label"]} element={<TextField label={<UiText text="Description"/>}  multiline minRows={3} inputProps={{ maxLength: 2000 }} value={draft.description} onChange={event => update('description', event.target.value)} disabled={saving} />}/>
+          <Localized  fields={["label"]} element={<TextField select label={<UiText text="Active"/>}  value={draft.active} onChange={event => update('active', event.target.value)} disabled={saving}><MenuItem value="Yes"><UiText text="Yes"/></MenuItem><MenuItem value="No"><UiText text="No"/></MenuItem></TextField>}/>
         </>}
       </Stack></DialogContent>
-      <DialogActions><Button disabled={saving} onClick={onClose}>Cancel</Button><Button type="submit" startIcon={<Save />} variant="contained" disabled={!valid || saving}>Save</Button></DialogActions>
+      <DialogActions><Button disabled={saving} onClick={onClose}><UiText text="Cancel"/></Button><Button type="submit" startIcon={<Save />} variant="contained" disabled={!valid || saving}><UiText text="Save"/></Button></DialogActions>
     </Box>
   </Dialog>;
 }
@@ -96,15 +100,15 @@ function CampusQueueSetup() {
   const onEdit = useCallback(row => setEditor(row), []);
   const onSaved = (_, text) => { setEditor(null); setRevision(value => value + 1); setNotice({ text, severity: 'success' }); };
   return <Stack spacing={2} sx={{ p: { xs: 1, md: 2 } }}>
-    <Tabs value={view} onChange={(_, value) => setView(value)} aria-label="Campus queue setup" variant="scrollable" scrollButtons="auto"><Tab label="Program hierarchy" value="hierarchy" /><Tab label="Counsellor assignments" value="assignments" /></Tabs>
+    <Tabs value={view} onChange={(_, value) => setView(value)} aria-label="Campus queue setup" variant="scrollable" scrollButtons="auto"><Tab label={<UiText text="Program hierarchy"/>}  value="hierarchy" /><Tab label={<UiText text="Counsellor assignments"/>}  value="assignments" /></Tabs>
     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ xs: 'stretch', sm: 'center' }}>
       <Box sx={{ width: { xs: '100%', sm: 320 } }}><ProgramChoice title="Filter by program" endpoint={`${root}/programs`} api={lookup} value={program} onChange={setProgram} /></Box>
-      {view === 'hierarchy' && <Button variant="contained" startIcon={<Add />} onClick={() => setEditor({})}>Add level</Button>}
-      <Button startIcon={<Refresh />} disabled={busy} onClick={() => setRevision(value => value + 1)}>Refresh</Button>
+      {view === 'hierarchy' && <Button variant="contained" startIcon={<Add />} onClick={() => setEditor({})}><UiText text="Add level"/></Button>}
+      <Button startIcon={<Refresh />} disabled={busy} onClick={() => setRevision(value => value + 1)}><UiText text="Refresh"/></Button>
     </Stack>
     <LevelsGrid rows={rows} busy={busy} view={view} onEdit={onEdit} />
     {editor && <LevelEditor record={editor} initialProgram={program} assigning={view === 'assignments'} onClose={() => setEditor(null)} onSaved={onSaved} />}
-    <Snackbar open={!!notice} autoHideDuration={7500} onClose={() => setNotice(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}><Alert variant="filled" severity={notice?.severity || 'success'} onClose={() => setNotice(null)}>{notice?.text}</Alert></Snackbar>
+    <Snackbar open={!!notice} autoHideDuration={7500} onClose={() => setNotice(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}><Alert variant="filled" severity={notice?.severity || 'success'} onClose={() => setNotice(null)}><UiText text={notice?.text}/></Alert></Snackbar>
   </Stack>;
 }
 

@@ -1,3 +1,9 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -217,7 +223,7 @@ export default function StudentLedgerMasterPage() {
   };
 
   const deleteRow = async (row) => {
-    if (!window.confirm("Delete this student ledger entry?")) return;
+    if (!window.confirm(translateUi("Delete this student ledger entry?"))) return;
     setBusy(true);
     setError("");
     try {
@@ -308,12 +314,12 @@ export default function StudentLedgerMasterPage() {
       filterable: false,
       renderCell: ({ row }) => (
         <Stack direction="row">
-          <Tooltip title="Edit">
+          <Localized  fields={["title"]} element={<Tooltip title="Edit">
             <IconButton size="small" onClick={() => editRow(row)}><Edit fontSize="small" /></IconButton>
-          </Tooltip>
-          <Tooltip title="Delete">
+          </Tooltip>}/>
+          <Localized  fields={["title"]} element={<Tooltip title="Delete">
             <IconButton size="small" color="error" onClick={() => deleteRow(row)}><Delete fontSize="small" /></IconButton>
-          </Tooltip>
+          </Tooltip>}/>
         </Stack>
       )
     },
@@ -341,34 +347,34 @@ export default function StudentLedgerMasterPage() {
 
         <Paper className="screen-only" elevation={0} sx={{ p: 2, mb: 2, border: "1px solid #e5e7eb" }}>
           <Breadcrumbs sx={{ mb: 0.5 }}>
-            <Link underline="hover" color="inherit" href="/dashdashfacnew">Dashboard</Link>
-            <Link underline="hover" color="inherit" href="/feeapplication">Fees</Link>
-            <Typography color="text.primary">Student ledger master</Typography>
+            <Link underline="hover" color="inherit" href="/dashdashfacnew"><UiText text="Dashboard"/></Link>
+            <Link underline="hover" color="inherit" href="/feeapplication"><UiText text="Fees"/></Link>
+            <Typography color="text.primary"><UiText text="Student ledger master"/></Typography>
           </Breadcrumbs>
           <Stack direction={{ xs: "column", lg: "row" }} justifyContent="space-between" spacing={2}>
             <Box>
-              <Typography variant="h5" fontWeight={900}>Student Ledger Master</Typography>
-              <Typography color="text.secondary">Full CRUD, all-field filters, bulk Excel upload, export and checkbox bulk delete.</Typography>
+              <Typography variant="h5" fontWeight={900}><UiText text="Student Ledger Master"/></Typography>
+              <Typography color="text.secondary"><UiText text="Full CRUD, all-field filters, bulk Excel upload, export and checkbox bulk delete."/></Typography>
             </Box>
             <Stack direction="row" spacing={1} flexWrap="wrap">
-              <Chip label={`${rows.length} rows`} color="primary" />
-              <Chip label={`Amount ${money(totals.amount)}`} />
-              <Chip label={`Paid ${money(totals.paid)}`} color="success" />
-              <Chip label={`Balance ${money(totals.balance)}`} color="warning" />
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="__ARG_0__ rows" values={[rows.length]}/>}  color="primary" />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Amount __ARG_0__" values={[money(totals.amount)]}/>}  />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Paid __ARG_0__" values={[money(totals.paid)]}/>}  color="success" />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Balance __ARG_0__" values={[money(totals.balance)]}/>}  color="warning" />}/>
             </Stack>
           </Stack>
         </Paper>
 
-        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
         {(loading || busy) && <LinearProgress sx={{ mb: 2 }} />}
 
         <Paper className="screen-only" sx={{ p: 2, mb: 2, border: "1px solid #e5e7eb" }}>
-          <Typography variant="h6" fontWeight={900} sx={{ mb: 1.5 }}>{form.id ? "Edit Ledger Entry" : "New Ledger Entry"}</Typography>
+          <Typography variant="h6" fontWeight={900} sx={{ mb: 1.5 }}><UiText text={form.id ? "Edit Ledger Entry" : "New Ledger Entry"}/></Typography>
           <Grid container spacing={1.5}>
             {orderedEditableFields.map((field) => (
               <Grid item xs={12} sm={6} md={numberFields.includes(field) ? 2 : 3} key={field}>
-                <TextField
+                <Localized  fields={["label"]} element={<TextField
                   fullWidth
                   size="small"
                   label={labels[field] || field}
@@ -379,17 +385,15 @@ export default function StudentLedgerMasterPage() {
                   multiline={["comments", "paydetails", "doclink"].includes(field)}
                   minRows={["comments", "paydetails", "doclink"].includes(field) ? 2 : undefined}
                   onChange={(event) => setField(field, event.target.value)}
-                />
+                />}/>
               </Grid>
             ))}
             <Grid item xs={12}>
               <Stack direction="row" spacing={1} flexWrap="wrap">
-                <Button variant="contained" startIcon={<Save />} onClick={save} disabled={busy}>{busy ? "Saving..." : form.id ? "Update" : "Save"}</Button>
-                <Button variant="outlined" onClick={resetForm}>Clear</Button>
-                <Button variant="outlined" startIcon={<Download />} onClick={downloadTemplate}>Download Template</Button>
-                <Button variant="outlined" component="label" startIcon={<UploadFile />} disabled={busy}>
-                  Bulk Upload
-                  <input hidden type="file" accept=".xlsx,.xls" onChange={readExcel} />
+                <Button variant="contained" startIcon={<Save />} onClick={save} disabled={busy}><UiText text={busy ? "Saving..." : form.id ? "Update" : "Save"}/></Button>
+                <Button variant="outlined" onClick={resetForm}><UiText text="Clear"/></Button>
+                <Button variant="outlined" startIcon={<Download />} onClick={downloadTemplate}><UiText text="Download Template"/></Button>
+                <Button variant="outlined" component="label" startIcon={<UploadFile />} disabled={busy}><UiText text="Bulk Upload"/><input hidden type="file" accept=".xlsx,.xls" onChange={readExcel} />
                 </Button>
               </Stack>
             </Grid>
@@ -398,13 +402,13 @@ export default function StudentLedgerMasterPage() {
 
         <Paper className="screen-only" sx={{ p: 2, mb: 2, border: "1px solid #e5e7eb" }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 1.5 }}>
-            <Typography variant="h6" fontWeight={900}>Dynamic Filters</Typography>
+            <Typography variant="h6" fontWeight={900}><UiText text="Dynamic Filters"/></Typography>
             <Stack direction="row" spacing={1} flexWrap="wrap">
-              <Button size="small" startIcon={<Add />} variant="outlined" onClick={addFilter}>Add Filter</Button>
-              <Button size="small" startIcon={<Refresh />} variant="contained" onClick={loadRows} disabled={loading}>Apply</Button>
-              <Button size="small" variant="outlined" onClick={() => setFilters([{ id: "first", field: "academicyear", value: "" }])}>Clear</Button>
-              <Button size="small" startIcon={<Delete />} color="error" variant="contained" onClick={bulkDelete} disabled={!selection.length || busy}>Bulk Delete</Button>
-              <Button size="small" startIcon={<Print />} variant="outlined" onClick={() => window.print()} disabled={!rows.length}>Print</Button>
+              <Button size="small" startIcon={<Add />} variant="outlined" onClick={addFilter}><UiText text="Add Filter"/></Button>
+              <Button size="small" startIcon={<Refresh />} variant="contained" onClick={loadRows} disabled={loading}><UiText text="Apply"/></Button>
+              <Button size="small" variant="outlined" onClick={() => setFilters([{ id: "first", field: "academicyear", value: "" }])}><UiText text="Clear"/></Button>
+              <Button size="small" startIcon={<Delete />} color="error" variant="contained" onClick={bulkDelete} disabled={!selection.length || busy}><UiText text="Bulk Delete"/></Button>
+              <Button size="small" startIcon={<Print />} variant="outlined" onClick={() => window.print()} disabled={!rows.length}><UiText text="Print"/></Button>
             </Stack>
           </Stack>
           <Grid container spacing={1.5}>
@@ -419,7 +423,7 @@ export default function StudentLedgerMasterPage() {
                       value={filter.field || null}
                       getOptionLabel={(option) => labels[option] || option}
                       onChange={(_, value) => updateFilter(filter.id, { field: value || "" })}
-                      renderInput={(params) => <TextField {...params} label="Field" />}
+                      renderInput={(params) => <TextField {...params} label={<UiText text="Field"/>}  />}
                     />
                   </Grid>
                   <Grid item xs={12} md={7}>
@@ -431,12 +435,12 @@ export default function StudentLedgerMasterPage() {
                       onInputChange={(_, value) => updateFilter(filter.id, { value })}
                       onChange={(_, value) => updateFilter(filter.id, { value: value || "" })}
                       renderInput={(params) => (
-                        <TextField
+                        <Localized  fields={["label"]} element={<TextField
                           {...params}
                           label={labels[filter.field] || filter.field || "Value"}
                           type={dateFields.includes(filter.field) ? "date" : numberFields.includes(filter.field) ? "number" : "text"}
                           InputLabelProps={dateFields.includes(filter.field) ? { shrink: true } : undefined}
-                        />
+                        />}/>
                       )}
                     />
                   </Grid>
@@ -451,10 +455,10 @@ export default function StudentLedgerMasterPage() {
 
         <Paper className="screen-only" sx={{ p: 2, mb: 2, border: "1px solid #e5e7eb", overflowX: "auto" }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1.5} sx={{ mb: 1.5 }}>
-            <Typography variant="h6" fontWeight={900}>Ledger Entries</Typography>
-            <Typography color="text.secondary">{selection.length} selected</Typography>
+            <Typography variant="h6" fontWeight={900}><UiText text="Ledger Entries"/></Typography>
+            <Typography color="text.secondary">{selection.length}<UiText text=" selected"/></Typography>
           </Stack>
-          <DataGrid
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={rows}
             columns={columns}
             loading={loading}
@@ -468,7 +472,7 @@ export default function StudentLedgerMasterPage() {
             pageSizeOptions={[25, 50, 100]}
             autoHeight
             sx={{ minWidth: Math.max(2600, orderedFields.length * 155) }}
-          />
+          />}/>
         </Paper>
 
         <Box id="student-ledger-master-print">
@@ -476,13 +480,13 @@ export default function StudentLedgerMasterPage() {
             <Stack alignItems="center" spacing={0.5} sx={{ textAlign: "center", mb: 2 }}>
               <Typography variant="h6" fontWeight={900}>{global1.insname || "Institution"}</Typography>
               <Typography variant="body2">{global1.address || ""}</Typography>
-              <Typography variant="h6" fontWeight={900} sx={{ mt: 1 }}>Student Ledger Master</Typography>
+              <Typography variant="h6" fontWeight={900} sx={{ mt: 1 }}><UiText text="Student Ledger Master"/></Typography>
             </Stack>
             <Grid container spacing={1.5} sx={{ mb: 2 }}>
-              <Grid item xs={3}><Typography fontWeight={800}>Rows</Typography><Typography>{rows.length}</Typography></Grid>
-              <Grid item xs={3}><Typography fontWeight={800}>Amount</Typography><Typography>{money(totals.amount)}</Typography></Grid>
-              <Grid item xs={3}><Typography fontWeight={800}>Paid</Typography><Typography>{money(totals.paid)}</Typography></Grid>
-              <Grid item xs={3}><Typography fontWeight={800}>Balance</Typography><Typography>{money(totals.balance)}</Typography></Grid>
+              <Grid item xs={3}><Typography fontWeight={800}><UiText text="Rows"/></Typography><Typography>{rows.length}</Typography></Grid>
+              <Grid item xs={3}><Typography fontWeight={800}><UiText text="Amount"/></Typography><Typography>{money(totals.amount)}</Typography></Grid>
+              <Grid item xs={3}><Typography fontWeight={800}><UiText text="Paid"/></Typography><Typography>{money(totals.paid)}</Typography></Grid>
+              <Grid item xs={3}><Typography fontWeight={800}><UiText text="Balance"/></Typography><Typography>{money(totals.balance)}</Typography></Grid>
             </Grid>
             <Box sx={{ width: "100%", overflowX: "auto" }}>
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 10 }}>
@@ -505,9 +509,9 @@ export default function StudentLedgerMasterPage() {
               </table>
             </Box>
             <Stack direction="row" justifyContent="space-between" sx={{ mt: 5 }}>
-              <Typography>Prepared by</Typography>
-              <Typography>Checked by</Typography>
-              <Typography>Approved by</Typography>
+              <Typography><UiText text="Prepared by"/></Typography>
+              <Typography><UiText text="Checked by"/></Typography>
+              <Typography><UiText text="Approved by"/></Typography>
             </Stack>
           </Paper>
         </Box>

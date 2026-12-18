@@ -27,6 +27,7 @@ import DownloadIcon from "@mui/icons-material/Download";
 import MenuPageShell from "./MenuPageShell";
 import ep1 from "../api/ep1";
 import global1 from "./global1";
+import { api as resignationApi, DynamicFilters as EmployeeLedgerDynamicFilters, ledgerDay } from './HrResignationControls';
 
 const colors = ["#2563eb", "#16a34a", "#f97316", "#9333ea", "#dc2626", "#0891b2"];
 const money = (v) => Number(v || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
@@ -219,16 +220,15 @@ export function EmployeeLedgerNewPage({ mine = false }) {
   const institution = useInstitution();
   const [rows, setRows] = useState([]);
   const [summary, setSummary] = useState({});
-  const [filters, setFilters] = useState({ fromdate: "", todate: "", employee: "", empid: "", department: "", month: "", year: "" });
+  const [filters, setFilters] = useState({ filters: [], fromdate: "", todate: "" });
   const [form, setForm] = useState({ employee: "", empid: "", employeeemail: "", department: "", role: "", month: "", year: "", paymentdate: today(), paymentmode: "NEFT", paymenttype: "Manual", referencenumber: "", item: "", description: "", amount: "" });
   const [selected, setSelected] = useState([]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const params = () => ({ colid: global1.colid, ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v)), ...(mine ? { mine: "Yes", employeeemail: global1.user } : {}) });
-  const load = async () => {
+  const load = async (query = filters) => {
     try {
-      const res = await ep1.get("/api/v2/salary-payment/ledger", { params: params() });
-      setRows(res.data?.data || []); setSummary(res.data?.summary || {});
+      const result = await resignationApi('/ledger/search', { ...query, view: mine ? 'ledgerSelf' : 'ledger' });
+      setRows(result.data || []); setSummary(result.summary || {});
     } catch (err) { setError(err.response?.data?.message || "Unable to load employee ledger"); }
   };
   useEffect(() => { load(); }, []);
@@ -260,7 +260,7 @@ export function EmployeeLedgerNewPage({ mine = false }) {
       load();
     } catch (err) { setError(err.response?.data?.message || "Unable to bulk upload employee ledger"); }
   };
-  const columns = ["employee", "empid", "employeeemail", "department", "role", "month", "year", "paymentdate", "paymentmode", "paymenttype", "referencenumber", "item", "description", "amount"].map((f) => ({ field: f, headerName: f, width: f === "description" ? 260 : 150, valueFormatter: f === "amount" ? (p) => money(p.value) : undefined, valueGetter: f === "paymentdate" ? (p) => p.row.paymentdate ? String(p.row.paymentdate).slice(0, 10) : "" : undefined }));
+  const columns = ["employee", "empid", "employeeemail", "department", "role", "month", "year", "paymentdate", "paymentmode", "paymenttype", "referencenumber", "item", "description", "amount"].map((f) => ({ field: f, headerName: f, width: f === "description" ? 260 : 150, valueFormatter: f === "amount" ? (p) => money(p.value) : undefined, valueGetter: f === "paymentdate" ? (p) => ledgerDay(p.row.paymentdate) : undefined }));
   return (
     <MenuPageShell title={mine ? "My Employee Ledger" : "Employee Ledger"}>
       <Box sx={{ p: 3 }}>
@@ -288,11 +288,11 @@ export function EmployeeLedgerNewPage({ mine = false }) {
               </Grid>
             </Paper>
           )}
-          <Paper className="no-print" sx={{ p: 2 }}><Grid container spacing={2}>{["fromdate", "todate", "employee", "empid", "department", "month", "year"].map((f) => <Grid item xs={12} md={f.includes("date") ? 2 : 1.7} key={f}><TextField fullWidth type={f.includes("date") ? "date" : "text"} label={f} InputLabelProps={f.includes("date") ? { shrink: true } : undefined} value={filters[f]} onChange={(e) => setFilters((p) => ({ ...p, [f]: e.target.value }))} disabled={mine && ["employee", "empid"].includes(f)} /></Grid>)}<Grid item xs={12} md={1.5}><Button fullWidth sx={{ minHeight: 54 }} variant="contained" onClick={load}>Apply</Button></Grid><Grid item xs={12} md={1.5}><Button fullWidth sx={{ minHeight: 54 }} startIcon={<PrintIcon />} onClick={() => window.print()}>Print</Button></Grid></Grid></Paper>
+          <Paper className="no-print" sx={{ p: 2 }}><EmployeeLedgerDynamicFilters ledger mine={mine} onLoad={query => { setFilters(query); load(query); }} /><Button startIcon={<PrintIcon />} onClick={() => window.print()}>Print</Button></Paper>
           <Box className="ledger-print">
             <PrintHeader institution={institution} title={mine ? "My Ledger Statement" : "Employee Ledger Statement"} />
             <Grid container spacing={2} sx={{ mb: 2 }}>
-              <Grid item xs={12} md={4}><Card><CardContent><Typography>Total Paid</Typography><Typography variant="h4">{money(summary.total)}</Typography></CardContent></Card></Grid>
+              <Grid item xs={12} md={4}><Card><CardContent><Typography>Recorded amount (net)</Typography><Typography variant="h4">{money(summary.total)}</Typography></CardContent></Card></Grid>
               <Grid item xs={12} md={4}><Card><CardContent><Typography>Records</Typography><Typography variant="h4">{summary.count || 0}</Typography></CardContent></Card></Grid>
               <Grid item xs={12} md={4}><Card><CardContent><Typography>Date Range</Typography><Typography>{filters.fromdate || "Start"} to {filters.todate || "End"}</Typography></CardContent></Card></Grid>
             </Grid>
@@ -307,7 +307,7 @@ export function EmployeeLedgerNewPage({ mine = false }) {
               <tbody>
                 {rows.map((row) => (
                   <tr key={row._id}>
-                    <td style={{ border: "1px solid #999", padding: 5 }}>{row.paymentdate ? String(row.paymentdate).slice(0, 10) : ""}</td>
+                    <td style={{ border: "1px solid #999", padding: 5 }}>{ledgerDay(row.paymentdate)}</td>
                     <td style={{ border: "1px solid #999", padding: 5 }}>{row.employee}</td>
                     <td style={{ border: "1px solid #999", padding: 5 }}>{row.empid}</td>
                     <td style={{ border: "1px solid #999", padding: 5 }}>{row.month}</td>

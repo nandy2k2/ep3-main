@@ -1,3 +1,8 @@
+/* localized dynamic presentation */
+/* localized report labels */
+import {UiText} from '../localization/Localized';
+/* localized dynamic props */
+import Localized from '../localization/Localized';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Box, Button, Chip, Dialog, DialogContent, DialogTitle, IconButton, LinearProgress, Snackbar, Stack, Typography } from '@mui/material';
 import { Add, Close, OpenInNew, Refresh } from '@mui/icons-material';
@@ -43,24 +48,24 @@ export default function Crm2Applications({ lead, mode = '', api = ep1, portal = 
   };
   const payment = (row, provisional) => {
     const value = row[provisional ? 'provisionalpaymentstatus' : 'paymentstatus'] || 'Pending';
-    return <Chip size="small" label={value} color={/^(paid|success)$/i.test(value) ? 'success' : 'default'} />;
+    return <Localized  fields={["label"]} element={<Chip size="small" label={value} color={/^(paid|success)$/i.test(value) ? 'success' : 'default'} />}/>;
   };
   return <Stack spacing={2} sx={{ width: '100%', p: 2 }}>
-    <Stack direction="row" spacing={1}><Button startIcon={<Add />} variant="contained" disabled={busy} onClick={start}>New application</Button><IconButton title="Refresh applications" disabled={busy} onClick={() => load()}><Refresh /></IconButton></Stack>
+    <Stack direction="row" spacing={1}><Button startIcon={<Add />} variant="contained" disabled={busy} onClick={start}><UiText text="New application"/></Button><Localized  fields={["title"]} element={<IconButton title="Refresh applications" disabled={busy} onClick={() => load()}><Refresh /></IconButton>}/></Stack>
     {busy && <LinearProgress />}
-    <Snackbar open={Boolean(error)} autoHideDuration={8000} anchorOrigin={{ vertical: 'top', horizontal: 'center' }} onClose={() => setError('')}><Alert variant="filled" severity="error" onClose={() => setError('')}>{error}</Alert></Snackbar>
+    <Snackbar open={Boolean(error)} autoHideDuration={8000} anchorOrigin={{ vertical: 'top', horizontal: 'center' }} onClose={() => setError('')}><Alert variant="filled" severity="error" onClose={() => setError('')}><UiText text={error}/></Alert></Snackbar>
     {adding && <Stack spacing={2}>
       <ProgramChoice api={api} optionLabel={formLabel} title="Program and application form" endpoint={`${endpoint}/choices`} params={scope} value={choice} onChange={setChoice} addPath={portal ? undefined : '/crm2-program-form-mapping'} />
-      <Typography variant="body2">Programs are loaded from this lead's assigned or interested programs and Program form mapping.</Typography>
-      <Button disabled={!choice || busy} onClick={create}>Open form</Button>
+      <Typography variant="body2"><UiText text="Programs are loaded from this lead's assigned or interested programs and Program form mapping."/></Typography>
+      <Button disabled={!choice || busy} onClick={create}><UiText text="Open form"/></Button>
     </Stack>}
     <Box sx={{ overflowX: 'auto', '& th, & td': { p: 1.5, textAlign: 'left', borderBottom: '1px solid', borderColor: 'divider' } }}>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr>{['Application','Academic year','Program','Program code','Status','Application fee payment','Provisional fee payment'].map(title => <th key={title}>{title}</th>)}</tr></thead>
         <tbody>{rows.map(row => <tr key={row._id}><td><Button startIcon={<OpenInNew />} onClick={() => setApplication(row)}>{row.applicationnumber || row._id}</Button></td><td>{row.academicyear}</td><td>{row.programapplied}</td><td>{row.programcode}</td><td>{row.applicationstatus}</td><td>{payment(row, false)}</td><td>{payment(row, true)}</td></tr>)}</tbody></table>
-      {!busy && !rows.length && <Typography sx={{ p: 2 }}>No applications yet.</Typography>}
+      {!busy && !rows.length && <Typography sx={{ p: 2 }}><UiText text="No applications yet."/></Typography>}
     </Box>
     <Dialog open={Boolean(application)} fullWidth maxWidth="xl" onClose={close}>
-      <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>Application · {application?.programapplied}<IconButton title="Close application" onClick={close}><Close /></IconButton></DialogTitle>
+      <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><UiText text="Application ·"/>{application?.programapplied}<Localized  fields={["title"]} element={<IconButton title="Close application" onClick={close}><Close /></IconButton>}/></DialogTitle>
       <DialogContent dividers>{context && <PublicAdmissionApplyTabbedProgramDraftPage key={application._id} crmContext={context} />}</DialogContent>
     </Dialog>
   </Stack>;

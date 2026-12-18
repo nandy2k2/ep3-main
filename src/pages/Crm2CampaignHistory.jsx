@@ -1,3 +1,7 @@
+/* localized report labels */
+import {UiText} from '../localization/Localized';
+/* localized dynamic props */
+import Localized from '../localization/Localized';
 import React, { useEffect, useState } from 'react';
 import { Alert, Box } from '@mui/material';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
@@ -23,5 +27,5 @@ export default function Crm2CampaignHistory({ leadId }) {
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [leadId]);
-  return <>{error && <Alert severity="error">{error}</Alert>}<Box sx={{ height: 420 }}><DataGrid rows={rows} columns={historyColumns} getRowId={campaignRowId} slots={campaignSlots} loading={loading} /></Box></>;
+  return <>{error && <Alert severity="error"><UiText text={error}/></Alert>}<Box sx={{ height: 420 }}><Localized  fields={["columns"]} element={<DataGrid rows={rows} columns={historyColumns} getRowId={campaignRowId} slots={campaignSlots} loading={loading} />}/></Box></>;
 }

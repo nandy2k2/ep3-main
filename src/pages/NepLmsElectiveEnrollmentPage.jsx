@@ -1,3 +1,8 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Alert, Autocomplete, Box, Button, Checkbox, Chip, Container, Grid, MenuItem, Paper, Stack, TextField, Typography } from "@mui/material";
@@ -112,17 +117,17 @@ export default function NepLmsElectiveEnrollmentPage() {
       <Container maxWidth="xl" sx={{ py: 3 }}>
         <style>{`@media print { body * { visibility:hidden; } #elective-print, #elective-print * { visibility:visible; } #elective-print { position:absolute; left:0; top:0; width:100%; padding:18px; } .no-print { display:none !important; } }`}</style>
         <Stack className="no-print" direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
-          <Box><Typography variant="h5" fontWeight={800}>Elective Enrollment</Typography><Typography variant="body2" color="text.secondary">Select elective course and approve students directly.</Typography></Box>
-          <Stack direction="row" spacing={1}><Button variant="outlined" startIcon={<Print />} onClick={() => window.print()}>Print</Button><Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button></Stack>
+          <Box><Typography variant="h5" fontWeight={800}><UiText text="Elective Enrollment"/></Typography><Typography variant="body2" color="text.secondary"><UiText text="Select elective course and approve students directly."/></Typography></Box>
+          <Stack direction="row" spacing={1}><Button variant="outlined" startIcon={<Print />} onClick={() => window.print()}><UiText text="Print"/></Button><Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button></Stack>
         </Stack>
-        {message && <Alert className="no-print" severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert className="no-print" severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert className="no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
         <Paper className="no-print" sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={2}>
-            <Grid item xs={12} md={2}><TextField select fullWidth label="Academic Year" value={filters.academicyear} onChange={(e) => { setFilters((p) => ({ ...p, academicyear: e.target.value, regulation: "", program: "", programcode: "", semester: "", course: "", coursecode: "" })); setSelectedCourses([]); }}>{years.map((y) => <MenuItem key={y} value={y}>{y}</MenuItem>)}</TextField></Grid>
-            <Grid item xs={12} md={2}><TextField select fullWidth label="Regulation" value={filters.regulation} onChange={(e) => { setFilters((p) => ({ ...p, regulation: e.target.value, program: "", programcode: "", semester: "", course: "", coursecode: "" })); setSelectedCourses([]); }}>{regulations.map((v) => <MenuItem key={v} value={v}>{v}</MenuItem>)}</TextField></Grid>
-            <Grid item xs={12} md={3}><TextField select fullWidth label="Program" value={filters.program && filters.programcode ? `${filters.program}|||${filters.programcode}` : ""} onChange={(e) => { setProgram(e.target.value); setSelectedCourses([]); }}>{programs.map((v) => { const [p, c] = v.split("|||"); return <MenuItem key={v} value={v}>{p} ({c})</MenuItem>; })}</TextField></Grid>
-            <Grid item xs={12} md={1.5}><TextField select fullWidth label="Semester" value={filters.semester} onChange={(e) => { setFilters((p) => ({ ...p, semester: e.target.value, course: "", coursecode: "" })); setSelectedCourses([]); }}>{semesters.map((v) => <MenuItem key={v} value={v}>{v}</MenuItem>)}</TextField></Grid>
+            <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<TextField select fullWidth label={<UiText text="Academic Year"/>}  value={filters.academicyear} onChange={(e) => { setFilters((p) => ({ ...p, academicyear: e.target.value, regulation: "", program: "", programcode: "", semester: "", course: "", coursecode: "" })); setSelectedCourses([]); }}>{years.map((y) => <MenuItem key={y} value={y}><UiText text={y}/></MenuItem>)}</TextField>}/></Grid>
+            <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<TextField select fullWidth label={<UiText text="Regulation"/>}  value={filters.regulation} onChange={(e) => { setFilters((p) => ({ ...p, regulation: e.target.value, program: "", programcode: "", semester: "", course: "", coursecode: "" })); setSelectedCourses([]); }}>{regulations.map((v) => <MenuItem key={v} value={v}>{v}</MenuItem>)}</TextField>}/></Grid>
+            <Grid item xs={12} md={3}><Localized  fields={["label"]} element={<TextField select fullWidth label={<UiText text="Program"/>}  value={filters.program && filters.programcode ? `${filters.program}|||${filters.programcode}` : ""} onChange={(e) => { setProgram(e.target.value); setSelectedCourses([]); }}>{programs.map((v) => { const [p, c] = v.split("|||"); return <MenuItem key={v} value={v}>{p} ({c})</MenuItem>; })}</TextField>}/></Grid>
+            <Grid item xs={12} md={1.5}><Localized  fields={["label"]} element={<TextField select fullWidth label={<UiText text="Semester"/>}  value={filters.semester} onChange={(e) => { setFilters((p) => ({ ...p, semester: e.target.value, course: "", coursecode: "" })); setSelectedCourses([]); }}>{semesters.map((v) => <MenuItem key={v} value={v}>{v}</MenuItem>)}</TextField>}/></Grid>
             <Grid item xs={12} md={3.5}>
               <Autocomplete
                 multiple
@@ -140,27 +145,27 @@ export default function NepLmsElectiveEnrollmentPage() {
                 )}
                 renderTags={(value, getTagProps) =>
                   value.slice(0, 2).map((option, index) => (
-                    <Chip size="small" label={`${option.course} (${option.coursecode})`} {...getTagProps({ index })} />
-                  )).concat(value.length > 2 ? [<Chip key="more-courses" size="small" label={`+${value.length - 2} more`} />] : [])
+                    <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="__ARG_0__ (__ARG_1__)" values={[option.course,option.coursecode]}/>}  {...getTagProps({ index })} />}/>
+                  )).concat(value.length > 2 ? [<Localized key="more-courses" fields={["label"]} element={<Chip key="more-courses" size="small" label={<UiTemplate template="+__ARG_0__ more" values={[value.length - 2]}/>}  />}/>] : [])
                 }
-                renderInput={(params) => <TextField {...params} label="Elective Courses" helperText="Only courses mapped as Delivery Type = Elective are shown" />}
+                renderInput={(params) => <TextField {...params} label={<UiText text="Elective Courses"/>}  helperText={<UiText text="Only courses mapped as Delivery Type = Elective are shown"/>}  />}
               />
             </Grid>
-            <Grid item xs={12} md={2}><Button fullWidth variant="contained" startIcon={<Refresh />} onClick={() => { loadStudents(); loadEnrollments(); }} sx={{ height: 56 }}>Load</Button></Grid>
-            <Grid item xs={12} md={2}><Button fullWidth variant="contained" color="success" startIcon={<Save />} onClick={enroll} disabled={busy} sx={{ height: 56 }}>Enroll Selected</Button></Grid>
+            <Grid item xs={12} md={2}><Button fullWidth variant="contained" startIcon={<Refresh />} onClick={() => { loadStudents(); loadEnrollments(); }} sx={{ height: 56 }}><UiText text="Load"/></Button></Grid>
+            <Grid item xs={12} md={2}><Button fullWidth variant="contained" color="success" startIcon={<Save />} onClick={enroll} disabled={busy} sx={{ height: 56 }}><UiText text="Enroll Selected"/></Button></Grid>
           </Grid>
         </Paper>
         <Grid className="no-print" container spacing={2} sx={{ mb: 2 }}>
-          <Grid item xs={12}><Paper sx={{ p: 1, overflowX: "auto" }}><Typography fontWeight={800} sx={{ p: 1 }}>Students</Typography><DataGrid checkboxSelection rows={students.map((r) => ({ ...r, id: r._id }))} columns={studentColumns} loading={loading} autoHeight rowSelectionModel={selectedStudents} onRowSelectionModelChange={(ids) => setSelectedStudents(Array.from(ids))} slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true } }} pageSizeOptions={[10, 25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }} sx={{ minWidth: 850 }} /></Paper></Grid>
+          <Grid item xs={12}><Paper sx={{ p: 1, overflowX: "auto" }}><Typography fontWeight={800} sx={{ p: 1 }}><UiText text="Students"/></Typography><Localized  fields={["columns"]} element={<DataGrid checkboxSelection rows={students.map((r) => ({ ...r, id: r._id }))} columns={studentColumns} loading={loading} autoHeight rowSelectionModel={selectedStudents} onRowSelectionModelChange={(ids) => setSelectedStudents(Array.from(ids))} slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true } }} pageSizeOptions={[10, 25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }} sx={{ minWidth: 850 }} />}/></Paper></Grid>
         </Grid>
         <Box id="elective-print">
           <Box sx={{ textAlign: "center", mb: 2 }}>
             {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ height: 64, objectFit: "contain" }} />}
             <Typography variant="h5" fontWeight={900}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
-            <Typography variant="h6">Elective Enrollment List</Typography>
+            <Typography variant="h6"><UiText text="Elective Enrollment List"/></Typography>
           </Box>
-          <Paper sx={{ p: 1, overflowX: "auto" }}><DataGrid rows={enrollments.map((r) => ({ ...r, id: r._id }))} columns={enrollmentColumns} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "elective_enrollments" } } }} pageSizeOptions={[10, 25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }} sx={{ minWidth: 1010 }} /></Paper>
-          <Stack direction="row" justifyContent="space-between" sx={{ mt: 5 }}><Typography>Prepared by</Typography><Typography>Checked by</Typography><Typography>Approved by</Typography></Stack>
+          <Paper sx={{ p: 1, overflowX: "auto" }}><Localized  fields={["columns"]} element={<DataGrid rows={enrollments.map((r) => ({ ...r, id: r._id }))} columns={enrollmentColumns} autoHeight slots={{ toolbar: GridToolbar }} slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "elective_enrollments" } } }} pageSizeOptions={[10, 25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }} sx={{ minWidth: 1010 }} />}/></Paper>
+          <Stack direction="row" justifyContent="space-between" sx={{ mt: 5 }}><Typography><UiText text="Prepared by"/></Typography><Typography><UiText text="Checked by"/></Typography><Typography><UiText text="Approved by"/></Typography></Stack>
         </Box>
       </Container>
     </MenuPageShell>

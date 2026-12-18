@@ -1,3 +1,7 @@
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useState } from 'react';
 import { Alert, Autocomplete, Box, Button, Grid, IconButton, LinearProgress, Paper, Snackbar, Stack, TextField, Typography } from '@mui/material';
 import { Add, Close } from '@mui/icons-material';
@@ -22,23 +26,23 @@ export default function Crm2ProgramwiseLeadSearch() {
   };
   const patchFilter = (i, patch) => { setFilters(previous => previous.map((row, n) => n === i ? { ...row, ...patch } : row)); reset(); };
   return <MenuPageShell title="CRM 2 · Programwise lead search"><Stack spacing={2} sx={{ p: 2 }}>
-    <Typography variant="h5">Programwise lead search</Typography>
+    <Typography variant="h5"><UiText text="Programwise lead search"/></Typography>
     <Paper variant="outlined" sx={{ p: 2 }}><Grid container spacing={2}>
-      <Grid item xs={12} md={4}><ProgramChoice title="Academic year" endpoint="/api/v2/crm2-programs/academic-years" value={year} addPath="/programmanagement" onChange={value => { setYear(value); setPrograms([]); reset(); }} /></Grid>
+      <Grid item xs={12} md={4}><Localized  fields={["title"]} element={<ProgramChoice title="Academic year" endpoint="/api/v2/crm2-programs/academic-years" value={year} addPath="/programmanagement" onChange={value => { setYear(value); setPrograms([]); reset(); }} />}/></Grid>
       <Grid item xs={12} md={8}><ProgramChoice title="Programs" endpoint="/api/v2/crm2-programs/programs" params={{ academicyear: year?.name || '' }} value={programs} multiple addPath="/programmanagement" disabled={!year} onChange={value => { setPrograms(value); reset(); }} /></Grid>
-      <Grid item xs={12}><TextField size="small" fullWidth label="Program codes" value={programs.map(row => row.programcode).join(', ')} InputProps={{ readOnly: true }} /></Grid>
+      <Grid item xs={12}><TextField size="small" fullWidth label={<UiText text="Program codes"/>}  value={programs.map(row => row.programcode).join(', ')} InputProps={{ readOnly: true }} /></Grid>
     </Grid></Paper>
     <Paper variant="outlined" sx={{ p: 2 }}><Stack spacing={1.5}>
       {filters.map((filter, i) => <Grid container spacing={1} key={i}>
-        <Grid item xs={12} md={4}><Autocomplete options={['pipeline','source','admitted']} value={filter.field} getOptionLabel={value => ({ pipeline: 'Pipeline stage', source: 'Source', admitted: 'Admitted' }[value] || value)} onChange={(_, field) => patchFilter(i, { field: field || 'pipeline', value: '' })} renderInput={params => <TextField {...params} size="small" label="Filter field" />} /></Grid>
-        <Grid item xs={10} md={7}>{filter.field === 'admitted' ? <Autocomplete options={['Yes','No']} value={filter.value || null} onChange={(_, value) => patchFilter(i, { value: value || '' })} renderInput={params => <TextField {...params} label="Admitted" size="small" />} /> : <ProgramChoice title="Filter value" endpoint={`/api/v2/crm2/masters/${filter.field}`} addPath={`/crm2-${filter.field}-master`} value={filter.value ? { name: filter.value } : null} onChange={value => patchFilter(i, { value: value?.name || '' })} />}</Grid>
-        <Grid item xs={2} md={1}><IconButton title="Remove filter" onClick={() => { setFilters(previous => previous.filter((_, n) => n !== i)); reset(); }}><Close /></IconButton></Grid>
+        <Grid item xs={12} md={4}><Autocomplete options={['pipeline','source','admitted']} value={filter.field} getOptionLabel={value => ({ pipeline: 'Pipeline stage', source: 'Source', admitted: 'Admitted' }[value] || value)} onChange={(_, field) => patchFilter(i, { field: field || 'pipeline', value: '' })} renderInput={params => <TextField {...params} size="small" label={<UiText text="Filter field"/>}  />} /></Grid>
+        <Grid item xs={10} md={7}>{filter.field === 'admitted' ? <Autocomplete options={['Yes','No']} value={filter.value || null} onChange={(_, value) => patchFilter(i, { value: value || '' })} renderInput={params => <Localized  fields={["label"]} element={<TextField {...params} label={<UiText text="Admitted"/>}  size="small" />}/>} /> : <ProgramChoice title="Filter value" endpoint={`/api/v2/crm2/masters/${filter.field}`} addPath={`/crm2-${filter.field}-master`} value={filter.value ? { name: filter.value } : null} onChange={value => patchFilter(i, { value: value?.name || '' })} />}</Grid>
+        <Grid item xs={2} md={1}><Localized  fields={["title"]} element={<IconButton title="Remove filter" onClick={() => { setFilters(previous => previous.filter((_, n) => n !== i)); reset(); }}><Close /></IconButton>}/></Grid>
       </Grid>)}
-      <Stack direction="row" spacing={1}><Button startIcon={<Add />} onClick={() => { setFilters(previous => [...previous, { field: 'pipeline', value: '' }]); reset(); }}>Add filter</Button><Button variant="contained" disabled={busy || !year || !programs.length} onClick={() => load()}>Load leads</Button></Stack>
+      <Stack direction="row" spacing={1}><Button startIcon={<Add />} onClick={() => { setFilters(previous => [...previous, { field: 'pipeline', value: '' }]); reset(); }}><UiText text="Add filter"/></Button><Button variant="contained" disabled={busy || !year || !programs.length} onClick={() => load()}><UiText text="Load leads"/></Button></Stack>
     </Stack></Paper>
     {busy && <LinearProgress />}
-    {loaded && <Typography>{total} matching leads</Typography>}
-    <Box sx={{ height: 530 }}><DataGrid rows={rows} columns={columns} getRowId={row => row._id} loading={busy} rowCount={total} paginationMode="server" paginationModel={page} onPaginationModelChange={next => { if (loaded) load(next); else setPage(next); }} pageSizeOptions={[25,50,100]} slots={{ toolbar: GridToolbar }} disableRowSelectionOnClick /></Box>
-    <Snackbar open={Boolean(notice)} autoHideDuration={8000} onClose={() => setNotice('')} anchorOrigin={{ vertical: 'top', horizontal: 'center' }}><Alert variant="filled" severity="error" onClose={() => setNotice('')}>{notice}</Alert></Snackbar>
+    {loaded && <Typography>{total}<UiText text=" matching leads"/></Typography>}
+    <Box sx={{ height: 530 }}><Localized  fields={["columns"]} element={<DataGrid rows={rows} columns={columns} getRowId={row => row._id} loading={busy} rowCount={total} paginationMode="server" paginationModel={page} onPaginationModelChange={next => { if (loaded) load(next); else setPage(next); }} pageSizeOptions={[25,50,100]} slots={{ toolbar: GridToolbar }} disableRowSelectionOnClick />}/></Box>
+    <Snackbar open={Boolean(notice)} autoHideDuration={8000} onClose={() => setNotice('')} anchorOrigin={{ vertical: 'top', horizontal: 'center' }}><Alert variant="filled" severity="error" onClose={() => setNotice('')}><UiText text={notice}/></Alert></Snackbar>
   </Stack></MenuPageShell>;
 }

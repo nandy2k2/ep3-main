@@ -1,3 +1,11 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -44,7 +52,7 @@ const uniqueSorted = (values = []) => [...new Set(values.map((item) => String(it
 const geminiModels = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite"];
 const languages = ["English", "Hindi", "Bengali", "Telugu", "Marathi", "Tamil", "Urdu", "Gujarati", "Kannada", "Malayalam", "French", "Spanish"];
 
-export default function NepLmsLiveQuizPage() {
+export default function NepLmsLiveQuizPage() {useUiLocale();
   const questionEditorRef = useRef(null);
   const [courses, setCourses] = useState([]);
   const [academicYear, setAcademicYear] = useState("");
@@ -283,7 +291,7 @@ export default function NepLmsLiveQuizPage() {
   };
 
   const deleteQuiz = async (row) => {
-    if (!window.confirm("Delete this live quiz and all live attempts?")) return;
+    if (!window.confirm(translateUi("Delete this live quiz and all live attempts?"))) return;
     try {
       await ep1.post("/api/v2/neplms/live-quizzes/delete", { id: row._id, colid: global1.colid });
       setMessage("Live quiz deleted");
@@ -306,7 +314,7 @@ export default function NepLmsLiveQuizPage() {
   };
 
   const deleteSection = async (sectionid) => {
-    if (!window.confirm("Delete this section?")) return;
+    if (!window.confirm(translateUi("Delete this section?"))) return;
     try {
       await ep1.post("/api/v2/neplms/live-quizzes/sections/delete", { colid: global1.colid, livequizid: selectedQuizId, sectionid });
       setMessage("Section deleted");
@@ -400,7 +408,7 @@ export default function NepLmsLiveQuizPage() {
   };
 
   const deleteQuestion = async (sectionid, questionid) => {
-    if (!window.confirm("Delete this question?")) return;
+    if (!window.confirm(translateUi("Delete this question?"))) return;
     try {
       await ep1.post("/api/v2/neplms/live-quizzes/questions/delete", { colid: global1.colid, livequizid: selectedQuizId, sectionid, questionid });
       setMessage("Question deleted");
@@ -492,8 +500,8 @@ export default function NepLmsLiveQuizPage() {
       headerName: "Actions",
       width: 120,
       getActions: (params) => [
-        <GridActionsCellItem icon={<Save />} label="Edit" onClick={() => editQuiz(params.row)} />,
-        <GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteQuiz(params.row)} />
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Save />} label="Edit" onClick={() => editQuiz(params.row)} />}/>,
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteQuiz(params.row)} />}/>
       ]
     }
   ];
@@ -505,75 +513,75 @@ export default function NepLmsLiveQuizPage() {
       <Box p={3}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
           <Box>
-            <Typography variant="h5" fontWeight={900}>Live Quiz</Typography>
-            <Typography variant="body2" color="text.secondary">Create live MCQ quizzes and watch draft scores update as students answer.</Typography>
+            <Typography variant="h5" fontWeight={900}><UiText text="Live Quiz"/></Typography>
+            <Typography variant="body2" color="text.secondary"><UiText text="Create live MCQ quizzes and watch draft scores update as students answer."/></Typography>
           </Box>
           <Stack direction="row" spacing={1}>
-            <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back</Button>
-            <Button variant="outlined" startIcon={<Refresh />} onClick={() => loadQuizzes(selectedCourse)}>Reload</Button>
+            <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back"/></Button>
+            <Button variant="outlined" startIcon={<Refresh />} onClick={() => loadQuizzes(selectedCourse)}><UiText text="Reload"/></Button>
           </Stack>
         </Stack>
-        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+        {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
         <Paper sx={{ p: 2, mb: 2 }}>
           <Grid container spacing={2}>
-            <Grid item xs={12} md={2}><FormControl fullWidth><InputLabel>Academic Year</InputLabel><Select label="Academic Year" value={academicYear} onChange={(e) => changeYear(e.target.value)}>{years.map((year) => <MenuItem key={year} value={year}>{year}</MenuItem>)}</Select></FormControl></Grid>
-            <Grid item xs={12} md={2}><FormControl fullWidth><InputLabel>Semester</InputLabel><Select label="Semester" value={semester} onChange={(e) => changeSemester(e.target.value)}>{semesters.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select></FormControl></Grid>
-            <Grid item xs={12} md={8}><FormControl fullWidth><InputLabel>Assigned Course</InputLabel><Select label="Assigned Course" value={coursecode} onChange={(e) => changeCourse(e.target.value)}>{filteredCourses.map((row) => <MenuItem key={row._id} value={row.coursecode}>{row.coursecode} - {row.course} ({row.subject})</MenuItem>)}</Select></FormControl></Grid>
+            <Grid item xs={12} md={2}><FormControl fullWidth><InputLabel><UiText text="Academic Year"/></InputLabel><Localized  fields={["label"]} element={<Select label="Academic Year" value={academicYear} onChange={(e) => changeYear(e.target.value)}>{years.map((year) => <MenuItem key={year} value={year}>{year}</MenuItem>)}</Select>}/></FormControl></Grid>
+            <Grid item xs={12} md={2}><FormControl fullWidth><InputLabel><UiText text="Semester"/></InputLabel><Localized  fields={["label"]} element={<Select label="Semester" value={semester} onChange={(e) => changeSemester(e.target.value)}>{semesters.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select>}/></FormControl></Grid>
+            <Grid item xs={12} md={8}><FormControl fullWidth><InputLabel><UiText text="Assigned Course"/></InputLabel><Select label="Assigned Course" value={coursecode} onChange={(e) => changeCourse(e.target.value)}>{filteredCourses.map((row) => <MenuItem key={row._id} value={row.coursecode}>{row.coursecode} - {row.course} ({row.subject})</MenuItem>)}</Select></FormControl></Grid>
           </Grid>
         </Paper>
 
         <Paper sx={{ p: 2, mb: 2 }}>
-          <Typography variant="h6" fontWeight={800} sx={{ mb: 2 }}>{editingQuizId ? "Edit live quiz" : "Create live quiz"}</Typography>
+          <Typography variant="h6" fontWeight={800} sx={{ mb: 2 }}><UiText text={editingQuizId ? "Edit live quiz" : "Create live quiz"}/></Typography>
           <Grid container spacing={2}>
-            <Grid item xs={12} md={3}><TextField fullWidth label="Live Quiz Title" value={quizForm.title} onChange={(e) => setQuizForm((prev) => ({ ...prev, title: e.target.value }))} /></Grid>
-            <Grid item xs={12} md={3}><TextField fullWidth type="datetime-local" label="Start Date and Time" value={quizForm.startdatetime} onChange={(e) => setQuizForm((prev) => ({ ...prev, startdatetime: e.target.value }))} InputLabelProps={{ shrink: true }} /></Grid>
-            <Grid item xs={12} md={3}><TextField fullWidth type="datetime-local" label="End Date and Time" value={quizForm.enddatetime} onChange={(e) => setQuizForm((prev) => ({ ...prev, enddatetime: e.target.value }))} InputLabelProps={{ shrink: true }} /></Grid>
-            <Grid item xs={12} md={1.5}><TextField select fullWidth label="Status" value={quizForm.status} onChange={(e) => setQuizForm((prev) => ({ ...prev, status: e.target.value }))}><MenuItem value="Active">Active</MenuItem><MenuItem value="Inactive">Inactive</MenuItem></TextField></Grid>
-            <Grid item xs={12} md={1.5}><Button fullWidth variant="contained" startIcon={<Save />} sx={{ height: 56 }} onClick={saveQuiz}>{editingQuizId ? "Update" : "Create"}</Button></Grid>
+            <Grid item xs={12} md={3}><TextField fullWidth label={<UiText text="Live Quiz Title"/>}  value={quizForm.title} onChange={(e) => setQuizForm((prev) => ({ ...prev, title: e.target.value }))} /></Grid>
+            <Grid item xs={12} md={3}><TextField fullWidth type="datetime-local" label={<UiText text="Start Date and Time"/>}  value={quizForm.startdatetime} onChange={(e) => setQuizForm((prev) => ({ ...prev, startdatetime: e.target.value }))} InputLabelProps={{ shrink: true }} /></Grid>
+            <Grid item xs={12} md={3}><TextField fullWidth type="datetime-local" label={<UiText text="End Date and Time"/>}  value={quizForm.enddatetime} onChange={(e) => setQuizForm((prev) => ({ ...prev, enddatetime: e.target.value }))} InputLabelProps={{ shrink: true }} /></Grid>
+            <Grid item xs={12} md={1.5}><Localized  fields={["label"]} element={<TextField select fullWidth label={<UiText text="Status"/>}  value={quizForm.status} onChange={(e) => setQuizForm((prev) => ({ ...prev, status: e.target.value }))}><MenuItem value="Active"><UiText text="Active"/></MenuItem><MenuItem value="Inactive"><UiText text="Inactive"/></MenuItem></TextField>}/></Grid>
+            <Grid item xs={12} md={1.5}><Button fullWidth variant="contained" startIcon={<Save />} sx={{ height: 56 }} onClick={saveQuiz}><UiText text={editingQuizId ? "Update" : "Create"}/></Button></Grid>
           </Grid>
         </Paper>
 
         <Paper sx={{ p: 1, mb: 2, overflowX: "auto" }}>
-          <DataGrid rows={quizzes.map((row) => ({ ...row, id: row._id }))} columns={quizColumns} autoHeight loading={loading} slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50]} onRowClick={(params) => setSelectedQuizId(params.row._id)} sx={{ minWidth: 1000 }} />
+          <Localized  fields={["columns"]} element={<DataGrid rows={quizzes.map((row) => ({ ...row, id: row._id }))} columns={quizColumns} autoHeight loading={loading} slots={{ toolbar: GridToolbar }} pageSizeOptions={[10, 25, 50]} onRowClick={(params) => setSelectedQuizId(params.row._id)} sx={{ minWidth: 1000 }} />}/>
         </Paper>
 
         {selectedQuiz && (
           <>
             <Paper sx={{ p: 2, mb: 2 }}>
               <Grid container spacing={2} alignItems="center">
-                <Grid item xs={12} md={5}><TextField fullWidth label="Section Title" value={sectionTitle} onChange={(e) => setSectionTitle(e.target.value)} /></Grid>
-                <Grid item xs={12} md={2}><Button fullWidth variant="contained" startIcon={<Add />} sx={{ height: 56 }} onClick={addSection}>Add Section</Button></Grid>
-                <Grid item xs={12} md={5}><FormControl fullWidth><InputLabel>Question Section</InputLabel><Select label="Question Section" value={questionForm.sectionid} onChange={(e) => setQuestionForm((prev) => ({ ...prev, sectionid: e.target.value }))}>{(selectedQuiz.sections || []).map((section) => <MenuItem key={section._id} value={section._id}>{section.title}</MenuItem>)}</Select></FormControl></Grid>
+                <Grid item xs={12} md={5}><TextField fullWidth label={<UiText text="Section Title"/>}  value={sectionTitle} onChange={(e) => setSectionTitle(e.target.value)} /></Grid>
+                <Grid item xs={12} md={2}><Button fullWidth variant="contained" startIcon={<Add />} sx={{ height: 56 }} onClick={addSection}><UiText text="Add Section"/></Button></Grid>
+                <Grid item xs={12} md={5}><FormControl fullWidth><InputLabel><UiText text="Question Section"/></InputLabel><Select label="Question Section" value={questionForm.sectionid} onChange={(e) => setQuestionForm((prev) => ({ ...prev, sectionid: e.target.value }))}>{(selectedQuiz.sections || []).map((section) => <MenuItem key={section._id} value={section._id}>{section.title}</MenuItem>)}</Select></FormControl></Grid>
               </Grid>
             </Paper>
 
             <Paper ref={questionEditorRef} sx={{ p: 2, mb: 2, border: editingQuestionId ? "2px solid #2563eb" : "1px solid transparent" }}>
               <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" spacing={1} sx={{ mb: 2 }}>
-                <Typography variant="h6" fontWeight={800}>{editingQuestionId ? "Edit MCQ" : "Add MCQ"}</Typography>
-                {editingQuestionId && <Button size="small" variant="outlined" onClick={cancelQuestionEdit}>Cancel edit</Button>}
+                <Typography variant="h6" fontWeight={800}><UiText text={editingQuestionId ? "Edit MCQ" : "Add MCQ"}/></Typography>
+                {editingQuestionId && <Button size="small" variant="outlined" onClick={cancelQuestionEdit}><UiText text="Cancel edit"/></Button>}
               </Stack>
-              {editingQuestionId && <Alert severity="info" sx={{ mb: 2 }}>Editing selected question. Change the text, options, correct answer, image/video/file links and click Update Question.</Alert>}
+              {editingQuestionId && <Alert severity="info" sx={{ mb: 2 }}><UiText text="Editing selected question. Change the text, options, correct answer, image/video/file links and click Update Question."/></Alert>}
               <Grid container spacing={2}>
-                <Grid item xs={12} md={8}><TextField fullWidth label="Question" value={questionForm.question} onChange={(e) => setQuestionForm((prev) => ({ ...prev, question: e.target.value }))} /></Grid>
-                <Grid item xs={12} md={2}><TextField fullWidth type="number" label="Score" value={questionForm.score} onChange={(e) => setQuestionForm((prev) => ({ ...prev, score: e.target.value }))} /></Grid>
-                <Grid item xs={12} md={2}><Button fullWidth variant="contained" sx={{ height: 56 }} onClick={addQuestion}>{editingQuestionId ? "Update Question" : "Add Question"}</Button></Grid>
+                <Grid item xs={12} md={8}><Localized  fields={["label"]} element={<TextField fullWidth label={<UiText text="Question"/>}  value={questionForm.question} onChange={(e) => setQuestionForm((prev) => ({ ...prev, question: e.target.value }))} />}/></Grid>
+                <Grid item xs={12} md={2}><TextField fullWidth type="number" label={<UiText text="Score"/>}  value={questionForm.score} onChange={(e) => setQuestionForm((prev) => ({ ...prev, score: e.target.value }))} /></Grid>
+                <Grid item xs={12} md={2}><Button fullWidth variant="contained" sx={{ height: 56 }} onClick={addQuestion}><UiText text={editingQuestionId ? "Update Question" : "Add Question"}/></Button></Grid>
                 <Grid item xs={12} md={4}>
                   <Stack direction="row" spacing={1} alignItems="center">
-                    <TextField fullWidth label="Image Link" value={questionForm.imageLink} onChange={(e) => setQuestionForm((prev) => ({ ...prev, imageLink: e.target.value }))} />
+                    <TextField fullWidth label={<UiText text="Image Link"/>}  value={questionForm.imageLink} onChange={(e) => setQuestionForm((prev) => ({ ...prev, imageLink: e.target.value }))} />
                     <Button component="label" variant="outlined" sx={{ height: 56, minWidth: 110 }} disabled={uploadingField === "imageLink"}>
-                      {uploadingField === "imageLink" ? "Uploading" : "Upload"}
+                      <UiText text={uploadingField === "imageLink" ? "Uploading" : "Upload"}/>
                       <input hidden type="file" accept="image/*" onChange={(e) => uploadQuestionFile("imageLink", e.target.files?.[0])} />
                     </Button>
                   </Stack>
                 </Grid>
-                <Grid item xs={12} md={4}><TextField fullWidth label="Video Link" value={questionForm.videoLink} onChange={(e) => setQuestionForm((prev) => ({ ...prev, videoLink: e.target.value }))} /></Grid>
+                <Grid item xs={12} md={4}><TextField fullWidth label={<UiText text="Video Link"/>}  value={questionForm.videoLink} onChange={(e) => setQuestionForm((prev) => ({ ...prev, videoLink: e.target.value }))} /></Grid>
                 <Grid item xs={12} md={4}>
                   <Stack direction="row" spacing={1} alignItems="center">
-                    <TextField fullWidth label="File Link" value={questionForm.fileLink} onChange={(e) => setQuestionForm((prev) => ({ ...prev, fileLink: e.target.value }))} />
+                    <TextField fullWidth label={<UiText text="File Link"/>}  value={questionForm.fileLink} onChange={(e) => setQuestionForm((prev) => ({ ...prev, fileLink: e.target.value }))} />
                     <Button component="label" variant="outlined" sx={{ height: 56, minWidth: 110 }} disabled={uploadingField === "fileLink"}>
-                      {uploadingField === "fileLink" ? "Uploading" : "Upload"}
+                      <UiText text={uploadingField === "fileLink" ? "Uploading" : "Upload"}/>
                       <input hidden type="file" onChange={(e) => uploadQuestionFile("fileLink", e.target.files?.[0])} />
                     </Button>
                   </Stack>
@@ -582,7 +590,7 @@ export default function NepLmsLiveQuizPage() {
                   <Grid item xs={12} md={3} key={`option-${index}`}>
                     <Stack direction="row" spacing={1} alignItems="center">
                       <Checkbox checked={option.iscorrect} onChange={(e) => updateOption(index, "iscorrect", e.target.checked)} />
-                      <TextField fullWidth label={`Option ${index + 1}`} value={option.text} onChange={(e) => updateOption(index, "text", e.target.value)} />
+                      <Localized  fields={["label"]} element={<TextField fullWidth label={<UiTemplate template="Option __ARG_0__" values={[index + 1]}/>}  value={option.text} onChange={(e) => updateOption(index, "text", e.target.value)} />}/>
                     </Stack>
                   </Grid>
                 ))}
@@ -590,16 +598,16 @@ export default function NepLmsLiveQuizPage() {
             </Paper>
 
             <Paper sx={{ p: 2, mb: 2 }}>
-              <Typography variant="h6" fontWeight={800} sx={{ mb: 2 }}>Generate MCQ with AI</Typography>
+              <Typography variant="h6" fontWeight={800} sx={{ mb: 2 }}><UiText text="Generate MCQ with AI"/></Typography>
               <Grid container spacing={2}>
-                <Grid item xs={12} md={2}><TextField select fullWidth label="Provider" value={provider} onChange={(e) => setProvider(e.target.value)}><MenuItem value="Gemini">Gemini</MenuItem><MenuItem value="Ollama">Ollama</MenuItem></TextField></Grid>
-                {provider === "Gemini" ? <Grid item xs={12} md={3}><TextField select fullWidth label="Gemini Model" value={geminiModel} onChange={(e) => setGeminiModel(e.target.value)}>{geminiModels.map((model) => <MenuItem key={model} value={model}>{model}</MenuItem>)}</TextField></Grid> : <Grid item xs={12} md={3}><TextField select fullWidth label="Ollama Model" value={ollamaConfigId} onChange={(e) => setOllamaConfigId(e.target.value)}>{ollamaConfigs.map((item) => <MenuItem key={item._id} value={item._id}>{item.name} - {item.modelname}</MenuItem>)}</TextField></Grid>}
-                <Grid item xs={12} md={2}><TextField fullWidth type="number" label="No. Questions" value={questioncount} onChange={(e) => setQuestioncount(e.target.value)} /></Grid>
-                <Grid item xs={12} md={2}><TextField select fullWidth label="Difficulty" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}><MenuItem value="Easy">Easy</MenuItem><MenuItem value="Medium">Medium</MenuItem><MenuItem value="Hard">Hard</MenuItem></TextField></Grid>
-                <Grid item xs={12} md={2}><TextField select fullWidth label="Language" value={language} onChange={(e) => setLanguage(e.target.value)}>{languages.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</TextField></Grid>
+                <Grid item xs={12} md={2}><TextField select fullWidth label={<UiText text="Provider"/>}  value={provider} onChange={(e) => setProvider(e.target.value)}><MenuItem value="Gemini"><UiText text="Gemini"/></MenuItem><MenuItem value="Ollama"><UiText text="Ollama"/></MenuItem></TextField></Grid>
+                {provider === "Gemini" ? <Grid item xs={12} md={3}><TextField select fullWidth label={<UiText text="Gemini Model"/>}  value={geminiModel} onChange={(e) => setGeminiModel(e.target.value)}>{geminiModels.map((model) => <MenuItem key={model} value={model}><UiText text={model}/></MenuItem>)}</TextField></Grid> : <Grid item xs={12} md={3}><TextField select fullWidth label={<UiText text="Ollama Model"/>}  value={ollamaConfigId} onChange={(e) => setOllamaConfigId(e.target.value)}>{ollamaConfigs.map((item) => <MenuItem key={item._id} value={item._id}>{item.name} - {item.modelname}</MenuItem>)}</TextField></Grid>}
+                <Grid item xs={12} md={2}><TextField fullWidth type="number" label={<UiText text="No. Questions"/>}  value={questioncount} onChange={(e) => setQuestioncount(e.target.value)} /></Grid>
+                <Grid item xs={12} md={2}><TextField select fullWidth label={<UiText text="Difficulty"/>}  value={difficulty} onChange={(e) => setDifficulty(e.target.value)}><MenuItem value="Easy"><UiText text="Easy"/></MenuItem><MenuItem value="Medium"><UiText text="Medium"/></MenuItem><MenuItem value="Hard"><UiText text="Hard"/></MenuItem></TextField></Grid>
+                <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<TextField select fullWidth label={<UiText text="Language"/>}  value={language} onChange={(e) => setLanguage(e.target.value)}>{languages.map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}</TextField>}/></Grid>
                 <Grid item xs={12} md={6}>
                   <FormControl fullWidth>
-                    <InputLabel>Modules</InputLabel>
+                    <InputLabel><UiText text="Modules"/></InputLabel>
                     <Select
                       multiple
                       label="Modules"
@@ -618,7 +626,7 @@ export default function NepLmsLiveQuizPage() {
                 </Grid>
                 <Grid item xs={12} md={5}>
                   <FormControl fullWidth>
-                    <InputLabel>Topics</InputLabel>
+                    <InputLabel><UiText text="Topics"/></InputLabel>
                     <Select
                       multiple
                       label="Topics"
@@ -636,48 +644,48 @@ export default function NepLmsLiveQuizPage() {
                   </FormControl>
                 </Grid>
                 <Grid item xs={12}>
-                  <TextField
+                  <Localized  fields={["placeholder"]} element={<TextField
                     fullWidth
                     multiline
                     minRows={2}
-                    label="Additional AI generation prompt"
+                    label={<UiText text="Additional AI generation prompt"/>} 
                     value={additionalPrompt}
                     onChange={(e) => setAdditionalPrompt(e.target.value)}
                     placeholder="Add extra rules, clinical/practical context, wording preference, examples to include, or concepts to avoid."
-                  />
+                  />}/>
                 </Grid>
-                <Grid item xs={12} md={2}><Button fullWidth variant="contained" disabled={generating || !questionForm.sectionid || !selectedModules.length || !selectedTopics.length || (provider === "Ollama" && !ollamaConfigId)} sx={{ height: 56 }} onClick={generateQuestions}>{generating ? "Generating..." : "Generate"}</Button></Grid>
+                <Grid item xs={12} md={2}><Button fullWidth variant="contained" disabled={generating || !questionForm.sectionid || !selectedModules.length || !selectedTopics.length || (provider === "Ollama" && !ollamaConfigId)} sx={{ height: 56 }} onClick={generateQuestions}><UiText text={generating ? "Generating..." : "Generate"}/></Button></Grid>
                 {!syllabusRows.length && (
                   <Grid item xs={12}>
-                    <Alert severity="info">No syllabus rows are available for this course. Add syllabus first to generate module/topic based questions.</Alert>
+                    <Alert severity="info"><UiText text="No syllabus rows are available for this course. Add syllabus first to generate module/topic based questions."/></Alert>
                   </Grid>
                 )}
               </Grid>
             </Paper>
 
             <Paper sx={{ p: 2, mb: 2 }}>
-              <Typography variant="h6" fontWeight={800} sx={{ mb: 2 }}>Quiz Structure</Typography>
+              <Typography variant="h6" fontWeight={800} sx={{ mb: 2 }}><UiText text="Quiz Structure"/></Typography>
               {(selectedQuiz.sections || []).map((section) => (
                 <Box key={section._id} sx={{ border: "1px solid #ddd", borderRadius: 1, p: 2, mb: 2 }}>
                   <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
                     <Typography fontWeight={800}>{section.title}</Typography>
-                    <Button size="small" color="error" onClick={() => deleteSection(section._id)}>Delete Section</Button>
+                    <Button size="small" color="error" onClick={() => deleteSection(section._id)}><UiText text="Delete Section"/></Button>
                   </Stack>
                   {(section.questions || []).map((question, index) => (
                     <Box key={question._id} sx={{ p: 1, mb: 1, bgcolor: "#fafafa", borderRadius: 1 }}>
                       <Stack direction="row" justifyContent="space-between" spacing={1}>
-                        <Typography variant="body2"><b>Q{index + 1}.</b> {question.question} ({question.score} marks)</Typography>
+                        <Typography variant="body2"><b>Q{index + 1}.</b> {question.question} ({question.score}<UiText text=" marks)"/></Typography>
                         <Stack direction="row" spacing={1}>
-                          <Button startIcon={<Edit />} size="small" onClick={() => editQuestion(section, question)}>Edit</Button>
-                          <Button color="error" size="small" onClick={() => deleteQuestion(section._id, question._id)}>Delete</Button>
+                          <Button startIcon={<Edit />} size="small" onClick={() => editQuestion(section, question)}><UiText text="Edit"/></Button>
+                          <Button color="error" size="small" onClick={() => deleteQuestion(section._id, question._id)}><UiText text="Delete"/></Button>
                         </Stack>
                       </Stack>
                       <Typography variant="caption" color="text.secondary">{(question.options || []).map((option) => `${option.iscorrect ? "[Correct] " : ""}${option.text}`).join(" | ")}</Typography>
                       {(question.imageLink || question.videoLink || question.fileLink) && (
                         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
-                          {question.imageLink && <Button size="small" href={question.imageLink} target="_blank" rel="noreferrer">Image</Button>}
-                          {question.videoLink && <Button size="small" href={question.videoLink} target="_blank" rel="noreferrer">Video</Button>}
-                          {question.fileLink && <Button size="small" href={question.fileLink} target="_blank" rel="noreferrer">File</Button>}
+                          {question.imageLink && <Button size="small" href={question.imageLink} target="_blank" rel="noreferrer"><UiText text="Image"/></Button>}
+                          {question.videoLink && <Button size="small" href={question.videoLink} target="_blank" rel="noreferrer"><UiText text="Video"/></Button>}
+                          {question.fileLink && <Button size="small" href={question.fileLink} target="_blank" rel="noreferrer"><UiText text="File"/></Button>}
                         </Stack>
                       )}
                     </Box>
@@ -690,9 +698,9 @@ export default function NepLmsLiveQuizPage() {
 
         <Paper sx={{ p: 2 }}>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
-            <Chip label={`Participants: ${leaderboard.length}`} />
-            <Chip color="primary" label={`Submitted: ${leaderboard.filter((row) => row.status === "Submitted").length}`} />
-            <Chip color="warning" label={`Draft: ${leaderboard.filter((row) => row.status !== "Submitted").length}`} />
+            <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Participants: __ARG_0__" values={[leaderboard.length]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Submitted: __ARG_0__" values={[leaderboard.filter((row) => row.status === "Submitted").length]}/>}  />}/>
+            <Localized  fields={["label"]} element={<Chip color="warning" label={<UiTemplate template="Draft: __ARG_0__" values={[leaderboard.filter((row) => row.status !== "Submitted").length]}/>}  />}/>
           </Stack>
           <ResponsiveContainer width="100%" height={340}>
             <BarChart data={leaderboardRows.slice(0, 30)}>
@@ -700,11 +708,11 @@ export default function NepLmsLiveQuizPage() {
               <XAxis dataKey="student" hide />
               <YAxis />
               <Tooltip />
-              <Bar dataKey="obtainedmarks" fill="#2563eb" name="Live Score" />
+              <Bar dataKey="obtainedmarks" fill="#2563eb" name={translateUi("Live Score")} />
             </BarChart>
           </ResponsiveContainer>
           <Box sx={{ mt: 2, overflowX: "auto" }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={leaderboardRows}
               columns={[
                 { field: "rank", headerName: "Rank", width: 80 },
@@ -759,14 +767,14 @@ export default function NepLmsLiveQuizPage() {
                   headerName: "Save",
                   minWidth: 110,
                   sortable: false,
-                  renderCell: (params) => <Button size="small" variant="contained" disabled={loading} onClick={() => saveAttemptScore(params.row)}>Save</Button>
+                  renderCell: (params) => <Button size="small" variant="contained" disabled={loading} onClick={() => saveAttemptScore(params.row)}><UiText text="Save"/></Button>
                 }
               ]}
               autoHeight
               slots={{ toolbar: GridToolbar }}
               pageSizeOptions={[10, 25, 50, 100]}
               sx={{ minWidth: 980 }}
-            />
+            />}/>
           </Box>
         </Paper>
       </Box>

@@ -1,3 +1,8 @@
+/* localized enum labels */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+import {UiText} from '../localization/Localized';
 import React, { useState, useEffect } from "react";
 import {
   Container,
@@ -29,7 +34,7 @@ import global1 from "./global1";
 const COLORS = ["#f44336", "#ff9800", "#ffeb3b", "#4caf50", "#2196f3"];
 const RATING_LABELS = ["Poor", "Fair", "Good", "Very Good", "Excellent"];
 
-export default function FeedbackInternalAnalytics() {
+export default function FeedbackInternalAnalytics() {useUiLocale();
   const { feedbackId } = useParams();
   const navigate = useNavigate();
   const [analytics, setAnalytics] = useState(null);
@@ -50,8 +55,8 @@ export default function FeedbackInternalAnalytics() {
     setLoading(false);
   };
 
-  if (loading) return <Typography>Loading analytics...</Typography>;
-  if (!analytics) return <Typography>No data available</Typography>;
+  if (loading) return <Typography><UiText text="Loading analytics..."/></Typography>;
+  if (!analytics) return <Typography><UiText text="No data available"/></Typography>;
 
   return (
     <Container maxWidth="xl" sx={{ py: 4 }}>
@@ -75,9 +80,7 @@ export default function FeedbackInternalAnalytics() {
               <ArrowBack />
             </IconButton>
             <Box>
-              <Typography variant="h5" fontWeight={600}>
-                📊 Internal Feedback Analytics
-              </Typography>
+              <Typography variant="h5" fontWeight={600}><UiText text="📊 Internal Feedback Analytics"/></Typography>
               <Typography variant="body1" sx={{ opacity: 0.9 }}>
                 {analytics.feedbackTitle}
               </Typography>
@@ -95,9 +98,7 @@ export default function FeedbackInternalAnalytics() {
               <Typography variant="h4" fontWeight={700} color="primary.main">
                 {analytics.totalResponses}
               </Typography>
-              <Typography variant="body1" color="text.secondary">
-                Total Responses
-              </Typography>
+              <Typography variant="body1" color="text.secondary"><UiText text="Total Responses"/></Typography>
             </CardContent>
           </Card>
         </Grid>
@@ -108,9 +109,7 @@ export default function FeedbackInternalAnalytics() {
               <Typography variant="h4" fontWeight={700} color="success.main">
                 {analytics.questions.length}
               </Typography>
-              <Typography variant="body1" color="text.secondary">
-                Total Questions
-              </Typography>
+              <Typography variant="body1" color="text.secondary"><UiText text="Total Questions"/></Typography>
             </CardContent>
           </Card>
         </Grid>
@@ -121,9 +120,7 @@ export default function FeedbackInternalAnalytics() {
               <Typography variant="h4" fontWeight={700} color="warning.main">
                 {analytics.questions.filter((q) => q.type === "rating").length}
               </Typography>
-              <Typography variant="body1" color="text.secondary">
-                Rating Questions
-              </Typography>
+              <Typography variant="body1" color="text.secondary"><UiText text="Rating Questions"/></Typography>
             </CardContent>
           </Card>
         </Grid>
@@ -163,9 +160,7 @@ export default function FeedbackInternalAnalytics() {
                         size="large"
                         sx={{ mb: 1 }}
                       />
-                      <Typography variant="body2" color="text.secondary">
-                        Average Rating ({question.totalResponses} responses)
-                      </Typography>
+                      <Typography variant="body2" color="text.secondary"><UiText text="Average Rating ("/>{question.totalResponses}<UiText text=" responses)"/></Typography>
                     </Box>
 
                     {/* Rating Distribution Bar Chart */}
@@ -190,7 +185,7 @@ export default function FeedbackInternalAnalytics() {
                               payload[0]?.payload?.label || label
                             }
                           />
-                          <Bar
+                          <Bar name={translateUi("count")}
                             dataKey="count"
                             fill="#8884d8"
                             radius={[4, 4, 0, 0]}
@@ -227,18 +222,18 @@ export default function FeedbackInternalAnalytics() {
                             >
                               <Box display="flex" alignItems="center" gap={1}>
                                 <Typography variant="body2">
-                                  {rating}
+                                  <UiText text={rating}/>
                                 </Typography>
                                 <Star sx={{ fontSize: 16, color: "#ffc107" }} />
                                 <Typography
                                   variant="body2"
                                   color="text.secondary"
                                 >
-                                  {RATING_LABELS[rating - 1]}
+                                  <UiText text={RATING_LABELS[rating - 1]}/>
                                 </Typography>
                               </Box>
                               <Typography variant="body2" fontWeight={600}>
-                                {count} ({percentage.toFixed(0)}%)
+                                <UiText text={count}/> ({percentage.toFixed(0)}%)
                               </Typography>
                             </Box>
                             <LinearProgress
@@ -262,8 +257,7 @@ export default function FeedbackInternalAnalytics() {
 
                 {(question.type === "text" || question.type === "textarea") && (
                   <Box>
-                    <Typography variant="body2" color="text.secondary" mb={2}>
-                      Total Responses: {question.totalResponses}
+                    <Typography variant="body2" color="text.secondary" mb={2}><UiText text="Total Responses: "/>{question.totalResponses}
                     </Typography>
                     <Paper
                       elevation={1}
@@ -296,9 +290,7 @@ export default function FeedbackInternalAnalytics() {
                           variant="body2"
                           color="text.secondary"
                           textAlign="center"
-                        >
-                          No responses yet
-                        </Typography>
+                        ><UiText text="No responses yet"/></Typography>
                       )}
                     </Paper>
                   </Box>

@@ -1,3 +1,9 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized from '../localization/Localized';
+import {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink, useSearchParams } from "react-router-dom";
 import {
@@ -226,14 +232,14 @@ export default function NepLmsStudentSequentialContentPage() {
   const renderSelect = (label, value, onChange, options) => (
     <FormControl fullWidth>
       <InputLabel>{label}</InputLabel>
-      <Select label={label} value={value} onChange={(event) => onChange(event.target.value)}>
+      <Localized  fields={["label"]} element={<Select label={label} value={value} onChange={(event) => onChange(event.target.value)}>
         {options.map((option) => (
           <MenuItem key={option.value || option} value={option.value || option}>
             <Checkbox checked={String(value) === String(option.value || option)} />
             <ListItemText primary={option.label || option} />
           </MenuItem>
         ))}
-      </Select>
+      </Select>}/>
     </FormControl>
   );
 
@@ -255,15 +261,13 @@ export default function NepLmsStudentSequentialContentPage() {
         <CardActionArea onClick={() => setSelectedSequenceId(sequence.id)} sx={{ height: "100%", alignItems: "stretch" }}>
           <CardContent sx={{ height: "100%" }}>
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
-              <Chip size="small" color={state.color} icon={state.icon} label={state.label} />
-              <Chip size="small" label={`${sequence.completedCount}/${sequence.total} done`} />
-              {sequence.nextItem && <Chip size="small" color="primary" label={`Next: Seq ${sequence.nextItem.sequence}`} />}
+              <Localized  fields={["label"]} element={<Chip size="small" color={state.color} icon={state.icon} label={state.label} />}/>
+              <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="__ARG_0__/__ARG_1__ done" values={[sequence.completedCount,sequence.total]}/>}  />}/>
+              {sequence.nextItem && <Localized  fields={["label"]} element={<Chip size="small" color="primary" label={<UiTemplate template="Next: Seq __ARG_0__" values={[sequence.nextItem.sequence]}/>}  />}/>}
             </Stack>
             <Typography variant="h6" fontWeight={800} sx={{ mb: 0.5 }}>{sequence.title}</Typography>
-            {sequence.topic && <Typography variant="body2" sx={{ mt: 1 }}>Topic: {sequence.topic}</Typography>}
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-              Open this sequence to complete each task in order. The next task unlocks only after the previous task is completed.
-            </Typography>
+            {sequence.topic && <Typography variant="body2" sx={{ mt: 1 }}><UiText text="Topic: "/>{sequence.topic}</Typography>}
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}><UiText text="Open this sequence to complete each task in order. The next task unlocks only after the previous task is completed."/></Typography>
           </CardContent>
         </CardActionArea>
       </Card>
@@ -273,25 +277,24 @@ export default function NepLmsStudentSequentialContentPage() {
   const flashcardKey = (item, card, index) => `${item?._id}-${card?._id || index}`;
 
   const renderContentBody = (item) => {
-    if (item.locked) return <Alert severity="info">Complete the previous task in this sequence to unlock this item.</Alert>;
+    if (item.locked) return <Alert severity="info"><UiText text="Complete the previous task in this sequence to unlock this item."/></Alert>;
     return (
       <Stack spacing={2}>
         {["Text", "File Link", "Infographics"].includes(item.contenttype) && item.filelink && (
-          <Button variant="outlined" href={item.filelink} target="_blank" rel="noreferrer">Open file/content</Button>
+          <Button variant="outlined" href={item.filelink} target="_blank" rel="noreferrer"><UiText text="Open file/content"/></Button>
         )}
         {item.contenttype === "Video Link" && item.videolink && (
-          <Button variant="outlined" href={item.videolink} target="_blank" rel="noreferrer">Open video</Button>
+          <Button variant="outlined" href={item.videolink} target="_blank" rel="noreferrer"><UiText text="Open video"/></Button>
         )}
         {item.contenttype === "Quiz" && (
-          <Alert severity="warning">This item is linked to quiz: {item.quiztitle || "Quiz"}. Submit the quiz from My NEP LMS before marking this item complete.</Alert>
+          <Alert severity="warning"><UiText text="This item is linked to quiz:"/><UiText text={item.quiztitle || "Quiz"}/><UiText text=". Submit the quiz from My NEP LMS before marking this item complete."/></Alert>
         )}
         {item.contenttype === "Mindmap" && (
           <Button
             variant="outlined"
             component={RouterLink}
             to={`/studentneplmsmindmaps?coursecode=${encodeURIComponent(item.coursecode || selectedCourse?.coursecode || "")}&mindmapid=${encodeURIComponent(item.mindmapid || "")}`}
-          >
-            Open mindmap: {item.mindmaptitle || item.title || "Mindmap"}
+          ><UiText text="Open mindmap: "/>{item.mindmaptitle || item.title || "Mindmap"}
           </Button>
         )}
         {item.contenttype === "Flash Card" && (
@@ -315,14 +318,14 @@ export default function NepLmsStudentSequentialContentPage() {
                       transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)"
                     }}>
                       <Paper sx={{ position: "absolute", inset: 0, p: 2, backfaceVisibility: "hidden", borderRadius: 2, border: "1px solid #bfdbfe", bgcolor: "#eff6ff" }}>
-                        <Chip size="small" label={`Card ${index + 1}`} color="primary" sx={{ mb: 1 }} />
-                        <Typography variant="overline">Question</Typography>
+                        <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="Card __ARG_0__" values={[index + 1]}/>}  color="primary" sx={{ mb: 1 }} />}/>
+                        <Typography variant="overline"><UiText text="Question"/></Typography>
                         <Typography fontWeight={800}>{card.question}</Typography>
                         {card.questionimage && <Box component="img" src={card.questionimage} alt="Flash card" sx={{ maxWidth: "100%", maxHeight: 110, objectFit: "contain", mt: 1 }} />}
                       </Paper>
                       <Paper sx={{ position: "absolute", inset: 0, p: 2, backfaceVisibility: "hidden", transform: "rotateY(180deg)", borderRadius: 2, border: "1px solid #bbf7d0", bgcolor: "#f0fdf4" }}>
-                        <Chip size="small" label={`Card ${index + 1}`} color="success" sx={{ mb: 1 }} />
-                        <Typography variant="overline">Answer</Typography>
+                        <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="Card __ARG_0__" values={[index + 1]}/>}  color="success" sx={{ mb: 1 }} />}/>
+                        <Typography variant="overline"><UiText text="Answer"/></Typography>
                         <Typography fontWeight={800}>{card.answer}</Typography>
                       </Paper>
                     </Box>
@@ -344,11 +347,9 @@ export default function NepLmsStudentSequentialContentPage() {
           <Stack direction={{ xs: "column", md: "row" }} spacing={1} justifyContent="space-between" alignItems={{ xs: "flex-start", md: "center" }}>
             <Box>
               <Typography variant="h6" fontWeight={800}>{selectedSequence.title}</Typography>
-              <Typography variant="body2" color="text.secondary">
-                Complete each task in order. The next level opens only after the previous task is completed.
-              </Typography>
+              <Typography variant="body2" color="text.secondary"><UiText text="Complete each task in order. The next level opens only after the previous task is completed."/></Typography>
             </Box>
-            {currentSequenceStatus && <Chip color="primary" label={`${currentSequenceStatus.completedCount}/${currentSequenceStatus.total} complete (${currentSequenceStatus.percent}%)`} />}
+            {currentSequenceStatus && <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="__ARG_0__/__ARG_1__ complete (__ARG_2__%)" values={[currentSequenceStatus.completedCount,currentSequenceStatus.total,currentSequenceStatus.percent]}/>}  />}/>}
           </Stack>
         </DialogTitle>
         <DialogContent dividers>
@@ -367,11 +368,11 @@ export default function NepLmsStudentSequentialContentPage() {
                 <Stack direction={{ xs: "column", md: "row" }} spacing={1} justifyContent="space-between" sx={{ mb: 1 }}>
                   <Box>
                     <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
-                      <Chip size="small" label={`Level ${index + 1}`} color={item.completed ? "success" : item.locked ? "default" : "primary"} />
-                      <Chip size="small" label={`Seq ${item.sequence || index + 1}`} />
-                      <Chip size="small" label={item.contenttype || "Content"} />
-                    {item.completed && <Chip size="small" color="success" label={`Completed${item.completedat ? ` ${new Date(item.completedat).toLocaleString()}` : ""}`} />}
-                      {item.locked && <Chip size="small" icon={<Lock fontSize="small" />} label="Locked" />}
+                      <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="Level __ARG_0__" values={[index + 1]}/>}  color={item.completed ? "success" : item.locked ? "default" : "primary"} />}/>
+                      <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="Seq __ARG_0__" values={[item.sequence || index + 1]}/>}  />}/>
+                      <Localized  fields={["label"]} element={<Chip size="small" label={item.contenttype || "Content"} />}/>
+                    {item.completed && <Localized  fields={["label"]} element={<Chip size="small" color="success" label={<UiTemplate template="Completed__ARG_0__" values={[item.completedat ? ` ${new Date(item.completedat).toLocaleString()}` : ""]}/>}  />}/>}
+                      {item.locked && <Chip size="small" icon={<Lock fontSize="small" />} label={<UiText text="Locked"/>}  />}
                     </Stack>
                     <Typography variant="h6" fontWeight={800}>{item.title || "Untitled content"}</Typography>
                     {item.description && <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{item.description}</Typography>}
@@ -381,7 +382,7 @@ export default function NepLmsStudentSequentialContentPage() {
                     disabled={item.locked || item.completed || submitting}
                     onClick={() => completeContent(item)}
                   >
-                    {item.completed ? "Completed" : item.locked ? "Complete previous" : "Mark complete"}
+                    <UiText text={item.completed ? "Completed" : item.locked ? "Complete previous" : "Mark complete"}/>
                   </Button>
                 </Stack>
                 {renderContentBody(item)}
@@ -390,7 +391,7 @@ export default function NepLmsStudentSequentialContentPage() {
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setSelectedSequenceId("")}>Close</Button>
+          <Button onClick={() => setSelectedSequenceId("")}><UiText text="Close"/></Button>
         </DialogActions>
       </Dialog>
     );
@@ -400,28 +401,28 @@ export default function NepLmsStudentSequentialContentPage() {
     <MenuPageShell title="Sequential Content" menuType="student">
       <Box sx={{ p: 3 }}>
         <Breadcrumbs sx={{ mb: 2 }}>
-          <Button size="small" component={RouterLink} to="/dashmclassenr1stud" startIcon={<ArrowBack />}>Dashboard</Button>
-          <Typography color="text.primary">My LMS</Typography>
-          <Typography color="text.primary">Sequential Content</Typography>
+          <Button size="small" component={RouterLink} to="/dashmclassenr1stud" startIcon={<ArrowBack />}><UiText text="Dashboard"/></Button>
+          <Typography color="text.primary"><UiText text="My LMS"/></Typography>
+          <Typography color="text.primary"><UiText text="Sequential Content"/></Typography>
         </Breadcrumbs>
 
         <Paper sx={{ p: 3, mb: 3, borderRadius: 2 }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} alignItems={{ xs: "stretch", md: "center" }} sx={{ mb: 2 }}>
             <Box>
-              <Typography variant="h5" fontWeight={800}>Sequential Content</Typography>
-              <Typography color="text.secondary">Select your course and open learning content in sequence.</Typography>
+              <Typography variant="h5" fontWeight={800}><UiText text="Sequential Content"/></Typography>
+              <Typography color="text.secondary"><UiText text="Select your course and open learning content in sequence."/></Typography>
             </Box>
-            <Button variant="outlined" startIcon={<Refresh />} onClick={loadCourses}>Refresh</Button>
+            <Button variant="outlined" startIcon={<Refresh />} onClick={loadCourses}><UiText text="Refresh"/></Button>
           </Stack>
           {loading && <LinearProgress sx={{ mb: 2 }} />}
-          {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-          {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+          {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+          {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
           {student && (
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
-              <Chip label={`Student: ${student.name}`} />
-              <Chip label={`Reg No: ${student.regno}`} />
-              <Chip label={`Academic Year: ${student.academicyear}`} />
-              <Chip label={`Program: ${student.programcode || student.program}`} />
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Student: __ARG_0__" values={[student.name]}/>}  />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Reg No: __ARG_0__" values={[student.regno]}/>}  />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Academic Year: __ARG_0__" values={[student.academicyear]}/>}  />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Program: __ARG_0__" values={[student.programcode || student.program]}/>}  />}/>
             </Stack>
           )}
 
@@ -438,9 +439,9 @@ export default function NepLmsStudentSequentialContentPage() {
         {selectedCourse && (
           <Paper sx={{ p: 2, mb: 2, borderRadius: 2 }}>
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-              <Chip color="primary" label={`${selectedCourse.coursecode} - ${selectedCourse.course}`} />
-              <Chip label={`Faculty: ${selectedCourse.facultyname || "-"}`} />
-              <Chip label={`Semester: ${selectedCourse.semester || "-"}`} />
+              <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="__ARG_0__ - __ARG_1__" values={[selectedCourse.coursecode,selectedCourse.course]}/>}  />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Faculty: __ARG_0__" values={[selectedCourse.facultyname || "-"]}/>}  />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Semester: __ARG_0__" values={[selectedCourse.semester || "-"]}/>}  />}/>
             </Stack>
           </Paper>
         )}
@@ -448,7 +449,7 @@ export default function NepLmsStudentSequentialContentPage() {
         <Paper sx={{ mb: 2, borderRadius: 2 }}>
           <Tabs value={tab} onChange={(event, value) => setTab(value)} variant="scrollable" scrollButtons="auto">
             {tabMeta.map((item) => (
-              <Tab key={item.key} label={`${item.label} (${grouped[item.key].length})`} />
+              <Tab key={item.key} label={<UiText text={`${item.label} (${grouped[item.key].length})`}/>} />
             ))}
           </Tabs>
         </Paper>
@@ -459,7 +460,7 @@ export default function NepLmsStudentSequentialContentPage() {
           ))}
           {!grouped[tabMeta[tab].key].length && (
             <Grid item xs={12}>
-              <Alert severity="info">No content in {tabMeta[tab].label}.</Alert>
+              <Alert severity="info"><UiText text="No content in"/><UiText text={tabMeta[tab].label}/>.</Alert>
             </Grid>
           )}
         </Grid>

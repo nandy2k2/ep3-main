@@ -1,3 +1,6 @@
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useState, useEffect } from "react";
 import {
   Container, Typography, Button, Card, CardContent, Grid, Box,
@@ -99,7 +102,7 @@ export default function FeedbackManagement() {
       headerName: "Questions", 
       width: 100,
       renderCell: ({ value }) => (
-        <Chip label={value?.length || 0} size="small" color="info" />
+        <Localized  fields={["label"]} element={<Chip label={value?.length || 0} size="small" color="info" />}/>
       )
     },
     { 
@@ -158,12 +161,8 @@ export default function FeedbackManagement() {
     <Container maxWidth="xl" sx={{ py: 4 }}>
       {/* Header */}
       <Box textAlign="center" mb={4}>
-        <Typography variant="h3" fontWeight={700} color="primary.main" gutterBottom>
-          📝 Feedback Management System
-        </Typography>
-        <Typography variant="subtitle1" color="text.secondary">
-          Create, manage and analyze feedback forms efficiently
-        </Typography>
+        <Typography variant="h3" fontWeight={700} color="primary.main" gutterBottom><UiText text="📝 Feedback Management System"/></Typography>
+        <Typography variant="subtitle1" color="text.secondary"><UiText text="Create, manage and analyze feedback forms efficiently"/></Typography>
       </Box>
 
       {/* Stats Cards */}
@@ -174,9 +173,7 @@ export default function FeedbackManagement() {
               <Typography variant="h4" color="primary.main" fontWeight={700}>
                 {feedbacks.length}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Total Feedbacks
-              </Typography>
+              <Typography variant="body2" color="text.secondary"><UiText text="Total Feedbacks"/></Typography>
             </CardContent>
           </Card>
         </Grid>
@@ -196,22 +193,18 @@ export default function FeedbackManagement() {
               alignItems: 'center'
             }}
           >
-            <Typography variant="h6" fontWeight={600}>
-              📋 Feedback Forms
-            </Typography>
+            <Typography variant="h6" fontWeight={600}><UiText text="📋 Feedback Forms"/></Typography>
             <Button
               variant="contained"
               color="secondary"
               startIcon={<Add />}
               onClick={() => navigate('/createfeedback')}
               sx={{ fontWeight: 600 }}
-            >
-              Create Feedback
-            </Button>
+            ><UiText text="Create Feedback"/></Button>
           </Box>
           
           <Box sx={{ p: 3 }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={feedbacks}
               columns={columns}
               getRowId={(row) => row._id}
@@ -228,20 +221,20 @@ export default function FeedbackManagement() {
                   backgroundColor: '#f8f9fa',
                 }
               }}
-            />
+            />}/>
           </Box>
         </CardContent>
       </Card>
 
       {/* Floating Action Button */}
-      <Fab
+      <Localized  fields={["aria-label"]} element={<Fab
         color="primary"
         aria-label="add"
         sx={{ position: 'fixed', bottom: 16, right: 16 }}
         onClick={() => navigate('/createfeedback')}
       >
         <Add />
-      </Fab>
+      </Fab>}/>
 
       {/* Share Link Dialog */}
       <Dialog 
@@ -250,16 +243,12 @@ export default function FeedbackManagement() {
         maxWidth="md"
         fullWidth
       >
-        <DialogTitle sx={{ backgroundColor: 'primary.main', color: 'white', fontWeight: 600 }}>
-          🔗 Share Feedback Form
-        </DialogTitle>
+        <DialogTitle sx={{ backgroundColor: 'primary.main', color: 'white', fontWeight: 600 }}><UiText text="🔗 Share Feedback Form"/></DialogTitle>
         <DialogContent sx={{ pt: 3 }}>
           <Typography variant="h6" gutterBottom>
             {shareDialog.title}
           </Typography>
-          <Typography variant="body2" color="text.secondary" mb={2}>
-            Share this link with users to collect their feedback:
-          </Typography>
+          <Typography variant="body2" color="text.secondary" mb={2}><UiText text="Share this link with users to collect their feedback:"/></Typography>
           
           <Paper 
             elevation={1} 
@@ -289,38 +278,28 @@ export default function FeedbackManagement() {
               startIcon={<ContentCopy />}
               onClick={copyLinkToClipboard}
               sx={{ borderRadius: 2 }}
-            >
-              Copy Link
-            </Button>
+            ><UiText text="Copy Link"/></Button>
             <Button
               variant="outlined"
               onClick={() => window.open(generateShareLink(shareDialog.feedbackId), '_blank')}
               sx={{ borderRadius: 2 }}
-            >
-              Open Preview
-            </Button>
+            ><UiText text="Open Preview"/></Button>
           </Box>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setShareDialog({ open: false, feedbackId: null, title: "" })}>
-            Close
-          </Button>
+          <Button onClick={() => setShareDialog({ open: false, feedbackId: null, title: "" })}><UiText text="Close"/></Button>
         </DialogActions>
       </Dialog>
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialog.open} onClose={() => setDeleteDialog({ open: false, feedbackId: null })}>
-        <DialogTitle>Confirm Delete</DialogTitle>
+        <DialogTitle><UiText text="Confirm Delete"/></DialogTitle>
         <DialogContent>
-          <Typography>Are you sure you want to delete this feedback? This action cannot be undone.</Typography>
+          <Typography><UiText text="Are you sure you want to delete this feedback? This action cannot be undone."/></Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDeleteDialog({ open: false, feedbackId: null })}>
-            Cancel
-          </Button>
-          <Button variant="contained" color="error" onClick={handleDelete}>
-            Delete
-          </Button>
+          <Button onClick={() => setDeleteDialog({ open: false, feedbackId: null })}><UiText text="Cancel"/></Button>
+          <Button variant="contained" color="error" onClick={handleDelete}><UiText text="Delete"/></Button>
         </DialogActions>
       </Dialog>
 
@@ -331,7 +310,7 @@ export default function FeedbackManagement() {
         onClose={() => setSnackbar({ ...snackbar, open: false })}
       >
         <Alert severity={snackbar.severity}>
-          {snackbar.message}
+          <UiText text={snackbar.message}/>
         </Alert>
       </Snackbar>
     </Container>

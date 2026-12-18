@@ -1,3 +1,9 @@
+/* localized dynamic presentation */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -40,6 +46,7 @@ const currency = (value) => Number(value || 0).toLocaleString("en-IN", { minimum
 const shortDate = (value) => (value ? new Date(value).toLocaleDateString("en-IN") : "");
 
 const ledgerColumns = [
+  {field:"feeid",headerName:"Fee ID",minWidth:320},
   { field: "academicyear", headerName: "Year", minWidth: 110 },
   { field: "feegroup", headerName: "Fee Group", minWidth: 170, flex: 1 },
   { field: "feeitem", headerName: "Fee Item", minWidth: 220, flex: 1 },
@@ -47,6 +54,16 @@ const ledgerColumns = [
   { field: "paid", headerName: "Paid", minWidth: 120, type: "number", valueFormatter: (params) => currency(params.value) },
   { field: "concession", headerName: "Concession", minWidth: 130, type: "number", valueFormatter: (params) => currency(params.value) },
   { field: "balance", headerName: "Balance", minWidth: 120, type: "number", valueFormatter: (params) => currency(params.value) },
+  { field: "refundedamount", headerName: "Refunded total", minWidth: 150, type: "number", valueFormatter: params => currency(params.value) },
+  { field: "refundlastamount", headerName: "Last refund amount", minWidth: 170, type: "number", valueFormatter: params => currency(params.value) },
+  { field: "refundmode", headerName: "Refund mode", minWidth: 140 },
+  { field: "refunddate", headerName: "Refund date", minWidth: 140, valueFormatter: params => shortDate(params.value) },
+  { field: "refundrefno", headerName: "Refund reference", minWidth: 180 },
+  { field: "refundchequeno", headerName: "Refund cheque no", minWidth: 170 },
+  { field: "refundchequedate", headerName: "Cheque date", minWidth: 140, valueFormatter: params => shortDate(params.value) },
+  { field: "refundbankname", headerName: "Refund bank", minWidth: 170 },
+  { field: "refundaccount", headerName: "Refund paid account", minWidth: 200 },
+  { field: "refundcomments", headerName: "Refund remarks", minWidth: 220 },
   { field: "feebook", headerName: "Fee Book", minWidth: 140 },
   { field: "cashbook", headerName: "Cash Book", minWidth: 140 },
   { field: "feecategory", headerName: "Category", minWidth: 130 },
@@ -54,7 +71,7 @@ const ledgerColumns = [
   { field: "careofname", headerName: "Care-of name", minWidth: 180 },
   { field: "careofemail", headerName: "Care-of email", minWidth: 220 },
   { field: "reference", headerName: "Reference", minWidth: 200 },
-  { field: "documentlink", headerName: "Document", minWidth: 140, renderCell: params => /^https?:\/\//i.test(params.value || '') ? <a href={params.value} target="_blank" rel="noopener noreferrer">View document</a> : '' },
+  { field: "documentlink", headerName: "Document", minWidth: 140, renderCell: params => /^https?:\/\//i.test(params.value || '') ? <a href={params.value} target="_blank" rel="noopener noreferrer"><UiText text="View document"/></a> : '' },
   { field: "status", headerName: "Status", minWidth: 120 },
   { field: "classdate", headerName: "Entry Date", minWidth: 130, valueGetter: (params) => shortDate(params.row.classdate) },
   { field: "paiddate", headerName: "Paid Date", minWidth: 130, valueGetter: (params) => shortDate(params.row.paiddate) }
@@ -72,7 +89,7 @@ const studentColumns = [
   { field: "section", headerName: "Section", minWidth: 100 }
 ];
 
-export default function StudentLedgerDetailPage() {
+export default function StudentLedgerDetailPage() {useUiLocale();
   const [fields, setFields] = useState([]);
   const [options, setOptions] = useState({});
   const [filters, setFilters] = useState([{ ...blankFilter }]);
@@ -173,7 +190,7 @@ export default function StudentLedgerDetailPage() {
   const feeItemSummary = useMemo(() => (summaries.feeitem || []).slice(0, 10), [summaries.feeitem]);
 
   return (
-    <MenuPageShell title="Student Ledger">
+    <Localized  fields={["title"]} element={<MenuPageShell title="Student Ledger">
       <style>
         {`
           @media print {
@@ -212,33 +229,33 @@ export default function StudentLedgerDetailPage() {
           <Paper elevation={0} sx={{ p: 2.5, mb: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
             <Stack direction={{ xs: "column", md: "row" }} alignItems={{ xs: "stretch", md: "center" }} justifyContent="space-between" spacing={2}>
               <Box>
-                <Typography variant="h5" fontWeight={900}>Student Ledger</Typography>
-                <Typography color="text.secondary">Search a student, select the row, and view complete ledger details.</Typography>
+                <Typography variant="h5" fontWeight={900}><UiText text="Student Ledger"/></Typography>
+                <Typography color="text.secondary"><UiText text="Search a student, select the row, and view complete ledger details."/></Typography>
               </Box>
               <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-                <Button variant="outlined" startIcon={<Refresh />} onClick={resetFilters} disabled={loading}>Reset</Button>
-                <Button variant="outlined" startIcon={<Print />} onClick={() => window.print()} disabled={!ledger.length}>Print</Button>
-                <Button variant="contained" startIcon={<Search />} onClick={searchStudents} disabled={loading}>{loading ? "Loading..." : "Apply"}</Button>
+                <Button variant="outlined" startIcon={<Refresh />} onClick={resetFilters} disabled={loading}><UiText text="Reset"/></Button>
+                <Button variant="outlined" startIcon={<Print />} onClick={() => window.print()} disabled={!ledger.length}><UiText text="Print"/></Button>
+                <Button variant="contained" startIcon={<Search />} onClick={searchStudents} disabled={loading}><UiText text={loading ? "Loading..." : "Apply"}/></Button>
               </Stack>
             </Stack>
           </Paper>
 
-          {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-          {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+          {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+          {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
           <Paper elevation={0} sx={{ p: 2.5, mb: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
             <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
               <Stack direction="row" spacing={1} alignItems="center">
                 <FilterAlt color="primary" />
-                <Typography variant="h6" fontWeight={800}>Dynamic Filters</Typography>
+                <Typography variant="h6" fontWeight={800}><UiText text="Dynamic Filters"/></Typography>
               </Stack>
-              <Button startIcon={<Add />} onClick={() => setFilters((prev) => [...prev, { ...blankFilter }])}>Add Filter</Button>
+              <Button startIcon={<Add />} onClick={() => setFilters((prev) => [...prev, { ...blankFilter }])}><UiText text="Add Filter"/></Button>
             </Stack>
             <Grid container spacing={2}>
               {filters.map((filter, index) => (
                 <React.Fragment key={`${filter.field}-${index}`}>
                   <Grid item xs={12} md={4}>
-                    <TextField select fullWidth label="Field" value={filter.field} onChange={(event) => updateFilter(index, { field: event.target.value })}>
+                    <TextField select fullWidth label={<UiText text="Field"/>}  value={filter.field} onChange={(event) => updateFilter(index, { field: event.target.value })}>
                       {(fields.length ? fields : [{ field: "program", label: "Program" }]).map((item) => <MenuItem key={item.field} value={item.field}>{item.label}</MenuItem>)}
                     </TextField>
                   </Grid>
@@ -249,7 +266,7 @@ export default function StudentLedgerDetailPage() {
                       value={filter.value || ""}
                       onInputChange={(_, value) => updateFilter(index, { value })}
                       onChange={(_, value) => updateFilter(index, { value: value || "" })}
-                      renderInput={(params) => <TextField {...params} label={fieldLabel(filter.field)} />}
+                      renderInput={(params) => <Localized  fields={["label"]} element={<TextField {...params} label={fieldLabel(filter.field)} />}/>}
                     />
                   </Grid>
                   <Grid item xs={12} md={1}>
@@ -267,9 +284,9 @@ export default function StudentLedgerDetailPage() {
           </Paper>
 
           <Paper elevation={0} sx={{ p: 2, mb: 2, border: "1px solid #e5e7eb", borderRadius: 2 }}>
-            <Typography variant="h6" fontWeight={800} sx={{ mb: 1 }}>Students</Typography>
+            <Typography variant="h6" fontWeight={800} sx={{ mb: 1 }}><UiText text="Students"/></Typography>
             <Box sx={{ height: 360, width: "100%" }}>
-              <DataGrid
+              <Localized  fields={["columns"]} element={<DataGrid
                 rows={students}
                 columns={studentColumns}
                 getRowId={(row) => row._id}
@@ -278,7 +295,7 @@ export default function StudentLedgerDetailPage() {
                 slots={{ toolbar: GridToolbar }}
                 slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "student_ledger_students" } } }}
                 pageSizeOptions={[10, 25, 50]}
-              />
+              />}/>
             </Box>
           </Paper>
         </Box>
@@ -288,20 +305,20 @@ export default function StudentLedgerDetailPage() {
             {logo && <Box component="img" src={logo} alt="Logo" sx={{ width: 76, height: 76, objectFit: "contain" }} />}
             <Typography variant="h6" fontWeight={900}>{institutionName}</Typography>
             {address && <Typography variant="body2" sx={{ maxWidth: 820 }}>{address}</Typography>}
-            <Typography variant="subtitle1" fontWeight={900} sx={{ mt: 1 }}>Student Ledger</Typography>
+            <Typography variant="subtitle1" fontWeight={900} sx={{ mt: 1 }}><UiText text="Student Ledger"/></Typography>
           </Stack>
 
           {selectedStudent && (
             <Paper elevation={0} sx={{ p: 1.5, mb: 2, border: "1px solid #e5e7eb" }}>
               <Grid container spacing={1}>
-                <Grid item xs={12} md={3}><b>Student:</b> {selectedStudent.name}</Grid>
-                <Grid item xs={12} md={3}><b>Reg No:</b> {selectedStudent.regno}</Grid>
-                <Grid item xs={12} md={3}><b>Email:</b> {selectedStudent.email}</Grid>
-                <Grid item xs={12} md={3}><b>Phone:</b> {selectedStudent.phone}</Grid>
-                <Grid item xs={12} md={3}><b>Program:</b> {selectedStudent.program || selectedStudent.programcode}</Grid>
-                <Grid item xs={12} md={3}><b>Regulation:</b> {selectedStudent.regulation}</Grid>
-                <Grid item xs={12} md={3}><b>Semester:</b> {selectedStudent.semester}</Grid>
-                <Grid item xs={12} md={3}><b>Section:</b> {selectedStudent.section}</Grid>
+                <Grid item xs={12} md={3}><b><UiText text="Student:"/></b> {selectedStudent.name}</Grid>
+                <Grid item xs={12} md={3}><b><UiText text="Reg No:"/></b> {selectedStudent.regno}</Grid>
+                <Grid item xs={12} md={3}><b><UiText text="Email:"/></b> {selectedStudent.email}</Grid>
+                <Grid item xs={12} md={3}><b><UiText text="Phone:"/></b> {selectedStudent.phone}</Grid>
+                <Grid item xs={12} md={3}><b><UiText text="Program:"/></b> {selectedStudent.program || selectedStudent.programcode}</Grid>
+                <Grid item xs={12} md={3}><b><UiText text="Regulation:"/></b> {selectedStudent.regulation}</Grid>
+                <Grid item xs={12} md={3}><b><UiText text="Semester:"/></b> {selectedStudent.semester}</Grid>
+                <Grid item xs={12} md={3}><b><UiText text="Section:"/></b> {selectedStudent.section}</Grid>
               </Grid>
             </Paper>
           )}
@@ -325,7 +342,7 @@ export default function StudentLedgerDetailPage() {
           <Grid container spacing={2} sx={{ mb: 2, "@media print": { pageBreakInside: "avoid" } }}>
             <Grid item xs={12} md={6}>
               <Paper elevation={0} sx={{ p: 2, border: "1px solid #e5e7eb", height: 320 }}>
-                <Typography fontWeight={800} sx={{ mb: 1 }}>Fee Group Summary</Typography>
+                <Typography fontWeight={800} sx={{ mb: 1 }}><UiText text="Fee Group Summary"/></Typography>
                 <ResponsiveContainer width="100%" height={250}>
                   <BarChart data={feeGroupSummary}>
                     <CartesianGrid strokeDasharray="3 3" />
@@ -333,16 +350,16 @@ export default function StudentLedgerDetailPage() {
                     <YAxis />
                     <RechartsTooltip formatter={(value) => currency(value)} />
                     <Legend />
-                    <Bar dataKey="amount" name="Amount" fill="#2563eb" />
-                    <Bar dataKey="paid" name="Paid" fill="#16a34a" />
-                    <Bar dataKey="balance" name="Balance" fill="#dc2626" />
+                    <Bar dataKey="amount" name={translateUi("Amount")} fill="#2563eb" />
+                    <Bar dataKey="paid" name={translateUi("Paid")} fill="#16a34a" />
+                    <Bar dataKey="balance" name={translateUi("Balance")} fill="#dc2626" />
                   </BarChart>
                 </ResponsiveContainer>
               </Paper>
             </Grid>
             <Grid item xs={12} md={6}>
               <Paper elevation={0} sx={{ p: 2, border: "1px solid #e5e7eb", height: 320 }}>
-                <Typography fontWeight={800} sx={{ mb: 1 }}>Fee Item Amount</Typography>
+                <Typography fontWeight={800} sx={{ mb: 1 }}><UiText text="Fee Item Amount"/></Typography>
                 <ResponsiveContainer width="100%" height={250}>
                   <PieChart>
                     <Pie data={feeItemSummary} dataKey="amount" nameKey="name" cx="50%" cy="50%" outerRadius={86} label>
@@ -357,7 +374,7 @@ export default function StudentLedgerDetailPage() {
           </Grid>
 
           <Paper elevation={0} sx={{ p: 1, border: "1px solid #e5e7eb", overflowX: "auto", "@media print": { boxShadow: "none" } }}>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={ledger}
               columns={ledgerColumns}
               getRowId={(row) => row._id}
@@ -368,19 +385,19 @@ export default function StudentLedgerDetailPage() {
               pageSizeOptions={[10, 25, 50, 100]}
               initialState={{ pagination: { paginationModel: { pageSize: 25, page: 0 } } }}
               sx={{ minWidth: 1600, "@media print": { ".MuiDataGrid-toolbarContainer, .MuiDataGrid-footerContainer": { display: "none" }, border: "none", fontSize: 10 } }}
-            />
+            />}/>
           </Paper>
 
           <Grid container spacing={3} sx={{ mt: 4, "@media print": { pageBreakInside: "avoid" } }}>
             <Grid item xs={6}>
-              <Typography variant="body2" fontWeight={700}>Prepared by: ____________________</Typography>
+              <Typography variant="body2" fontWeight={700}><UiText text="Prepared by: ____________________"/></Typography>
             </Grid>
             <Grid item xs={6}>
-              <Typography variant="body2" fontWeight={700}>Checked by: ____________________</Typography>
+              <Typography variant="body2" fontWeight={700}><UiText text="Checked by: ____________________"/></Typography>
             </Grid>
           </Grid>
         </Box>
       </Box>
-    </MenuPageShell>
+    </MenuPageShell>}/>
   );
 }

@@ -1,3 +1,8 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -195,10 +200,10 @@ export default function NepLmsStudentAssessmentPage() {
   const filterSelect = (field, label, values) => (
     <FormControl fullWidth size="small">
       <InputLabel>{label}</InputLabel>
-      <Select label={label} value={filters[field]} onChange={(event) => updateFilter(field, event.target.value)}>
-        <MenuItem value="">All</MenuItem>
+      <Localized  fields={["label"]} element={<Select label={label} value={filters[field]} onChange={(event) => updateFilter(field, event.target.value)}>
+        <MenuItem value=""><UiText text="All"/></MenuItem>
         {values.map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
-      </Select>
+      </Select>}/>
     </FormControl>
   );
 
@@ -216,14 +221,14 @@ export default function NepLmsStudentAssessmentPage() {
     <Container maxWidth="xl" sx={{ py: 3 }}>
       <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ xs: "flex-start", md: "center" }} spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5" fontWeight={800}>Assessment</Typography>
+          <Typography variant="h5" fontWeight={800}><UiText text="Assessment"/></Typography>
           <Typography variant="body2" color="text.secondary">{student?.name || global1.name || "Student"} | {global1.regno}</Typography>
         </Box>
-        <Button component={RouterLink} to="/dashmclassenr1stud" variant="outlined" startIcon={<ArrowBack />}>Back to dashboard</Button>
+        <Button component={RouterLink} to="/dashmclassenr1stud" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back to dashboard"/></Button>
       </Stack>
 
-      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
       <Paper sx={{ p: 2, mb: 2 }}>
         <Grid container spacing={2} alignItems="center">
@@ -232,13 +237,13 @@ export default function NepLmsStudentAssessmentPage() {
           <Grid item xs={12} md={2}>{filterSelect("programcode", "Program Code", options.programcodes)}</Grid>
           <Grid item xs={12} md={2}>{filterSelect("major", "Major", options.majors)}</Grid>
           <Grid item xs={12} md={2}>{filterSelect("semester", "Semester", options.semesters)}</Grid>
-          <Grid item xs={12} md={2}><Button fullWidth variant="outlined" startIcon={<Refresh />} onClick={loadCourses}>Load</Button></Grid>
+          <Grid item xs={12} md={2}><Button fullWidth variant="outlined" startIcon={<Refresh />} onClick={loadCourses}><UiText text="Load"/></Button></Grid>
           <Grid item xs={12}>
             <FormControl fullWidth size="small">
-              <InputLabel>Course</InputLabel>
-              <Select label="Course" value={courseId} onChange={(event) => setCourseId(event.target.value)}>
-                {filteredCourses.map((course) => <MenuItem key={course._id} value={course._id}>{course.course} ({course.coursecode}) | Sem {course.semester} | {course.subject}</MenuItem>)}
-              </Select>
+              <InputLabel><UiText text="Course"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Course" value={courseId} onChange={(event) => setCourseId(event.target.value)}>
+                {filteredCourses.map((course) => <MenuItem key={course._id} value={course._id}>{course.course} ({course.coursecode}<UiText text=") | Sem "/>{course.semester} | {course.subject}</MenuItem>)}
+              </Select>}/>
             </FormControl>
           </Grid>
         </Grid>
@@ -246,57 +251,57 @@ export default function NepLmsStudentAssessmentPage() {
 
       <Paper sx={{ p: 2, mb: 2 }}>
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", md: "center" }} spacing={2} sx={{ mb: 2 }}>
-          <Typography variant="h6">Active Assessments</Typography>
+          <Typography variant="h6"><UiText text="Active Assessments"/></Typography>
           <FormControl size="small" sx={{ minWidth: 320 }}>
-            <InputLabel>Assessment</InputLabel>
+            <InputLabel><UiText text="Assessment"/></InputLabel>
             <Select label="Assessment" value={selectedAssessmentId} onChange={(event) => { setSelectedAssessmentId(event.target.value); setAnswers({}); setAnswerImages({}); }}>
               {assessments.map((assessment) => (
                 <MenuItem key={assessment._id} value={assessment._id}>
-                  {assessment.title} | Ends {assessment.enddatetime ? new Date(assessment.enddatetime).toLocaleString() : ""}
+                  {assessment.title}<UiText text="| Ends "/><UiText text={assessment.enddatetime ? new Date(assessment.enddatetime).toLocaleString() : ""}/>
                 </MenuItem>
               ))}
             </Select>
           </FormControl>
         </Stack>
 
-        {!assessments.length && <Alert severity="info">No active descriptive assessment is available for this course right now.</Alert>}
+        {!assessments.length && <Alert severity="info"><UiText text="No active descriptive assessment is available for this course right now."/></Alert>}
 
         {selectedAssessment && (
           <Box>
             <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mb: 2 }}>
-              <Chip label={selectedAssessment.title} />
-              <Chip label={`Module: ${selectedAssessment.module || "-"}`} />
-              <Chip label={`Topic: ${selectedAssessment.topic || "-"}`} />
-              <Chip label={`Ends: ${selectedAssessment.enddatetime ? new Date(selectedAssessment.enddatetime).toLocaleString() : "-"}`} />
+              <Localized  fields={["label"]} element={<Chip label={selectedAssessment.title} />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Module: __ARG_0__" values={[selectedAssessment.module || "-"]}/>}  />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Topic: __ARG_0__" values={[selectedAssessment.topic || "-"]}/>}  />}/>
+              <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Ends: __ARG_0__" values={[selectedAssessment.enddatetime ? new Date(selectedAssessment.enddatetime).toLocaleString() : "-"]}/>}  />}/>
             </Stack>
-            {selectedAssessment.instructions && <Alert severity="info" sx={{ mb: 2 }}>{selectedAssessment.instructions}</Alert>}
+            {selectedAssessment.instructions && <Alert severity="info" sx={{ mb: 2 }}><UiText text={selectedAssessment.instructions}/></Alert>}
             {(selectedAssessment.sections || []).map((section) => (
               <Paper key={section._id} variant="outlined" sx={{ p: 2, mb: 2 }}>
                 <Typography variant="h6" sx={{ mb: 1 }}>{section.title}</Typography>
                 {(section.questions || []).map((question, index) => (
                   <Box key={question._id} sx={{ mb: 2 }}>
-                    <Typography fontWeight={700}>{index + 1}. {question.question} <Chip size="small" label={`${question.marks} marks`} /></Typography>
+                    <Typography fontWeight={700}>{index + 1}. {question.question} <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="__ARG_0__ marks" values={[question.marks]}/>}  />}/></Typography>
                     {question.imageurl && (
                       <Box sx={{ mt: 1 }}>
                         <Box component="img" src={question.imageurl} alt="Question" sx={{ maxWidth: 320, maxHeight: 220, objectFit: "contain", border: "1px solid #cbd5e1", borderRadius: 1 }} />
                       </Box>
                     )}
                     <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mt: 1, rowGap: 1 }}>
-                      {question.fileurl && <Button size="small" href={question.fileurl} target="_blank" rel="noreferrer">Open question file</Button>}
-                      {question.videourl && <Button size="small" href={question.videourl} target="_blank" rel="noreferrer">Open question video</Button>}
+                      {question.fileurl && <Button size="small" href={question.fileurl} target="_blank" rel="noreferrer"><UiText text="Open question file"/></Button>}
+                      {question.videourl && <Button size="small" href={question.videourl} target="_blank" rel="noreferrer"><UiText text="Open question video"/></Button>}
                     </Stack>
                     <TextField
                       fullWidth
                       multiline
                       minRows={4}
                       sx={{ mt: 1 }}
-                      label="Answer"
+                      label={<UiText text="Answer"/>} 
                       value={answers[question._id] || ""}
                       onChange={(event) => setAnswers((prev) => ({ ...prev, [question._id]: event.target.value }))}
                     />
                     <Stack direction={{ xs: "column", md: "row" }} spacing={1} alignItems={{ xs: "flex-start", md: "center" }} sx={{ mt: 1 }}>
                       <Button variant="outlined" component="label" disabled={uploadingAnswerImage === question._id}>
-                        {uploadingAnswerImage === question._id ? "Uploading..." : "Upload Answer Image"}
+                        <UiText text={uploadingAnswerImage === question._id ? "Uploading..." : "Upload Answer Image"}/>
                         <input hidden type="file" accept="image/*" onChange={(e) => uploadAnswerImage(question._id, e.target.files?.[0])} />
                       </Button>
                       {answerImages[question._id]?.url && (
@@ -305,7 +310,7 @@ export default function NepLmsStudentAssessmentPage() {
                           <Typography component="a" href={answerImages[question._id].url} target="_blank" rel="noreferrer" variant="body2" sx={{ wordBreak: "break-all" }}>
                             {answerImages[question._id].filename || "Uploaded image"}
                           </Typography>
-                          <Button size="small" color="error" onClick={() => setAnswerImages((prev) => ({ ...prev, [question._id]: null }))}>Remove</Button>
+                          <Button size="small" color="error" onClick={() => setAnswerImages((prev) => ({ ...prev, [question._id]: null }))}><UiText text="Remove"/></Button>
                         </>
                       )}
                     </Stack>
@@ -313,22 +318,22 @@ export default function NepLmsStudentAssessmentPage() {
                 ))}
               </Paper>
             ))}
-            <Button variant="contained" startIcon={<Save />} disabled={submitting} onClick={submitAssessment}>{submitting ? "Submitting..." : "Submit Assessment"}</Button>
+            <Button variant="contained" startIcon={<Save />} disabled={submitting} onClick={submitAssessment}><UiText text={submitting ? "Submitting..." : "Submit Assessment"}/></Button>
           </Box>
         )}
       </Paper>
 
       <Paper sx={{ p: 2 }}>
-        <Typography variant="h6" sx={{ mb: 2 }}>My Submitted Assessments</Typography>
+        <Typography variant="h6" sx={{ mb: 2 }}><UiText text="My Submitted Assessments"/></Typography>
         <Box sx={{ height: 420 }}>
-          <DataGrid
+          <Localized  fields={["columns"]} element={<DataGrid
             rows={attempts.map((row) => ({ ...row, id: row._id }))}
             columns={attemptColumns}
             loading={loading}
             slots={{ toolbar: GridToolbar }}
             slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "my_assessments" } } }}
             onRowClick={(params) => setSelectedAttempt(params.row)}
-          />
+          />}/>
         </Box>
         {selectedAttempt && (
           <Paper variant="outlined" sx={{ p: 2, mt: 2 }}>
@@ -336,13 +341,13 @@ export default function NepLmsStudentAssessmentPage() {
               <Box>
                 <Typography variant="h6">{selectedAttempt.assessmenttitle}</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {selectedAttempt.course} ({selectedAttempt.coursecode}) | Semester {selectedAttempt.semester}
+                  {selectedAttempt.course} ({selectedAttempt.coursecode}<UiText text=") | Semester "/>{selectedAttempt.semester}
                 </Typography>
               </Box>
               <Stack direction="row" spacing={1} flexWrap="wrap">
-                <Chip color="primary" label={`Total: ${selectedAttempt.totalmarks || 0}`} />
-                <Chip color="success" label={`Obtained: ${selectedAttempt.obtainedmarks || 0}`} />
-                <Chip label={selectedAttempt.status || "Submitted"} />
+                <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Total: __ARG_0__" values={[selectedAttempt.totalmarks || 0]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip color="success" label={<UiTemplate template="Obtained: __ARG_0__" values={[selectedAttempt.obtainedmarks || 0]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip label={selectedAttempt.status || "Submitted"} />}/>
               </Stack>
             </Stack>
             {(selectedAttempt.answers || []).map((answer, index) => (
@@ -350,8 +355,8 @@ export default function NepLmsStudentAssessmentPage() {
                 <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1}>
                   <Typography fontWeight={700}>{index + 1}. {answer.question}</Typography>
                   <Stack direction="row" spacing={1}>
-                    <Chip size="small" label={`Max: ${answer.maxmarks || 0}`} />
-                    <Chip size="small" color="success" label={`Marks: ${answer.marks || 0}`} />
+                    <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="Max: __ARG_0__" values={[answer.maxmarks || 0]}/>}  />}/>
+                    <Localized  fields={["label"]} element={<Chip size="small" color="success" label={<UiTemplate template="Marks: __ARG_0__" values={[answer.marks || 0]}/>}  />}/>
                   </Stack>
                 </Stack>
                 {answer.questionimageurl && (
@@ -360,10 +365,10 @@ export default function NepLmsStudentAssessmentPage() {
                   </Box>
                 )}
                 <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mt: 1, rowGap: 1 }}>
-                  {answer.questionfileurl && <Button size="small" href={answer.questionfileurl} target="_blank" rel="noreferrer">Open question file</Button>}
-                  {answer.questionvideourl && <Button size="small" href={answer.questionvideourl} target="_blank" rel="noreferrer">Open question video</Button>}
+                  {answer.questionfileurl && <Button size="small" href={answer.questionfileurl} target="_blank" rel="noreferrer"><UiText text="Open question file"/></Button>}
+                  {answer.questionvideourl && <Button size="small" href={answer.questionvideourl} target="_blank" rel="noreferrer"><UiText text="Open question video"/></Button>}
                 </Stack>
-                <Typography variant="subtitle2" sx={{ mt: 1 }}>Your Answer</Typography>
+                <Typography variant="subtitle2" sx={{ mt: 1 }}><UiText text="Your Answer"/></Typography>
                 <Typography sx={{ whiteSpace: "pre-wrap", color: "text.secondary" }}>{answer.answer || "-"}</Typography>
                 {answer.answerimageurl && (
                   <Box sx={{ mt: 1 }}>
@@ -375,7 +380,7 @@ export default function NepLmsStudentAssessmentPage() {
                 )}
                 {(answer.facultycomments || answer.aiFeedback) && (
                   <Alert severity="info" sx={{ mt: 1 }}>
-                    {answer.facultycomments || answer.aiFeedback}
+                    <UiText text={answer.facultycomments || answer.aiFeedback}/>
                   </Alert>
                 )}
               </Paper>

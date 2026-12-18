@@ -1,3 +1,11 @@
+/* localized enum labels */
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -18,6 +26,7 @@ import {
   OutlinedInput,
   Paper,
   Select,
+  Snackbar,
   Stack,
   Tab,
   Tabs,
@@ -47,6 +56,7 @@ import {
 } from "recharts";
 import ep1 from "../api/ep1";
 import global1 from "./global1";
+import NepLmsRemedialGenerationControls from './NepLmsRemedialGenerationControls';
 
 const filterFields = [
   { field: "academicyear", label: "Academic Year" },
@@ -92,15 +102,15 @@ function MultiSelect({ label, value, options, onChange }) {
   return (
     <FormControl fullWidth size="small">
       <InputLabel>{label}</InputLabel>
-      <Select
+      <Localized  fields={["label"]} element={<Select
         multiple
         label={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        input={<OutlinedInput label={label} />}
+        input={<Localized  fields={["label"]} element={<OutlinedInput label={label} />}/>}
         renderValue={(selected) => (
           <Box sx={{ display: "flex", gap: 0.5, flexWrap: "wrap" }}>
-            {selected.map((item) => <Chip key={item} label={item.length > 36 ? `${item.slice(0, 36)}...` : item} size="small" />)}
+            {selected.map((item) => <Localized key={item} fields={["label"]} element={<Chip key={item} label={item.length > 36 ? `${item.slice(0, 36)}...` : item} size="small" />}/>)}
           </Box>
         )}
         MenuProps={menuProps}
@@ -111,12 +121,12 @@ function MultiSelect({ label, value, options, onChange }) {
             <ListItemText primary={option} primaryTypographyProps={{ sx: { whiteSpace: "normal" } }} />
           </MenuItem>
         ))}
-      </Select>
+      </Select>}/>
     </FormControl>
   );
 }
 
-export default function NepLmsAssessmentPage() {
+export default function NepLmsAssessmentPage() {useUiLocale();
   const facultyEmail = String(global1.email || global1.user || "").trim();
   const [institution, setInstitution] = useState(null);
   const [courses, setCourses] = useState([]);
@@ -148,10 +158,10 @@ export default function NepLmsAssessmentPage() {
   const [loadingScoreAnalysis, setLoadingScoreAnalysis] = useState(false);
   const [remedialAssessmentId, setRemedialAssessmentId] = useState("");
   const [remedialThreshold, setRemedialThreshold] = useState("40");
-  const [remedialProvider, setRemedialProvider] = useState("Gemini");
   const [remedialRows, setRemedialRows] = useState([]);
   const [remedialSelection, setRemedialSelection] = useState([]);
   const [processingRemedial, setProcessingRemedial] = useState(false);
+  const [remedialNotice, setRemedialNotice] = useState(null);
   const [selectedAttempt, setSelectedAttempt] = useState(null);
   const [evaluatingAi, setEvaluatingAi] = useState(false);
   const [tab, setTab] = useState(0);
@@ -341,10 +351,10 @@ export default function NepLmsAssessmentPage() {
     return remedialRows.filter((row) => selected.has(row.id));
   };
 
-  const createRemedial = async (mode) => {
+  const createRemedial = async (mode, options = {}) => {
     const items = selectedRemedialItems();
     if (!items.length) {
-      setError("Please select at least one remedial row");
+      setRemedialNotice({severity:'warning',message:'Please select at least one remedial row'});
       return;
     }
     try {
@@ -354,12 +364,12 @@ export default function NepLmsAssessmentPage() {
       await ep1.post(`/api/v2/neplms/remedial/${mode}`, {
         colid: global1.colid,
         user: global1.user,
-        provider: remedialProvider,
+        ...options,
         items
       });
-      setMessage(mode === "videos" ? "Remedial videos saved" : "Remedial course material created and saved");
+      setRemedialNotice({severity:'success',message:mode === "videos" ? "Remedial videos saved" : options.graphics ? "Graphics-rich remedial course material created and saved" : "Remedial course material created and saved"});
     } catch (err) {
-      setError(err.response?.data?.message || "Unable to create remedial content");
+      setRemedialNotice({severity:'error',message:err.response?.data?.message || 'Unable to create remedial content'});
     } finally {
       setProcessingRemedial(false);
     }
@@ -405,7 +415,7 @@ export default function NepLmsAssessmentPage() {
   };
 
   const deleteAssessment = async (row) => {
-    if (!window.confirm("Delete this assessment and all submitted answers?")) return;
+    if (!window.confirm(translateUi("Delete this assessment and all submitted answers?"))) return;
     try {
       await ep1.post("/api/v2/neplms/assessments/delete", { id: row._id, colid: global1.colid });
       setMessage("Assessment deleted");
@@ -652,8 +662,8 @@ export default function NepLmsAssessmentPage() {
       type: "actions",
       width: 100,
       getActions: (params) => [
-        <GridActionsCellItem icon={<Edit />} label="Edit" onClick={() => editAssessment(params.row)} />,
-        <GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteAssessment(params.row)} />
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Edit />} label="Edit" onClick={() => editAssessment(params.row)} />}/>,
+        <Localized  fields={["label"]} element={<GridActionsCellItem icon={<Delete />} label="Delete" onClick={() => deleteAssessment(params.row)} />}/>
       ]
     }
   ];
@@ -776,35 +786,35 @@ export default function NepLmsAssessmentPage() {
     <Container maxWidth="xl" sx={{ py: 3 }}>
       <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ xs: "flex-start", md: "center" }} spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5" fontWeight={800}>Assessment</Typography>
-          <Typography variant="body2" color="text.secondary">Create descriptive assessments, questions, and evaluate student answers.</Typography>
+          <Typography variant="h5" fontWeight={800}><UiText text="Assessment"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Create descriptive assessments, questions, and evaluate student answers."/></Typography>
         </Box>
-        <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}>Back to dashboard</Button>
+        <Button component={RouterLink} to="/dashdashfacnew" variant="outlined" startIcon={<ArrowBack />}><UiText text="Back to dashboard"/></Button>
       </Stack>
-      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}>{message}</Alert>}
-      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+      {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage("")}><UiText text={message}/></Alert>}
+      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
       <Paper sx={{ p: 2, mb: 2 }}>
         <Stack direction="row" justifyContent="space-between" sx={{ mb: 2 }}>
-          <Typography variant="h6">Assigned Course Filter</Typography>
-          <Button startIcon={<Add />} onClick={addFilter}>Add Filter</Button>
+          <Typography variant="h6"><UiText text="Assigned Course Filter"/></Typography>
+          <Button startIcon={<Add />} onClick={addFilter}><UiText text="Add Filter"/></Button>
         </Stack>
         <Grid container spacing={2}>
           {filters.map((filter, index) => (
             <React.Fragment key={`${filter.field}-${index}`}>
               <Grid item xs={12} md={3}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>Field</InputLabel>
+                  <InputLabel><UiText text="Field"/></InputLabel>
                   <Select label="Field" value={filter.field} onChange={(event) => updateFilter(index, { field: event.target.value })}>
-                    {filterFields.map((item) => <MenuItem key={item.field} value={item.field}>{item.label}</MenuItem>)}
+                    {filterFields.map((item) => <MenuItem key={item.field} value={item.field}><UiText text={item.label}/></MenuItem>)}
                   </Select>
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={8}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>Value</InputLabel>
+                  <InputLabel><UiText text="Value"/></InputLabel>
                   <Select label="Value" value={filter.value} onChange={(event) => updateFilter(index, { value: event.target.value })}>
-                    <MenuItem value="">All</MenuItem>
+                    <MenuItem value=""><UiText text="All"/></MenuItem>
                     {(optionValues[filter.field] || []).map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
                   </Select>
                 </FormControl>
@@ -816,10 +826,10 @@ export default function NepLmsAssessmentPage() {
           ))}
           <Grid item xs={12}>
             <FormControl fullWidth size="small">
-              <InputLabel>Course</InputLabel>
-              <Select label="Course" value={courseKey} onChange={(event) => setCourseKey(event.target.value)}>
+              <InputLabel><UiText text="Course"/></InputLabel>
+              <Localized  fields={["label"]} element={<Select label="Course" value={courseKey} onChange={(event) => setCourseKey(event.target.value)}>
                 {courseOptions.map((course) => <MenuItem key={course.key} value={course.key}>{course.label}</MenuItem>)}
-              </Select>
+              </Select>}/>
             </FormControl>
           </Grid>
         </Grid>
@@ -827,27 +837,27 @@ export default function NepLmsAssessmentPage() {
 
       <Paper sx={{ p: 2 }}>
         <Tabs value={tab} onChange={(_, value) => setTab(value)} sx={{ mb: 2 }}>
-          <Tab label="Create" />
-          <Tab label="Questions" />
-          <Tab label="Evaluate" />
-          <Tab label="CO Attainment" />
-          <Tab label="Score Analysis" />
-          <Tab label="Remedial" />
+          <Tab label={<UiText text="Create"/>}  />
+          <Tab label={<UiText text={"Questions"}/>} />
+          <Tab label={<UiText text="Evaluate"/>}  />
+          <Tab label={<UiText text="CO Attainment"/>}  />
+          <Tab label={<UiText text="Score Analysis"/>}  />
+          <Tab label={<UiText text="Remedial"/>}  />
         </Tabs>
 
         {tab === 0 && (
           <>
             <Grid container spacing={2} sx={{ mb: 2 }}>
-              <Grid item xs={12} md={3}><TextField fullWidth size="small" label="Assessment Title" value={assessmentForm.title} onChange={(e) => setAssessmentForm((prev) => ({ ...prev, title: e.target.value }))} /></Grid>
+              <Grid item xs={12} md={3}><TextField fullWidth size="small" label={<UiText text="Assessment Title"/>}  value={assessmentForm.title} onChange={(e) => setAssessmentForm((prev) => ({ ...prev, title: e.target.value }))} /></Grid>
               <Grid item xs={12} md={3}><MultiSelect label="Modules" value={assessmentForm.module} options={moduleOptions} onChange={(value) => setAssessmentForm((prev) => ({ ...prev, module: value, topic: prev.topic.filter((topic) => topicOptions.includes(topic)) }))} /></Grid>
               <Grid item xs={12} md={3}><MultiSelect label="Topics" value={assessmentForm.topic} options={topicOptions} onChange={(value) => setAssessmentForm((prev) => ({ ...prev, topic: value }))} /></Grid>
               <Grid item xs={12} md={3}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>Status</InputLabel>
-                  <Select label="Status" value={assessmentForm.status} onChange={(e) => setAssessmentForm((prev) => ({ ...prev, status: e.target.value }))}>
-                    <MenuItem value="Active">Active</MenuItem>
-                    <MenuItem value="Inactive">Inactive</MenuItem>
-                  </Select>
+                  <InputLabel><UiText text="Status"/></InputLabel>
+                  <Localized  fields={["label"]} element={<Select label="Status" value={assessmentForm.status} onChange={(e) => setAssessmentForm((prev) => ({ ...prev, status: e.target.value }))}>
+                    <MenuItem value="Active"><UiText text="Active"/></MenuItem>
+                    <MenuItem value="Inactive"><UiText text="Inactive"/></MenuItem>
+                  </Select>}/>
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={3}>
@@ -870,16 +880,16 @@ export default function NepLmsAssessmentPage() {
                   />
                 </LocalizationProvider>
               </Grid>
-              <Grid item xs={12} md={6}><TextField fullWidth size="small" label="Instructions" value={assessmentForm.instructions} onChange={(e) => setAssessmentForm((prev) => ({ ...prev, instructions: e.target.value }))} /></Grid>
+              <Grid item xs={12} md={6}><TextField fullWidth size="small" label={<UiText text="Instructions"/>}  value={assessmentForm.instructions} onChange={(e) => setAssessmentForm((prev) => ({ ...prev, instructions: e.target.value }))} /></Grid>
               <Grid item xs={12}>
                 <Stack direction="row" spacing={1}>
-                  <Button variant="contained" startIcon={<Save />} onClick={saveAssessment}>{editingAssessmentId ? "Update Assessment" : "Create Assessment"}</Button>
-                  {editingAssessmentId && <Button variant="outlined" onClick={() => { setEditingAssessmentId(""); setAssessmentForm(blankAssessment); }}>Cancel</Button>}
-                  <Button startIcon={<Refresh />} onClick={loadCourseData}>Refresh</Button>
+                  <Button variant="contained" startIcon={<Save />} onClick={saveAssessment}><UiText text={editingAssessmentId ? "Update Assessment" : "Create Assessment"}/></Button>
+                  {editingAssessmentId && <Button variant="outlined" onClick={() => { setEditingAssessmentId(""); setAssessmentForm(blankAssessment); }}><UiText text="Cancel"/></Button>}
+                  <Button startIcon={<Refresh />} onClick={loadCourseData}><UiText text="Refresh"/></Button>
                 </Stack>
               </Grid>
             </Grid>
-            <DataGrid autoHeight rows={assessments.map((row) => ({ ...row, id: row._id }))} columns={assessmentColumns} loading={loading} slots={{ toolbar: GridToolbar }} onRowClick={(params) => { setSelectedAssessmentId(params.row._id); loadAttempts(params.row._id); }} />
+            <Localized  fields={["columns"]} element={<DataGrid autoHeight rows={assessments.map((row) => ({ ...row, id: row._id }))} columns={assessmentColumns} loading={loading} slots={{ toolbar: GridToolbar }} onRowClick={(params) => { setSelectedAssessmentId(params.row._id); loadAttempts(params.row._id); }} />}/>
           </>
         )}
 
@@ -888,25 +898,25 @@ export default function NepLmsAssessmentPage() {
             <Grid container spacing={2} sx={{ mb: 2 }}>
               <Grid item xs={12} md={4}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>Assessment</InputLabel>
+                  <InputLabel><UiText text="Assessment"/></InputLabel>
                   <Select label="Assessment" value={selectedAssessmentId} onChange={(e) => { setSelectedAssessmentId(e.target.value); loadAttempts(e.target.value); }}>
                     {assessments.map((item) => <MenuItem key={item._id} value={item._id}>{item.title}</MenuItem>)}
                   </Select>
                 </FormControl>
               </Grid>
-              <Grid item xs={12} md={4}><TextField fullWidth size="small" label="Section Title" value={sectionTitle} onChange={(e) => setSectionTitle(e.target.value)} /></Grid>
-              <Grid item xs={12} md={4}><Button fullWidth variant="contained" sx={{ height: 40 }} onClick={addSection}>Add Section</Button></Grid>
+              <Grid item xs={12} md={4}><TextField fullWidth size="small" label={<UiText text="Section Title"/>}  value={sectionTitle} onChange={(e) => setSectionTitle(e.target.value)} /></Grid>
+              <Grid item xs={12} md={4}><Button fullWidth variant="contained" sx={{ height: 40 }} onClick={addSection}><UiText text="Add Section"/></Button></Grid>
               <Grid item xs={12} md={3}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>Section</InputLabel>
-                  <Select label="Section" value={questionForm.sectionid} onChange={(e) => setQuestionForm((prev) => ({ ...prev, sectionid: e.target.value }))}>
+                  <InputLabel><UiText text="Section"/></InputLabel>
+                  <Localized  fields={["label"]} element={<Select label="Section" value={questionForm.sectionid} onChange={(e) => setQuestionForm((prev) => ({ ...prev, sectionid: e.target.value }))}>
                     {(selectedAssessment?.sections || []).map((section) => <MenuItem key={section._id} value={section._id}>{section.title}</MenuItem>)}
-                  </Select>
+                  </Select>}/>
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={5}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>CO</InputLabel>
+                  <InputLabel><UiText text="CO"/></InputLabel>
                   <Select
                     label="CO"
                     value={questionForm.conumber || ""}
@@ -920,31 +930,31 @@ export default function NepLmsAssessmentPage() {
                       }));
                     }}
                   >
-                    <MenuItem value="">Select CO</MenuItem>
+                    <MenuItem value=""><UiText text="Select CO"/></MenuItem>
                     {coOptions.map((item) => <MenuItem key={item.value} value={item.conumber}>{item.label}</MenuItem>)}
                   </Select>
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={2}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>Bloom Taxonomy</InputLabel>
+                  <InputLabel><UiText text="Bloom Taxonomy"/></InputLabel>
                   <Select label="Bloom Taxonomy" value={questionForm.bloomlevel} onChange={(e) => setQuestionForm((prev) => ({ ...prev, bloomlevel: e.target.value }))}>
-                    <MenuItem value="">Select Level</MenuItem>
-                    {bloomLevels.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+                    <MenuItem value=""><UiText text="Select Level"/></MenuItem>
+                    {bloomLevels.map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}
                   </Select>
                 </FormControl>
               </Grid>
-              <Grid item xs={12} md={2}><TextField fullWidth size="small" type="number" label="Marks" value={questionForm.marks} onChange={(e) => setQuestionForm((prev) => ({ ...prev, marks: e.target.value }))} /></Grid>
-              <Grid item xs={12} md={10}><TextField fullWidth size="small" label="Question" value={questionForm.question} onChange={(e) => setQuestionForm((prev) => ({ ...prev, question: e.target.value }))} /></Grid>
+              <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<TextField fullWidth size="small" type="number" label={<UiText text="Marks"/>}  value={questionForm.marks} onChange={(e) => setQuestionForm((prev) => ({ ...prev, marks: e.target.value }))} />}/></Grid>
+              <Grid item xs={12} md={10}><Localized  fields={["label"]} element={<TextField fullWidth size="small" label={<UiText text="Question"/>}  value={questionForm.question} onChange={(e) => setQuestionForm((prev) => ({ ...prev, question: e.target.value }))} />}/></Grid>
               <Grid item xs={12} md={2}>
                 <Stack direction="row" spacing={1}>
-                  <Button fullWidth variant="contained" sx={{ height: 40 }} onClick={saveQuestion}>{editingQuestion.questionid ? "Update" : "Add"}</Button>
-                  {editingQuestion.questionid && <Button variant="outlined" sx={{ height: 40 }} onClick={cancelQuestionEdit}>Cancel</Button>}
+                  <Button fullWidth variant="contained" sx={{ height: 40 }} onClick={saveQuestion}><UiText text={editingQuestion.questionid ? "Update" : "Add"}/></Button>
+                  {editingQuestion.questionid && <Button variant="outlined" sx={{ height: 40 }} onClick={cancelQuestionEdit}><UiText text="Cancel"/></Button>}
                 </Stack>
               </Grid>
               <Grid item xs={12} md={3}>
                 <Button fullWidth variant="outlined" component="label" disabled={uploadingQuestionImage}>
-                  {uploadingQuestionImage ? "Uploading..." : "Upload Question Image"}
+                  <UiText text={uploadingQuestionImage ? "Uploading..." : "Upload Question Image"}/>
                   <input hidden type="file" accept="image/*" onChange={(e) => uploadQuestionImage(e.target.files?.[0])} />
                 </Button>
               </Grid>
@@ -955,37 +965,37 @@ export default function NepLmsAssessmentPage() {
                     <Typography component="a" href={questionForm.imageurl} target="_blank" rel="noreferrer" variant="body2" sx={{ wordBreak: "break-all" }}>
                       {questionForm.imagefilename || questionForm.imageurl}
                     </Typography>
-                    <Button size="small" color="error" onClick={() => setQuestionForm((prev) => ({ ...prev, imageurl: "", imagefilename: "" }))}>Remove</Button>
+                    <Button size="small" color="error" onClick={() => setQuestionForm((prev) => ({ ...prev, imageurl: "", imagefilename: "" }))}><UiText text="Remove"/></Button>
                   </Stack>
                 ) : (
-                  <Typography variant="body2" color="text.secondary">No question image uploaded.</Typography>
+                  <Typography variant="body2" color="text.secondary"><UiText text="No question image uploaded."/></Typography>
                 )}
               </Grid>
               <Grid item xs={12} md={3}>
                 <Button fullWidth variant="outlined" component="label" startIcon={<UploadFile />} disabled={uploadingQuestionFile}>
-                  {uploadingQuestionFile ? "Uploading..." : "Upload Question File"}
+                  <UiText text={uploadingQuestionFile ? "Uploading..." : "Upload Question File"}/>
                   <input hidden type="file" onChange={(e) => { uploadQuestionFile(e.target.files?.[0]); e.target.value = ""; }} />
                 </Button>
               </Grid>
               <Grid item xs={12} md={4}>
-                <TextField fullWidth size="small" label="Question File Link" value={questionForm.fileurl} onChange={(e) => setQuestionForm((prev) => ({ ...prev, fileurl: e.target.value }))} />
+                <TextField fullWidth size="small" label={<UiText text="Question File Link"/>}  value={questionForm.fileurl} onChange={(e) => setQuestionForm((prev) => ({ ...prev, fileurl: e.target.value }))} />
               </Grid>
               <Grid item xs={12} md={5}>
-                <TextField fullWidth size="small" label="Question Video Link" value={questionForm.videourl} onChange={(e) => setQuestionForm((prev) => ({ ...prev, videourl: e.target.value }))} />
+                <TextField fullWidth size="small" label={<UiText text="Question Video Link"/>}  value={questionForm.videourl} onChange={(e) => setQuestionForm((prev) => ({ ...prev, videourl: e.target.value }))} />
               </Grid>
               {(questionForm.fileurl || questionForm.videourl) && (
                 <Grid item xs={12}>
                   <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ rowGap: 1 }}>
                     {questionForm.fileurl && (
                       <>
-                        <Button size="small" href={questionForm.fileurl} target="_blank" rel="noreferrer">Open question file</Button>
-                        <Button size="small" color="error" onClick={() => setQuestionForm((prev) => ({ ...prev, fileurl: "", filename: "" }))}>Remove file</Button>
+                        <Button size="small" href={questionForm.fileurl} target="_blank" rel="noreferrer"><UiText text="Open question file"/></Button>
+                        <Button size="small" color="error" onClick={() => setQuestionForm((prev) => ({ ...prev, fileurl: "", filename: "" }))}><UiText text="Remove file"/></Button>
                       </>
                     )}
                     {questionForm.videourl && (
                       <>
-                        <Button size="small" href={questionForm.videourl} target="_blank" rel="noreferrer">Open question video</Button>
-                        <Button size="small" color="error" onClick={() => setQuestionForm((prev) => ({ ...prev, videourl: "" }))}>Remove video</Button>
+                        <Button size="small" href={questionForm.videourl} target="_blank" rel="noreferrer"><UiText text="Open question video"/></Button>
+                        <Button size="small" color="error" onClick={() => setQuestionForm((prev) => ({ ...prev, videourl: "" }))}><UiText text="Remove video"/></Button>
                       </>
                     )}
                   </Stack>
@@ -993,23 +1003,23 @@ export default function NepLmsAssessmentPage() {
               )}
               <Grid item xs={12} md={2}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>AI</InputLabel>
-                  <Select label="AI" value={aiForm.provider} onChange={(e) => setAiForm((prev) => ({ ...prev, provider: e.target.value }))}>{aiProviders.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select>
+                  <InputLabel><UiText text="AI"/></InputLabel>
+                  <Select label="AI" value={aiForm.provider} onChange={(e) => setAiForm((prev) => ({ ...prev, provider: e.target.value }))}>{aiProviders.map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}</Select>
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={2}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>Language</InputLabel>
-                  <Select label="Language" value={aiForm.language} onChange={(e) => setAiForm((prev) => ({ ...prev, language: e.target.value }))}>{languages.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select>
+                  <InputLabel><UiText text="Language"/></InputLabel>
+                  <Localized  fields={["label"]} element={<Select label="Language" value={aiForm.language} onChange={(e) => setAiForm((prev) => ({ ...prev, language: e.target.value }))}>{languages.map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}</Select>}/>
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={2}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>Difficulty</InputLabel>
-                  <Select label="Difficulty" value={aiForm.difficulty} onChange={(e) => setAiForm((prev) => ({ ...prev, difficulty: e.target.value }))}>{difficultyLevels.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select>
+                  <InputLabel><UiText text="Difficulty"/></InputLabel>
+                  <Select label="Difficulty" value={aiForm.difficulty} onChange={(e) => setAiForm((prev) => ({ ...prev, difficulty: e.target.value }))}>{difficultyLevels.map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}</Select>
                 </FormControl>
               </Grid>
-              <Grid item xs={12} md={2}><TextField fullWidth size="small" type="number" label="No. of Questions" value={aiForm.questioncount} onChange={(e) => setAiForm((prev) => ({ ...prev, questioncount: e.target.value }))} /></Grid>
+              <Grid item xs={12} md={2}><TextField fullWidth size="small" type="number" label={<UiText text="No. of Questions"/>}  value={aiForm.questioncount} onChange={(e) => setAiForm((prev) => ({ ...prev, questioncount: e.target.value }))} /></Grid>
               <Grid item xs={12} md={4}>
                 <Button
                   fullWidth
@@ -1019,7 +1029,7 @@ export default function NepLmsAssessmentPage() {
                   onClick={generateQuestions}
                   disabled={generatingQuestions}
                 >
-                  {generatingQuestions ? "Generating..." : "Generate Questions"}
+                  <UiText text={generatingQuestions ? "Generating..." : "Generate Questions"}/>
                 </Button>
               </Grid>
               <Grid item xs={12} md={4}>
@@ -1031,14 +1041,14 @@ export default function NepLmsAssessmentPage() {
                   onClick={aiCheckQuestions}
                   disabled={checkingQuestions || !selectedAssessmentId}
                 >
-                  {checkingQuestions ? "Checking..." : "AI Check CO and Bloom"}
+                  <UiText text={checkingQuestions ? "Checking..." : "AI Check CO and Bloom"}/>
                 </Button>
               </Grid>
             </Grid>
             {(generatingQuestions || checkingQuestions) && (
               <Paper variant="outlined" sx={{ p: 2, mb: 2, bgcolor: "#f7f9ff" }}>
                 <Stack spacing={1}>
-                  <Typography variant="body2" fontWeight={700}>{generatingQuestions ? "AI question generation is in progress. Please wait." : "AI is checking questions against CO and Bloom taxonomy. Please wait."}</Typography>
+                  <Typography variant="body2" fontWeight={700}><UiText text={generatingQuestions ? "AI question generation is in progress. Please wait." : "AI is checking questions against CO and Bloom taxonomy. Please wait."}/></Typography>
                   <LinearProgress />
                 </Stack>
               </Paper>
@@ -1060,16 +1070,16 @@ export default function NepLmsAssessmentPage() {
                           </Box>
                         )}
                         <Stack direction="row" spacing={1} sx={{ mt: 0.75, flexWrap: "wrap", rowGap: 0.75 }}>
-                          {question.fileurl && <Button size="small" href={question.fileurl} target="_blank" rel="noreferrer">Open file</Button>}
-                          {question.videourl && <Button size="small" href={question.videourl} target="_blank" rel="noreferrer">Open video</Button>}
+                          {question.fileurl && <Button size="small" href={question.fileurl} target="_blank" rel="noreferrer"><UiText text="Open file"/></Button>}
+                          {question.videourl && <Button size="small" href={question.videourl} target="_blank" rel="noreferrer"><UiText text="Open video"/></Button>}
                         </Stack>
                         <Stack direction="row" spacing={1} sx={{ mt: 0.75, flexWrap: "wrap", rowGap: 0.75 }}>
-                          <Chip size="small" label={`${question.marks} marks`} />
-                          {question.conumber && <Chip size="small" color="primary" variant="outlined" label={`${question.conumber}${question.co ? ` - ${question.co}` : ""}`} />}
-                          {question.bloomlevel && <Chip size="small" color="secondary" variant="outlined" label={`Bloom: ${question.bloomlevel}`} />}
-                          {question.aiCheckStatus && <Chip size="small" color={question.aiCheckStatus === "Aligned" ? "success" : "warning"} label={`AI: ${question.aiCheckStatus}`} />}
+                          <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="__ARG_0__ marks" values={[question.marks]}/>}  />}/>
+                          {question.conumber && <Localized  fields={["label"]} element={<Chip size="small" color="primary" variant="outlined" label={<UiTemplate template="__ARG_0____ARG_1__" values={[question.conumber,question.co ? ` - ${question.co}` : ""]}/>}  />}/>}
+                          {question.bloomlevel && <Localized  fields={["label"]} element={<Chip size="small" color="secondary" variant="outlined" label={<UiTemplate template="Bloom: __ARG_0__" values={[question.bloomlevel]}/>}  />}/>}
+                          {question.aiCheckStatus && <Localized  fields={["label"]} element={<Chip size="small" color={question.aiCheckStatus === "Aligned" ? "success" : "warning"} label={<UiTemplate template="AI: __ARG_0__" values={[question.aiCheckStatus]}/>}  />}/>}
                         </Stack>
-                        {question.aiCheckFeedback && <Alert severity={question.aiCheckStatus === "Aligned" ? "success" : "warning"} sx={{ mt: 1 }}>{question.aiCheckFeedback}</Alert>}
+                        {question.aiCheckFeedback && <Alert severity={question.aiCheckStatus === "Aligned" ? "success" : "warning"} sx={{ mt: 1 }}><UiText text={question.aiCheckFeedback}/></Alert>}
                       </Box>
                       <Stack direction="row" spacing={0.5}>
                         <IconButton color="primary" onClick={() => editQuestion(section._id, question)}><Edit /></IconButton>
@@ -1088,23 +1098,23 @@ export default function NepLmsAssessmentPage() {
             <Grid container spacing={2} sx={{ mb: 2 }}>
               <Grid item xs={12} md={4}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>Assessment</InputLabel>
+                  <InputLabel><UiText text="Assessment"/></InputLabel>
                   <Select label="Assessment" value={selectedAssessmentId} onChange={(e) => { setSelectedAssessmentId(e.target.value); loadAttempts(e.target.value); setSelectedAttempt(null); }}>
                     {assessments.map((item) => <MenuItem key={item._id} value={item._id}>{item.title}</MenuItem>)}
                   </Select>
                 </FormControl>
               </Grid>
-              <Grid item xs={12} md={2}><Button fullWidth sx={{ height: 40 }} variant="outlined" onClick={() => loadAttempts()}>Load Answers</Button></Grid>
+              <Grid item xs={12} md={2}><Button fullWidth sx={{ height: 40 }} variant="outlined" onClick={() => loadAttempts()}><UiText text="Load Answers"/></Button></Grid>
               <Grid item xs={12} md={2}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>AI</InputLabel>
-                  <Select label="AI" value={evalForm.provider} onChange={(e) => setEvalForm((prev) => ({ ...prev, provider: e.target.value }))}>{aiProviders.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select>
+                  <InputLabel><UiText text="AI"/></InputLabel>
+                  <Select label="AI" value={evalForm.provider} onChange={(e) => setEvalForm((prev) => ({ ...prev, provider: e.target.value }))}>{aiProviders.map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}</Select>
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={2}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>Language</InputLabel>
-                  <Select label="Language" value={evalForm.language} onChange={(e) => setEvalForm((prev) => ({ ...prev, language: e.target.value }))}>{languages.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select>
+                  <InputLabel><UiText text="Language"/></InputLabel>
+                  <Localized  fields={["label"]} element={<Select label="Language" value={evalForm.language} onChange={(e) => setEvalForm((prev) => ({ ...prev, language: e.target.value }))}>{languages.map((item) => <MenuItem key={item} value={item}><UiText text={item}/></MenuItem>)}</Select>}/>
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={2}>
@@ -1117,24 +1127,24 @@ export default function NepLmsAssessmentPage() {
                   onClick={aiEvaluate}
                   startIcon={evaluatingAi ? <CircularProgress size={18} color="inherit" /> : <AutoAwesome />}
                 >
-                  {evaluatingAi ? "Evaluating..." : "AI Evaluate"}
+                  <UiText text={evaluatingAi ? "Evaluating..." : "AI Evaluate"}/>
                 </Button>
               </Grid>
             </Grid>
             {evaluatingAi && (
               <Paper variant="outlined" sx={{ p: 2, mb: 2, bgcolor: "#f7f9ff" }}>
                 <Stack spacing={1}>
-                  <Typography variant="body2" fontWeight={700}>AI evaluation is in progress. Please wait.</Typography>
+                  <Typography variant="body2" fontWeight={700}><UiText text="AI evaluation is in progress. Please wait."/></Typography>
                   <LinearProgress />
                 </Stack>
               </Paper>
             )}
             <Box sx={{ height: 330, mb: 2 }}>
-              <DataGrid rows={attempts.map((row) => ({ ...row, id: row._id }))} columns={attemptColumns} slots={{ toolbar: GridToolbar }} onRowClick={(params) => setSelectedAttempt(params.row)} />
+              <Localized  fields={["columns"]} element={<DataGrid rows={attempts.map((row) => ({ ...row, id: row._id }))} columns={attemptColumns} slots={{ toolbar: GridToolbar }} onRowClick={(params) => setSelectedAttempt(params.row)} />}/>
             </Box>
             {selectedAttempt && (
               <Paper variant="outlined" sx={{ p: 2 }}>
-                <Typography variant="h6" sx={{ mb: 1 }}>{selectedAttempt.student} - Questionwise Answers</Typography>
+                <Typography variant="h6" sx={{ mb: 1 }}>{selectedAttempt.student}<UiText text="- Questionwise Answers"/></Typography>
                 {(selectedAttempt.answers || []).map((answer, index) => (
                   <QuestionMarkRow key={answer.questionid} answer={answer} index={index} onSave={saveMarks} />
                 ))}
@@ -1159,17 +1169,17 @@ export default function NepLmsAssessmentPage() {
             <Grid container spacing={2} className="no-print" sx={{ mb: 2 }}>
               <Grid item xs={12} md={5}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>Assessment</InputLabel>
+                  <InputLabel><UiText text="Assessment"/></InputLabel>
                   <Select label="Assessment" value={attainmentAssessmentId || selectedAssessmentId} onChange={(e) => setAttainmentAssessmentId(e.target.value)}>
                     {assessments.map((item) => <MenuItem key={item._id} value={item._id}>{item.title}</MenuItem>)}
                   </Select>
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={2}>
-                <TextField fullWidth size="small" type="number" label="Threshold %" value={attainmentThreshold} onChange={(e) => setAttainmentThreshold(e.target.value)} />
+                <TextField fullWidth size="small" type="number" label={<UiText text="Threshold %"/>}  value={attainmentThreshold} onChange={(e) => setAttainmentThreshold(e.target.value)} />
               </Grid>
               <Grid item xs={12} md={2}>
-                <Button fullWidth sx={{ height: 40 }} variant="outlined" onClick={() => loadAttainment(attainmentAssessmentId || selectedAssessmentId)}>Load Saved</Button>
+                <Button fullWidth sx={{ height: 40 }} variant="outlined" onClick={() => loadAttainment(attainmentAssessmentId || selectedAssessmentId)}><UiText text="Load Saved"/></Button>
               </Grid>
               <Grid item xs={12} md={3}>
                 <Button
@@ -1180,42 +1190,42 @@ export default function NepLmsAssessmentPage() {
                   onClick={processCoAttainment}
                   startIcon={processingAttainment ? <CircularProgress size={18} color="inherit" /> : <Save />}
                 >
-                  {processingAttainment ? "Calculating..." : "Calculate and Store"}
+                  <UiText text={processingAttainment ? "Calculating..." : "Calculate and Store"}/>
                 </Button>
               </Grid>
               {levelCriteria.map((item, index) => (
                 <React.Fragment key={`level-${index}`}>
                   <Grid item xs={12} md={2}>
                     <FormControl fullWidth size="small">
-                      <InputLabel>Level</InputLabel>
+                      <InputLabel><UiText text="Level"/></InputLabel>
                       <Select label="Level" value={item.level} onChange={(e) => updateLevelCriteria(index, "level", e.target.value)}>
-                        {attainmentLevels.map((level) => <MenuItem key={level} value={level}>{level}</MenuItem>)}
+                        {attainmentLevels.map((level) => <MenuItem key={level} value={level}><UiText text={level}/></MenuItem>)}
                       </Select>
                     </FormControl>
                   </Grid>
                   <Grid item xs={12} md={2}>
-                    <TextField fullWidth size="small" type="number" label="From value" value={item.fromvalue} onChange={(e) => updateLevelCriteria(index, "fromvalue", e.target.value)} />
+                    <TextField fullWidth size="small" type="number" label={<UiText text="From value"/>}  value={item.fromvalue} onChange={(e) => updateLevelCriteria(index, "fromvalue", e.target.value)} />
                   </Grid>
                   <Grid item xs={12} md={2}>
-                    <TextField fullWidth size="small" type="number" label="To value" value={item.tovalue} onChange={(e) => updateLevelCriteria(index, "tovalue", e.target.value)} />
+                    <TextField fullWidth size="small" type="number" label={<UiText text="To value"/>}  value={item.tovalue} onChange={(e) => updateLevelCriteria(index, "tovalue", e.target.value)} />
                   </Grid>
                 </React.Fragment>
               ))}
               <Grid item xs={12}>
                 <Stack direction="row" spacing={1}>
-                  <Button variant="outlined" onClick={() => window.print()}>Print</Button>
+                  <Button variant="outlined" onClick={() => window.print()}><UiText text="Print"/></Button>
                 </Stack>
               </Grid>
             </Grid>
 
             <Paper className="no-print" sx={{ p: 1, mb: 2, overflowX: "auto" }}>
-              <DataGrid
+              <Localized  fields={["columns"]} element={<DataGrid
                 rows={attainmentRows.map((row) => ({ ...row, id: row._id || `${row.conumber}-${row.co}` }))}
                 columns={attainmentColumns}
                 autoHeight
                 slots={{ toolbar: GridToolbar }}
                 slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "co_attainment" } } }}
-              />
+              />}/>
             </Paper>
 
             <Paper id="co-attainment-print" sx={{ maxWidth: "210mm", mx: "auto", p: 3, bgcolor: "#fff", color: "#111827", border: "1px solid #d1d5db" }}>
@@ -1223,25 +1233,25 @@ export default function NepLmsAssessmentPage() {
                 {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ width: 70, height: 70, objectFit: "contain" }} />}
                 <Typography variant="h6" fontWeight={900}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
                 <Typography variant="body2">{institution?.address || ""}</Typography>
-                <Typography variant="subtitle1" fontWeight={900}>CO Attainment Report</Typography>
+                <Typography variant="subtitle1" fontWeight={900}><UiText text="CO Attainment Report"/></Typography>
               </Stack>
 
               <Grid container spacing={1} sx={{ mb: 2 }}>
-                <Grid item xs={6}><Typography variant="body2"><strong>Assessment:</strong> {selectedAttainmentAssessment?.title || "-"}</Typography></Grid>
-                <Grid item xs={6}><Typography variant="body2"><strong>Threshold:</strong> {attainmentThreshold}%</Typography></Grid>
-                <Grid item xs={6}><Typography variant="body2"><strong>Academic Year:</strong> {selectedAttainmentAssessment?.academicyear || "-"}</Typography></Grid>
-                <Grid item xs={6}><Typography variant="body2"><strong>Program:</strong> {selectedAttainmentAssessment?.program || "-"} ({selectedAttainmentAssessment?.programcode || "-"})</Typography></Grid>
-                <Grid item xs={6}><Typography variant="body2"><strong>Course:</strong> {selectedAttainmentAssessment?.course || "-"} ({selectedAttainmentAssessment?.coursecode || "-"})</Typography></Grid>
-                <Grid item xs={6}><Typography variant="body2"><strong>Semester:</strong> {selectedAttainmentAssessment?.semester || "-"}</Typography></Grid>
-                <Grid item xs={6}><Typography variant="body2"><strong>Faculty:</strong> {global1.name || "-"}</Typography></Grid>
-                <Grid item xs={6}><Typography variant="body2"><strong>Email:</strong> {global1.user || "-"}</Typography></Grid>
+                <Grid item xs={6}><Typography variant="body2"><strong><UiText text="Assessment:"/></strong> {selectedAttainmentAssessment?.title || "-"}</Typography></Grid>
+                <Grid item xs={6}><Typography variant="body2"><strong><UiText text="Threshold:"/></strong> {attainmentThreshold}%</Typography></Grid>
+                <Grid item xs={6}><Typography variant="body2"><strong><UiText text="Academic Year:"/></strong> {selectedAttainmentAssessment?.academicyear || "-"}</Typography></Grid>
+                <Grid item xs={6}><Typography variant="body2"><strong><UiText text="Program:"/></strong> {selectedAttainmentAssessment?.program || "-"} ({selectedAttainmentAssessment?.programcode || "-"})</Typography></Grid>
+                <Grid item xs={6}><Typography variant="body2"><strong><UiText text="Course:"/></strong> {selectedAttainmentAssessment?.course || "-"} ({selectedAttainmentAssessment?.coursecode || "-"})</Typography></Grid>
+                <Grid item xs={6}><Typography variant="body2"><strong><UiText text="Semester:"/></strong> {selectedAttainmentAssessment?.semester || "-"}</Typography></Grid>
+                <Grid item xs={6}><Typography variant="body2"><strong><UiText text="Faculty:"/></strong> {global1.name || "-"}</Typography></Grid>
+                <Grid item xs={6}><Typography variant="body2"><strong><UiText text="Email:"/></strong> {global1.user || "-"}</Typography></Grid>
               </Grid>
 
-              <Typography variant="subtitle2" fontWeight={900} sx={{ mb: 1 }}>Level Criteria</Typography>
+              <Typography variant="subtitle2" fontWeight={900} sx={{ mb: 1 }}><UiText text="Level Criteria"/></Typography>
               <Grid container sx={{ border: "1px solid #cbd5e1", mb: 2 }}>
                 {["Level", "From", "To"].map((heading) => (
                   <Grid item xs={4} key={heading} sx={{ p: 0.75, bgcolor: "#e2e8f0", borderRight: "1px solid #cbd5e1" }}>
-                    <Typography variant="caption" fontWeight={900}>{heading}</Typography>
+                    <Typography variant="caption" fontWeight={900}><UiText text={heading}/></Typography>
                   </Grid>
                 ))}
                 {levelCriteria.map((item, index) => (
@@ -1263,7 +1273,7 @@ export default function NepLmsAssessmentPage() {
                         <YAxis domain={[0, 100]} />
                         <Tooltip />
                         <Legend />
-                        <Bar dataKey="attainmentpercentage" name="Attainment %" fill="#2563eb" />
+                        <Bar dataKey="attainmentpercentage" name={translateUi("Attainment %")} fill="#2563eb" />
                       </BarChart>
                     </ResponsiveContainer>
                   </Box>
@@ -1287,7 +1297,7 @@ export default function NepLmsAssessmentPage() {
                 <Grid container sx={{ bgcolor: "#e2e8f0" }}>
                   {["CO", "Course Outcome", "Above/Total", "Attainment %", "Level"].map((heading) => (
                     <Grid item xs={heading === "Course Outcome" ? 4 : 2} key={heading} sx={{ p: 0.75, borderRight: "1px solid #cbd5e1" }}>
-                      <Typography variant="caption" fontWeight={900}>{heading}</Typography>
+                      <Typography variant="caption" fontWeight={900}><UiText text={heading}/></Typography>
                     </Grid>
                   ))}
                 </Grid>
@@ -1303,9 +1313,9 @@ export default function NepLmsAssessmentPage() {
               </Box>
 
               <Grid container spacing={3} sx={{ mt: 4 }}>
-                <Grid item xs={4}><Box sx={{ borderTop: "1px solid #111827", pt: 0.75 }}><Typography variant="body2">Prepared By</Typography></Box></Grid>
-                <Grid item xs={4}><Box sx={{ borderTop: "1px solid #111827", pt: 0.75 }}><Typography variant="body2">Checked By</Typography></Box></Grid>
-                <Grid item xs={4}><Box sx={{ borderTop: "1px solid #111827", pt: 0.75 }}><Typography variant="body2">Approved By</Typography></Box></Grid>
+                <Grid item xs={4}><Box sx={{ borderTop: "1px solid #111827", pt: 0.75 }}><Typography variant="body2"><UiText text="Prepared By"/></Typography></Box></Grid>
+                <Grid item xs={4}><Box sx={{ borderTop: "1px solid #111827", pt: 0.75 }}><Typography variant="body2"><UiText text="Checked By"/></Typography></Box></Grid>
+                <Grid item xs={4}><Box sx={{ borderTop: "1px solid #111827", pt: 0.75 }}><Typography variant="body2"><UiText text="Approved By"/></Typography></Box></Grid>
               </Grid>
             </Paper>
           </>
@@ -1327,7 +1337,7 @@ export default function NepLmsAssessmentPage() {
             <Grid container spacing={2} className="no-print" sx={{ mb: 2 }}>
               <Grid item xs={12} md={6}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>Assessment</InputLabel>
+                  <InputLabel><UiText text="Assessment"/></InputLabel>
                   <Select label="Assessment" value={scoreAnalysisAssessmentId || selectedAssessmentId} onChange={(e) => setScoreAnalysisAssessmentId(e.target.value)}>
                     {assessments.map((item) => <MenuItem key={item._id} value={item._id}>{item.title}</MenuItem>)}
                   </Select>
@@ -1342,11 +1352,11 @@ export default function NepLmsAssessmentPage() {
                   startIcon={loadingScoreAnalysis ? <CircularProgress size={18} color="inherit" /> : <Refresh />}
                   onClick={() => loadScoreAnalysis(scoreAnalysisAssessmentId || selectedAssessmentId)}
                 >
-                  {loadingScoreAnalysis ? "Loading..." : "Load Analysis"}
+                  <UiText text={loadingScoreAnalysis ? "Loading..." : "Load Analysis"}/>
                 </Button>
               </Grid>
               <Grid item xs={12} md={3}>
-                <Button fullWidth sx={{ height: 40 }} variant="outlined" onClick={() => window.print()}>Print Analysis</Button>
+                <Button fullWidth sx={{ height: 40 }} variant="outlined" onClick={() => window.print()}><UiText text="Print Analysis"/></Button>
               </Grid>
             </Grid>
 
@@ -1371,14 +1381,14 @@ export default function NepLmsAssessmentPage() {
             <Grid container spacing={2} className="no-print" sx={{ mb: 2 }}>
               <Grid item xs={12} md={4}>
                 <Paper variant="outlined" sx={{ p: 2, height: 320 }}>
-                  <Typography variant="subtitle2" fontWeight={900} sx={{ mb: 1 }}>Histogram</Typography>
+                  <Typography variant="subtitle2" fontWeight={900} sx={{ mb: 1 }}><UiText text="Histogram"/></Typography>
                   <ResponsiveContainer width="100%" height="88%">
                     <BarChart data={histogramData}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="range" tick={{ fontSize: 10 }} />
                       <YAxis allowDecimals={false} />
                       <Tooltip />
-                      <Bar dataKey="students" name="Students">
+                      <Bar dataKey="students" name={translateUi("Students")}>
                         {histogramData.map((entry, index) => <Cell key={entry.range} fill={chartColors[index % chartColors.length]} />)}
                       </Bar>
                     </BarChart>
@@ -1387,28 +1397,28 @@ export default function NepLmsAssessmentPage() {
               </Grid>
               <Grid item xs={12} md={4}>
                 <Paper variant="outlined" sx={{ p: 2, height: 320 }}>
-                  <Typography variant="subtitle2" fontWeight={900} sx={{ mb: 1 }}>Bell Curve</Typography>
+                  <Typography variant="subtitle2" fontWeight={900} sx={{ mb: 1 }}><UiText text="Bell Curve"/></Typography>
                   <ResponsiveContainer width="100%" height="88%">
                     <LineChart data={bellCurveData}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="score" />
                       <YAxis />
                       <Tooltip />
-                      <Line type="monotone" dataKey="density" name="Density" stroke="#7c3aed" strokeWidth={3} dot={false} />
+                      <Line type="monotone" dataKey="density" name={translateUi("Density")} stroke="#7c3aed" strokeWidth={3} dot={false} />
                     </LineChart>
                   </ResponsiveContainer>
                 </Paper>
               </Grid>
               <Grid item xs={12} md={4}>
                 <Paper variant="outlined" sx={{ p: 2, height: 320 }}>
-                  <Typography variant="subtitle2" fontWeight={900} sx={{ mb: 1 }}>Sectionwise Scoring</Typography>
+                  <Typography variant="subtitle2" fontWeight={900} sx={{ mb: 1 }}><UiText text="Sectionwise Scoring"/></Typography>
                   <ResponsiveContainer width="100%" height="88%">
                     <BarChart data={sectionScoreData}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="section" tick={{ fontSize: 10 }} />
                       <YAxis domain={[0, 100]} />
                       <Tooltip />
-                      <Bar dataKey="average" name="Average %">
+                      <Bar dataKey="average" name={translateUi("Average %")}>
                         {sectionScoreData.map((entry, index) => <Cell key={entry.section} fill={chartColors[(index + 2) % chartColors.length]} />)}
                       </Bar>
                     </BarChart>
@@ -1418,14 +1428,14 @@ export default function NepLmsAssessmentPage() {
             </Grid>
 
             <Paper className="no-print" sx={{ p: 1, mb: 2, overflowX: "auto" }}>
-              <DataGrid
+              <Localized  fields={["columns"]} element={<DataGrid
                 rows={scoreRows}
                 columns={scoreAnalysisColumns}
                 loading={loadingScoreAnalysis}
                 autoHeight
                 slots={{ toolbar: GridToolbar }}
                 slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "assessment_score_analysis" } } }}
-              />
+              />}/>
             </Paper>
 
             <Paper id="score-analysis-print" sx={{ maxWidth: "210mm", mx: "auto", p: 3, bgcolor: "#fff", color: "#111827", border: "1px solid #d1d5db" }}>
@@ -1433,16 +1443,16 @@ export default function NepLmsAssessmentPage() {
                 {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ width: 70, height: 70, objectFit: "contain" }} />}
                 <Typography variant="h6" fontWeight={900}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
                 <Typography variant="body2">{institution?.address || ""}</Typography>
-                <Typography variant="subtitle1" fontWeight={900}>Assessment Score Analysis</Typography>
+                <Typography variant="subtitle1" fontWeight={900}><UiText text="Assessment Score Analysis"/></Typography>
               </Stack>
 
               <Grid container spacing={1} sx={{ mb: 2 }}>
-                <Grid item xs={6}><Typography variant="body2"><strong>Assessment:</strong> {selectedScoreAssessment?.title || "-"}</Typography></Grid>
-                <Grid item xs={6}><Typography variant="body2"><strong>Academic Year:</strong> {selectedScoreAssessment?.academicyear || "-"}</Typography></Grid>
-                <Grid item xs={6}><Typography variant="body2"><strong>Program:</strong> {selectedScoreAssessment?.program || "-"} ({selectedScoreAssessment?.programcode || "-"})</Typography></Grid>
-                <Grid item xs={6}><Typography variant="body2"><strong>Course:</strong> {selectedScoreAssessment?.course || "-"} ({selectedScoreAssessment?.coursecode || "-"})</Typography></Grid>
-                <Grid item xs={6}><Typography variant="body2"><strong>Semester:</strong> {selectedScoreAssessment?.semester || "-"}</Typography></Grid>
-                <Grid item xs={6}><Typography variant="body2"><strong>Faculty:</strong> {global1.name || "-"}</Typography></Grid>
+                <Grid item xs={6}><Typography variant="body2"><strong><UiText text="Assessment:"/></strong> {selectedScoreAssessment?.title || "-"}</Typography></Grid>
+                <Grid item xs={6}><Typography variant="body2"><strong><UiText text="Academic Year:"/></strong> {selectedScoreAssessment?.academicyear || "-"}</Typography></Grid>
+                <Grid item xs={6}><Typography variant="body2"><strong><UiText text="Program:"/></strong> {selectedScoreAssessment?.program || "-"} ({selectedScoreAssessment?.programcode || "-"})</Typography></Grid>
+                <Grid item xs={6}><Typography variant="body2"><strong><UiText text="Course:"/></strong> {selectedScoreAssessment?.course || "-"} ({selectedScoreAssessment?.coursecode || "-"})</Typography></Grid>
+                <Grid item xs={6}><Typography variant="body2"><strong><UiText text="Semester:"/></strong> {selectedScoreAssessment?.semester || "-"}</Typography></Grid>
+                <Grid item xs={6}><Typography variant="body2"><strong><UiText text="Faculty:"/></strong> {global1.name || "-"}</Typography></Grid>
               </Grid>
 
               <Grid container spacing={1.2} sx={{ mb: 2 }}>
@@ -1465,7 +1475,7 @@ export default function NepLmsAssessmentPage() {
 
               <Grid container spacing={2} sx={{ mb: 2 }}>
                 <Grid item xs={12} md={6}>
-                  <Typography variant="subtitle2" fontWeight={900} sx={{ mb: 1 }}>Histogram</Typography>
+                  <Typography variant="subtitle2" fontWeight={900} sx={{ mb: 1 }}><UiText text="Histogram"/></Typography>
                   <Box sx={{ height: 220, border: "1px solid #e5e7eb", p: 1 }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={histogramData}>
@@ -1473,7 +1483,7 @@ export default function NepLmsAssessmentPage() {
                         <XAxis dataKey="range" tick={{ fontSize: 10 }} />
                         <YAxis allowDecimals={false} />
                         <Tooltip />
-                        <Bar dataKey="students" name="Students">
+                        <Bar dataKey="students" name={translateUi("Students")}>
                           {histogramData.map((entry, index) => <Cell key={`print-h-${entry.range}`} fill={chartColors[index % chartColors.length]} />)}
                         </Bar>
                       </BarChart>
@@ -1481,7 +1491,7 @@ export default function NepLmsAssessmentPage() {
                   </Box>
                 </Grid>
                 <Grid item xs={12} md={6}>
-                  <Typography variant="subtitle2" fontWeight={900} sx={{ mb: 1 }}>Bell Curve</Typography>
+                  <Typography variant="subtitle2" fontWeight={900} sx={{ mb: 1 }}><UiText text="Bell Curve"/></Typography>
                   <Box sx={{ height: 220, border: "1px solid #e5e7eb", p: 1 }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={bellCurveData}>
@@ -1489,13 +1499,13 @@ export default function NepLmsAssessmentPage() {
                         <XAxis dataKey="score" />
                         <YAxis />
                         <Tooltip />
-                        <Line type="monotone" dataKey="density" name="Density" stroke="#7c3aed" strokeWidth={3} dot={false} />
+                        <Line type="monotone" dataKey="density" name={translateUi("Density")} stroke="#7c3aed" strokeWidth={3} dot={false} />
                       </LineChart>
                     </ResponsiveContainer>
                   </Box>
                 </Grid>
                 <Grid item xs={12}>
-                  <Typography variant="subtitle2" fontWeight={900} sx={{ mb: 1 }}>Sectionwise Scoring</Typography>
+                  <Typography variant="subtitle2" fontWeight={900} sx={{ mb: 1 }}><UiText text="Sectionwise Scoring"/></Typography>
                   <Box sx={{ height: 220, border: "1px solid #e5e7eb", p: 1 }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={sectionScoreData}>
@@ -1503,7 +1513,7 @@ export default function NepLmsAssessmentPage() {
                         <XAxis dataKey="section" />
                         <YAxis domain={[0, 100]} />
                         <Tooltip />
-                        <Bar dataKey="average" name="Average %">
+                        <Bar dataKey="average" name={translateUi("Average %")}>
                           {sectionScoreData.map((entry, index) => <Cell key={`print-section-${entry.section}`} fill={chartColors[(index + 2) % chartColors.length]} />)}
                         </Bar>
                       </BarChart>
@@ -1516,7 +1526,7 @@ export default function NepLmsAssessmentPage() {
                 <Grid container sx={{ bgcolor: "#e2e8f0" }}>
                   {["Student", "Reg No", "Total", "Obtained", "Score %"].map((heading) => (
                     <Grid item xs={heading === "Student" ? 4 : 2} key={heading} sx={{ p: 0.75, borderRight: "1px solid #cbd5e1" }}>
-                      <Typography variant="caption" fontWeight={900}>{heading}</Typography>
+                      <Typography variant="caption" fontWeight={900}><UiText text={heading}/></Typography>
                     </Grid>
                   ))}
                 </Grid>
@@ -1532,9 +1542,9 @@ export default function NepLmsAssessmentPage() {
               </Box>
 
               <Grid container spacing={3} sx={{ mt: 4 }}>
-                <Grid item xs={4}><Box sx={{ borderTop: "1px solid #111827", pt: 0.75 }}><Typography variant="body2">Prepared By</Typography></Box></Grid>
-                <Grid item xs={4}><Box sx={{ borderTop: "1px solid #111827", pt: 0.75 }}><Typography variant="body2">Checked By</Typography></Box></Grid>
-                <Grid item xs={4}><Box sx={{ borderTop: "1px solid #111827", pt: 0.75 }}><Typography variant="body2">Approved By</Typography></Box></Grid>
+                <Grid item xs={4}><Box sx={{ borderTop: "1px solid #111827", pt: 0.75 }}><Typography variant="body2"><UiText text="Prepared By"/></Typography></Box></Grid>
+                <Grid item xs={4}><Box sx={{ borderTop: "1px solid #111827", pt: 0.75 }}><Typography variant="body2"><UiText text="Checked By"/></Typography></Box></Grid>
+                <Grid item xs={4}><Box sx={{ borderTop: "1px solid #111827", pt: 0.75 }}><Typography variant="body2"><UiText text="Approved By"/></Typography></Box></Grid>
               </Grid>
             </Paper>
           </>
@@ -1545,42 +1555,25 @@ export default function NepLmsAssessmentPage() {
             <Grid container spacing={2} sx={{ mb: 2 }}>
               <Grid item xs={12} md={4}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>Assessment</InputLabel>
+                  <InputLabel><UiText text="Assessment"/></InputLabel>
                   <Select label="Assessment" value={remedialAssessmentId || selectedAssessmentId} onChange={(e) => setRemedialAssessmentId(e.target.value)}>
                     {assessments.map((item) => <MenuItem key={item._id} value={item._id}>{item.title}</MenuItem>)}
                   </Select>
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={2}>
-                <TextField fullWidth size="small" type="number" label="Threshold %" value={remedialThreshold} onChange={(e) => setRemedialThreshold(e.target.value)} />
+                <TextField fullWidth size="small" type="number" label={<UiText text="Threshold %"/>}  value={remedialThreshold} onChange={(e) => setRemedialThreshold(e.target.value)} />
               </Grid>
               <Grid item xs={12} md={2}>
-                <FormControl fullWidth size="small">
-                  <InputLabel>AI Model</InputLabel>
-                  <Select label="AI Model" value={remedialProvider} onChange={(e) => setRemedialProvider(e.target.value)}>
-                    {aiProviders.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-                  </Select>
-                </FormControl>
+                <Button fullWidth sx={{ height: 40 }} variant="outlined" disabled={loadingScoreAnalysis} onClick={() => loadRemedialCandidates(remedialAssessmentId || selectedAssessmentId)}><UiText text="Load Students"/></Button>
               </Grid>
-              <Grid item xs={12} md={2}>
-                <Button fullWidth sx={{ height: 40 }} variant="outlined" disabled={loadingScoreAnalysis} onClick={() => loadRemedialCandidates(remedialAssessmentId || selectedAssessmentId)}>
-                  Load Students
-                </Button>
+              <Grid item xs={12}>
+                <NepLmsRemedialGenerationControls busy={processingRemedial} hasSelection={!!remedialSelection.length} onGenerate={createRemedial}/>
               </Grid>
-              <Grid item xs={12} md={2}>
-                <Button fullWidth sx={{ height: 40 }} variant="contained" disabled={processingRemedial || !remedialSelection.length} onClick={() => createRemedial("videos")}>
-                  Remedial
-                </Button>
-              </Grid>
-              <Grid item xs={12} md={3}>
-                <Button fullWidth sx={{ height: 40 }} variant="contained" color="secondary" disabled={processingRemedial || !remedialSelection.length} onClick={() => createRemedial("material")}>
-                  Course Material
-                </Button>
-              </Grid>
-              <Grid item xs={12} md={9}>
+              <Grid item xs={12}>
                 {processingRemedial && (
                   <Stack spacing={1}>
-                    <Typography variant="body2" fontWeight={700}>Creating remedial content. Please wait.</Typography>
+                    <Typography variant="body2" fontWeight={700}><UiText text="Creating remedial content. Please wait."/></Typography>
                     <LinearProgress />
                   </Stack>
                 )}
@@ -1588,7 +1581,7 @@ export default function NepLmsAssessmentPage() {
             </Grid>
 
             <Paper sx={{ p: 1, overflowX: "auto" }}>
-              <DataGrid
+              <Localized  fields={["columns"]} element={<DataGrid
                 rows={remedialRows}
                 columns={remedialColumns}
                 loading={loadingScoreAnalysis}
@@ -1599,11 +1592,12 @@ export default function NepLmsAssessmentPage() {
                 slots={{ toolbar: GridToolbar }}
                 slotProps={{ toolbar: { showQuickFilter: true, csvOptions: { fileName: "remedial_candidates" } } }}
                 sx={{ minWidth: 1300 }}
-              />
+              />}/>
             </Paper>
           </>
         )}
       </Paper>
+      <Snackbar open={!!remedialNotice} autoHideDuration={8000} anchorOrigin={{vertical:'top',horizontal:'center'}} onClose={()=>setRemedialNotice(null)}><Alert variant="filled" severity={remedialNotice?.severity||'success'} onClose={()=>setRemedialNotice(null)}><UiText text={remedialNotice?.message}/></Alert></Snackbar>
     </Container>
   );
 }
@@ -1617,30 +1611,28 @@ function QuestionMarkRow({ answer, index, onSave }) {
   }, [answer]);
   return (
     <Paper variant="outlined" sx={{ p: 2, mb: 1 }}>
-      <Typography fontWeight={700}>{index + 1}. {answer.question} <Chip size="small" label={`${answer.maxmarks} marks`} /></Typography>
+      <Typography fontWeight={700}>{index + 1}. {answer.question} <Localized  fields={["label"]} element={<Chip size="small" label={<UiTemplate template="__ARG_0__ marks" values={[answer.maxmarks]}/>}  />}/></Typography>
       {answer.questionimageurl && <Box component="img" src={answer.questionimageurl} alt="Question" sx={{ mt: 1, maxWidth: 260, maxHeight: 180, objectFit: "contain", border: "1px solid #cbd5e1", borderRadius: 1 }} />}
       <Stack direction="row" spacing={1} sx={{ mt: 1, flexWrap: "wrap", rowGap: 1 }}>
-        {answer.questionfileurl && <Button size="small" href={answer.questionfileurl} target="_blank" rel="noreferrer">Question file</Button>}
-        {answer.questionvideourl && <Button size="small" href={answer.questionvideourl} target="_blank" rel="noreferrer">Question video</Button>}
+        {answer.questionfileurl && <Button size="small" href={answer.questionfileurl} target="_blank" rel="noreferrer"><UiText text="Question file"/></Button>}
+        {answer.questionvideourl && <Button size="small" href={answer.questionvideourl} target="_blank" rel="noreferrer"><UiText text="Question video"/></Button>}
       </Stack>
       <Stack direction="row" spacing={1} sx={{ mt: 0.75, flexWrap: "wrap", rowGap: 0.75 }}>
-        {answer.conumber && <Chip size="small" color="primary" variant="outlined" label={`${answer.conumber}${answer.co ? ` - ${answer.co}` : ""}`} />}
-        {answer.bloomlevel && <Chip size="small" color="secondary" variant="outlined" label={`Bloom: ${answer.bloomlevel}`} />}
+        {answer.conumber && <Localized  fields={["label"]} element={<Chip size="small" color="primary" variant="outlined" label={<UiTemplate template="__ARG_0____ARG_1__" values={[answer.conumber,answer.co ? ` - ${answer.co}` : ""]}/>}  />}/>}
+        {answer.bloomlevel && <Localized  fields={["label"]} element={<Chip size="small" color="secondary" variant="outlined" label={<UiTemplate template="Bloom: __ARG_0__" values={[answer.bloomlevel]}/>}  />}/>}
       </Stack>
       <Typography sx={{ whiteSpace: "pre-wrap", my: 1 }}>{answer.answer || "No answer submitted"}</Typography>
       {answer.answerimageurl && (
         <Box sx={{ mb: 1 }}>
-          <Typography component="a" href={answer.answerimageurl} target="_blank" rel="noreferrer" variant="body2" sx={{ display: "block", wordBreak: "break-all", mb: 1 }}>
-            Student uploaded image
-          </Typography>
+          <Typography component="a" href={answer.answerimageurl} target="_blank" rel="noreferrer" variant="body2" sx={{ display: "block", wordBreak: "break-all", mb: 1 }}><UiText text="Student uploaded image"/></Typography>
           <Box component="img" src={answer.answerimageurl} alt="Student answer" sx={{ maxWidth: 260, maxHeight: 180, objectFit: "contain", border: "1px solid #cbd5e1", borderRadius: 1 }} />
         </Box>
       )}
-      {answer.aiFeedback && <Alert severity="info" sx={{ mb: 1 }}>AI: {answer.aiFeedback} | AI Marks: {answer.aiMarks}</Alert>}
+      {answer.aiFeedback && <Alert severity="info" sx={{ mb: 1 }}><UiText text="AI:"/><UiText text={answer.aiFeedback}/><UiText text="| AI Marks:"/><UiText text={answer.aiMarks}/></Alert>}
       <Grid container spacing={1}>
-        <Grid item xs={12} md={2}><TextField fullWidth size="small" type="number" label="Marks" value={marks} onChange={(e) => setMarks(e.target.value)} /></Grid>
-        <Grid item xs={12} md={8}><TextField fullWidth size="small" label="Comments" value={comments} onChange={(e) => setComments(e.target.value)} /></Grid>
-        <Grid item xs={12} md={2}><Button fullWidth variant="contained" onClick={() => onSave(answer.questionid, marks, comments)}>Save</Button></Grid>
+        <Grid item xs={12} md={2}><Localized  fields={["label"]} element={<TextField fullWidth size="small" type="number" label={<UiText text="Marks"/>}  value={marks} onChange={(e) => setMarks(e.target.value)} />}/></Grid>
+        <Grid item xs={12} md={8}><TextField fullWidth size="small" label={<UiText text="Comments"/>}  value={comments} onChange={(e) => setComments(e.target.value)} /></Grid>
+        <Grid item xs={12} md={2}><Button fullWidth variant="contained" onClick={() => onSave(answer.questionid, marks, comments)}><UiText text="Save"/></Button></Grid>
       </Grid>
     </Paper>
   );

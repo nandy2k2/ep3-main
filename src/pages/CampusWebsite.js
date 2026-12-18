@@ -264,7 +264,7 @@ function CampusWebsite() {
                   sx={{ alignSelf: "flex-start", bgcolor: "#e0f2fe", color: "#075985", fontWeight: 700 }}
                 />
                 <Typography variant="h1" sx={{ fontWeight: 900, fontSize: { xs: 38, md: 58, lg: 68 }, lineHeight: 1.03, letterSpacing: 0 }}>
-                  India's first AI campus ERP with Blockchain and MCP Server.
+                  India's first No Code AI ERP with Blockchain and MCP server
                 </Typography>
                 <Typography variant="h6" sx={{ color: "#475569", maxWidth: 700, lineHeight: 1.65 }}>
                   Campus Technology brings academic administration, NEP LMS, AI-assisted examination, finance, HR, CRM, research, hostel, purchase and reporting into one connected workflow.

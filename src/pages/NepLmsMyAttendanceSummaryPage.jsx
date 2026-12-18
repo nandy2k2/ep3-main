@@ -1,3 +1,10 @@
+import {UiTemplate} from '../localization/Localized';
+/* localized dynamic presentation */
+/* localized report labels */
+import {useUiLocale} from '../localization/Localized';
+import {translateUi} from '../localization';
+/* localized dynamic props */
+import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -37,7 +44,7 @@ const presentAbsent = (present, absent) => [
   { name: "Absent", value: Number(absent || 0) }
 ];
 
-export default function NepLmsMyAttendanceSummaryPage() {
+export default function NepLmsMyAttendanceSummaryPage() {useUiLocale();
   const [filters, setFilters] = useState({ academicyear: "", semester: "", type: "" });
   const [options, setOptions] = useState({});
   const [student, setStudent] = useState({});
@@ -125,9 +132,7 @@ export default function NepLmsMyAttendanceSummaryPage() {
       width: 120,
       sortable: false,
       renderCell: (params) => (
-        <Button size="small" startIcon={<Visibility />} onClick={() => setSelectedCourse(params.row)}>
-          View
-        </Button>
+        <Button size="small" startIcon={<Visibility />} onClick={() => setSelectedCourse(params.row)}><UiText text="View"/></Button>
       )
     }
   ];
@@ -153,7 +158,7 @@ export default function NepLmsMyAttendanceSummaryPage() {
           <YAxis />
           <Tooltip />
           <Legend />
-          <Bar dataKey={dataKey} fill="#2563eb">
+          <Bar name={translateUi(dataKey)} dataKey={dataKey} fill="#2563eb">
             {(data || []).map((entry, index) => <Cell key={`${entry.name}-${index}`} fill={colors[index % colors.length]} />)}
           </Bar>
         </BarChart>
@@ -190,52 +195,52 @@ export default function NepLmsMyAttendanceSummaryPage() {
 
       <Stack className="my-attendance-no-print" direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography variant="h5" fontWeight={900}>My Attendance Summary</Typography>
-          <Typography variant="body2" color="text.secondary">Semesterwise and classwise attendance based on your registration number.</Typography>
+          <Typography variant="h5" fontWeight={900}><UiText text="My Attendance Summary"/></Typography>
+          <Typography variant="body2" color="text.secondary"><UiText text="Semesterwise and classwise attendance based on your registration number."/></Typography>
         </Box>
         <Stack direction="row" spacing={1}>
-          <Button variant="outlined" startIcon={<ArrowBack />} onClick={() => window.location.assign("/dashmclassenr1stud")}>Back</Button>
-          <Button variant="outlined" startIcon={<Refresh />} onClick={loadData}>Reload</Button>
-          <Button variant="contained" startIcon={<Print />} onClick={() => window.print()}>Print</Button>
+          <Button variant="outlined" startIcon={<ArrowBack />} onClick={() => window.location.assign("/dashmclassenr1stud")}><UiText text="Back"/></Button>
+          <Button variant="outlined" startIcon={<Refresh />} onClick={loadData}><UiText text="Reload"/></Button>
+          <Button variant="contained" startIcon={<Print />} onClick={() => window.print()}><UiText text="Print"/></Button>
         </Stack>
       </Stack>
 
-      {error && <Alert className="my-attendance-no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>{error}</Alert>}
+      {error && <Alert className="my-attendance-no-print" severity="error" sx={{ mb: 2 }} onClose={() => setError("")}><UiText text={error}/></Alert>}
 
       <Paper className="my-attendance-no-print" sx={{ p: 2, mb: 2 }}>
         <Grid container spacing={2}>
           <Grid item xs={12} md={3}>
-            <TextField select fullWidth label="Academic Year" value={filters.academicyear} onChange={(event) => setFilters({ ...filters, academicyear: event.target.value })}>
-              <MenuItem value="">All</MenuItem>
+            <Localized  fields={["label"]} element={<TextField select fullWidth label={<UiText text="Academic Year"/>}  value={filters.academicyear} onChange={(event) => setFilters({ ...filters, academicyear: event.target.value })}>
+              <MenuItem value=""><UiText text="All"/></MenuItem>
               {(options.academicyear || []).map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-            </TextField>
+            </TextField>}/>
           </Grid>
           <Grid item xs={12} md={3}>
-            <TextField select fullWidth label="Semester" value={filters.semester} onChange={(event) => setFilters({ ...filters, semester: event.target.value })}>
-              <MenuItem value="">All</MenuItem>
+            <Localized  fields={["label"]} element={<TextField select fullWidth label={<UiText text="Semester"/>}  value={filters.semester} onChange={(event) => setFilters({ ...filters, semester: event.target.value })}>
+              <MenuItem value=""><UiText text="All"/></MenuItem>
               {(options.semester || []).map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-            </TextField>
+            </TextField>}/>
           </Grid>
           <Grid item xs={12} md={3}>
-            <TextField select fullWidth label="Type" value={filters.type} onChange={(event) => setFilters({ ...filters, type: event.target.value })}>
-              <MenuItem value="">All</MenuItem>
+            <TextField select fullWidth label={<UiText text="Type"/>}  value={filters.type} onChange={(event) => setFilters({ ...filters, type: event.target.value })}>
+              <MenuItem value=""><UiText text="All"/></MenuItem>
               {(options.type || []).map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
             </TextField>
           </Grid>
           <Grid item xs={12} md={3}>
-            <Button fullWidth variant="contained" sx={{ height: 56 }} onClick={loadData}>Apply</Button>
+            <Button fullWidth variant="contained" sx={{ height: 56 }} onClick={loadData}><UiText text="Apply"/></Button>
           </Grid>
         </Grid>
       </Paper>
 
       <Paper className="my-attendance-no-print" sx={{ p: 2, mb: 2 }}>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          <Chip label={`Reg No: ${global1.regno || student.regno || ""}`} />
-          <Chip label={`Courses: ${summary.totalCourses || 0}`} />
-          <Chip label={`Classes: ${summary.totalClasses || 0}`} />
-          <Chip color="success" label={`Present: ${summary.present || 0}`} />
-          <Chip color="error" label={`Absent: ${summary.absent || 0}`} />
-          <Chip color="primary" label={`Attendance: ${summary.percentage || 0}%`} />
+          <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Reg No: __ARG_0__" values={[global1.regno || student.regno || ""]}/>}  />}/>
+          <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Courses: __ARG_0__" values={[summary.totalCourses || 0]}/>}  />}/>
+          <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Classes: __ARG_0__" values={[summary.totalClasses || 0]}/>}  />}/>
+          <Localized  fields={["label"]} element={<Chip color="success" label={<UiTemplate template="Present: __ARG_0__" values={[summary.present || 0]}/>}  />}/>
+          <Localized  fields={["label"]} element={<Chip color="error" label={<UiTemplate template="Absent: __ARG_0__" values={[summary.absent || 0]}/>}  />}/>
+          <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="Attendance: __ARG_0__%" values={[summary.percentage || 0]}/>}  />}/>
         </Stack>
       </Paper>
 
@@ -246,8 +251,8 @@ export default function NepLmsMyAttendanceSummaryPage() {
       </Grid>
 
       <Paper className="my-attendance-no-print" sx={{ p: 1, mb: 2, overflowX: "auto" }}>
-        <Typography variant="h6" fontWeight={800} sx={{ p: 1 }}>Course Summary</Typography>
-        <DataGrid
+        <Typography variant="h6" fontWeight={800} sx={{ p: 1 }}><UiText text="Course Summary"/></Typography>
+        <Localized  fields={["columns"]} element={<DataGrid
           rows={rows}
           columns={summaryColumns}
           loading={loading}
@@ -257,7 +262,7 @@ export default function NepLmsMyAttendanceSummaryPage() {
           pageSizeOptions={[10, 25, 50]}
           initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
           sx={{ minWidth: 1450 }}
-        />
+        />}/>
       </Paper>
 
       {selectedCourse && (
@@ -269,17 +274,17 @@ export default function NepLmsMyAttendanceSummaryPage() {
           <Paper className="my-attendance-no-print" sx={{ p: 1, mb: 2, overflowX: "auto" }}>
             <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ xs: "flex-start", md: "center" }} sx={{ p: 1 }} spacing={1}>
               <Box>
-                <Typography variant="h6" fontWeight={800}>Daywise Details</Typography>
-                <Typography variant="body2" color="text.secondary">{selectedCourse.course} {selectedCourse.coursecode ? `(${selectedCourse.coursecode})` : ""}</Typography>
+                <Typography variant="h6" fontWeight={800}><UiText text="Daywise Details"/></Typography>
+                <Typography variant="body2" color="text.secondary">{selectedCourse.course} <UiText text={selectedCourse.coursecode ? `(${selectedCourse.coursecode})` : ""}/></Typography>
               </Box>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                <Chip label={`Classes: ${selectedSummary.total}`} />
-                <Chip color="success" label={`Present: ${selectedSummary.present}`} />
-                <Chip color="error" label={`Absent: ${selectedSummary.absent}`} />
-                <Chip color="primary" label={`${selectedSummary.percentage}%`} />
+                <Localized  fields={["label"]} element={<Chip label={<UiTemplate template="Classes: __ARG_0__" values={[selectedSummary.total]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip color="success" label={<UiTemplate template="Present: __ARG_0__" values={[selectedSummary.present]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip color="error" label={<UiTemplate template="Absent: __ARG_0__" values={[selectedSummary.absent]}/>}  />}/>
+                <Localized  fields={["label"]} element={<Chip color="primary" label={<UiTemplate template="__ARG_0__%" values={[selectedSummary.percentage]}/>}  />}/>
               </Stack>
             </Stack>
-            <DataGrid
+            <Localized  fields={["columns"]} element={<DataGrid
               rows={selectedDetails}
               columns={detailColumns}
               autoHeight
@@ -288,7 +293,7 @@ export default function NepLmsMyAttendanceSummaryPage() {
               pageSizeOptions={[10, 25, 50]}
               initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
               sx={{ minWidth: 1250 }}
-            />
+            />}/>
           </Paper>
         </>
       )}
@@ -298,7 +303,7 @@ export default function NepLmsMyAttendanceSummaryPage() {
           {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ width: 62, height: 62, objectFit: "contain" }} />}
           <Typography variant="h6" fontWeight={900}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
           <Typography variant="body2">{institution?.address || ""}</Typography>
-          <Typography variant="subtitle1" fontWeight={900}>My Attendance Summary</Typography>
+          <Typography variant="subtitle1" fontWeight={900}><UiText text="My Attendance Summary"/></Typography>
         </Stack>
 
         <Grid container spacing={1} sx={{ mb: 1.5, fontSize: 12 }}>
@@ -319,7 +324,7 @@ export default function NepLmsMyAttendanceSummaryPage() {
           ))}
         </Grid>
 
-        <Typography fontWeight={900} sx={{ mb: 0.5 }}>Course Summary</Typography>
+        <Typography fontWeight={900} sx={{ mb: 0.5 }}><UiText text="Course Summary"/></Typography>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 11, marginBottom: 14 }}>
           <thead>
             <tr>
@@ -345,7 +350,7 @@ export default function NepLmsMyAttendanceSummaryPage() {
 
         {selectedCourse && (
           <>
-            <Typography fontWeight={900} sx={{ mb: 0.5 }}>Daywise Attendance: {selectedCourse.course} {selectedCourse.coursecode ? `(${selectedCourse.coursecode})` : ""}</Typography>
+            <Typography fontWeight={900} sx={{ mb: 0.5 }}><UiText text="Daywise Attendance: "/>{selectedCourse.course} <UiText text={selectedCourse.coursecode ? `(${selectedCourse.coursecode})` : ""}/></Typography>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 11 }}>
               <thead>
                 <tr>
