@@ -50,3 +50,18 @@ test('Help and Electives are present in the menu access catalog with all six rou
   walk(menuitemsall());
   for (const path of ['/help-fee-accounting', '/help-electives', '/elective-requirements', '/elective-master', '/elective-availability-check', '/elective-seat-capacity-check']) expect(paths).toContain(path);
 });
+test('pharmacy marks and CRM 2 guides render steps and troubleshooting, are searchable and listed under Help', async () => {
+  const { unmount } = render(<MemoryRouter><OperationalHelpPage mode="pharmacyMarks" /></MemoryRouter>);
+  expect(screen.getByRole('heading', { name: 'Pharmacy marks processing help' })).toBeTruthy();
+  expect(screen.queryByRole('link', { name: 'Word guide' })).toBeNull();
+  expect(screen.getByText('Exam dropdown is empty')).toBeTruthy();
+  unmount();
+  render(<MemoryRouter><OperationalHelpPage mode="crm2" /></MemoryRouter>);
+  expect(screen.getByRole('heading', { name: 'CRM 2 help' })).toBeTruthy();
+  expect(screen.getByText('4. Lead portal login', { selector: 'h6' })).toBeTruthy();
+  expect(screen.getByText('6. Lead portal for applicants', { selector: 'h6' })).toBeTruthy();
+  fireEvent.change(screen.getByLabelText('Search this guide'), { target: { value: 'cashfree' } });
+  fireEvent.submit(screen.getByLabelText('Search this guide').closest('form'));
+  await waitFor(() => expect(screen.queryByText('4. Lead portal login', { selector: 'h6' })).toBeNull());
+  expect(screen.getByText('5. Collecting payments', { selector: 'h6' })).toBeTruthy();
+});

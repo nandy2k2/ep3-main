@@ -18,6 +18,8 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import BusinessIcon from '@mui/icons-material/Business';
 import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import HostelIcon from '@mui/icons-material/Hotel';
+import HostelApplicationIcon from '@mui/icons-material/BedroomParentOutlined';
+import HostelLeaveIcon from '@mui/icons-material/LuggageOutlined';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import { Typography} from '@mui/material';
 import AcUnitIcon from '@mui/icons-material/AcUnit';
@@ -113,6 +115,8 @@ const getGroupIcon = (group = '') => {
   if (value.includes('profile') || value.includes('data')) return <AccountCircleIcon sx={{ marginRight: 1 }} />;
   if (value.includes('fees')) return <AccountBalanceWalletIcon sx={{ marginRight: 1 }} />;
   if (value.includes('library')) return <BookIcon sx={{ marginRight: 1 }} />;
+  if (value.includes('hostel leave')) return <HostelLeaveIcon sx={{ marginRight: 1 }} />;
+  if (value.includes('hostel application')) return <HostelApplicationIcon sx={{ marginRight: 1 }} />;
   if (value.includes('hostel')) return <HostelIcon sx={{ marginRight: 1 }} />;
   if (value.includes('exam')) return <AssignmentIcon sx={{ marginRight: 1 }} />;
   if (value.includes('setting')) return <SettingsIcon sx={{ marginRight: 1 }} />;
@@ -800,6 +804,8 @@ function DefaultStudentListItems({ open }) {
           </Accordion>
       </StudentMenuSection>
 
+      <StudentMenuSection group="Hostel leave application"><Accordion><AccordionSummary aria-controls="panel-student-hostel-leave" id="student-hostel-leave-header"><HostelLeaveIcon sx={{ marginRight: 1 }} />{open && <Typography sx={{fontSize:14}}>Hostel leave application</Typography>}</AccordionSummary><AccordionDetails><ListItem button component={RouterLink} to="/student-hostel-leave"><ListItemIcon><HostelLeaveIcon /></ListItemIcon>{open && <ListItemText primary="Apply and track hostel leave" />}</ListItem></AccordionDetails></Accordion></StudentMenuSection>
+      <StudentMenuSection group="Hostel application"><Accordion><AccordionSummary aria-controls="panel-student-hostel-application" id="student-hostel-application-header"><HostelApplicationIcon sx={{ marginRight: 1 }} />{open && <Typography sx={{fontSize:14}}>Hostel application</Typography>}</AccordionSummary><AccordionDetails><ListItem button component={RouterLink} to="/student-hostel-application"><ListItemIcon><HostelApplicationIcon /></ListItemIcon>{open && <ListItemText primary="Apply and track hostel application" />}</ListItem></AccordionDetails></Accordion></StudentMenuSection>
            <StudentMenuSection group="Hostel">
 <Accordion>
         <AccordionSummary aria-controls="panel3-content" id="panel3-header">

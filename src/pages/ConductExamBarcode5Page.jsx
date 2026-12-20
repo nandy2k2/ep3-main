@@ -92,13 +92,14 @@ export const barcode5aPreviewTextStyles = `.barcode5a-sheet .barcode5-line { fon
 export const barcode5bTextStyles = `.meta { font-size: 2.35mm; }`;
 export const barcode5bPreviewTextStyles = `.barcode5b-sheet .barcode5-exam, .barcode5b-sheet .barcode5-section { font-size: 2.35mm; }`;
 
-export default function ConductExamBarcode5Page({ dynamic = false, largeText = false, largeMetaText = false, dualBarcode = false } = {}) {
+export default function ConductExamBarcode5Page({ dynamic = false, largeText = false, largeMetaText = false, dualBarcode = false, dashboardContext = null } = {}) {
+  const Shell=dashboardContext?React.Fragment:MenuPageShell;
   const enlargedText = largeText || largeMetaText;
   const title = dualBarcode ? "Exam barcode 5c" : largeMetaText ? "Exam barcode 5b" : largeText ? "Exam barcode 5a" : dynamic ? "Exam barcode dynamic" : "Exam barcode 5";
   const navigate = useNavigate();
   const [exams, setExams] = useState([]);
-  const [form, setForm] = useState({ academicyear: "", exam: "", examcode: "" });
-  const [filters, setFilters] = useState([{ field: "program", value: "" }]);
+  const [form, setForm] = useState(dashboardContext||{ academicyear: "", exam: "", examcode: "" });
+  const [filters, setFilters] = useState(dashboardContext?[]:[{ field: "program", value: "" }]);
   const [sections, setSections] = useState(["Section 1"]);
   const [rows, setRows] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -111,8 +112,8 @@ export default function ConductExamBarcode5Page({ dynamic = false, largeText = f
   const [error, setError] = useState("");
 
   useEffect(() => {
-    loadExams();
-  }, []);
+    if(!dashboardContext)loadExams();
+  }, [dashboardContext]);
 
   const loadExams = async () => {
     try {
@@ -158,7 +159,7 @@ export default function ConductExamBarcode5Page({ dynamic = false, largeText = f
       setMessage("");
       setPreviewRows([]);
       const res = await ep1.get("/api/v2/conductexam/examrolls", {
-        params: { colid: global1.colid, academicyear: form.academicyear, examcode: form.examcode }
+        params: { colid: global1.colid, academicyear: form.academicyear, examcode: form.examcode, ...(dashboardContext?{programcode:dashboardContext.programcode,regulation:dashboardContext.regulation}:{}) }
       });
       setRows((res.data?.data || []).map((row) => ({ ...row, id: row._id })));
       setSelectedIds([]);
@@ -396,7 +397,7 @@ const generatePreview = () => {
   ];
 
   return (
-    <MenuPageShell title={title}>
+    <Shell {...(dashboardContext?{}:{title})}>
       <Box sx={{ p: { xs: 2, md: 3 }, bgcolor: "#f6f7fb", minHeight: "100vh" }}>
         <style>{`
           @page { size: 100mm 26mm; margin: 0; }
@@ -534,7 +535,7 @@ const generatePreview = () => {
 
         <Paper elevation={0} sx={{ p: 2.5, mb: 2, border: "1px solid #e5e7eb", borderRadius: 2 }} className="no-print">
           <Grid container spacing={2} alignItems="center">
-            <Grid item xs={12} md={3}>
+            {!dashboardContext&&<><Grid item xs={12} md={3}>
               <Autocomplete
                 options={academicYearOptions}
                 value={form.academicyear || null}
@@ -565,7 +566,7 @@ const generatePreview = () => {
             </Grid>
             <Grid item xs={12} md={2}>
               <TextField fullWidth label="Exam Code" value={form.examcode} InputProps={{ readOnly: true }} />
-            </Grid>
+            </Grid></>}
             <Grid item xs={12} md={3}>
               <Autocomplete
                 multiple
@@ -606,7 +607,7 @@ const generatePreview = () => {
                     value={filter.field}
                     onChange={(event) => updateFilter(index, { field: event.target.value })}
                   >
-                    {filterFields.map((item) => (
+                    {filterFields.filter(item=>!dashboardContext||!['program','programcode','regulation'].includes(item.key)).map((item) => (
                       <MenuItem key={item.key} value={item.key}>{item.label}</MenuItem>
                     ))}
                   </TextField>
@@ -736,6 +737,6 @@ const generatePreview = () => {
           </Paper>
         )}
       </Box>
-    </MenuPageShell>
+    </Shell>
   );
 }

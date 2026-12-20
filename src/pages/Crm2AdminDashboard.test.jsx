@@ -34,7 +34,7 @@ test.each([/Interested 1/, /Chart Interested/])('opens the stage and original ed
   const stage = within(screen.getByRole('dialog', { name: /Interested leads/ }));
   expect(stage.queryByRole('button', { name: 'Ben' })).not.toBeInTheDocument();
   fireEvent.click(stage.getByRole('button', { name: 'Ann' }));
-  expect(screen.getByTitle('Edit lead')).toHaveAttribute('src', '/crm2-lead-editor?id=lead-a&embedded=1');
+  expect(screen.getByTitle('Edit lead')).toHaveAttribute('src', '/crm2-lead-edit-2?id=lead-a&embedded=1');
 });
 
 test('program card lists leads linked to the selected program and opens the original editor', async () => {
@@ -52,7 +52,7 @@ test('program card lists leads linked to the selected program and opens the orig
   const dialog = within(screen.getByRole('dialog', { name: /Computing \(001\) leads/ }));
   expect(dialog.queryByRole('button', { name: 'Ben' })).not.toBeInTheDocument();
   fireEvent.click(dialog.getByRole('button', { name: 'Ann' }));
-  expect(screen.getByTitle('Edit lead')).toHaveAttribute('src', '/crm2-lead-editor?id=lead-a&embedded=1');
+  expect(screen.getByTitle('Edit lead')).toHaveAttribute('src', '/crm2-lead-edit-2?id=lead-a&embedded=1');
 });
 test('verified lead overview drills into only opened leads and retains the edit action', async () => {
   ep1.get.mockImplementation(async url => ({ data: url.endsWith('/options') ? { years: ['2026-27'] } : url.endsWith('/metadata') ? { fields: [] } : {
@@ -64,5 +64,5 @@ test('verified lead overview drills into only opened leads and retains the edit 
   fireEvent.click(screen.getByRole('button', { name: 'Load' })); fireEvent.click(await screen.findByRole('button', { name: 'View verified leads' }));
   const dialog = within(screen.getByRole('dialog', { name: /Verified leads/ }));
   expect(dialog.queryByRole('button', { name: 'Ben' })).not.toBeInTheDocument(); fireEvent.click(dialog.getByRole('button', { name: 'Ann' }));
-  expect(screen.getByTitle('Edit lead')).toHaveAttribute('src', '/crm2-lead-editor?id=lead-a&embedded=1');
+  expect(screen.getByTitle('Edit lead')).toHaveAttribute('src', '/crm2-lead-edit-2?id=lead-a&embedded=1');
 });

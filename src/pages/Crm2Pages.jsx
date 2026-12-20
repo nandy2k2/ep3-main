@@ -27,11 +27,11 @@ import { PartnerReportContent } from './Crm2PartnerPaymentPages';
 
 const root = "/api/v2/crm2";
 export const crm2Masters = { utmsource:"UTM Source", source: "Source", pipeline: "Pipeline", type: "Type", category: "CRM category", leadrating: "Lead rating", leadgroup: "Lead group", case: "Case", distributiontype: "Distribution type", mediumofinstruction: "Medium of Instruction", quota: "Quota", document: "Document", admissionoffice: "Admission office", interactionmode: "Interaction mode", agent: "Agent", publisher: 'Publisher' };
-const crmMasterFields = { category: "crmcategory", mediumofinstruction: "Mediumofinstruction", agent: "agentname" };
+export const crmMasterFields = { category: "crmcategory", mediumofinstruction: "Mediumofinstruction", agent: "agentname" };
 const agentFields = ["name", "email", "phone", "pan", "gst", "address", "state", "country", "status", "order"];
 const publisherFields = ['name','email','status','order'];
 const admissionOfficeFields = ['name','description','address','country','state','city','pincode','latitude','longitude','status','order'];
-const crmDetailMasters = ["utmsource","source", "pipeline", "leadgroup", "type", "category", "leadrating", "case", "distributiontype"];
+export const crmDetailMasters = ["utmsource","source", "pipeline", "leadgroup", "type", "category", "leadrating", "case", "distributiontype"];
 export const orderFamilyFields = items => [...items].sort((a, b) => {
   const rank = field => ({ country: 0, state: 1, city: 2 }[field] ?? 3);
   return rank(a.field) - rank(b.field);
@@ -45,7 +45,7 @@ const messageOf = err => err.response?.data?.message || err.message;
 const dateInput = value => value ? String(value).slice(0, 10) : "";
 const gridSlots = { toolbar: GridToolbar };
 const rowId = row => row._id;
-const fieldLabel = field => ({ followupdate: "Follow-up date", samestate: "Same state", isdisabled: "Disabled", Mediumofinstruction: "Medium of Instruction", crmcategory: "CRM category", agentname: "Agent name", agentemail: "Agent email", admissionstatus: "Admission status", admissionoffice: "Admission office", admissionofficeid: "Admission office ID", campusvisitdate: "Campus visit date", campuscounsellor: "Campus counsellor", campuscounseloremail: "Campus counsellor email" }[field] || (/^(10th|12th)/.test(field) ? field.replace(/^(10th|12th)/, "$1 ").replace("passingyear", "passing year") : label(field)));
+export const fieldLabel = field => ({ followupdate: "Follow-up date", samestate: "Same state", isdisabled: "Disabled", Mediumofinstruction: "Medium of Instruction", crmcategory: "CRM category", agentname: "Agent name", agentemail: "Agent email", admissionstatus: "Admission status", admissionoffice: "Admission office", admissionofficeid: "Admission office ID", campusvisitdate: "Campus visit date", campuscounsellor: "Campus counsellor", campuscounseloremail: "Campus counsellor email" }[field] || (/^(10th|12th)/.test(field) ? field.replace(/^(10th|12th)/, "$1 ").replace("passingyear", "passing year") : label(field)));
 const bulkActions = { pipeline: "Change pipeline stage", type: "Change type", source: "Change source", counselloremail: "Assign counsellor", telecalleremail: "Assign telecaller", admissionstatus: "Change admission status", active: "Change Active" };
 const Crm2ResultsGrid = React.memo(DataGrid);
 Crm2ResultsGrid.displayName = "Crm2ResultsGrid";
@@ -84,7 +84,7 @@ export function RemoteChoice({ title, endpoint, field, value, onChange, onAdd, f
     renderInput={params => <Localized  fields={["label"]} element={<TextField {...params} size="small" label={title} error={Boolean(error)} helperText={error} InputProps={{ ...params.InputProps, endAdornment: <>{busy && <CircularProgress size={16} />}{params.InputProps.endAdornment}</> }} />}/>} />;
 }
 
-function FileUpload({ title, kind = "document", onUploaded, onActivity, disabled = false }) {
+export function FileUpload({ title, kind = "document", onUploaded, onActivity, disabled = false }) {
   const [progress, setProgress] = useState(null), [error, setError] = useState("");
   const upload = async event => {
     const file = event.target.files?.[0]; event.target.value = ""; if (!file) return;
@@ -162,7 +162,7 @@ export const LeadOverviewPanel = React.memo(function LeadOverviewPanel({ lead, o
   </Paper>;
 });
 
-function LeadDocuments({ documents, append, remove, onActivity, onAdd, refresh, busy }) {
+export function LeadDocuments({ documents, append, remove, onActivity, onAdd, refresh, busy }) {
   const [document, setDocument] = useState(null), [title, setTitle] = useState(""), [url, setUrl] = useState("");
   const add = data => { append({ documentname: document.name, title: title || data.title || document.name, url: data.url, uploadedat: new Date().toISOString() }); setTitle(""); setUrl(""); };
   return <Stack spacing={2} sx={{ width: "100%", p: 2 }}>
@@ -371,7 +371,7 @@ export function Crm2Content({ entity, mode = '', campusWalkin=false, autoLoad = 
     if(lead?._id)params.set('id',lead._id);
     if(mode==='my')params.set('mode','my');
     if(dashboard?.academicyear)params.set('dashboardyear',dashboard.academicyear);
-    window.location.assign(`/crm2-lead-editor?${params}`);
+    window.location.assign(`/crm2-lead-edit-2?${params}`);
   };
   const openLead = useStableEvent((lead, interaction = false) => { if (!busy) { if(leads && mode !== 'agent' && !interaction && !overviewModal && !editorPage){navigateEditor(lead);return;} setForm(lead); setTab(typeof interaction === 'string' ? interaction : interaction ? "Interactions" : lead.wizardcompleted?.length && leadStages.includes(lead.stage) ? lead.stage : "CRM Details"); window.scrollTo({ top: 0, behavior: "smooth" }); } });
   const rowClick = useStableEvent((params, event) => { if (leads && !event.target.closest('button,a,input,[role="checkbox"]')) openLead(params.row); });

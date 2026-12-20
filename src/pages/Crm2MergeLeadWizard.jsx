@@ -139,7 +139,7 @@ function MergeWizard() {
     {busy && <LinearProgress />}
     {done ? <>
       <Alert severity="success"><UiText text={done.message}/></Alert>
-      <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap"><Button component="a" href={`/crm2-lead-editor?id=${encodeURIComponent(done.primaryId)}`}><UiText text="Open primary lead"/></Button><Button onClick={reset}><UiText text="Start another merge"/></Button></Stack>
+      <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap"><Button component="a" href={`/crm2-lead-edit-2?id=${encodeURIComponent(done.primaryId)}`}><UiText text="Open primary lead"/></Button><Button onClick={reset}><UiText text="Start another merge"/></Button></Stack>
     </> : step < 2 ? <>
       {step === 1 && <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center"><Button disabled={busy} onClick={reset}><UiText text="Back"/></Button><Typography><UiText text="First lead: "/>{leadLabel(leads[0])}</Typography></Stack>}
       {!!fields.length && <LeadPicker key={step} fields={filterFields} excludedIds={excludedIds} onPick={pick} busy={busy} notify={notify} />}

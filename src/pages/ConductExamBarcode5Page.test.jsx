@@ -14,6 +14,11 @@ beforeEach(() => {
   ep1.get.mockImplementation(url => Promise.resolve({ data: { data: url.endsWith('/exams') ? [{ _id: 'exam1', academicyear: '2026-27', examname: 'Term end', examcode: 'EX2026' }] : [row] } }));
 });
 async function choose(label, name) { fireEvent.mouseDown(screen.getByRole('combobox', { name: label })); fireEvent.click(await screen.findByRole('option', { name })); }
+test('coordinator context hides selected selectors and loads only that program and regulation',async()=>{
+ ep1.get.mockClear();render(<Page dashboardContext={{academicyear:'2026-27',exam:'Term end',examcode:'EX2026',program:'B Pharm',programcode:'BP',regulation:'R2026'}}/>);
+ expect(screen.queryByRole('combobox',{name:'Academic Year'})).not.toBeInTheDocument();expect(screen.queryByRole('combobox',{name:'Exam'})).not.toBeInTheDocument();expect(ep1.get).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:'Load'}));await screen.findByRole('button',{name:'Select 1 loaded rows'});expect(ep1.get).toHaveBeenCalledWith('/api/v2/conductexam/examrolls',expect.objectContaining({params:expect.objectContaining({colid:42,academicyear:'2026-27',examcode:'EX2026',programcode:'BP',regulation:'R2026'})}));
+});
 async function preview(largeText, largeMetaText = false, dualBarcode = false) {
   render(<Page largeText={largeText} largeMetaText={largeMetaText} dualBarcode={dualBarcode} />);
   await choose('Academic Year', '2026-27'); await choose('Exam', 'Term end (EX2026)');

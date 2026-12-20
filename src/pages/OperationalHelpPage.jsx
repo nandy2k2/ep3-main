@@ -8,8 +8,10 @@ import MenuPageShell from './MenuPageShell';
 import feeAccounting from '../help/feeAccounting.json';
 import electives from '../help/electives.json';
 import purchaseNew from '../help/purchaseNew.json';
+import pharmacyMarks from '../help/pharmacyMarks.json';
+import crm2 from '../help/crm2.json';
 
-const documents = { feeAccounting, electives, purchaseNew };
+const documents = { feeAccounting, electives, purchaseNew, pharmacyMarks, crm2 };
 const Section = memo(function Section({ section }) {
   const [figure, setFigure] = useState(null);
   return <Box component="section" id={section.id} sx={{ py: 2, borderBottom: '1px solid', borderColor: 'divider', scrollMarginTop: 90 }}>
@@ -50,7 +52,7 @@ export default function OperationalHelpPage({ mode }) {
     setTimeout(() => frame.remove(), 60000);
   };
   return <MenuPageShell title={document.title}><Box sx={{ p: { xs: 1.5, md: 3 }, maxWidth: 1150, minWidth: 0, overflowWrap: 'anywhere' }}>
-    <Stack direction="row" gap={1.5} alignItems="center" flexWrap="wrap"><Typography variant="h5" sx={{ flex: 1, minWidth: 180, whiteSpace: 'normal' }}>{document.title}</Typography><Button startIcon={<DownloadIcon />} component="a" href={document.download} download>Word guide</Button><Button startIcon={<PrintIcon />} onClick={print}>Print</Button></Stack>
+    <Stack direction="row" gap={1.5} alignItems="center" flexWrap="wrap"><Typography variant="h5" sx={{ flex: 1, minWidth: 180, whiteSpace: 'normal' }}>{document.title}</Typography>{document.download && <Button startIcon={<DownloadIcon />} component="a" href={document.download} download>Word guide</Button>}<Button startIcon={<PrintIcon />} onClick={print}>Print</Button></Stack>
     <Typography color="text.secondary" sx={{ mt: 1 }}>{document.description}</Typography>
     <Search onSearch={setFilter} />
     <Box component="nav" aria-label="Guide contents" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>{document.sections.map(section => <Link key={section.id} href={`#${section.id}`} onClick={() => setFilter('')}>{section.title}</Link>)}</Box>

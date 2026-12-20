@@ -39,6 +39,8 @@ export const studentDefaultMenuGroups = [
     { path: "/student/profile", title: "My data" },
     { path: "/studentprofiledsoct18", title: "My data edit" }
   ] },
+  { group: "Hostel leave application", items: [{ path: "/student-hostel-leave", title: "Apply and track hostel leave" }] },
+  { group: "Hostel application", items: [{ path: "/student-hostel-application", title: "Apply and track hostel application" }] },
   { group: "Hostel", items: [
     { path: "/dashboardhostelpagestud", title: "Hostel dashboard" },
     { path: "/studenthostelbedapply", title: "Apply for hostel bed" }

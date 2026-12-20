@@ -282,6 +282,12 @@ function HelpDocPage({ title, subtitle, icon, metrics = [], sections = [], stude
                 <Grid item xs={12} md={6}>
                   <InfoList title="Controls And Audit Points" items={section.controls} />
                 </Grid>
+                {section.screens?.length > 0 && <Grid item xs={12} md={6}>
+                  <InfoList title="Screen Details" items={section.screens} />
+                </Grid>}
+                {section.troubleshooting?.length > 0 && <Grid item xs={12} md={6}>
+                  <InfoList title="If Something Is Not Shown" items={section.troubleshooting} />
+                </Grid>}
                 <Grid item xs={12} md={6}>
                   <Typography variant="subtitle1" sx={{ fontWeight: 800, mb: 0.75, color: "#0f172a" }}>
                     Direct Navigation
@@ -506,6 +512,75 @@ const examinationSections = [
       "Question papers should become non-editable after submission for moderation."
     ],
     links: [["/conduct-exams", "Exam master"], ["/conduct-exam-courses", "Exam course mapping"], ["/conduct-exam-course-scheduler", "Exam course scheduler"], ["/conduct-exam-roll", "Exam roll"], ["/conduct-exam-seat-master", "Seat master"], ["/conduct-exam-seat-allocation", "Seat allocation"], ["/conduct-exam-invigilation", "Invigilation details"], ["/conduct-exam-invigilator-allocation", "Invigilator allocation"], ["/conduct-exam-examiner-list", "Examiner list"], ["/conduct-exam-examiner-allotment", "Examiner allotment"], ["/conduct-exam-on-screen-marking", "On screen marking"], ["/conduct-exam-review-papers", "Review papers"]]
+  },
+  {
+    title: "Exam Coordinator Dashboard 2",
+    summary: "A drill-down for exam coordinators: your programs, then academic years, then each exam with live counts and popups to view and add records.",
+    workflow: [
+      "Open Exam coordinator dashboard 2. The banner shows your name and totals; each program assigned to you is a card with the number of exams configured.",
+      "Click a program to see academic year cards with the number of exams by type.",
+      "Click an academic year to see each exam as a card.",
+      "Click an exam to see boxes for Examroll entries, Exam forms, Students, Barcodes, Courses, Timetable, Exam fees, Exam fines, Interim components and Marks entry.",
+      "Click a box to open its details in a popup with search, Excel export and New to add a record. Barcodes can be generated from the popup.",
+      "Use the breadcrumbs or the browser Back button to go up a level."
+    ],
+    screens: [
+      "Program cards: program name and code, exams configured.",
+      "Year cards: academic year with exams split by type.",
+      "Exam boxes: a count for each part of the exam; empty parts show 0.",
+      "Popup: grid with search, export, New (same forms as Exam coordinator dashboard)."
+    ],
+    useCases: [
+      "Check before the exam that every student has an exam form, a barcode and an examroll entry.",
+      "Add missing timetable rows or fees for one exam without leaving the dashboard."
+    ],
+    controls: [
+      "Only programs assigned to you as exam coordinator are shown, within your institution.",
+      "The same records and rules as Exam coordinator dashboard are used."
+    ],
+    troubleshooting: [
+      "No program cards: you are not assigned as coordinator for any program, or the page is not granted in Menu access.",
+      "An exam is missing: it must be created in Create exam for that program and academic year.",
+      "Counts are 0: no records exist yet for that exam code; add them from the popup."
+    ],
+    links: [["/exam-coordinator-dashboard-2", "Exam coordinator dashboard 2"], ["/conduct-exam-master", "Create exam"]]
+  },
+  {
+    title: "Generate MCA Marksheet 2 (PDF, ZIP, Blockchain QR)",
+    summary: "Generate marksheets in the designed format for one or many students, download as PDF or ZIP, store them on the blockchain and print a QR that opens a public verified copy.",
+    workflow: [
+      "Open Generate MCA marksheet 2 and load students with the filters; tick the students you need.",
+      "Pick the Marksheet semester - the list shows only semesters that have marks for the ticked students. Optionally choose Academic year and Exam (needed when a semester has more than one exam).",
+      "Set Date of issue, Class configuration program and Grading template (evaluation page) if needed.",
+      "Under Marksheet design set the header lines, tagline, signatory title, signature image, notes, watermark (logo in the centre or an image link, strength and size). The design is saved in this browser for your institution.",
+      "Tick Only students who passed every subject to skip students with F, Fail, AB, Absent or missing grades.",
+      "Tick Store each marksheet in blockchain first to give each PDF a statement number and a QR code.",
+      "Click Preview to check the first student, then Download. One student gives a PDF; many give a ZIP. Students skipped or without marks are listed in not-generated.txt inside the ZIP."
+    ],
+    screens: [
+      "Student grid with selection and filters.",
+      "Marksheet options: semester, year, exam, date of issue, pass-only and blockchain switches.",
+      "Marksheet design: header text, notes, abbreviations, evaluation page, watermark controls.",
+      "Progress bar with Stop while generating many PDFs.",
+      "QR tile in the footer: scanning or clicking it opens /verify-mca-marksheet with a Verified banner and a Download PDF button - no login needed."
+    ],
+    useCases: [
+      "Issue semester marksheets for a whole class in one ZIP.",
+      "Give employers a QR they can scan to confirm the marksheet has not been altered."
+    ],
+    controls: [
+      "Marks are matched by enrollment no and the chosen semester only.",
+      "Students who have not passed are skipped before anything is stored on the blockchain.",
+      "The public page shows only what is printed on the marksheet and flags a newer version or tampering."
+    ],
+    troubleshooting: [
+      "No data loaded: choose the Marksheet semester that has marks; the student's current semester may be different.",
+      "A passed student was skipped: run Process Percentages And Grades and Process Final Grade in MCA marksheet entry.",
+      "No QR on the marksheet: tick Store each marksheet in blockchain first.",
+      "QR opens localhost: generate final copies from the deployed site.",
+      "Logo or photo missing only in the PDF: the image storage must allow cross-site loading (CORS)."
+    ],
+    links: [["/mca-marksheet-print-2", "Generate MCA marksheet 2"], ["/verify-mca-marksheet", "Public verification page"]]
   }
 ];
 
@@ -644,6 +719,44 @@ const userManagementSections = [
       "Program transfer should not lose previously paid amounts."
     ],
     links: [["/dynamic-admission-to-user", "Confirm admission"], ["/admissioncancellation", "Admission cancellation"], ["/refunddetails", "Refund details"], ["/generaterefundletter", "Refund letter"], ["/programtransfer", "Program transfer"], ["/feetransferlog", "Fee transfer log"]]
+  },
+  {
+    title: "User Management Dashboard (Roles, Access And Users)",
+    summary: "One drill-down screen to see every role, its users by department or program, grant menu access, and add staff or students with the role already fixed.",
+    workflow: [
+      "Open User management dashboard. Each role is a card with its user count; use Add role for a new role (Student, All and Sysadmin cannot be added - they are built in).",
+      "Click a role card to see its users grouped by department (staff) or program (students).",
+      "Click a group to see two boxes: Access control (number of pages allowed) and Users (number of users).",
+      "Access control opens a tree of every menu group and page with checkboxes. Search, tick to give access, untick to remove it, then Save. The counter shows pages added and removed.",
+      "For the Student role, access control uses Student menu management: pick a program and tick the student pages for that program.",
+      "Users opens a short list of the role's users with search and Load more. Use Add user: the role is locked, so it is not asked again.",
+      "When adding a student, student fields appear: enrollment no, roll no, program (fills program code), admission year, academic year, regulation, semester, section and gender.",
+      "Institution is picked from the institution master or typed. Use the generate button for a random 12-character password, and copy it before saving."
+    ],
+    screens: [
+      "Role cards: role name, user count and access summary. All and Sysadmin show All pages with a lock - their access is controlled by the app.",
+      "Group cards: department or program with the number of users.",
+      "Access control popup: search box, Allowed only filter, menu tree with checkboxes, +added / -removed counter, Save.",
+      "Users popup: name, email, phone, department and designation for staff; enrollment no, program, semester, section and academic year for students.",
+      "Add user form: role chip (locked), name, email, phone, password with generate and copy, institution, staff or student fields."
+    ],
+    useCases: [
+      "Give the Accounts role the new fee reports in one place.",
+      "Add a batch of counsellors to the Counsellor role without choosing the role each time.",
+      "Check which programs have students and what menu each program's students see."
+    ],
+    controls: [
+      "Everything is limited to your institution.",
+      "Access for All and Sysadmin cannot be changed; Student, All and Sysadmin cannot be created or renamed to.",
+      "Duplicate email is refused when adding a user."
+    ],
+    troubleshooting: [
+      "Page not in the menu: grant /user-management-dashboard in Menu access for your role.",
+      "Student card missing: it appears once at least one student exists in the institution.",
+      "No institution suggestions: add the institution in the institution master, or type it.",
+      "Access change not visible to a user: they must log in again; a user page exclusion can still hide a page."
+    ],
+    links: [["/user-management-dashboard", "User management dashboard"], ["/mbuser", "User management"], ["/studentmenumanagement", "Student menu management"]]
   }
 ];
 

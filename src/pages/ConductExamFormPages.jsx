@@ -1027,10 +1027,12 @@ export function ConductExamFeeMaxPage() {
   );
 }
 
-export function ConductExamFormBuilderPage() {
+export function ConductExamFormBuilderPage({dashboardContext=null}={}) {
+  const Shell=dashboardContext?React.Fragment:MenuPageShell;
+  const fixed=dashboardContext?{academicyear:dashboardContext.academicyear,program:dashboardContext.program,programcode:dashboardContext.programcode,examtype:dashboardContext.examtype}:{};
   const { courses } = useExamCourses();
   const [rows, setRows] = useState([]);
-  const [form, setForm] = useState(blankForm);
+  const [form, setForm] = useState({...blankForm,...fixed});
   const [editingId, setEditingId] = useState("");
   const [tabDraft, setTabDraft] = useState(blankTab);
   const [activeTabIndex, setActiveTabIndex] = useState(0);
@@ -1052,7 +1054,7 @@ export function ConductExamFormBuilderPage() {
       setLoading(true);
       setError("");
       const res = await ep1.get("/api/v2/conductexam/examforms", { params: { colid: global1.colid } });
-      setRows(res.data?.data || []);
+      setRows((res.data?.data || []).filter(row=>!dashboardContext||(row.academicyear===fixed.academicyear&&row.programcode===fixed.programcode&&row.examtype===fixed.examtype)));
     } catch (err) {
       setError(err.response?.data?.message || "Unable to load exam forms");
     } finally {
@@ -1097,10 +1099,10 @@ export function ConductExamFormBuilderPage() {
       setSaving(true);
       setError("");
       setMessage("");
-      await ep1.post("/api/v2/conductexam/examforms", { ...form, id: editingId, colid: global1.colid, user: global1.user });
+      await ep1.post("/api/v2/conductexam/examforms", { ...form, ...fixed, id: editingId, colid: global1.colid, user: global1.user });
       setMessage(editingId ? "Exam form updated" : "Exam form saved");
       setEditingId("");
-      setForm(blankForm);
+      setForm({...blankForm,...fixed});
       setActiveTabIndex(0);
       await loadRows();
     } catch (err) {
@@ -1149,9 +1151,9 @@ export function ConductExamFormBuilderPage() {
   ];
 
   return (
-    <MenuPageShell title="Exam Form Builder">
+    <Shell {...(dashboardContext?{}:{title:'Exam Form Builder'})}>
       <Box sx={pageBox}>
-        <BackButton />
+        {!dashboardContext&&<BackButton />}
         <Typography variant="h5" sx={{ fontWeight: 800, mb: 2 }}>Dynamic exam form builder</Typography>
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
         {message && <Alert severity="success" sx={{ mb: 2 }}>{message}</Alert>}
@@ -1159,9 +1161,9 @@ export function ConductExamFormBuilderPage() {
           <Grid container spacing={2}>
             <Grid item xs={12} md={3}><TextField fullWidth size="small" label="Form name" value={form.formname} onChange={(e) => setForm((prev) => ({ ...prev, formname: e.target.value }))} /></Grid>
             <Grid item xs={12} md={2}><TextField fullWidth size="small" label="Form ID" value={form.formid} onChange={(e) => setForm((prev) => ({ ...prev, formid: e.target.value }))} helperText="Leave blank to auto-create" /></Grid>
-            <Grid item xs={12} md={2}><SelectText label="Academic year" value={form.academicyear} options={years} onChange={(value) => setForm((prev) => ({ ...prev, academicyear: value, program: "", programcode: "" }))} /></Grid>
-            <Grid item xs={12} md={3}><SelectText label="Program" value={form.program && form.programcode ? `${form.program}||${form.programcode}` : ""} options={programOptions} onChange={setProgram} /></Grid>
-            <Grid item xs={12} md={2}><SelectText label="Exam type" value={form.examtype} options={["Regular", "Supplementary"]} onChange={(value) => setForm((prev) => ({ ...prev, examtype: value }))} /></Grid>
+            {!dashboardContext&&<Grid item xs={12} md={2}><SelectText label="Academic year" value={form.academicyear} options={years} onChange={(value) => setForm((prev) => ({ ...prev, academicyear: value, program: "", programcode: "" }))} /></Grid>}
+            {!dashboardContext&&<Grid item xs={12} md={3}><SelectText label="Program" value={form.program && form.programcode ? `${form.program}||${form.programcode}` : ""} options={programOptions} onChange={setProgram} /></Grid>}
+            {!dashboardContext&&<Grid item xs={12} md={2}><SelectText label="Exam type" value={form.examtype} options={["Regular", "Supplementary"]} onChange={(value) => setForm((prev) => ({ ...prev, examtype: value }))} /></Grid>}
             <Grid item xs={12} md={2}><SelectText label="Status" value={form.status} options={["Active", "Inactive"]} onChange={(value) => setForm((prev) => ({ ...prev, status: value }))} /></Grid>
             <Grid item xs={12} md={5}><TextField fullWidth size="small" label="Instructions" value={form.instructions} onChange={(e) => setForm((prev) => ({ ...prev, instructions: e.target.value }))} /></Grid>
             <Grid item xs={12} md={5}><TextField fullWidth size="small" label="Mandatory validation criteria" value={form.mandatorycriteria} onChange={(e) => setForm((prev) => ({ ...prev, mandatorycriteria: e.target.value }))} /></Grid>
@@ -1242,7 +1244,7 @@ export function ConductExamFormBuilderPage() {
               <Divider sx={{ my: 2 }} />
               <Stack direction="row" spacing={1}>
                 <Button variant="contained" startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <Save />} disabled={saving} onClick={save}>{editingId ? "Update form" : "Save form"}</Button>
-                <Button variant="outlined" onClick={() => { setForm(blankForm); setEditingId(""); }}>Clear</Button>
+                <Button variant="outlined" onClick={() => { setForm({...blankForm,...fixed}); setEditingId(""); }}>Clear</Button>
               </Stack>
             </Paper>
           </Grid>
@@ -1252,7 +1254,7 @@ export function ConductExamFormBuilderPage() {
           <DataGrid rows={rows} columns={columns} getRowId={getId} loading={loading} slots={{ toolbar: GridToolbar }} pageSizeOptions={[25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25 } } }} disableRowSelectionOnClick />
         </Paper>
       </Box>
-    </MenuPageShell>
+    </Shell>
   );
 }
 

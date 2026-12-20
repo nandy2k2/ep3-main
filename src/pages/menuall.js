@@ -1,4 +1,7 @@
 import React from 'react';
+import HostelLeaveIcon from '@mui/icons-material/LuggageOutlined';
+import HostelApplicationIcon from '@mui/icons-material/BedroomParentOutlined';
+import DbBackupIcon from '@mui/icons-material/BackupOutlined';
 import BPharmAssessmentIcon from '@mui/icons-material/MedicationOutlined';
 import ResultProcessing3Icon from '@mui/icons-material/CalculateOutlined';
 import JournalManagementIcon from '@mui/icons-material/LibraryBooksOutlined';
@@ -57,6 +60,15 @@ import DomainAddIcon from '@mui/icons-material/DomainAdd';
 import PriceChangeIcon from '@mui/icons-material/PriceChange';
 import PolicyIcon from '@mui/icons-material/Policy';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
+import PharmacyMarksIcon from '@mui/icons-material/LocalPharmacy';
+import LeadDocApprovalIcon from '@mui/icons-material/RuleFolderOutlined';
+import LeadDocApprovalDashboardIcon from '@mui/icons-material/AccountTree';
+import LeadDocApprovalInboxIcon from '@mui/icons-material/MoveToInboxOutlined';
+import PharmacyStructureIcon from '@mui/icons-material/AccountTreeOutlined';
+import PharmacyAssignIcon from '@mui/icons-material/AssignmentInd';
+import PharmacyEntryIcon from '@mui/icons-material/EditNote';
+import PharmacyProgressIcon from '@mui/icons-material/DonutLarge';
+import PharmacyProcessIcon from '@mui/icons-material/Calculate';
 import global1 from './global1';
 
 const getlink = () => {
@@ -220,6 +232,8 @@ export function menuitemsall() {
             ["/help-fee-accounting", "Fee accounting help"],
             ["/help-electives", "Electives help"],
             ["/help-purchase-new", "Purchase New user manual"],
+            ["/help-pharmacy-marks", "Pharmacy marks processing help"],
+            ["/help-crm2", "CRM 2 help"],
             ["/helpexamination", "Examination help"],
             ["/helpprofile", "Profile help"],
             ["/helpusermanagement", "User management help"],
@@ -287,6 +301,7 @@ export function menuitemsall() {
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Management Dashboard" />}
           </ListItem>
           <ListItem button component={RouterLink} to="/crm2-admin-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="CRM 2 Admin Dashboard" />}</ListItem>
+          <ListItem button component={RouterLink} to="/crm2-admin-dashboard-2"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="CRM 2 Admin Dashboard 2" />}</ListItem>
           <ListItem button component={RouterLink} to="/purchase2-manager-dashboard"><ListItemIcon><DashboardIcon/></ListItemIcon>{open&&<ListItemText primary="Purchase 2 Manager Dashboard"/>}</ListItem>
           <ListItem button component={RouterLink} to="/crm-admin-dashboard">
             <ListItemIcon>
@@ -344,6 +359,8 @@ export function menuitemsall() {
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Fees dashboard" />}
           </ListItem>
+          <ListItem button component={RouterLink} to="/exam-coordinator-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Exam coordinator dashboard" />}</ListItem>
+          <ListItem button component={RouterLink} to="/exam-coordinator-dashboard-2"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Exam coordinator dashboard 2" />}</ListItem>
           <ListItem button component={RouterLink} to="/institution-coordinator-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Institution coordinator dashboard" />}</ListItem>
           <ListItem button component={RouterLink} to="/exam-dashboard">
             <ListItemIcon>
@@ -425,6 +442,29 @@ export function menuitemsall() {
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Menu search" />}
           </ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary aria-controls="panel-lead-doc-approval-content" id="panel-lead-doc-approval-header">
+          <LeadDocApprovalIcon sx={{ marginRight: 1 }} />
+          {open && <Typography sx={{ fontSize: 14 }}>Lead document approval</Typography>}
+        </AccordionSummary>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/crm2-lead-doc-approval"><ListItemIcon><LeadDocApprovalDashboardIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Lead document approval dashboard" />}</ListItem>
+          <ListItem button component={RouterLink} to="/crm2-doc-approvals"><ListItemIcon><LeadDocApprovalInboxIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Document approvals" />}</ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary aria-controls="panel-pharmacy-marks-content" id="panel-pharmacy-marks-header">
+          <PharmacyMarksIcon sx={{ marginRight: 1 }} />
+          {open && <Typography sx={{ fontSize: 14 }}>Pharmacy marks processing</Typography>}
+        </AccordionSummary>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/pharmacy-marks-structures"><ListItemIcon><PharmacyStructureIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Marks structures" />}</ListItem>
+          <ListItem button component={RouterLink} to="/pharmacy-marks-entry-assignment"><ListItemIcon><PharmacyAssignIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Marks entry assignment" />}</ListItem>
+          <ListItem button component={RouterLink} to="/pharmacy-marks-entry"><ListItemIcon><PharmacyEntryIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Marks entry" />}</ListItem>
+          <ListItem button component={RouterLink} to="/pharmacy-marks-progress"><ListItemIcon><PharmacyProgressIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Marks entry progress" />}</ListItem>
+          <ListItem button component={RouterLink} to="/pharmacy-marks-processing"><ListItemIcon><PharmacyProcessIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Marks processing" />}</ListItem>
         </AccordionDetails>
       </Accordion>
       {/* Duplicate legacy Dashboard group commented out. Kept the main Dashboard group above after Help.
@@ -2958,6 +2998,7 @@ export function menuitemsall() {
         </AccordionSummary>
         <AccordionDetails>
 
+          <ListItem button component={RouterLink} to="/user-management-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="User management dashboard" />}</ListItem>
           <ListItem button component={RouterLink} to="/institution-user-mapping"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Institution User mapping" />}</ListItem>
           <ListItem button component={RouterLink} to="/rolewise-dashboard"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Rolewise dashboard" />}</ListItem>
           <ListItem button component={RouterLink} to="/menuaccesscontrol">
@@ -5182,6 +5223,12 @@ export function menuitemsall() {
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Generate MCA marksheet" />}
           </ListItem>
+          <ListItem button component={RouterLink} to="/mca-marksheet-print-2">
+            <ListItemIcon>
+              <AssignmentIcon />
+            </ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Generate MCA marksheet 2" />}
+          </ListItem>
         </AccordionDetails>
       </Accordion>
       <Accordion>
@@ -5578,6 +5625,21 @@ export function menuitemsall() {
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Event attendance approval" />}
           </ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary aria-controls="panel-hostel-leave-content" id="panel-hostel-leave-header"><HostelLeaveIcon sx={{ marginRight: 1 }} />{open && <Typography sx={{ fontSize: 14 }}>Hostel leave application</Typography>}</AccordionSummary>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/hostel-leave-workflow"><ListItemIcon><HostelLeaveIcon /></ListItemIcon>{open && <ListItemText primary="Approval workflow" />}</ListItem>
+          <ListItem button component={RouterLink} to="/hostel-leave-approvals"><ListItemIcon><HostelLeaveIcon /></ListItemIcon>{open && <ListItemText primary="Approve hostel leave" />}</ListItem>
+          <ListItem button component={RouterLink} to="/hostel-leave-report"><ListItemIcon><HostelLeaveIcon /></ListItemIcon>{open && <ListItemText primary="Hostel leave report" />}</ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary aria-controls="panel-hostel-application-content" id="panel-hostel-application-header"><HostelApplicationIcon sx={{ marginRight: 1 }} />{open && <Typography sx={{ fontSize: 14 }}>Hostel application</Typography>}</AccordionSummary>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/hostel-application-workflow"><ListItemIcon><HostelApplicationIcon /></ListItemIcon>{open && <ListItemText primary="Approval workflow" />}</ListItem>
+          <ListItem button component={RouterLink} to="/hostel-application-approvals"><ListItemIcon><HostelApplicationIcon /></ListItemIcon>{open && <ListItemText primary="Approve hostel applications" />}</ListItem>
         </AccordionDetails>
       </Accordion>
       <Accordion>
@@ -11176,6 +11238,7 @@ export function menuitemsall() {
         </AccordionSummary>
         <AccordionDetails>
           <ListItem button component={RouterLink} to="/linked-institutions"><ListItemIcon><BusinessIcon /></ListItemIcon>{open && <ListItemText primary="Linked institutions" />}</ListItem>
+          <ListItem button component={RouterLink} to="/settings-db-backup"><ListItemIcon><DbBackupIcon /></ListItemIcon>{open && <ListItemText primary="DB backup" />}</ListItem>
           <ListItem button component={RouterLink} to="/settings-access-password"><ListItemIcon><BusinessIcon /></ListItemIcon>{open && <ListItemText primary="Access password" />}</ListItem>
           <ListItem button component={RouterLink} to="/settings-dummy-purchase-new-data"><ListItemIcon><FactCheckOutlinedIcon /></ListItemIcon>{open && <ListItemText primary="Dummy purchase new data" />}</ListItem>
 

@@ -1,0 +1,543 @@
+{
+  "title": "CRM 2 help",
+  "description": "Guide to CRM 2 Admin Dashboard 2, quick lead search, the lead details and lead edit screens, lead portal login, and collecting payments from leads. All data is limited to the signed-in institution, adjusting a lead's fees, and lead document approval workflows.",
+  "sections": [
+    {
+      "id": "crm2-dashboard",
+      "title": "1. CRM 2 Admin Dashboard 2",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Open Dashboard > CRM 2 Admin Dashboard 2 and pick the academic year (the latest is selected).",
+            "The header shows Total leads, Pending, Converted and Admitted with percentages. Below is the lead funnel: Total leads, Applications started, Submitted, Paid, Enrolled and Admitted.",
+            "Click a funnel bar or a stage card to open that stage. Four cards appear: Programwise, Counselorwise, Sourcewise and Publisherwise.",
+            "Click one of them to see a box per program, counselor, source or publisher. Search and sort the boxes.",
+            "Click a box for details: the leads at that stage, Stagewise counts, and Programwise (or Counselorwise for programs) with conversion percentages. Export to Excel or Add lead from here."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Term",
+              "Meaning"
+            ],
+            [
+              "Pending",
+              "An application was started but not paid"
+            ],
+            [
+              "Converted",
+              "The application is paid"
+            ],
+            [
+              "Admitted",
+              "The lead is admitted"
+            ],
+            [
+              "Seat capacity / Seats left",
+              "From CRM 2 Programwise seat capacity (program boxes only)"
+            ],
+            [
+              "Not assigned",
+              "Leads with no counselor"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crm2-search",
+      "title": "2. Quick search and lead details",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Type at least 2 letters of a lead's name, email or phone in Quick search (top of the dashboard). Phone digits match with or without spaces or +91. It searches all academic years.",
+            "Pick a lead to open the lead details view.",
+            "Lead details shows the photo, pipeline and admitted labels, Call / Email / WhatsApp buttons and a journey bar (lead created, started, submitted, paid, enrolled, admitted).",
+            "Tabs: Overview (profile, CRM details, education, login, programs interested), Programs & applications, Activity (interactions, tasks and notes), Documents and Payments.",
+            "Edit lead opens the lead edit screen; the expand button opens the view full screen at /crm2-lead-view."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Lead lists show Username and a masked Password. Click the eye to show the password for one lead. Passwords are never in the Excel export."
+        }
+      ]
+    },
+    {
+      "id": "crm2-edit",
+      "title": "3. Lead edit screen",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "This screen opens from Lead Master (Edit and New), the counselor dashboard (My leads), CRM 2 Admin Dashboards, the lead details view and the merge wizard."
+        },
+        {
+          "type": "paragraph",
+          "text": "Each details tab is split into titled blocks, and each block shows how many of its fields are filled (for example 3/5). Identity: Basic details, Photo. Family & Address: Parents, Guardian, Address, Category & income. CRM Details: Lead source & classification, Counselling team, Agent & publisher, Admission status, Follow-up & campus visit. Education & Work: Class 12, Class 10, Higher education & work, Scholarship, skills & support. Additional Details: Contact numbers, Identity documents, Addresses, Fees & scholarship, Remarks, Portal & system. Any field not in a block (for example a newly added field) appears under Other details. New lead (Add lead) uses the same blocks for Identity, Family & Address and CRM Details after the duplicate check."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "New lead: enter email and phone and click Check & continue. If a lead already exists you are told. Then fill Identity, Family & Address and CRM Details and click Create lead.",
+            "Existing lead: the left list shows the sections. Identity, Family & Address, CRM Details, Education & Work, Additional Details, Subjectwise Education and Documents are saved in order; a locked section opens after the previous one is saved.",
+            "Programs interested, Applications (link applications as before), Payments, Interactions, Tasks & notes and History are always available for a saved lead.",
+            "Each section has Save & continue and Discard changes. The + Add option in dropdowns opens the master in a popup."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "From the counselor dashboard the screen works in My leads mode: only leads assigned to you, and new leads use the dashboard year."
+        }
+      ]
+    },
+    {
+      "id": "crm2-login",
+      "title": "4. Lead portal login",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "The Login & access card is at the top of the lead edit screen.",
+            "Username: leave empty to sign in with email, or type a username (3 to 60 letters, numbers, dot, dash, underscore or @).",
+            "Click the eye to view the current password; copy it if needed.",
+            "To change it, type a new password or click the sparkle button for a random 12-character password, then Save login.",
+            "Send login by WhatsApp or Email. Leads sign in at /lead-login with email or username."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Changing the password signs the lead out of old sessions. Counselors can manage login only for leads assigned to them."
+        }
+      ]
+    },
+    {
+      "id": "crm2-payments",
+      "title": "5. Collecting payments",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "The Payments card shows Collected and Awaiting amounts and the latest payments.",
+            "Record payment: enter amount, what it is for, optionally the application, how it was received (Cash, UPI, Card, Cheque, Demand draft, Bank transfer, Other), the date and the reference (needed except for cash). It is saved as Paid with a receipt number.",
+            "Create QR / link: enter amount, purpose, optional application and how long the link stays valid (1 to 30 days). A QR code and link are created.",
+            "Share the link by WhatsApp or Email, download the QR image, or show the QR on screen for the lead to scan.",
+            "The lead opens the link, sees the amount and purpose and pays by UPI, card or net banking (Cashfree). After paying they see a receipt.",
+            "Use the refresh icon on a pending payment to check if it was paid, or the cancel icon to stop a link."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "When a payment is linked to an application, the amount is added to that application and it is marked paid, so the funnel counts it."
+        }
+      ]
+    },
+    {
+      "id": "crm2-lead-portal",
+      "title": "6. Lead portal for applicants",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Applicants use the lead portal at /lead-login (the Lead login link on the website). It works on phones and computers."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Sign in with the email or the username from the admissions team. Tick Keep me signed in to stay signed in on this device. If asked, enter the Institution ID (it appears automatically when needed).",
+            "Forgot password? explains that the counsellor resets it from the lead edit screen and can send it by WhatsApp or email.",
+            "The Overview shows profile % complete, applications, payments due and new replies from admissions. A Pay now banner appears for each pending online payment. Your next steps lists what is left to do; click any step to go there.",
+            "Use the menu to open Identity, Family & Address, Education & Work, Additional Details, Education, Documents, Programs interested, Applications, Payments, Queries and Security. Each profile tab is split into blocks (for example Parents, Guardian, Current address, Class 12, Class 10, Category) with a filled count; a green tick shows a completed section.",
+            "The header shows the applicant's full name, email and mobile. Nationality is a list of nationalities and starts as Indian. Address, city, district, state, country and PIN code are typed in. Category (General, SC, ST or OBC) is chosen in Additional Details and decides which fees apply.",
+            "When details are changed, an Unsaved changes bar appears with Discard and Save changes. Opening Applications or Security saves first.",
+            "Change the photo with the camera button on the header or in Identity. Upload documents by choosing the Document type and dropping a file (up to 25 MB). Uploads are saved straight away.",
+            "Payments > Program fees: choose one of the programs interested. The fee structure for that program, year and category loads from Fee configuration as a table (semester, fee, due date, amount, status) with a total. Fees whose due date has passed are Due and ticked; untick any you don't want to pay now, then press Pay securely and Continue to payment. Fees not yet due show Due later. Payment history below lists paid receipts and payments requested by the admissions team; press Refresh after paying.",
+            "When an online fee payment succeeds it is recorded in the Student ledger (one row per fee item, against the applicant's name, email, phone, program, program code and academic year) and shown to staff in the lead's Fee payments tab (lead edit screen and lead details view).",
+            "Security lets the lead change their own password: current password, new password (at least 8 characters, with a strength meter) and confirm. Other devices are signed out."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Screen item",
+              "Meaning"
+            ],
+            [
+              "Profile ring",
+              "Share of profile fields, photo, education, documents and programs filled in"
+            ],
+            [
+              "Payments due",
+              "Total of pending payments requested by the admissions team"
+            ],
+            [
+              "New replies",
+              "Unread replies from admissions in Queries"
+            ],
+            [
+              "Green tick in the menu",
+              "That section is complete"
+            ],
+            [
+              "Unsaved changes bar",
+              "Profile edits not yet saved; Save changes or Discard"
+            ],
+            [
+              "Program fees: Due",
+              "Due date has passed; can be paid now"
+            ],
+            [
+              "Program fees: Due later",
+              "Due date not reached yet; not payable"
+            ],
+            [
+              "Program fees: Paid",
+              "Already paid in the ledger or through the portal"
+            ],
+            [
+              "In student ledger (staff Fee payments tab)",
+              "The paid fee items were posted to the Student ledger"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crm2-fee-adjust",
+      "title": "7. Adjusting a lead's fees",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Counselors and admins can change what one lead pays for a fee item, for example a scholarship, sibling concession or waiver. The fee configuration itself does not change."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open the lead in the lead edit screen and choose Fees in the left menu (or open the lead details view and choose the Fees tab).",
+            "Fee structure & adjustments shows the fees of the lead's program from fee configuration. Pick another program chip to switch.",
+            "Click Adjust on a fee item. Choose Waive, 50% off, 25% off, 10% off or Full fee, or type the amount for this lead.",
+            "Enter a reason (required) and press Save. The new amount shows in purple with the configured amount struck through.",
+            "To undo, set the amount back to the configured fee and press Remove adjustment.",
+            "The lead sees the adjusted amount in the lead portal > Payments > Program fees. An amount of 0 shows as Waived and is not charged.",
+            "When the lead pays, the Student ledger row keeps the configured amount, the paid amount and the difference as concession."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Screen item",
+              "Meaning"
+            ],
+            [
+              "Configured",
+              "Total of the fee configuration amounts"
+            ],
+            [
+              "After adjustments",
+              "What this lead pays in total"
+            ],
+            [
+              "Adjustment",
+              "Difference from the configured total (negative = concession)"
+            ],
+            [
+              "Due now",
+              "Unpaid fees whose due date has passed"
+            ],
+            [
+              "Waived",
+              "Fee adjusted to 0; nothing to pay"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crm2-doc-approval",
+      "title": "8. Lead document approval",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Set up how documents uploaded by leads are approved: a workflow of ordered steps, each with an approver, assigned to academic years and programs. Open Lead document approval > Lead document approval dashboard (/crm2-lead-doc-approval), or the Lead document approval card on CRM 2 Admin Dashboard 2."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "The first screen shows totals and one card per workflow: steps, programs assigned, the approver chain and academic years. Use the search box to find a workflow, document type or approver.",
+            "Click New workflow (or a workflow, then Workflow & steps) to open the step editor.",
+            "Enter the workflow name and description, keep it Active, and choose the document types it covers (leave empty for every lead document).",
+            "For each step enter a name, choose Person (a staff user) or Role (anyone with that role can approve), pick the approver and the days to approve. Use Add step, the arrows to reorder and the bin to remove. Check the Flow preview and press Save workflow.",
+            "Open the workflow and click Assigned programs. Choose academic years and programs (Select all is available); program codes are filled in automatically.",
+            "The blue box tells how many combinations are new and how many will move here from another workflow. Press Assign workflow.",
+            "Currently assigned lists the program-years by academic year. Click the x on a program to remove it, or Remove all for a year.",
+            "To delete a workflow, remove its assignments first, then press Delete on the workflow page."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "How documents are approved: when a lead uploads a document (in the lead portal, or staff save the lead with a new document), it starts an approval request using the workflow assigned to the lead's program interested (academic year + program code) that covers that document type. A document of a type the workflow does not cover, or of a program with no workflow, needs no approval."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Approvers open Lead document approval > Document approvals (/crm2-doc-approvals). Waiting for me lists documents whose current step names you or your role; overdue ones are marked in red.",
+            "Click a document to review it: the file preview, the lead's details, and every step with who acted, when and their remarks.",
+            "Approve moves it to the next step (that step's due date starts now); after the last step the document is Approved. Send back needs remarks telling the lead what to fix and ends the request.",
+            "Approval admins (with access to the Lead document approval dashboard) also see All requests with status filters, can Skip an optional step, and can press Scan existing documents to start approvals for documents uploaded before a workflow was assigned.",
+            "The lead sees each document as Under review (step x of y), Approved or Sent back with the remarks in the lead portal > Documents, and a warning on the Overview. They upload a corrected file and remove the old one; the new file starts a new approval. Removing a pending document withdraws its request.",
+            "Staff see the same status in the lead details view > Documents and the lead edit screen > Documents, with Review to open the document.",
+            "The dashboard shows pending, overdue and waiting-for-me counts, and each workflow card shows its pending documents."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Email alerts: when a document reaches a step, its approver is emailed (for a Role step, every user with that role, one email each) with a Review document link. The lead is emailed when the document is approved, or sent back with the remarks and a link to the applicant portal. Emails go out from the institution's Email configuration (an active Admission default account first, then any active account). Each workflow has two switches in its editor to turn approver or lead emails off. The review popup lists the latest email alerts with their result; approval admins can press Resend email. Links use the FRONTEND_URL server setting when set, otherwise the site address the workflow was last saved from."
+        },
+        {
+          "type": "paragraph",
+          "text": "Daily reminders: every morning (after 9 AM India time) each approver with overdue documents gets one email listing all of them, with how many days overdue and a Review link for each. A document is reminded at most once a day, until it is approved, sent back or moves to the next step. Turn it off per workflow with the 'Daily reminder for overdue steps' switch (it needs approver emails on). Approval admins can press Send overdue reminders in Document approvals to send today's reminders straight away; documents already reminded today are not emailed again. The overdue badge on a card shows how many reminders were sent."
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Screen item",
+              "Meaning"
+            ],
+            [
+              "Approval steps",
+              "Number of steps a document passes through"
+            ],
+            [
+              "Programs assigned",
+              "Programs (any academic year) using this workflow"
+            ],
+            [
+              "Program-years",
+              "Each academic year + program pair assigned"
+            ],
+            [
+              "Days end to end",
+              "Sum of the days to approve of all steps"
+            ],
+            [
+              "Person / Role",
+              "A named staff user approves, or anyone with that role"
+            ],
+            [
+              "Will move here from…",
+              "That program-year used another workflow; assigning replaces it"
+            ],
+            [
+              "Under review / Pending",
+              "Waiting at the step shown"
+            ],
+            [
+              "Sent back",
+              "An approver asked the lead to fix it; see remarks"
+            ],
+            [
+              "Withdrawn",
+              "The lead removed the document before approval"
+            ],
+            [
+              "Overdue",
+              "The current step's days to approve have passed"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crm2-troubleshooting",
+      "title": "9. If something is not shown",
+      "blocks": [
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Problem",
+              "What to check"
+            ],
+            [
+              "Dashboard 2 not in the menu or 'no access'",
+              "Grant /crm2-admin-dashboard-2 in Menu access. All and Sysadmin always have access."
+            ],
+            [
+              "Year list empty",
+              "Programs must exist for the institution in Program master."
+            ],
+            [
+              "Applications not counted",
+              "An application counts when it has the CRM lead id or the same email as exactly one lead."
+            ],
+            [
+              "Seat capacity shows '—'",
+              "Add seat capacity for the program in CRM 2 Programwise seat capacity."
+            ],
+            [
+              "Quick search finds nothing",
+              "Type at least 2 letters; only the 20 most recently updated matches are shown."
+            ],
+            [
+              "Password shows Encrypted / cannot be viewed",
+              "It was saved before viewing was possible. Set a new password once."
+            ],
+            [
+              "Username already used",
+              "Usernames must be unique and cannot be another lead's email."
+            ],
+            [
+              "Online payment is not set up",
+              "Add an active Admin Cashfree configuration for the institution."
+            ],
+            [
+              "A valid 10-digit phone number is needed",
+              "Correct the lead's phone in Identity."
+            ],
+            [
+              "Lead paid but still Pending",
+              "Use Check if paid on the payment, or the lead can press 'I have paid - check status'."
+            ],
+            [
+              "QR opens localhost",
+              "Create the link from the deployed site."
+            ],
+            [
+              "Counselor cannot manage login or payments",
+              "The lead is not assigned to that counselor."
+            ],
+            [
+              "Lead cannot sign in",
+              "Check the email or username and password in the lead edit screen (Login & access). The lead must be Active and not disabled."
+            ],
+            [
+              "Lead is asked for an Institution ID",
+              "The email exists in more than one institution. Give the institution ID, or share a /lead-login?colid=<id> link."
+            ],
+            [
+              "Too many login attempts",
+              "Wait 15 minutes and try again."
+            ],
+            [
+              "Lead sees 'Your session has ended'",
+              "Sessions last 12 hours and end when the password changes. Sign in again."
+            ],
+            [
+              "Lead's Payments tab is empty or has no Pay now",
+              "Create a QR / link payment in the lead edit screen. Manual, paid or expired payments have no Pay now."
+            ],
+            [
+              "Lead cannot upload a document",
+              "Choose the Document type first. Types come from the Document master (Active)."
+            ],
+            [
+              "Lead portal Program fees: 'Choose a program first'",
+              "The lead has no Programs interested with an academic year and program code; add one in Programs interested."
+            ],
+            [
+              "Lead portal Program fees: 'Choose your category'",
+              "Set Category (General/SC/ST/OBC) in Additional Details, or staff set the fee category on the lead."
+            ],
+            [
+              "Lead portal Program fees: 'No fees found yet'",
+              "Fee configuration has no Active fees for that program code, academic year and category. Add them in Fees (the category text must match exactly)."
+            ],
+            [
+              "All fees show 'Due later'",
+              "The due date comes from Fees payment date for the program and semester, else the fee's class date. Set an earlier date if it should be payable now."
+            ],
+            [
+              "Fee payment paid but not in Student ledger",
+              "Open the lead's Fee payments tab: 'Ledger posting failed' shows the reason on hover. Ledger rows use the lead email as regno until enrolment; use the ledger regno/email repair tool after admission."
+            ],
+            [
+              "'A payment for these fees is already in progress'",
+              "An unpaid link already covers some of these fees; finish it from Payment history or wait until it expires (1 day)."
+            ],
+            [
+              "Fees section shows 'Add a program in Programs interested'",
+              "The lead needs a program with academic year and program code in Programs interested."
+            ],
+            [
+              "No Adjust button on a fee",
+              "The fee is already paid; paid fees cannot be adjusted."
+            ],
+            [
+              "'An unpaid payment link already includes this fee'",
+              "Cancel that link in Payments, adjust, then let the lead pay again."
+            ],
+            [
+              "Lead document approval not in the menu / 'no access'",
+              "Grant /crm2-lead-doc-approval in Menu access. All and Sysadmin always have access."
+            ],
+            [
+              "Lead document approval card missing on Dashboard 2",
+              "The user has no access to /crm2-lead-doc-approval."
+            ],
+            [
+              "'Unable to load programs and approvers'",
+              "Programs and years come from Program master; approvers are staff users; document types from the CRM 2 Document master. If it says 404, restart or deploy the backend."
+            ],
+            [
+              "Approver not in the list",
+              "Only staff users are listed (not Student, Agent or Publisher). Use Role instead."
+            ],
+            [
+              "Workflow cannot be deleted",
+              "It is still assigned to programs; remove the assignments first."
+            ],
+            [
+              "Uploaded document not in anyone's inbox",
+              "Its program (Programs interested, with academic year and program code) has no Active workflow assigned, or the workflow's document types do not include it. Fix the setup, then press Scan existing documents in Document approvals."
+            ],
+            [
+              "Document waiting for a role but nobody sees it",
+              "Check users have exactly that role name (case is ignored)."
+            ],
+            [
+              "'This step is waiting for …'",
+              "Only the current step's approver (or anyone with that role) can act."
+            ],
+            [
+              "'Someone else acted on this document just now'",
+              "Another approver acted first; refresh."
+            ],
+            [
+              "Preview not shown",
+              "The file type has no preview or storage blocks loading it here; use Open in new tab."
+            ],
+            [
+              "Approver or lead gets no email",
+              "Open the document in Document approvals and look at Email alerts. 'No active email configuration' means add or activate one in Email configuration (Admission type, Default Yes). 'Invalid login' or similar means the account's password or app password is wrong. 'Alerts are off' means switch them on in the workflow editor. Then press Resend email."
+            ],
+            [
+              "Email link opens the wrong site or localhost",
+              "Set FRONTEND_URL on the server, or save the workflow once from the live site."
+            ],
+            [
+              "Email went to spam",
+              "Ask recipients to mark it Not spam; use an institutional account with SPF/DKIM set up."
+            ],
+            [
+              "No daily reminder for an overdue document",
+              "Check the workflow's Daily reminder and approver email switches are on, and the document's Email alerts list for the reason. Reminders go once a day after 9 AM; Send overdue reminders sends today's at once. The server setting DOC_APPROVAL_REMINDERS=off turns them off for everyone."
+            ],
+            [
+              "'No overdue documents need a reminder today'",
+              "Nothing is overdue, or every overdue document was already reminded today."
+            ],
+            [
+              "A lead field is missing from its usual block",
+              "Look under Other details at the end of the tab; fields not yet placed in a block are listed there."
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
