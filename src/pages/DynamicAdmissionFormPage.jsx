@@ -90,6 +90,31 @@ const initialForm = {
   extraFields: {}
 };
 
+function SmartFormShareCard({ link, formName, onCopy, onPrint }) {
+  const [qr, setQr] = useState("");
+  useEffect(() => {
+    let live = true;
+    QRCode.toDataURL(link, { width: 260, margin: 1, errorCorrectionLevel: "H", color: { dark: "#1e1b4b" } }).then((d) => { if (live) setQr(d); }).catch(() => {});
+    return () => { live = false; };
+  }, [link]);
+  return (
+    <Box sx={{ mb: 2.5, p: { xs: 2, md: 2.5 }, borderRadius: "20px", color: "#fff", background: "linear-gradient(120deg, #1e1b4b, #4f46e5 55%, #7c3aed)", display: "flex", gap: 2.5, flexDirection: { xs: "column", md: "row" }, alignItems: { md: "center" } }}>
+      {qr && <Box component="img" src={qr} alt={`QR code for ${formName} smart admission form`} sx={{ width: 150, height: 150, borderRadius: "16px", bgcolor: "#fff", p: 1, alignSelf: { xs: "center", md: "auto" } }} />}
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Typography component="div" sx={{ fontSize: "12px !important", letterSpacing: 1, textTransform: "uppercase", opacity: 0.8, fontWeight: 700 }}>Recommended</Typography>
+        <Typography component="div" sx={{ fontSize: "20px !important", fontWeight: 800 }}>Smart admission form · {formName}</Typography>
+        <Typography component="div" sx={{ fontSize: "13.5px !important", opacity: 0.9, mb: 1.5 }}>Tab-by-tab form that checks each step against this form's validation criteria, lets applicants log in to continue later, and takes application and provisional fee payments after submission.</Typography>
+        <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", alignItems: "center" }}>
+          <Box component="code" sx={{ flex: 1, minWidth: 220, px: 1.5, py: 1, borderRadius: "10px", bgcolor: "rgba(255,255,255,.14)", fontSize: 13, wordBreak: "break-all" }}>{link}</Box>
+          <Button variant="contained" startIcon={<ContentCopyIcon />} onClick={onCopy} sx={{ bgcolor: "#fff", color: "#4f46e5", "&:hover": { bgcolor: "#eef2ff" } }}>Copy</Button>
+          <Button variant="outlined" startIcon={<PrintIcon />} onClick={onPrint} sx={{ color: "#fff", borderColor: "rgba(255,255,255,.6)" }}>Print QR</Button>
+          <Button variant="outlined" href={link} target="_blank" rel="noreferrer" sx={{ color: "#fff", borderColor: "rgba(255,255,255,.6)" }}>Open</Button>
+        </Box>
+      </Box>
+    </Box>
+  );
+}
+
 export default function DynamicAdmissionFormPage() {
   const navigate = useNavigate();
   const [fields, setFields] = useState([]);
@@ -206,7 +231,9 @@ export default function DynamicAdmissionFormPage() {
   const aiAgentDocumentsRetrieveLink = `${window.location.origin}/admission-ai-agent-documents?colid=${global1.colid}&formid=${encodeURIComponent(selectedFormId || "default")}`;
   const applicationLookupLink = `${window.location.origin}/admission-application-lookup?colid=${global1.colid}`;
   const subjectAdmissionLink = `${window.location.origin}/admission-apply-subjects?colid=${global1.colid}&formid=${encodeURIComponent(selectedFormId || "default")}${levelQuery}`;
+  const smartAdmissionLink = `${window.location.origin}/admission-apply-smart?colid=${global1.colid}&formid=${encodeURIComponent(selectedFormId || "default")}${levelQuery}`;
   const shareLinks = [
+    { label: "Smart admission form (tab-wise, checks each step, login to continue, payments)", value: smartAdmissionLink },
     { label: "Original admission link", value: publicAdmissionLink },
     { label: "Grouped program admission link", value: groupedAdmissionLink },
     { label: "Tabbed grouped admission link", value: tabbedAdmissionLink },
@@ -691,6 +718,7 @@ export default function DynamicAdmissionFormPage() {
       <Grid item xs={12}>
         <Paper sx={{ p: 2 }}>
           <Typography variant="h6" sx={{ mb: 1 }}>Share Admission Form</Typography>
+          <SmartFormShareCard link={smartAdmissionLink} formName={selectedForm?.title || selectedFormId || "Admission Form"} onCopy={() => copyPublicLink(smartAdmissionLink, "Smart admission form link")} onPrint={() => printQrCode(smartAdmissionLink, "Smart admission form")} />
           {shareLinks.map((item) => (
             <Stack key={item.label} direction={{ xs: "column", md: "row" }} spacing={1} alignItems={{ xs: "stretch", md: "center" }} sx={{ mb: 1 }}>
               <TextField fullWidth label={item.label} value={item.value} InputProps={{ readOnly: true }} />

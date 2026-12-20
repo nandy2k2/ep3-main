@@ -2,12 +2,13 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert, Autocomplete, Box, Button, Card, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, FormControlLabel,
-  IconButton, InputLabel, MenuItem, Select, Snackbar, Stack, TextField, Tooltip, Typography
+  IconButton, InputLabel, MenuItem, Select, Snackbar, Stack, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography
 } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import { AssignmentInd, Delete, EditCalendar, PersonSearch } from '@mui/icons-material';
 import { DataGrid } from '@mui/x-data-grid';
 import MenuPageShell from './MenuPageShell';
-import { ComponentChip, Hero, SearchField, WindowChip, errorText, plural, pmGet, pmSend, useDeferredSearch, useOptions } from './PharmacyMarksShared';
+import { ComponentChip, Hero, KIND, ModeChip, SearchField, WindowChip, componentLabel, errorText, plural, pmGet, pmSend, useDeferredSearch, useOptions } from './PharmacyMarksShared';
 
 const grid2 = { display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0,1fr))' } };
 const grid3 = { display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' } };
@@ -34,9 +35,11 @@ const UserPicker = memo(function UserPicker({ value, onChange }) {
   );
 });
 
-const blank = { regulation: '', program: null, semester: '', courses: [], componentcode: '', subcomponentids: [], user: null, startdate: '', enddate: '', exam: null };
+const blank = { regulation: '', program: null, semester: '', courses: [], mode: 'Regular', componentcode: '', subcomponentids: [], user: null, startdate: '', enddate: '', exam: null };
+const setOf = (c, mode) => (mode === 'Remedial' ? c.remedial?.subcomponents || [] : c.subcomponents || []);
 
-export const AssignEditor = memo(function AssignEditor({ year, onYear, onCreated }) {
+export const AssignEditor = memo(function AssignEditor({ year, onYear, onCreated, kind = 'pharmacy' }) {
+  const general = kind === 'general';
   const [d, setD] = useState(blank), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const set = patch => setD(x => ({ ...x, ...patch }));
   const programcode = d.program?.programcode || '';
@@ -49,18 +52,19 @@ export const AssignEditor = memo(function AssignEditor({ year, onYear, onCreated
   const structureIds = useMemo(() => [...new Set(d.courses.map(c => c.structureid))], [d.courses]);
   const structure = useOptions(`/options/structure/${structureIds[0]}`, {}, structureIds.length === 1);
   const component = structure.data?.components.find(c => c.code === d.componentcode);
-  const usable = (structure.data?.components || []).filter(c => c.subcomponents.length);
+  const usable = (structure.data?.components || []).filter(c => setOf(c, d.mode).length);
+  const subs = component ? setOf(component, d.mode) : [];
   const save = async e => {
     e.preventDefault(); setBusy(true); setError('');
     try {
-      const r = await pmSend('post', '/assignments', { academicyear: year, regulation: d.regulation, programcode, semester: d.semester, coursecodes: d.courses.map(c => c.coursecode), componentcode: d.componentcode, subcomponentids: d.subcomponentids, useremail: d.user?.email, startdate: d.startdate, enddate: d.enddate, examcode: d.exam?.examcode });
+      const r = await pmSend('post', '/assignments', { academicyear: year, regulation: d.regulation, programcode, semester: d.semester, coursecodes: d.courses.map(c => c.coursecode), componentcode: d.componentcode, mode: d.mode, kind, subcomponentids: d.subcomponentids, useremail: d.user?.email, startdate: d.startdate, enddate: d.enddate, examcode: d.exam?.examcode });
       onCreated(r.message); setD(x => ({ ...x, courses: [], componentcode: '', subcomponentids: [] }));
     } catch (err) { setError(errorText(err)); } finally { setBusy(false); }
   };
   return (
     <Card component="form" onSubmit={save} elevation={0} sx={{ p: { xs: 2, md: 3 }, borderRadius: '18px', border: '1px solid', borderColor: 'divider' }}>
       <Stack gap={2.25}>
-        <Typography fontWeight={800}>New marks-entry assignment</Typography>
+        <Typography fontWeight={800}>{general ? 'New general marks-entry assignment' : 'New marks-entry assignment'}</Typography>
         {error && <Alert severity="error" onClose={() => setError('')}>{error}</Alert>}
         <Box sx={grid2}>
           <FormControl required><InputLabel id="as-ay">Academic year</InputLabel>
@@ -84,23 +88,33 @@ export const AssignEditor = memo(function AssignEditor({ year, onYear, onCreated
               {(sems.data || []).map(y => <MenuItem key={y} value={y}>{y}</MenuItem>)}
             </Select></FormControl>
           <Autocomplete multiple disableCloseOnSelect disabled={!d.semester} sx={{ gridColumn: { md: 'span 2' } }} options={courses.data || []} value={d.courses} loading={courses.loading}
-            getOptionDisabled={o => !o.structureid} isOptionEqualToValue={(o, v) => o.coursecode === v.coursecode} getOptionLabel={o => `${o.course} (${o.coursecode})`}
+            getOptionDisabled={o => !o.structureid || (o.structurekind || 'pharmacy') !== kind} isOptionEqualToValue={(o, v) => o.coursecode === v.coursecode} getOptionLabel={o => `${o.course} (${o.coursecode})`}
             onChange={(_, v) => set({ courses: v, componentcode: '', subcomponentids: [] })}
-            renderOption={(p, o) => <li {...p} key={o.coursecode}><Stack direction="row" gap={1} sx={{ width: '100%' }} alignItems="center"><Typography sx={{ flex: 1 }}>{o.course} <Typography component="span" variant="caption" color="text.secondary">{o.coursecode}</Typography></Typography><Chip size="small" variant="outlined" label={o.structure || 'No structure'} /></Stack></li>}
-            renderInput={p => <TextField {...p} required={!d.courses.length} label="Courses" placeholder="Courses with a marks structure" />} />
+            renderOption={(p, o) => <li {...p} key={o.coursecode}><Stack direction="row" gap={1} sx={{ width: '100%' }} alignItems="center"><Typography sx={{ flex: 1 }}>{o.course} <Typography component="span" variant="caption" color="text.secondary">{o.coursecode}</Typography></Typography><Chip size="small" variant="outlined" label={!o.structureid ? 'No structure' : (o.structurekind || 'pharmacy') !== kind ? `${o.structure} · ${o.structurekind === 'general' ? 'general' : 'pharmacy'}` : o.structure} /></Stack></li>}
+            renderInput={p => <TextField {...p} required={!d.courses.length} label="Courses" placeholder={general ? 'Courses with a general marks structure' : 'Courses with a marks structure'} />} />
         </Box>
         {structureIds.length > 1 && <Alert severity="warning">The selected courses use different structures. Assign them separately.</Alert>}
+        {structureIds.length === 1 && (
+          <Stack direction={{ xs: 'column', sm: 'row' }} gap={2} alignItems={{ sm: 'center' }}>
+            <ToggleButtonGroup exclusive size="small" value={d.mode} onChange={(_, v) => v && set({ mode: v, componentcode: '', subcomponentids: [] })} aria-label="Regular or remedial">
+              <ToggleButton value="Regular" sx={{ px: 2.5, fontWeight: 700 }}>Regular</ToggleButton>
+              <ToggleButton value="Remedial" sx={{ px: 2.5, fontWeight: 700, '&.Mui-selected': { color: '#e11d48', bgcolor: alpha('#e11d48', 0.1) } }}>Remedial</ToggleButton>
+            </ToggleButtonGroup>
+            <Typography variant="body2" color="text.secondary">{d.mode === 'Remedial' ? 'Remedial sub-components of the structure. Their marks replace the regular marks of that component for these students (capped at the remedial max marks, if set).' : 'Regular sub-components of the structure.'}</Typography>
+          </Stack>
+        )}
+        {structureIds.length === 1 && structure.data && !usable.length && <Alert severity="info">{structure.data.name} has no {d.mode.toLowerCase()} sub-components yet. Add them in {general ? 'General marks structures' : 'Marks structures'}.</Alert>}
         {structureIds.length === 1 && (
           <Box sx={grid3}>
             <FormControl required><InputLabel id="as-comp">Component</InputLabel>
               <Select labelId="as-comp" label="Component" value={d.componentcode} onChange={e => set({ componentcode: e.target.value, subcomponentids: [] })}>
-                {usable.map(c => <MenuItem key={c.code} value={c.code}>{c.code}{c.name && c.name !== c.code ? ` · ${c.name}` : ''} ({c.fullmarks})</MenuItem>)}
+                {usable.map(c => <MenuItem key={c.code} value={c.code}>{componentLabel(c)} ({c.fullmarks}){d.mode === 'Remedial' && c.remedial?.maxmarks != null ? ` · max ${c.remedial.maxmarks}` : ''}</MenuItem>)}
               </Select></FormControl>
             <Box sx={{ gridColumn: { md: 'span 2' } }}>
               {component && (
                 <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
-                  <Typography variant="body2" color="text.secondary">Sub-components:</Typography>
-                  {component.subcomponents.map(s => {
+                  <Typography variant="body2" color="text.secondary">{d.mode} sub-components:</Typography>
+                  {subs.map(s => {
                     const on = d.subcomponentids.includes(s._id);
                     return <FormControlLabel key={s._id} control={<Checkbox size="small" checked={on} onChange={() => set({ subcomponentids: on ? d.subcomponentids.filter(x => x !== s._id) : [...d.subcomponentids, s._id] })} />} label={`${s.name} · ${s.questions}Q · ${s.fullmarks}`} />;
                   })}
@@ -137,7 +151,8 @@ const AssignmentsGrid = memo(function AssignmentsGrid({ rows, onEdit, onDelete }
   const columns = useMemo(() => [
     { field: 'program', headerName: 'Program', minWidth: 150, flex: 1 }, { field: 'semester', headerName: 'Sem', width: 70 },
     { field: 'course', headerName: 'Course', minWidth: 170, flex: 1, renderCell: p => <Box><Typography variant="body2">{p.row.course}</Typography><Typography variant="caption" color="text.secondary">{p.row.coursecode}</Typography></Box> },
-    { field: 'componentcode', headerName: 'Component', width: 110, renderCell: p => <ComponentChip code={p.value} /> },
+    { field: 'componentcode', headerName: 'Component', width: 140, renderCell: p => <ComponentChip code={p.value} name={p.row.component} /> },
+    { field: 'mode', headerName: 'Set', width: 100, renderCell: p => <ModeChip mode={p.value} /> },
     { field: 'subcomponents', headerName: 'Sub-components', minWidth: 160, flex: 1 },
     { field: 'username', headerName: 'User', minWidth: 160, flex: 1, renderCell: p => <Box><Typography variant="body2">{p.row.username}</Typography><Typography variant="caption" color="text.secondary">{p.row.useremail}</Typography></Box> },
     { field: 'exam', headerName: 'Exam', minWidth: 140, flex: 1 },
@@ -152,7 +167,7 @@ const AssignmentsPanel = memo(function AssignmentsPanel({ year, rows, onEdit, on
   const [search, setSearch] = useState(''), deferred = useDeferredSearch(search);
   const shown = useMemo(() => {
     const t = deferred.trim().toLowerCase();
-    return t ? rows.filter(r => [r.program, r.course, r.coursecode, r.username, r.useremail, r.exam, r.examcode, r.subcomponents].some(v => String(v || '').toLowerCase().includes(t))) : rows;
+    return t ? rows.filter(r => [r.program, r.course, r.coursecode, r.username, r.useremail, r.exam, r.examcode, r.subcomponents, r.component, r.mode].some(v => String(v || '').toLowerCase().includes(t))) : rows;
   }, [rows, deferred]);
   return (
     <Card elevation={0} sx={{ borderRadius: '18px', border: '1px solid', borderColor: 'divider' }}>
@@ -170,7 +185,7 @@ function EditDialog({ row, onClose, onSaved }) {
   const save = async () => { try { const r = await pmSend('patch', `/assignments/${row._id}`, v); onSaved(r.message); } catch (e) { setError(errorText(e)); } };
   return (
     <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
-      <DialogTitle>{row.course} · {row.componentcode}</DialogTitle>
+      <DialogTitle>{row.course} · {componentLabel({ code: row.componentcode, name: row.component })}{row.mode === 'Remedial' ? ' · Remedial' : ''}</DialogTitle>
       <DialogContent><Stack gap={2} pt={1}>
         {error && <Alert severity="error">{error}</Alert>}
         <TextField type="date" label="Start date" InputLabelProps={{ shrink: true }} value={v.startdate} onChange={e => setV(x => ({ ...x, startdate: e.target.value }))} />
@@ -182,27 +197,28 @@ function EditDialog({ row, onClose, onSaved }) {
   );
 }
 
-export default function PharmacyMarksAssignPage() {
+export default function PharmacyMarksAssignPage({ kind = 'pharmacy' }) {
+  const general = kind === 'general';
   const [year, setYear] = useState(''), [rows, setRows] = useState([]), [tick, setTick] = useState(0), [notice, setNotice] = useState(''), [error, setError] = useState(''), [editing, setEditing] = useState(null);
   useEffect(() => {
     if (!year) { setRows([]); return undefined; }
     const c = new AbortController();
-    pmGet('/assignments', { academicyear: year }, c.signal).then(r => { if (!c.signal.aborted) setRows(r); }).catch(e => { if (!c.signal.aborted) setError(errorText(e)); });
+    pmGet('/assignments', { academicyear: year, kind }, c.signal).then(r => { if (!c.signal.aborted) setRows(r); }).catch(e => { if (!c.signal.aborted) setError(errorText(e)); });
     return () => c.abort();
-  }, [year, tick]);
+  }, [year, tick, kind]);
   const created = useCallback(m => { setNotice(m); setTick(t => t + 1); }, []);
   const onEdit = useCallback(r => setEditing(r), []);
   const onDelete = useCallback(async r => {
-    if (!window.confirm(`Remove the ${r.componentcode} assignment of ${r.course} for ${r.username}? Marks already entered are kept.`)) return;
+    if (!window.confirm(`Remove the ${r.mode === 'Remedial' ? 'remedial ' : ''}${componentLabel({ code: r.componentcode, name: r.component })} assignment of ${r.course} for ${r.username}? Marks already entered are kept.`)) return;
     try { const res = await pmSend('delete', `/assignments/${r._id}`); setNotice(res.message); setTick(t => t + 1); } catch (e) { setError(errorText(e)); }
   }, []);
   const open = rows.filter(r => r.window === 'Open' && r.status === 'Active').length;
   return (
-    <MenuPageShell title="Pharmacy marks entry assignment">
+    <MenuPageShell title={general ? 'General marks entry assignment' : 'Pharmacy marks entry assignment'}>
       <Stack gap={3} sx={{ p: { xs: 2, md: 3 }, minWidth: 0 }}>
-        <Hero icon={AssignmentInd} color="#0d9488" title="Marks entry assignment" subtitle="Give users a course component to enter, for an exam and a date window"
-          stats={year ? [{ label: 'Assignments', value: rows.length }, { label: 'Open now', value: open }] : []} />
-        <AssignEditor year={year} onYear={setYear} onCreated={created} />
+        <Hero icon={AssignmentInd} color={general ? KIND.general.color : '#0d9488'} title={general ? 'General marks entry assignment' : 'Marks entry assignment'} subtitle={general ? 'Give users a component of a general structure (Regular or Remedial) to enter, for an exam and a date window' : 'Give users a course component (Regular or Remedial) to enter, for an exam and a date window'}
+          stats={year ? [{ label: 'Assignments', value: rows.length }, { label: 'Remedial', value: rows.filter(r => r.mode === 'Remedial').length }, { label: 'Open now', value: open }] : []} />
+        <AssignEditor year={year} onYear={setYear} onCreated={created} kind={kind} />
         {error && <Alert severity="error" onClose={() => setError('')}>{error}</Alert>}
         {year && <AssignmentsPanel year={year} rows={rows} onEdit={onEdit} onDelete={onDelete} />}
       </Stack>

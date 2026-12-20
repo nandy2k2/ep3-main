@@ -1,6 +1,6 @@
 // CRM 2 Admin Dashboard 2: lead funnel -> stage -> programwise / counselorwise / sourcewise / publisherwise boxes -> detail popup.
 // Everything is shown as counts and percentages. Data: GET /api/v2/crm2-admin/dashboard2 (colid scoped, staff login).
-import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import React, { createContext, memo, useCallback, useContext, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Alert, Autocomplete, Avatar, Box, Breadcrumbs, Button, Card, CardActionArea, Chip, Dialog, DialogContent, IconButton, InputAdornment,
@@ -18,9 +18,13 @@ import MenuPageShell from './MenuPageShell';
 import { LeadViewDialog } from './Crm2LeadView';
 import { LeadEditor } from './Crm2LeadEdit2';
 import { DocApprovalCard, DocApprovalFlow } from './Crm2LeadDocApproval';
+import { FormSetupCard, FormSetupFlow } from './Crm2FormSetup';
+import { MyDocsCard, MyDocsFlow } from './Crm2CounselorDocs';
 
 const root = '/api/v2/crm2-admin';
-const scope = () => ({ colid: global1.colid, token: global1.token, user: global1.user || global1.email });
+// mode 'my' = CRM 2 Counselor Dashboard 2: every call adds leadmode=my and the server returns only the counselor's own leads.
+const scope = (mode = '') => ({ colid: global1.colid, token: global1.token, user: global1.user || global1.email, ...(mode === 'my' ? { leadmode: 'my' } : {}) });
+const ModeContext = createContext('');
 const msg = (e, fallback) => e?.response?.data?.message || e?.message || fallback;
 
 export const STAGE_STYLE = {
@@ -258,13 +262,14 @@ const GroupsSection = memo(function GroupsSection({ groups, dim, stage, stageLab
 /* ---------- details popup ---------- */
 // Password is masked in the grid and fetched for one lead only when the eye is clicked.
 const PasswordCell = memo(function PasswordCell({ lead }) {
+  const mode = useContext(ModeContext);
   const [shown, setShown] = useState(null), [busy, setBusy] = useState(false);
   if (lead.password !== 'Set') return <Typography variant="body2" color="text.secondary">{lead.password === 'Encrypted' ? 'Encrypted' : 'Not set'}</Typography>;
   const toggle = async e => {
     e.stopPropagation();
     if (shown !== null) { setShown(null); return; }
     setBusy(true);
-    try { const r = await ep1.post(`${root}/dashboard2/lead/${lead._id}/credentials`, scope()); setShown(r.data?.password ?? ''); } catch { setShown(null); } finally { setBusy(false); }
+    try { const r = await ep1.post(`${root}/dashboard2/lead/${lead._id}/credentials`, scope(mode)); setShown(r.data?.password ?? ''); } catch { setShown(null); } finally { setBusy(false); }
   };
   return (
     <Stack direction="row" alignItems="center" gap={0.5} sx={{ width: '100%' }}>
@@ -374,17 +379,18 @@ function GroupDialog({ group, dim, stageLabel, data, onClose, onAdd, onOpen }) {
 
 // Quick search by name, email or phone across all years; picking a lead opens its details. Typing stays local, the request is debounced.
 const QuickSearch = memo(function QuickSearch({ onOpen }) {
+  const mode = useContext(ModeContext);
   const [input, setInput] = useState(''), [options, setOptions] = useState([]), [loading, setLoading] = useState(false);
   useEffect(() => {
     const q = input.trim();
     if (q.length < 2) { setOptions([]); return undefined; }
     const c = new AbortController(), t = setTimeout(() => {
       setLoading(true);
-      ep1.get(`${root}/dashboard2/search`, { params: { ...scope(), q }, signal: c.signal })
+      ep1.get(`${root}/dashboard2/search`, { params: { ...scope(mode), q }, signal: c.signal })
         .then(r => setOptions(r.data?.data || [])).catch(() => {}).finally(() => { if (!c.signal.aborted) setLoading(false); });
     }, 300);
     return () => { clearTimeout(t); c.abort(); };
-  }, [input]);
+  }, [input, mode]);
   return (
     <Autocomplete size="small" sx={{ width: { xs: '100%', sm: 340 } }} options={options} loading={loading} filterOptions={x => x} value={null} inputValue={input}
       onInputChange={(_, v, reason) => { if (reason !== 'reset') setInput(v); }} onChange={(_, v) => { if (v) { onOpen(v); setInput(''); setOptions([]); } }}
@@ -403,9 +409,11 @@ const QuickSearch = memo(function QuickSearch({ onOpen }) {
 });
 
 /* ---------- page ---------- */
-export default function Crm2AdminDashboard2() {
+export default function Crm2AdminDashboard2({ counselor = false }) {
+  const mode = counselor ? 'my' : '';
   const [params, setParams] = useSearchParams();
   const year = params.get('year') || '', stage = params.get('stage') || '', dimKey = params.get('dim') || '', groupKey = params.get('group'), view = params.get('view') || '';
+  const special = view === 'docapproval' || (!counselor && view === 'forms');
   const [years, setYears] = useState([]), [data, setData] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [revision, setRevision] = useState(0);
   const [adding, setAdding] = useState(false);
 
@@ -427,12 +435,12 @@ export default function Crm2AdminDashboard2() {
     if (!year) return undefined;
     const c = new AbortController();
     setBusy(true); setError('');
-    ep1.get(`${root}/dashboard2`, { params: { ...scope(), academicyear: year }, signal: c.signal })
+    ep1.get(`${root}/dashboard2`, { params: { ...scope(mode), academicyear: year }, signal: c.signal })
       .then(r => setData(r.data))
       .catch(e => { if (!c.signal.aborted) { setError(msg(e, 'Unable to load the dashboard')); setData(null); } })
       .finally(() => { if (!c.signal.aborted) setBusy(false); });
     return () => c.abort();
-  }, [year, revision]);
+  }, [year, revision, mode]);
 
   const total = data?.funnel?.[0]?.value || 0;
   const stageInfo = data?.stages.find(s => s.key === stage), dim = DIMENSIONS.find(d => d.key === dimKey);
@@ -452,15 +460,16 @@ export default function Crm2AdminDashboard2() {
   const crumbs = [['Lead funnel', {}], stageInfo && [stageInfo.label, { stage }], stageInfo && dim && [dim.label, { stage, dim: dimKey }]].filter(Boolean);
 
   return (
-    <MenuPageShell title="CRM 2 Admin Dashboard 2">
+    <ModeContext.Provider value={mode}>
+    <MenuPageShell title={counselor ? 'CRM 2 Counselor Dashboard 2' : 'CRM 2 Admin Dashboard 2'}>
       <Stack spacing={3} sx={{ p: { xs: 2, md: 3 }, minWidth: 0 }}>
-        <Box sx={{ borderRadius: '20px', p: { xs: 2.5, md: 3.5 }, color: '#fff', position: 'relative', overflow: 'hidden', background: 'linear-gradient(120deg, #1d4ed8, #4338ca 55%, #9333ea)' }}>
+        <Box sx={{ borderRadius: '20px', p: { xs: 2.5, md: 3.5 }, color: '#fff', position: 'relative', overflow: 'hidden', background: counselor ? 'linear-gradient(120deg, #0f766e, #0e7490 55%, #4338ca)' : 'linear-gradient(120deg, #1d4ed8, #4338ca 55%, #9333ea)' }}>
           <Box sx={{ position: 'absolute', right: -60, top: -60, width: 220, height: 220, borderRadius: '50%', bgcolor: 'rgba(255,255,255,.08)' }} />
           <Stack direction={{ xs: 'column', lg: 'row' }} justifyContent="space-between" gap={2} sx={{ position: 'relative' }}>
             <Box>
               <Typography sx={{ opacity: 0.85 }}>Welcome back{global1.name ? `, ${global1.name}` : ''}</Typography>
-              <Typography sx={{ fontSize: { xs: '24px !important', md: '30px !important' }, fontWeight: 800, lineHeight: 1.2 }}>CRM 2 admin dashboard</Typography>
-              <Typography sx={{ opacity: 0.85, mt: 0.5 }}>Lead funnel, conversion and admissions — by program, counselor, source and publisher.</Typography>
+              <Typography sx={{ fontSize: { xs: '24px !important', md: '30px !important' }, fontWeight: 800, lineHeight: 1.2 }}>{counselor ? 'My leads dashboard' : 'CRM 2 admin dashboard'}</Typography>
+              <Typography sx={{ opacity: 0.85, mt: 0.5 }}>{counselor ? 'Your assigned leads — funnel, conversion and admissions by program, source and publisher.' : 'Lead funnel, conversion and admissions — by program, counselor, source and publisher.'}</Typography>
               <Autocomplete sx={{ mt: 2, maxWidth: 260, '& .MuiOutlinedInput-root': { bgcolor: 'rgba(255,255,255,.95)', borderRadius: '12px' } }} size="small" disableClearable options={years} value={year || null} onChange={(_, v) => go({ year: v })}
                 renderInput={p => <TextField {...p} placeholder="Academic year" inputProps={{ ...p.inputProps, 'aria-label': 'Academic year' }} />} />
             </Box>
@@ -477,8 +486,9 @@ export default function Crm2AdminDashboard2() {
           </Stack>
         </Box>
 
-        {view === 'docapproval' && <DocApprovalFlow rootCrumb={['Lead funnel', () => go({})]} />}
-        {view !== 'docapproval' && <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
+        {view === 'docapproval' && (counselor ? <MyDocsFlow rootCrumb={['Lead funnel', () => go({})]} onOpenLead={onOpen} /> : <DocApprovalFlow rootCrumb={['Lead funnel', () => go({})]} />)}
+        {!counselor && view === 'forms' && <FormSetupFlow rootCrumb={['Lead funnel', () => go({})]} />}
+        {!special && <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
           <Breadcrumbs sx={{ flex: 1 }}>
             {crumbs.map(([label, next], i) => (i < crumbs.length - 1
               ? <Link key={label} component="button" underline="hover" onClick={() => go(next)} sx={{ fontWeight: 600 }}>{label}</Link>
@@ -492,27 +502,35 @@ export default function Crm2AdminDashboard2() {
         {error && <Alert severity="error" action={<Button onClick={() => setRevision(v => v + 1)}>Retry</Button>}>{error}</Alert>}
         {!year && !busy && !error && years.length === 0 && <Empty title="No academic years yet" text="Academic years come from Program master. Add programs for an academic year first." />}
 
-        {view !== 'docapproval' && data && !stageInfo && <DocApprovalCard onOpen={() => go({ view: 'docapproval' })} />}
-        {view !== 'docapproval' && data && !stageInfo && (total ? <>
+        {!special && data && !stageInfo && (counselor
+          ? <MyDocsCard onOpen={() => go({ view: 'docapproval' })} />
+          : <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: '1fr 1fr' }, gap: 2 }}><DocApprovalCard onOpen={() => go({ view: 'docapproval' })} /><FormSetupCard onOpen={() => go({ view: 'forms' })} /></Box>)}
+        {!special && data && !stageInfo && (total ? <>
           <SectionTitle title="Lead funnel" subtitle={`${data.year} · click a stage to see it programwise, counselorwise, sourcewise or publisherwise`} />
           <FunnelGraphic funnel={data.funnel} total={total} onOpen={openStage} />
           <GridBox min={260}>{data.funnel.map((s, i) => <FunnelCard key={s.key} stage={s} total={total} note={funnelNote(data.funnel, i)} onOpen={openStage} />)}</GridBox>
           {data.unmatchedApplications > 0 && <Alert severity="info">{fmt(data.unmatchedApplications)} application{data.unmatchedApplications === 1 ? '' : 's'} for {data.year} could not be linked to a lead (no CRM lead id and no unique matching email), so they are not in the funnel.</Alert>}
-        </> : <Empty title={`No leads for ${data.year}`} text="Leads appear here when their academic year, a program interested in, or a program assignment is for this academic year. Use Add lead or import leads in CRM 2." />)}
+        </> : <Empty title={`No leads for ${data.year}`} text={counselor ? 'Leads assigned to you appear here when their academic year, a program interested in, or a program assignment is for this academic year. Use Add lead, or ask your admin to assign leads to you.' : 'Leads appear here when their academic year, a program interested in, or a program assignment is for this academic year. Use Add lead or import leads in CRM 2.'} />)}
 
-        {view !== 'docapproval' && data && stageInfo && !dim && <>
+        {!special && data && stageInfo && !dim && <>
           <SectionTitle title={stageInfo.label} subtitle={`${fmt(data.funnel.find(s => s.key === stage)?.value)} leads · ${pct(data.funnel.find(s => s.key === stage)?.value, total)}% of all leads. Choose how to break it down.`} />
           <GridBox min={260}>{DIMENSIONS.map(d => <DimensionCard key={d.key} dim={d} groups={byDim[d.key]} stageLabel={stageInfo.label} onOpen={openDim} />)}</GridBox>
         </>}
 
-        {view !== 'docapproval' && data && stageInfo && dim && <GroupsSection key={`${stage}:${dimKey}`} groups={byDim[dim.key]} dim={dim} stage={stage} stageLabel={stageInfo.label} onOpen={openGroup} />}
+        {!special && data && stageInfo && dim && <GroupsSection key={`${stage}:${dimKey}`} groups={byDim[dim.key]} dim={dim} stage={stage} stageLabel={stageInfo.label} onOpen={openGroup} />}
 
         {group && <GroupDialog key={`${dimKey}:${group.key}:${stage}`} group={group} dim={dim} stageLabel={stageInfo.label} data={data} onClose={() => go({ stage, dim: dimKey })} onAdd={onAdd} onOpen={onOpen} />}
-        <LeadViewDialog leadId={leadView} onClose={() => setLeadView(null)} onChanged={onLeadChanged} />
+        <LeadViewDialog leadId={leadView} mode={mode} onClose={() => setLeadView(null)} onChanged={onLeadChanged} />
         <Dialog open={adding} onClose={closeAdd} fullWidth maxWidth="xl" PaperProps={{ sx: { borderRadius: '18px', overflow: 'hidden' } }}>
-          <DialogContent sx={{ p: 0 }}>{adding && <LeadEditor embedded onClose={closeAdd} onSaved={() => setRevision(v => v + 1)} />}</DialogContent>
+          <DialogContent sx={{ p: 0 }}>{adding && <LeadEditor embedded mode={mode} onClose={closeAdd} onSaved={() => setRevision(v => v + 1)} />}</DialogContent>
         </Dialog>
       </Stack>
     </MenuPageShell>
+    </ModeContext.Provider>
   );
+}
+
+// CRM 2 Counselor Dashboard 2: the same drill-down for the leads assigned to the signed-in counselor, without Form setup.
+export function Crm2CounselorDashboard2() {
+  return <Crm2AdminDashboard2 counselor />;
 }

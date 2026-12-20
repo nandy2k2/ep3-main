@@ -4,7 +4,7 @@ import Crm2Applications from './Crm2Applications';
 import ep1 from '../api/ep1';
 jest.mock('../api/ep1', () => ({ get: jest.fn(), post: jest.fn() }));
 jest.mock('./Crm2ProgramPages', () => ({ ProgramChoice: ({ onChange }) => <button onClick={() => onChange({ _id: 'mapping1' })}>Choose program</button> }));
-jest.mock('./PublicAdmissionApplyTabbedProgramDraftPage', () => ({ crmContext }) => <div>Embedded form for {crmContext.application.programapplied}</div>);
+jest.mock('./AdmissionSmartFormPage', () => ({ crmContext }) => <div>Embedded form for {crmContext.application.programapplied}</div>);
 const lead = { _id: 'lead1' };
 const application = { _id: 'app1', applicationnumber: 'APP-1', programapplied: 'Science', programcode: 'P1', academicyear: '2026-27', applicationstatus: 'Draft', paymentstatus: 'Paid', provisionalpaymentstatus: 'Pending' };
 beforeEach(() => {

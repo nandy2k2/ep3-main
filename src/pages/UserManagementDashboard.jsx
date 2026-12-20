@@ -17,6 +17,7 @@ import { getActiveMenuPages } from './MenuAccessControlPage';
 import { changedMenuPages, menu2Groups, roleMenuPages } from '../utils/menuAccess2State';
 import { invalidateEffectiveMenu } from '../utils/effectiveMenuAccess';
 import { studentMenuFlatItems, studentMenuTitle } from './studentMenuData';
+import { UserProfileDialog, UserQuickSearch } from './UserProfileDialog';
 
 const home = '/user-management-dashboard';
 const accents = ['#4f46e5', '#0d9488', '#db2777', '#d97706', '#2563eb', '#7c3aed', '#059669', '#dc2626'];
@@ -359,13 +360,13 @@ function StudentAccessDialog({ accent, onClose }) {
 const staffColumns = [['name', 'Name', 200], ['email', 'Email / username', 230], ['phone', 'Phone', 140], ['department', 'Department', 190], ['designation', 'Designation', 170], ['status', 'Status', 100]];
 const studentColumns = [['name', 'Name', 200], ['regno', 'Enrollment no', 150], ['email', 'Email / username', 220], ['phone', 'Phone', 130], ['program', 'Program', 200], ['semester', 'Semester', 100], ['section', 'Section', 90], ['academicyear', 'Academic year', 130], ['status', 'Status', 100]];
 
-const UserGrid = memo(function UserGrid({ rows, student, loading }) {
+const UserGrid = memo(function UserGrid({ rows, student, loading, onOpen }) {
   const columns = useMemo(() => (student ? studentColumns : staffColumns).map(([field, headerName, width]) => ({
     field, headerName, width, sortable: false,
     ...(field === 'name' ? { renderCell: ({ row }) => <Stack direction="row" gap={1.25} alignItems="center" sx={{ minWidth: 0 }}><Avatar sx={{ width: 30, height: 30, fontSize: 13, bgcolor: alpha(accentFor(row.name), 0.14), color: accentFor(row.name), fontWeight: 700 }}>{initials(row.name)}</Avatar><Typography variant="body2" fontWeight={600} noWrap>{row.name}</Typography></Stack> } : {}),
     ...(field === 'status' ? { renderCell: ({ value }) => <Chip size="small" label={Number(value) === 1 ? 'Active' : value ?? '—'} color={Number(value) === 1 ? 'success' : 'default'} variant="outlined" /> } : {})
   })), [student]);
-  return <Box sx={{ height: 520 }}><DataGrid rows={rows} getRowId={r => r._id} columns={columns} loading={loading} disableRowSelectionOnClick disableColumnMenu hideFooter rowHeight={52} sx={{ border: 0, '& .MuiDataGrid-columnHeaders': { bgcolor: 'action.hover', borderRadius: '10px' } }} /></Box>;
+  return <Box sx={{ height: 520 }}><DataGrid rows={rows} getRowId={r => r._id} columns={columns} loading={loading} disableRowSelectionOnClick disableColumnMenu hideFooter rowHeight={52} onRowClick={onOpen ? ({ row }) => onOpen(row._id) : undefined} sx={{ border: 0, '& .MuiDataGrid-row': { cursor: onOpen ? 'pointer' : 'default' }, '& .MuiDataGrid-columnHeaders': { bgcolor: 'action.hover', borderRadius: '10px' } }} /></Box>;
 });
 
 const blankUser = { name: '', email: '', phone: '', password: '', institution: '', department: '', designation: '', gender: '', regno: '', program: '', programcode: '', admissionyear: '', academicyear: '', regulation: '', semester: '', section: '', rollno: '' };
@@ -449,7 +450,7 @@ const UserEditor = memo(function UserEditor({ role, accent, onSaved, onCancel })
   );
 });
 
-function UsersDialog({ role, accent, onClose, onChanged }) {
+function UsersDialog({ role, accent, onClose, onChanged, onOpenUser }) {
   const student = isStudent(role);
   const [query, setQuery] = useState(''), [data, setData] = useState({ rows: [], total: 0 }), [loading, setLoading] = useState(true), [error, setError] = useState(''), [adding, setAdding] = useState(false), [notice, setNotice] = useState(''), [revision, setRevision] = useState(0);
   useEffect(() => {
@@ -478,7 +479,7 @@ function UsersDialog({ role, accent, onClose, onChanged }) {
           {error && <Alert severity="error" action={<Button onClick={() => setRevision(v => v + 1)}>Retry</Button>}>{error}</Alert>}
           {!loading && !data.rows.length && !error
             ? <Empty icon={Groups} title={query ? 'No matching users' : 'No users in this role yet'} text={query ? 'Try another search.' : `Add the first ${role} user.`} action={!query && <Button variant="contained" startIcon={<PersonAdd />} onClick={() => setAdding(true)}>Add user</Button>} />
-            : <UserGrid rows={data.rows} student={student} loading={loading} />}
+            : <UserGrid rows={data.rows} student={student} loading={loading} onOpen={onOpenUser} />}
           {data.rows.length < data.total && <Button onClick={more} disabled={loading} sx={{ alignSelf: 'center' }}>Load more ({data.total - data.rows.length} left)</Button>}
         </Stack>
       </DialogContent>
@@ -521,7 +522,7 @@ export default function UserManagementDashboard() {
   const embedded = new URLSearchParams(search).get('embedded') === '1';
   const go = useCallback(path => navigate(path + (embedded ? '?embedded=1' : '')), [navigate, embedded]);
   const [roles, setRoles] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false), [revision, setRevision] = useState(0);
-  const [dialog, setDialog] = useState(null), [roleBusy, setRoleBusy] = useState(false), [notice, setNotice] = useState('');
+  const [dialog, setDialog] = useState(null), [roleBusy, setRoleBusy] = useState(false), [notice, setNotice] = useState(''), [profileId, setProfileId] = useState('');
 
   useEffect(() => {
     const c = new AbortController();
@@ -558,6 +559,7 @@ export default function UserManagementDashboard() {
               <Typography sx={{ opacity: 0.85 }}>{global1.insname || global1.institution || 'Your institution'}</Typography>
               <Typography sx={{ fontSize: { xs: '24px !important', md: '30px !important' }, fontWeight: 800, lineHeight: 1.2 }}>User management</Typography>
               <Typography sx={{ opacity: 0.85, mt: 0.5 }}>Roles, who is in them, and what each role can open.</Typography>
+              <Box sx={{ mt: 2 }}><UserQuickSearch light onPick={setProfileId} /></Box>
             </Box>
             {totals && (
               <Stack direction="row" gap={1.5}>
@@ -631,7 +633,8 @@ export default function UserManagementDashboard() {
         {dialog?.kind === 'access' && role && !appControlled(role.name) && (isStudent(role.name)
           ? <StudentAccessDialog accent={accent} onClose={() => { setDialog(null); reload(); }} />
           : <AccessDialog role={role.name} accent={accent} onClose={() => { setDialog(null); reload(); }} />)}
-        {dialog?.kind === 'users' && role && <UsersDialog role={role.name} accent={accent} onClose={() => setDialog(null)} onChanged={reload} />}
+        {dialog?.kind === 'users' && role && <UsersDialog role={role.name} accent={accent} onClose={() => setDialog(null)} onChanged={reload} onOpenUser={setProfileId} />}
+        {profileId && <UserProfileDialog key={profileId} id={profileId} roles={(roles || []).map(r => r.name).filter(n => !isStudent(n))} onClose={() => setProfileId('')} onSaved={reload} />}
         <Snackbar open={!!notice} autoHideDuration={5000} onClose={() => setNotice('')} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}><Alert variant="filled" severity="info" onClose={() => setNotice('')}>{notice}</Alert></Snackbar>
       </Stack>
     </MenuPageShell>

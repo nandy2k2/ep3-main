@@ -12,8 +12,16 @@ export const PM_PAGES = {
   assign: '/pharmacy-marks-entry-assignment',
   entry: '/pharmacy-marks-entry',
   progress: '/pharmacy-marks-progress',
-  processing: '/pharmacy-marks-processing'
+  processing: '/pharmacy-marks-processing',
+  generalStructures: '/general-marks-structures',
+  generalAssign: '/general-marks-entry-assignment'
 };
+// Pharmacy structures use components E, M, I, V; general structures use freely named components (codes C1, C2…).
+export const KIND = {
+  pharmacy: { structures: '/pharmacy-marks-structures', assign: '/pharmacy-marks-entry-assignment', label: 'Pharmacy', color: '#4f46e5' },
+  general: { structures: '/general-marks-structures', assign: '/general-marks-entry-assignment', label: 'General', color: '#7c3aed' }
+};
+export const MODES = ['Regular', 'Remedial'];
 const headers = () => ({ Authorization: 'Bearer ' + global1.token });
 export const pmGet = async (path, params, signal) => (await ep1({ url: PM_ROOT + path, method: 'get', params, signal, headers: headers() })).data;
 export const pmSend = async (method, path, data) => (await ep1({ url: PM_ROOT + path, method, data, headers: headers() })).data;
@@ -21,6 +29,13 @@ export const errorText = (e, fallback = 'Something went wrong') => e?.response?.
 
 export const COMPONENT_CODES = ['E', 'M', 'I', 'V'];
 export const COMPONENT_COLORS = { E: '#4f46e5', M: '#0d9488', I: '#d97706', V: '#db2777' };
+const PALETTE = ['#7c3aed', '#0891b2', '#ea580c', '#16a34a', '#be123c', '#2563eb', '#a16207', '#0f766e'];
+export const componentColor = code => COMPONENT_COLORS[code] || (/^C(\d+)$/.test(code || '') ? PALETTE[(Number(code.slice(1)) - 1) % PALETTE.length] : '#64748b');
+export const isGeneralCode = code => /^C\d+$/.test(code || '');
+// What to call a component: its name for general components, the code (with name) for E/M/I/V.
+export const componentLabel = c => (isGeneralCode(c.code) ? c.name || c.code : c.name && c.name !== c.code ? `${c.code} · ${c.name}` : c.code);
+// E M I V first, then C1, C2… in number order.
+export const componentOrder = code => { const i = COMPONENT_CODES.indexOf(code); return i >= 0 ? i : isGeneralCode(code) ? 10 + Number(code.slice(1)) : 999; };
 export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 export const round2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 export const byNumber = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true });
@@ -30,14 +45,13 @@ export function structureIssues(s) {
   const issues = [], num = v => Number(v) || 0;
   const allocated = round2(s.components.reduce((t, c) => t + num(c.fullmarks), 0));
   if (allocated !== round2(num(s.fullmarks))) issues.push(`Components allocate ${allocated} of ${num(s.fullmarks)} full marks`);
+  const scaledOf = subs => round2(subs.reduce((t, x) => t + num(x.scaledmarks), 0));
   for (const c of s.components) {
-    const subs = c.subcomponents || [];
-    if (num(c.fullmarks) > 0 && !subs.length) issues.push(`${c.code} has no sub-components`);
-    if (!num(c.fullmarks) && subs.length) issues.push(`${c.code} has sub-components but no full marks`);
-    if (num(c.fullmarks) > 0 && subs.length) {
-      const scaled = round2(subs.reduce((t, x) => t + num(x.scaledmarks), 0));
-      if (scaled !== round2(num(c.fullmarks))) issues.push(`${c.code} sub-components scale to ${scaled} of ${num(c.fullmarks)}`);
-    }
+    const subs = c.subcomponents || [], rem = c.remedial?.subcomponents || [], l = isGeneralCode(c.code) && c.name ? c.name : c.code;
+    if (num(c.fullmarks) > 0 && !subs.length) issues.push(`${l} has no sub-components`);
+    if (!num(c.fullmarks) && (subs.length || rem.length)) issues.push(`${l} has sub-components but no full marks`);
+    if (num(c.fullmarks) > 0 && subs.length && scaledOf(subs) !== round2(num(c.fullmarks))) issues.push(`${l} sub-components scale to ${scaledOf(subs)} of ${num(c.fullmarks)}`);
+    if (num(c.fullmarks) > 0 && rem.length && scaledOf(rem) !== round2(num(c.fullmarks))) issues.push(`${l} remedial sub-components scale to ${scaledOf(rem)} of ${num(c.fullmarks)}`);
   }
   return issues;
 }
@@ -107,13 +121,13 @@ export const AllocationBar = memo(function AllocationBar({ components = [], tota
   return (
     <Box>
       <Box sx={{ display: 'flex', height, borderRadius: height, overflow: 'hidden', bgcolor: 'action.hover' }}>
-        {components.filter(c => Number(c.fullmarks) > 0).map(c => <Box key={c.code} title={`${c.code}: ${c.fullmarks}`} sx={{ width: `${(Number(c.fullmarks) / base) * 100}%`, bgcolor: COMPONENT_COLORS[c.code] }} />)}
+        {components.filter(c => Number(c.fullmarks) > 0).map(c => <Box key={c.code} title={`${componentLabel(c)}: ${c.fullmarks}`} sx={{ width: `${(Number(c.fullmarks) / base) * 100}%`, bgcolor: componentColor(c.code) }} />)}
       </Box>
       <Stack direction="row" gap={1.5} mt={1} flexWrap="wrap">
         {components.map(c => (
           <Stack key={c.code} direction="row" gap={0.5} alignItems="center">
-            <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: COMPONENT_COLORS[c.code], opacity: Number(c.fullmarks) > 0 ? 1 : 0.3 }} />
-            <Typography variant="caption" color="text.secondary"><b>{c.code}</b> {Number(c.fullmarks) || 0}</Typography>
+            <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: componentColor(c.code), opacity: Number(c.fullmarks) > 0 ? 1 : 0.3 }} />
+            <Typography variant="caption" color="text.secondary"><b>{isGeneralCode(c.code) ? c.name || c.code : c.code}</b> {Number(c.fullmarks) || 0}</Typography>
           </Stack>
         ))}
       </Stack>
@@ -147,8 +161,12 @@ export const WindowChip = memo(function WindowChip({ window: state, startdate, e
 });
 
 export const ComponentChip = ({ code, name }) => (
-  <Chip size="small" label={name && name !== code ? `${code} · ${name}` : code} sx={{ fontWeight: 700, bgcolor: alpha(COMPONENT_COLORS[code] || '#64748b', 0.12), color: COMPONENT_COLORS[code] || 'text.primary' }} />
+  <Chip size="small" label={componentLabel({ code, name })} sx={{ fontWeight: 700, bgcolor: alpha(componentColor(code), 0.12), color: componentColor(code) }} />
 );
+// Regular / Remedial badge; Regular is shown quietly, Remedial stands out.
+export const ModeChip = ({ mode }) => (mode === 'Remedial'
+  ? <Chip size="small" label="Remedial" sx={{ fontWeight: 700, bgcolor: alpha('#e11d48', 0.12), color: '#e11d48' }} />
+  : <Chip size="small" variant="outlined" label="Regular" />);
 
 export const EmptyState = ({ icon: Icon, title, text }) => (
   <Stack alignItems="center" gap={1} sx={{ py: 8, color: 'text.secondary', textAlign: 'center' }}>

@@ -1,0 +1,94 @@
+import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import ep1 from '../api/ep1';
+import { AssignDialog, FormBuilder, FormSetupCard, FormSetupFlow, problems, toFields, toPages } from './Crm2FormSetup';
+
+jest.mock('../api/ep1', () => { const fn = jest.fn(); fn.get = jest.fn(); fn.post = jest.fn(); return fn; });
+jest.mock('./global1', () => ({ colid: 30, token: 't', user: 'admin@x' }));
+
+const forms = { rows: [
+  { formid: 'ug_form', title: 'UG admission form', level: 'UG', isactive: 'Yes', fields: 14, pages: 2, required: 6, mandatory: 2, additional: 1, programs: 3, years: ['2026-27'], assignments: 3 },
+  { formid: 'pg_form', title: 'PG admission form', isactive: 'Yes', fields: 9, pages: 1, required: 4, mandatory: 0, additional: 0, programs: 0, years: [], assignments: 0 }
+], summary: { forms: 2, inactive: 0, fields: 23, withcriteria: 1, programs: 3, unassigned: 1 } };
+const detail = { form: { formid: 'ug_form', title: 'UG admission form', isactive: 'Yes' }, criteria: { mandatorycriteria: 'Class 12 at least 50%', validationcriteria: '' }, mappings: [{ _id: 'm1', academicyear: '2026-27', programcode: 'BBA', program: 'BBA' }],
+  fields: [{ _id: 'a1', fieldname: 'full_name', label: 'Full name', type: 'text', page: 'Personal', section: 'Basic', isrequired: 'Yes', isactive: 'Yes' }, { _id: 'a2', fieldname: 'category', label: 'Category', type: 'dropdown', options: ['General', 'SC'], page: 'Personal', section: 'Basic', isrequired: 'No', isactive: 'Yes' }] };
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  ep1.get.mockImplementation(async url => {
+    if (url.endsWith('/forms')) return { data: forms };
+    if (url.endsWith('/forms/ug_form')) return { data: detail };
+    if (url.endsWith('/programs')) return { data: { years: ['2026-27', '2025-26'], programs: [{ programcode: 'BBA', program: 'BBA', years: ['2026-27'] }, { programcode: 'BCA', program: 'BCA', years: ['2026-27'] }] } };
+    return { data: {} };
+  });
+});
+
+test('builder state round-trips pages, sections and order, and flags problems', () => {
+  const pages = toPages(detail.fields);
+  expect(pages).toHaveLength(1); expect(pages[0].sections[0].fields.map(f => f.label)).toEqual(['Full name', 'Category']);
+  expect(toFields(pages).map(f => [f.fieldname, f.page, f.section, f.isrequired])).toEqual([['full_name', 'Personal', 'Basic', 'Yes'], ['category', 'Personal', 'Basic', 'No']]);
+  pages[0].sections[0].fields.push({ uid: 'x', label: 'Full name', type: 'dropdown', options: [], fieldname: '', isactive: true });
+  const p = problems(pages);
+  expect(p.get('x')).toEqual(['Add at least one option', 'Field name "full_name" is used twice']);
+});
+
+test('dashboard card shows form totals and the flow lists form cards', async () => {
+  const onOpen = jest.fn();
+  render(<FormSetupCard onOpen={onOpen} />);
+  const card = await screen.findByRole('button', { name: 'Form setup' });
+  await waitFor(() => expect(within(card).getByText('program-years').previousSibling).toHaveTextContent('3'));
+  expect(within(card).getByText('unassigned').previousSibling).toHaveTextContent('1');
+  fireEvent.click(card); expect(onOpen).toHaveBeenCalled();
+  render(<MemoryRouter initialEntries={['/crm2-admin-dashboard-2?view=forms']}><FormSetupFlow rootCrumb={['Lead funnel', () => {}]} /></MemoryRouter>);
+  expect(await screen.findByText('UG admission form')).toBeInTheDocument();
+  expect(screen.getByText('2 mandatory rules · 1 additional rule')).toBeInTheDocument();
+  expect(screen.getByText('Not assigned to any program')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Open form UG admission form' }));
+  expect(await screen.findByRole('button', { name: 'Form & validation' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Assigned programs' })).toBeInTheDocument();
+});
+
+test('builder: add a field by clicking a type, edit it, add a rule and save everything', async () => {
+  ep1.post.mockResolvedValue({ data: { message: 'UG admission form saved · 3 active fields', formid: 'ug_form' } });
+  const onSaved = jest.fn();
+  render(<FormBuilder formid="ug_form" onClose={jest.fn()} onSaved={onSaved} />);
+  expect(await screen.findByTestId('field-Full name')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Add Number' }));
+  fireEvent.change(screen.getByLabelText('Label *'), { target: { value: 'Class 12 marks' } });
+  expect(screen.getByLabelText('Field name')).toHaveValue('class_12_marks');
+  fireEvent.click(screen.getByRole('checkbox', { name: /Required/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add Address block' }));
+  expect(screen.getByRole('button', { name: 'Add Address block' })).toHaveAttribute('aria-disabled', 'true');
+  fireEvent.click(screen.getByRole('tab', { name: /Validation criteria/ }));
+  expect(screen.getByLabelText('Mandatory criteria rule 1')).toHaveValue('Class 12 at least 50%');
+  fireEvent.click(within(screen.getByRole('group', { name: 'Additional criteria' })).getByRole('button', { name: 'Add rule' }));
+  fireEvent.change(screen.getByLabelText('Additional criteria rule 2'), { target: { value: 'Name matches the ID proof' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save form' }));
+  await waitFor(() => expect(onSaved).toHaveBeenCalledWith('UG admission form saved · 3 active fields', 'ug_form'));
+  const [, body] = ep1.post.mock.calls[0];
+  expect(body.form.formid).toBe('ug_form');
+  expect(body.fields.map(f => [f.fieldname || f.label, f.type, f.isrequired])).toEqual([['full_name', 'text', 'Yes'], ['category', 'dropdown', 'No'], ['class_12_marks', 'number', 'Yes'], ['Address', 'addresspanel', 'No']]);
+  expect(body.criteria).toEqual({ mandatorycriteria: 'Class 12 at least 50%', validationcriteria: 'Name matches the ID proof' });
+});
+
+test('saved field names are locked and an untitled field blocks saving', async () => {
+  render(<FormBuilder formid="ug_form" onClose={jest.fn()} onSaved={jest.fn()} />);
+  fireEvent.click(await screen.findByTestId('field-Full name'));
+  expect(screen.getByLabelText('Field name')).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Add Short text' }));
+  expect(screen.getByRole('button', { name: 'Save form' })).toBeDisabled();
+});
+
+test('assign previews new program-years, then assigns', async () => {
+  ep1.post.mockImplementation(async (url, body) => (body.preview ? { data: { create: [{ academicyear: '2026-27', programcode: 'BCA' }], already: [{ academicyear: '2026-27', programcode: 'BBA' }], notoffered: [], shared: [] } } : { data: { message: 'UG admission form assigned to 1 program-year', created: 1 } }));
+  const onChanged = jest.fn();
+  render(<AssignDialog form={forms.rows[0]} onClose={jest.fn()} onChanged={onChanged} />);
+  expect(await screen.findByText('Currently assigned (1)')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Select all 2' }));
+  expect(await screen.findByText('1 new program-year will be assigned', {}, { timeout: 2000 })).toBeInTheDocument();
+  expect(screen.getByText('1 program-year already use this form')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Assign form' }));
+  await waitFor(() => expect(onChanged).toHaveBeenCalledWith('UG admission form assigned to 1 program-year'));
+  expect(ep1.post).toHaveBeenLastCalledWith('/api/v2/crm2-form-setup/forms/ug_form/assign', { academicyears: ['2026-27'], programcodes: ['BBA', 'BCA'] }, expect.anything());
+});

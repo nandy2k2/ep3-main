@@ -10,7 +10,7 @@ import { DataGrid } from '@mui/x-data-grid';
 import * as XLSX from 'xlsx';
 import MenuPageShell from './MenuPageShell';
 import {
-  COMPONENT_CODES, COMPONENT_COLORS, ComponentChip, EmptyState, Hero, Ring, SearchField, WindowChip, byNumber, cardGrid, errorText, plural, pmGet, useDeferredSearch, useOptions
+  ComponentChip, EmptyState, Hero, MODES, ModeChip, Ring, SearchField, WindowChip, byNumber, cardGrid, componentColor, componentLabel, componentOrder, errorText, plural, pmGet, useDeferredSearch, useOptions
 } from './PharmacyMarksShared';
 
 export const stateOf = r => (r.percent >= 100 ? 'Complete' : r.entered > 0 ? 'In progress' : 'Not started');
@@ -20,7 +20,7 @@ const STATES = ['Complete', 'In progress', 'Not started'];
 export function entryRowsForExcel(entries) {
   const maxQ = entries.reduce((m, e) => Math.max(m, (e.questions || []).length), 0);
   return entries.map(e => {
-    const row = { Program: e.program, 'Program code': e.programcode, Semester: e.semester, Course: e.course, 'Course code': e.coursecode, Exam: e.exam, 'Exam code': e.examcode, Component: e.componentcode, 'Sub-component': e.subcomponent, 'Enrollment no': e.regno, Student: e.student };
+    const row = { Program: e.program, 'Program code': e.programcode, Semester: e.semester, Course: e.course, 'Course code': e.coursecode, Exam: e.exam, 'Exam code': e.examcode, Component: e.componentcode, Set: e.mode || 'Regular', 'Sub-component': e.subcomponent, 'Enrollment no': e.regno, Student: e.student };
     for (let i = 0; i < maxQ; i++) row[`Q${i + 1}`] = e.questions?.[i] ?? '';
     return { ...row, Total: e.total, 'Full marks': e.fullmarks, 'Entered by': e.user, 'Updated at': e.updatedAt ? new Date(e.updatedAt).toLocaleString('en-IN') : '' };
   });
@@ -28,13 +28,13 @@ export function entryRowsForExcel(entries) {
 const writeBook = (sheets, file) => { const book = XLSX.utils.book_new(); for (const [name, rows] of sheets) XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(rows.length ? rows : [{ Note: 'No data' }]), name.slice(0, 31)); XLSX.writeFile(book, file); };
 
 const ProgressCard = memo(function ProgressCard({ r, onOpen }) {
-  const color = COMPONENT_COLORS[r.componentcode] || '#4f46e5', st = stateOf(r);
+  const color = componentColor(r.componentcode), st = stateOf(r);
   return (
     <Card elevation={0} sx={{ borderRadius: '18px', border: '1px solid', borderColor: 'divider', transition: 'all .2s', '&:hover': { transform: 'translateY(-3px)', boxShadow: `0 16px 30px -18px ${alpha(color, 0.8)}`, borderColor: alpha(color, 0.4) } }}>
       <CardActionArea onClick={() => onOpen(r)} sx={{ p: 2.25 }} aria-label={`Details ${r.course} ${r.componentcode}`}>
         <Stack direction="row" gap={2}>
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Stack direction="row" gap={1} mb={0.75} flexWrap="wrap"><ComponentChip code={r.componentcode} name={r.component} /><Chip size="small" label={st} color={st === 'Complete' ? 'success' : st === 'In progress' ? 'warning' : 'default'} variant="outlined" /></Stack>
+            <Stack direction="row" gap={1} mb={0.75} flexWrap="wrap"><ComponentChip code={r.componentcode} name={r.component} />{r.mode === 'Remedial' && <ModeChip mode="Remedial" />}<Chip size="small" label={st} color={st === 'Complete' ? 'success' : st === 'In progress' ? 'warning' : 'default'} variant="outlined" /></Stack>
             <Typography fontWeight={800} noWrap title={r.course}>{r.course}</Typography>
             <Typography variant="body2" color="text.secondary" noWrap>{r.coursecode} · Sem {r.semester} · {r.program}</Typography>
             <Typography variant="body2" noWrap sx={{ mt: 0.5 }}>{r.username || r.useremail}</Typography>
@@ -54,17 +54,18 @@ const ProgressCard = memo(function ProgressCard({ r, onOpen }) {
 // Owns the search and filters so typing only re-renders this block.
 const ProgressBoard = memo(function ProgressBoard({ rows, onOpen }) {
   const [search, setSearch] = useState(''), deferred = useDeferredSearch(search);
-  const [program, setProgram] = useState(null), [semester, setSemester] = useState(''), [component, setComponent] = useState(''), [state, setState] = useState(''), [user, setUser] = useState(null);
+  const [program, setProgram] = useState(null), [semester, setSemester] = useState(''), [component, setComponent] = useState(''), [state, setState] = useState(''), [user, setUser] = useState(null), [mode, setMode] = useState('');
+  const components = useMemo(() => [...new Map(rows.map(r => [r.componentcode, { code: r.componentcode, name: r.component }])).values()].sort((a, b) => componentOrder(a.code) - componentOrder(b.code)), [rows]);
   const programs = useMemo(() => [...new Map(rows.map(r => [r.programcode, { programcode: r.programcode, program: r.program || r.programcode }])).values()], [rows]);
   const semesters = useMemo(() => [...new Set(rows.map(r => r.semester))].sort(byNumber), [rows]);
   const users = useMemo(() => [...new Set(rows.map(r => r.username || r.useremail))].sort(), [rows]);
   const shown = useMemo(() => {
     const t = deferred.trim().toLowerCase();
-    return rows.filter(r => (!program || r.programcode === program.programcode) && (!semester || r.semester === semester) && (!component || r.componentcode === component) && (!state || stateOf(r) === state) && (!user || (r.username || r.useremail) === user)
+    return rows.filter(r => (!program || r.programcode === program.programcode) && (!semester || r.semester === semester) && (!component || r.componentcode === component) && (!mode || (r.mode || 'Regular') === mode) && (!state || stateOf(r) === state) && (!user || (r.username || r.useremail) === user)
       && (!t || [r.course, r.coursecode, r.program, r.username, r.useremail, ...r.subcomponents].some(v => String(v || '').toLowerCase().includes(t))));
-  }, [rows, deferred, program, semester, component, state, user]);
-  const clear = () => { setSearch(''); setProgram(null); setSemester(''); setComponent(''); setState(''); setUser(null); };
-  const filtered = search || program || semester || component || state || user;
+  }, [rows, deferred, program, semester, component, state, user, mode]);
+  const clear = () => { setSearch(''); setProgram(null); setSemester(''); setComponent(''); setState(''); setUser(null); setMode(''); };
+  const filtered = search || program || semester || component || state || user || mode;
   return (
     <Stack gap={2}>
       <Card elevation={0} sx={{ p: 2, borderRadius: '16px', border: '1px solid', borderColor: 'divider' }}>
@@ -74,7 +75,10 @@ const ProgressBoard = memo(function ProgressBoard({ rows, onOpen }) {
           <TextField size="small" select label="Semester" value={semester} onChange={e => setSemester(e.target.value)} sx={{ minWidth: 120 }}><MenuItem value="">All</MenuItem>{semesters.map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}</TextField>
           <Autocomplete size="small" sx={{ minWidth: 200 }} options={users} value={user} onChange={(_, v) => setUser(v)} renderInput={p => <TextField {...p} label="User" />} />
           <ToggleButtonGroup size="small" exclusive value={component} onChange={(_, v) => setComponent(v || '')} aria-label="Component filter">
-            {COMPONENT_CODES.map(c => <ToggleButton key={c} value={c} sx={{ px: 1.5, fontWeight: 800, color: COMPONENT_COLORS[c] }}>{c}</ToggleButton>)}
+            {components.map(c => <ToggleButton key={c.code} value={c.code} sx={{ px: 1.5, fontWeight: 800, color: componentColor(c.code), textTransform: 'none' }}>{/^C\d+$/.test(c.code) ? c.name || c.code : c.code}</ToggleButton>)}
+          </ToggleButtonGroup>
+          <ToggleButtonGroup size="small" exclusive value={mode} onChange={(_, v) => setMode(v || '')} aria-label="Regular or remedial filter">
+            {MODES.map(m => <ToggleButton key={m} value={m} sx={{ textTransform: 'none' }}>{m}</ToggleButton>)}
           </ToggleButtonGroup>
           <ToggleButtonGroup size="small" exclusive value={state} onChange={(_, v) => setState(v || '')} aria-label="Status filter">
             {STATES.map(s => <ToggleButton key={s} value={s} sx={{ textTransform: 'none' }}>{s}</ToggleButton>)}
@@ -114,7 +118,7 @@ function DetailDialog({ row, onClose }) {
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="lg">
       <DialogTitle sx={{ pr: 7 }}>
-        <Typography variant="h6" fontWeight={800}>{row.course} · {row.componentcode}</Typography>
+        <Typography variant="h6" fontWeight={800}>{row.course} · {componentLabel({ code: row.componentcode, name: row.component })}{row.mode === 'Remedial' ? ' · Remedial' : ''}</Typography>
         <Typography variant="body2" color="text.secondary">{row.coursecode} · Sem {row.semester} · {row.program} · {row.username || row.useremail} · {row.percent}% complete</Typography>
         <IconButton aria-label="Close" onClick={onClose} sx={{ position: 'absolute', right: 12, top: 12 }}><Close /></IconButton>
       </DialogTitle>
@@ -142,7 +146,7 @@ export default function PharmacyMarksProgressPage() {
   }, [year, exam]);
   const exportAll = async () => {
     setBusy(true); setError('');
-    try { const entries = await pmGet('/export', { academicyear: year, examcode: exam.examcode }); writeBook([['Entered marks', entryRowsForExcel(entries)], ['Progress', (rows || []).map(r => ({ Program: r.program, 'Program code': r.programcode, Semester: r.semester, Course: r.course, 'Course code': r.coursecode, Component: r.componentcode, 'Sub-components': r.subcomponents.join(', '), User: r.username, Email: r.useremail, Window: `${r.startdate} to ${r.enddate}`, Students: r.students, Expected: r.expected, Entered: r.entered, 'Percent complete': r.percent, Status: stateOf(r) }))]], `Pharmacy marks ${exam.examcode} ${year}.xlsx`); }
+    try { const entries = await pmGet('/export', { academicyear: year, examcode: exam.examcode }); writeBook([['Entered marks', entryRowsForExcel(entries)], ['Progress', (rows || []).map(r => ({ Program: r.program, 'Program code': r.programcode, Semester: r.semester, Course: r.course, 'Course code': r.coursecode, Component: componentLabel({ code: r.componentcode, name: r.component }), Set: r.mode || 'Regular', 'Sub-components': r.subcomponents.join(', '), User: r.username, Email: r.useremail, Window: `${r.startdate} to ${r.enddate}`, Students: r.students, Expected: r.expected, Entered: r.entered, 'Percent complete': r.percent, Status: stateOf(r) }))]], `Pharmacy marks ${exam.examcode} ${year}.xlsx`); }
     catch (e) { setError(errorText(e)); } finally { setBusy(false); }
   };
   const onOpen = useCallback(r => setDetail(r), []);

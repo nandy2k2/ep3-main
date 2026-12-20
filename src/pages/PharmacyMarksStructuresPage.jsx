@@ -1,80 +1,130 @@
 // Pharmacy marks structures: hub card -> structure cards -> per structure, Components and Assign to courses.
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Alert, Autocomplete, Box, Breadcrumbs, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Divider, FormControl,
-  FormControlLabel, IconButton, InputLabel, LinearProgress, Link, MenuItem, Select, Skeleton, Snackbar, Stack, Switch, TextField, Tooltip, Typography
+  Alert, Autocomplete, Box, Breadcrumbs, Button, Card, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Divider, FormControl,
+  FormControlLabel, IconButton, InputLabel, LinearProgress, Link, MenuItem, Select, Skeleton, Snackbar, Stack, Switch, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import {
-  AccountTree, Add, AssignmentInd, Calculate, Close, Delete, DonutLarge, EditNote, Layers, LibraryAdd, Refresh, WarningAmber, School
+  AccountTree, Add, AssignmentInd, Calculate, Close, Delete, DonutLarge, EditNote, Layers, LibraryAdd, Refresh, Replay, WarningAmber, School
 } from '@mui/icons-material';
 import { DataGrid } from '@mui/x-data-grid';
 import { useNavigate, useParams } from 'react-router-dom';
 import MenuPageShell from './MenuPageShell';
 import {
-  ActionCard, AllocationBar, COMPONENT_CODES, COMPONENT_COLORS, EmptyState, Hero, PM_PAGES, cardGrid, errorText, plural, pmGet, pmSend,
+  ActionCard, AllocationBar, COMPONENT_CODES, EmptyState, Hero, KIND, PM_PAGES, cardGrid, componentColor, componentLabel, errorText, plural, pmGet, pmSend,
   round2, structureIssues, useOptions
 } from './PharmacyMarksShared';
 
-const home = PM_PAGES.structures;
 const key = c => `${c.programcode}|${c.semester}|${c.coursecode}`;
 const blankSub = () => ({ name: '', fullmarks: '', scaledmarks: '', questions: 1 });
-const blankStructure = () => ({ name: '', description: '', fullmarks: 100, scaledfullmarks: 100, roundoff: false, components: COMPONENT_CODES.map(code => ({ code, name: code, fullmarks: 0, subcomponents: [] })) });
-const toDraft = s => ({
+let seq = 0;
+const nextKey = () => `k${++seq}`;
+const draftComp = c => ({ _k: nextKey(), code: c.code || '', name: c.name || '', fullmarks: c.fullmarks ?? '', subcomponents: (c.subcomponents || []).map(x => ({ ...x })),
+  remedial: { maxmarks: c.remedial?.maxmarks ?? '', copied: !!c.remedial?.copied, subcomponents: (c.remedial?.subcomponents || []).map(x => ({ ...x })) } });
+const blankStructure = kind => ({ name: '', description: '', fullmarks: 100, scaledfullmarks: 100, roundoff: false,
+  components: kind === 'general' ? [draftComp({ name: '', fullmarks: '' })] : COMPONENT_CODES.map(code => draftComp({ code, name: code, fullmarks: 0 })) });
+const toDraft = (s, kind) => ({
   name: s.name, description: s.description || '', fullmarks: s.fullmarks, scaledfullmarks: s.scaledfullmarks, roundoff: !!s.roundoff,
-  components: COMPONENT_CODES.map(code => { const c = s.components.find(x => x.code === code) || { code, name: code, fullmarks: 0, subcomponents: [] }; return { code, name: c.name || code, fullmarks: c.fullmarks, subcomponents: (c.subcomponents || []).map(x => ({ ...x })) }; })
+  components: kind === 'general' ? s.components.map(draftComp) : COMPONENT_CODES.map(code => draftComp(s.components.find(x => x.code === code) || { code, name: code, fullmarks: 0 }))
 });
+// The remedial set when "Copy regular to remedial" is ticked: the regular rows, keeping ids of remedial rows with the same name.
+const copiedRemedial = c => c.subcomponents.map(x => {
+  const same = c.remedial.subcomponents.find(r => r.name && r.name.toLowerCase() === String(x.name).toLowerCase());
+  return { name: x.name, fullmarks: x.fullmarks, scaledmarks: x.scaledmarks, questions: x.questions, ...(same?._id ? { _id: same._id } : {}) };
+});
+const remedialSubs = c => (c.remedial.copied ? copiedRemedial(c) : c.remedial.subcomponents);
 
 /* ---------- Structure editor (isolated draft) ---------- */
-const SubRow = memo(function SubRow({ code, index, sub, onChange, onRemove }) {
-  const set = field => e => onChange(code, index, field, e.target.value);
+const SubRow = memo(function SubRow({ k, set, label, index, sub, onChange, onRemove, readOnly }) {
+  const change = field => e => onChange(k, set, index, field, e.target.value);
+  const tag = `${label}${set === 'remedial' ? ' remedial' : ''}`;
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: '2fr 1fr 1fr 1fr auto' }, gap: 1.25, alignItems: 'center' }}>
-      <TextField size="small" label="Sub-component" value={sub.name} onChange={set('name')} required sx={{ gridColumn: { xs: '1 / -1', md: 'auto' } }} />
-      <TextField size="small" type="number" label="Full marks" value={sub.fullmarks} onChange={set('fullmarks')} inputProps={{ min: 0, step: 'any' }} />
-      <TextField size="small" type="number" label="Scaled to" value={sub.scaledmarks} onChange={set('scaledmarks')} inputProps={{ min: 0, step: 'any' }} />
-      <TextField size="small" type="number" label="Questions" value={sub.questions} onChange={set('questions')} inputProps={{ min: 1, max: 100, step: 1 }} />
-      <Tooltip title="Remove sub-component"><IconButton aria-label={`Remove ${code} sub-component ${index + 1}`} onClick={() => onRemove(code, index)}><Delete /></IconButton></Tooltip>
+      <TextField size="small" label="Sub-component" value={sub.name} onChange={change('name')} required disabled={readOnly} inputProps={{ 'aria-label': `${tag} sub-component ${index + 1} name` }} sx={{ gridColumn: { xs: '1 / -1', md: 'auto' } }} />
+      <TextField size="small" type="number" label="Full marks" value={sub.fullmarks} onChange={change('fullmarks')} disabled={readOnly} inputProps={{ min: 0, step: 'any', 'aria-label': `${tag} sub-component ${index + 1} full marks` }} />
+      <TextField size="small" type="number" label="Scaled to" value={sub.scaledmarks} onChange={change('scaledmarks')} disabled={readOnly} inputProps={{ min: 0, step: 'any', 'aria-label': `${tag} sub-component ${index + 1} scaled to` }} />
+      <TextField size="small" type="number" label="Questions" value={sub.questions} onChange={change('questions')} disabled={readOnly} inputProps={{ min: 1, max: 100, step: 1, 'aria-label': `${tag} sub-component ${index + 1} questions` }} />
+      <Tooltip title="Remove sub-component"><span><IconButton disabled={readOnly} aria-label={`Remove ${tag} sub-component ${index + 1}`} onClick={() => onRemove(k, set, index)}><Delete /></IconButton></span></Tooltip>
     </Box>
   );
 });
 
-const ComponentPanel = memo(function ComponentPanel({ component: c, onField, onSub, onAddSub, onRemoveSub }) {
-  const color = COMPONENT_COLORS[c.code], scaled = round2(c.subcomponents.reduce((t, x) => t + (Number(x.scaledmarks) || 0), 0)), full = Number(c.fullmarks) || 0;
+const ComponentPanel = memo(function ComponentPanel({ component: c, index, general, onField, onRemedial, onSub, onAddSub, onRemoveSub, onRemove }) {
+  const [view, setView] = useState('regular');
+  const color = componentColor(c.code || `C${index + 1}`), full = Number(c.fullmarks) || 0;
+  const label = general ? c.name || `Component ${index + 1}` : c.code;
+  const rem = remedialSubs(c), list = view === 'regular' ? c.subcomponents : rem;
+  const scaled = round2(list.reduce((t, x) => t + (Number(x.scaledmarks) || 0), 0));
+  const maxBad = c.remedial.maxmarks !== '' && c.remedial.maxmarks != null && Number(c.remedial.maxmarks) > full;
   return (
     <Card elevation={0} sx={{ borderRadius: '16px', border: '1px solid', borderColor: alpha(color, 0.35), borderLeft: `5px solid ${color}`, p: 2 }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} gap={1.5} alignItems={{ sm: 'center' }}>
-        <Box sx={{ width: 40, height: 40, borderRadius: '12px', display: 'grid', placeItems: 'center', bgcolor: alpha(color, 0.12), color, fontWeight: 800, fontSize: 18 }}>{c.code}</Box>
-        <TextField size="small" label={`Component ${c.code} name`} value={c.name} onChange={e => onField(c.code, 'name', e.target.value)} sx={{ flex: 1 }} />
-        <TextField size="small" type="number" label={`Full marks of ${c.code}`} value={c.fullmarks} onChange={e => onField(c.code, 'fullmarks', e.target.value)} inputProps={{ min: 0, step: 'any' }} sx={{ width: { sm: 170 } }} />
-        <Chip size="small" color={c.subcomponents.length && scaled !== full ? 'warning' : 'default'} label={`Sub-components scale to ${scaled} / ${full}`} />
+        <Box sx={{ minWidth: 40, height: 40, px: 1, borderRadius: '12px', display: 'grid', placeItems: 'center', bgcolor: alpha(color, 0.12), color, fontWeight: 800, fontSize: general ? 14 : 18 }}>{general ? index + 1 : c.code}</Box>
+        <TextField size="small" required={general} label={general ? 'Component name' : `Component ${c.code} name`} value={c.name} onChange={e => onField(c._k, 'name', e.target.value)} inputProps={{ 'aria-label': general ? `Component ${index + 1} name` : `Component ${c.code} name` }} sx={{ flex: 1 }} />
+        <TextField size="small" type="number" label={`Full marks of ${label}`} value={c.fullmarks} onChange={e => onField(c._k, 'fullmarks', e.target.value)} inputProps={{ min: 0, step: 'any', 'aria-label': `Full marks of ${general ? `component ${index + 1}` : c.code}` }} sx={{ width: { sm: 190 } }} />
+        {general && <Tooltip title="Remove component"><IconButton aria-label={`Remove component ${index + 1}`} onClick={() => onRemove(c._k)}><Delete /></IconButton></Tooltip>}
       </Stack>
+      <Stack direction={{ xs: 'column', sm: 'row' }} gap={1.5} alignItems={{ sm: 'center' }} mt={2}>
+        <ToggleButtonGroup size="small" exclusive value={view} onChange={(_, v) => v && setView(v)} aria-label={`${label} sub-component set`}>
+          <ToggleButton value="regular" sx={{ px: 2, fontWeight: 700 }}>Regular · {c.subcomponents.length}</ToggleButton>
+          <ToggleButton value="remedial" sx={{ px: 2, fontWeight: 700, '&.Mui-selected': { color: '#e11d48', bgcolor: alpha('#e11d48', 0.1) } }}>Remedial · {rem.length}</ToggleButton>
+        </ToggleButtonGroup>
+        <Box sx={{ flex: 1 }} />
+        <Chip size="small" color={list.length && scaled !== full ? 'warning' : 'default'} label={`${view === 'regular' ? 'Regular' : 'Remedial'} sub-components scale to ${scaled} / ${full}`} />
+      </Stack>
+      {view === 'remedial' && (
+        <Box sx={{ mt: 2, p: 1.5, borderRadius: '12px', bgcolor: alpha('#e11d48', 0.04), border: '1px dashed', borderColor: alpha('#e11d48', 0.3) }}>
+          <Stack direction={{ xs: 'column', md: 'row' }} gap={2} alignItems={{ md: 'center' }}>
+            <TextField size="small" type="number" label="Remedial max marks" value={c.remedial.maxmarks} error={maxBad} onChange={e => onRemedial(c._k, 'maxmarks', e.target.value)}
+              helperText={maxBad ? `Cannot be more than ${full}` : 'Optional cap on this component'} inputProps={{ min: 0, step: 'any', 'aria-label': `${label} remedial max marks` }} sx={{ width: { md: 210 } }} />
+            <FormControlLabel control={<Checkbox checked={c.remedial.copied} onChange={e => onRemedial(c._k, 'copied', e.target.checked)} inputProps={{ 'aria-label': `Copy ${label} regular to remedial` }} />} label="Copy regular to remedial" />
+          </Stack>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            For a student with remedial marks, this component's remedial total replaces the regular total. <b>If Remedial max marks is blank, the actual remedial marks are counted</b>; otherwise they are capped at it.
+            {c.remedial.copied ? ' The remedial set follows the regular set while Copy is ticked.' : ''}
+          </Typography>
+        </Box>
+      )}
       <Stack gap={1.25} mt={2}>
-        {c.subcomponents.map((s, i) => <SubRow key={s._id || `n${i}`} code={c.code} index={i} sub={s} onChange={onSub} onRemove={onRemoveSub} />)}
-        <Box><Button size="small" startIcon={<Add />} onClick={() => onAddSub(c.code)} sx={{ color }}>Add sub-component to {c.code}</Button></Box>
+        {list.map((x, i) => <SubRow key={x._id || `${view}${i}`} k={c._k} set={view} label={label} index={i} sub={x} onChange={onSub} onRemove={onRemoveSub} readOnly={view === 'remedial' && c.remedial.copied} />)}
+        {view === 'remedial' && !list.length && <Typography variant="body2" color="text.secondary">No remedial sub-components. Remedial marks cannot be entered for {label} until you add them or tick Copy.</Typography>}
+        <Box><Button size="small" startIcon={<Add />} disabled={view === 'remedial' && c.remedial.copied} onClick={() => onAddSub(c._k, view)} sx={{ color: view === 'remedial' ? '#e11d48' : color }}>Add {view} sub-component to {label}</Button></Box>
       </Stack>
     </Card>
   );
 });
 
-export const StructureEditor = memo(function StructureEditor({ initial, onSaved, onCancel }) {
-  const [draft, setDraft] = useState(() => (initial ? toDraft(initial) : blankStructure()));
+export const StructureEditor = memo(function StructureEditor({ initial, kind = 'pharmacy', onSaved, onCancel }) {
+  const general = kind === 'general';
+  const [draft, setDraft] = useState(() => (initial ? toDraft(initial, kind) : blankStructure(kind)));
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
-  const issues = useMemo(() => structureIssues(draft), [draft]);
+  const issues = useMemo(() => structureIssues({ ...draft, components: draft.components.map(c => ({ ...c, code: c.code || 'C0', remedial: { ...c.remedial, subcomponents: remedialSubs(c) } })) }), [draft]);
   const setTop = field => e => setDraft(d => ({ ...d, [field]: field === 'roundoff' ? e.target.checked : e.target.value }));
-  const mapComp = (code, fn) => setDraft(d => ({ ...d, components: d.components.map(c => (c.code === code ? fn(c) : c)) }));
-  const onField = useCallback((code, field, value) => mapComp(code, c => ({ ...c, [field]: value })), []);
-  const onSub = useCallback((code, index, field, value) => mapComp(code, c => ({ ...c, subcomponents: c.subcomponents.map((s, i) => (i === index ? { ...s, [field]: value } : s)) })), []);
-  const onAddSub = useCallback(code => mapComp(code, c => ({ ...c, subcomponents: [...c.subcomponents, blankSub()] })), []);
-  const onRemoveSub = useCallback((code, index) => mapComp(code, c => ({ ...c, subcomponents: c.subcomponents.filter((_, i) => i !== index) })), []);
+  const mapComp = (k, fn) => setDraft(d => ({ ...d, components: d.components.map(c => (c._k === k ? fn(c) : c)) }));
+  const withSet = (c, set, fn) => (set === 'remedial' ? { ...c, remedial: { ...c.remedial, subcomponents: fn(c.remedial.subcomponents) } } : { ...c, subcomponents: fn(c.subcomponents) });
+  const onField = useCallback((k, field, value) => mapComp(k, c => ({ ...c, [field]: value })), []);
+  // Unticking Copy keeps the copied rows as an editable remedial set.
+  const onRemedial = useCallback((k, field, value) => mapComp(k, c => ({ ...c, remedial: { ...c.remedial, ...(field === 'copied' && !value ? { subcomponents: copiedRemedial(c) } : {}), [field]: value } })), []);
+  const onSub = useCallback((k, set, index, field, value) => mapComp(k, c => withSet(c, set, list => list.map((x, i) => (i === index ? { ...x, [field]: value } : x)))), []);
+  const onAddSub = useCallback((k, set) => mapComp(k, c => withSet(c, set, list => [...list, blankSub()])), []);
+  const onRemoveSub = useCallback((k, set, index) => mapComp(k, c => withSet(c, set, list => list.filter((_, i) => i !== index))), []);
+  const onRemove = useCallback(k => setDraft(d => ({ ...d, components: d.components.filter(c => c._k !== k) })), []);
+  const addComponent = () => setDraft(d => ({ ...d, components: [...d.components, draftComp({ name: '', fullmarks: '' })] }));
   const save = async e => {
     e.preventDefault(); setBusy(true); setError('');
     const num = v => (v === '' || v == null ? v : Number(v));
-    const body = { ...draft, fullmarks: num(draft.fullmarks), scaledfullmarks: num(draft.scaledfullmarks), components: draft.components.map(c => ({ ...c, fullmarks: num(c.fullmarks) || 0, subcomponents: c.subcomponents.map(s => ({ ...s, fullmarks: num(s.fullmarks), scaledmarks: num(s.scaledmarks), questions: num(s.questions) })) })) };
+    const subs = list => list.map(x => ({ ...x, fullmarks: num(x.fullmarks), scaledmarks: num(x.scaledmarks), questions: num(x.questions) }));
+    const body = {
+      kind, name: draft.name, description: draft.description, roundoff: draft.roundoff, fullmarks: num(draft.fullmarks), scaledfullmarks: num(draft.scaledfullmarks),
+      components: draft.components.map(c => ({ code: c.code, name: c.name, fullmarks: num(c.fullmarks) || 0, subcomponents: subs(c.subcomponents),
+        remedial: { maxmarks: c.remedial.maxmarks === '' || c.remedial.maxmarks == null ? null : Number(c.remedial.maxmarks), copied: c.remedial.copied, subcomponents: subs(remedialSubs(c)) } }))
+    };
     try { const r = initial ? await pmSend('put', `/structures/${initial._id}`, body) : await pmSend('post', '/structures', body); onSaved(r.structure, r.message); }
     catch (err) { setError(errorText(err)); } finally { setBusy(false); }
   };
   const allocated = round2(draft.components.reduce((t, c) => t + (Number(c.fullmarks) || 0), 0));
+  const bar = draft.components.map((c, i) => ({ ...c, code: c.code || `C${i + 1}`, name: c.name || `Component ${i + 1}` }));
   return (
     <Stack component="form" onSubmit={save} gap={2.5}>
       {error && <Alert severity="error">{error}</Alert>}
@@ -90,9 +140,13 @@ export const StructureEditor = memo(function StructureEditor({ initial, onSaved,
           <Typography fontWeight={700}>Full marks allocation</Typography>
           <Typography fontWeight={700} color={allocated === round2(Number(draft.fullmarks) || 0) ? 'success.main' : 'warning.main'}>{allocated} / {Number(draft.fullmarks) || 0}</Typography>
         </Stack>
-        <AllocationBar components={draft.components} total={draft.fullmarks} />
+        <AllocationBar components={bar} total={draft.fullmarks} />
       </Card>
-      {draft.components.map(c => <ComponentPanel key={c.code} component={c} onField={onField} onSub={onSub} onAddSub={onAddSub} onRemoveSub={onRemoveSub} />)}
+      <Alert severity="info" icon={<Replay />} sx={{ borderRadius: '12px' }}>
+        Each component has a <b>Regular</b> and a <b>Remedial</b> sub-component set. Open the Remedial tab of a component to add its remedial set (or tick <b>Copy regular to remedial</b>) and an optional max marks. If Remedial max marks is blank, the actual remedial marks are counted for that component.
+      </Alert>
+      {draft.components.map((c, i) => <ComponentPanel key={c._k} component={c} index={i} general={general} onField={onField} onRemedial={onRemedial} onSub={onSub} onAddSub={onAddSub} onRemoveSub={onRemoveSub} onRemove={onRemove} />)}
+      {general && <Box><Button startIcon={<Add />} onClick={addComponent} disabled={draft.components.length >= 20} sx={{ borderRadius: '10px' }}>Add component</Button></Box>}
       {issues.length > 0 && <Alert severity="warning" icon={<WarningAmber />}><b>Fix before processing:</b> {issues.join(' · ')}. You can save and finish later.</Alert>}
       <Stack direction="row" justifyContent="flex-end" gap={1}>
         <Button onClick={onCancel} disabled={busy}>Cancel</Button>
@@ -160,12 +214,13 @@ export const AssignCourses = memo(function AssignCourses({ structure, onSaved, o
 
 /* ---------- Cards ---------- */
 const StructureCard = memo(function StructureCard({ s, onOpen }) {
-  const color = '#4f46e5';
+  const color = KIND[s.kind || 'pharmacy'].color;
   return (
     <ActionCard icon={AccountTree} color={color} title={s.name} caption={`${s.fullmarks} → ${s.scaledfullmarks}${s.roundoff ? ' · rounded' : ''}`} onClick={() => onOpen(s._id)}>
       <AllocationBar components={s.allocation} total={s.fullmarks} />
       <Stack direction="row" gap={1} mt={2} flexWrap="wrap">
         <Chip size="small" icon={<Layers />} label={`${plural(s.components, 'component')} · ${plural(s.subcomponents, 'sub-component')}`} />
+        {s.remedialsubcomponents > 0 && <Chip size="small" icon={<Replay />} sx={{ bgcolor: alpha('#e11d48', 0.1), color: '#e11d48', '& .MuiChip-icon': { color: '#e11d48' } }} label={`${s.remedialsubcomponents} remedial`} />}
         <Chip size="small" icon={<School />} color={s.courses ? 'primary' : 'default'} variant={s.courses ? 'filled' : 'outlined'} label={plural(s.courses, 'course')} />
         {s.issues.length > 0 && <Chip size="small" color="warning" icon={<WarningAmber />} label={plural(s.issues.length, 'issue')} />}
       </Stack>
@@ -195,16 +250,16 @@ const MapGrid = memo(function MapGrid({ rows, onRemove }) {
   return <Box sx={{ height: 420 }}><DataGrid rows={rows} getRowId={r => r._id} columns={columns} disableRowSelectionOnClick density="compact" initialState={{ sorting: { sortModel: [{ field: 'semester', sort: 'asc' }] } }} sx={{ border: 0 }} /></Box>;
 });
 
-export default function PharmacyMarksStructuresPage() {
-  const { structureid } = useParams(), navigate = useNavigate();
+export default function PharmacyMarksStructuresPage({ kind = 'pharmacy' }) {
+  const { structureid } = useParams(), navigate = useNavigate(), home = KIND[kind].structures, general = kind === 'general', accent = KIND[kind].color;
   const [data, setData] = useState(null), [detail, setDetail] = useState(null), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [dialog, setDialog] = useState(null), [tick, setTick] = useState(0);
   const refresh = useCallback(() => setTick(t => t + 1), []);
   useEffect(() => {
     const c = new AbortController(); setError('');
-    pmGet('/structures', undefined, c.signal).then(d => { if (!c.signal.aborted) setData(d); }).catch(e => { if (!c.signal.aborted) setError(errorText(e)); });
+    pmGet('/structures', { kind }, c.signal).then(d => { if (!c.signal.aborted) setData(d); }).catch(e => { if (!c.signal.aborted) setError(errorText(e)); });
     return () => c.abort();
-  }, [tick]);
+  }, [tick, kind]);
   const single = structureid && structureid !== 'all';
   useEffect(() => {
     if (!single) { setDetail(null); return undefined; }
@@ -212,7 +267,7 @@ export default function PharmacyMarksStructuresPage() {
     pmGet(`/structures/${structureid}`, undefined, c.signal).then(d => { if (!c.signal.aborted) setDetail(d); }).catch(e => { if (!c.signal.aborted) setError(errorText(e)); });
     return () => c.abort();
   }, [single, structureid, tick]);
-  const saved = useCallback((s, message) => { setDialog(null); setNotice(message || 'Saved'); refresh(); if (s?._id) navigate(`${home}/${s._id}`); }, [navigate, refresh]);
+  const saved = useCallback((s, message) => { setDialog(null); setNotice(message || 'Saved'); refresh(); if (s?._id) navigate(`${home}/${s._id}`); }, [navigate, refresh, home]);
   const removeMap = useCallback(async row => {
     if (!window.confirm(`Remove ${row.course || row.coursecode} (semester ${row.semester}) from this structure?`)) return;
     try { const r = await pmSend('delete', `/course-maps/${row._id}`); setNotice(r.message); refresh(); } catch (e) { setError(errorText(e)); }
@@ -223,22 +278,22 @@ export default function PharmacyMarksStructuresPage() {
   };
   const structures = useMemo(() => data?.structures || [], [data]);
   const totals = useMemo(() => ({ courses: structures.reduce((t, s) => t + s.courses, 0), ready: structures.filter(s => !s.issues.length).length }), [structures]);
-  const crumbs = [<Link key="h" component="button" underline="hover" onClick={() => navigate(home)}>Pharmacy marks</Link>];
+  const crumbs = [<Link key="h" component="button" underline="hover" onClick={() => navigate(home)}>{general ? 'General marks' : 'Pharmacy marks'}</Link>];
   if (structureid) crumbs.push(<Link key="a" component="button" underline="hover" onClick={() => navigate(`${home}/all`)}>Structures</Link>);
   if (single && detail) crumbs.push(<Typography key="s" color="text.primary">{detail.structure.name}</Typography>);
   const summary = detail?.summary;
   return (
-    <MenuPageShell title="Pharmacy marks structures">
+    <MenuPageShell title={general ? 'General marks structures' : 'Pharmacy marks structures'}>
       <Stack gap={3} sx={{ p: { xs: 2, md: 3 }, minWidth: 0 }}>
-        <Hero icon={AccountTree} color="#4f46e5" title="Pharmacy marks processing" subtitle="Structures, course mapping, marks entry and processing in one flow"
+        <Hero icon={AccountTree} color={accent} title={general ? 'General marks structures' : 'Pharmacy marks processing'} subtitle={general ? 'Components and sub-components with any names, Regular and Remedial sets, mapped to courses' : 'Structures, course mapping, marks entry and processing in one flow'}
           stats={[{ label: 'Structures', value: structures.length }, { label: 'Ready', value: totals.ready }, { label: 'Courses mapped', value: totals.courses }]} />
         <Stack direction="row" alignItems="center" justifyContent="space-between"><Breadcrumbs>{crumbs}</Breadcrumbs><IconButton aria-label="Refresh" onClick={refresh}><Refresh /></IconButton></Stack>
         {error && <Alert severity="error" onClose={() => setError('')}>{error}</Alert>}
         {!data && !error && <Box sx={cardGrid(280)}>{[0, 1, 2].map(i => <Skeleton key={i} variant="rounded" height={170} sx={{ borderRadius: '18px' }} />)}</Box>}
         {data && !structureid && (
           <Box sx={cardGrid(280)}>
-            <ActionCard icon={AccountTree} color="#4f46e5" title="Structures" value={structures.length} caption={`${totals.ready} ready · ${plural(totals.courses, 'course')} mapped`} onClick={() => navigate(`${home}/all`)} />
-            <ActionCard icon={AssignmentInd} color="#0d9488" title="Marks entry assignment" value={data.assignments} caption="Who enters which component, and when" onClick={() => navigate(PM_PAGES.assign)} />
+            <ActionCard icon={AccountTree} color={accent} title={general ? 'General structures' : 'Structures'} value={structures.length} caption={`${totals.ready} ready · ${plural(totals.courses, 'course')} mapped`} onClick={() => navigate(`${home}/all`)} />
+            <ActionCard icon={AssignmentInd} color="#0d9488" title="Marks entry assignment" value={data.assignments} caption="Who enters which component, and when" onClick={() => navigate(KIND[kind].assign)} />
             <ActionCard icon={EditNote} color="#d97706" title="Marks entry" caption="Your assigned courses and components" onClick={() => navigate(PM_PAGES.entry)} />
             <ActionCard icon={DonutLarge} color="#db2777" title="Entry progress" caption="Completion across assignments" onClick={() => navigate(PM_PAGES.progress)} />
             <ActionCard icon={Calculate} color="#2563eb" title="Marks processing" caption="Aggregate, scale and export" onClick={() => navigate(PM_PAGES.processing)} />
@@ -247,7 +302,7 @@ export default function PharmacyMarksStructuresPage() {
         {data && structureid === 'all' && (
           <Box sx={cardGrid(300)}>
             <Card elevation={0} sx={{ borderRadius: '18px', border: '2px dashed', borderColor: 'divider', display: 'grid', placeItems: 'center', minHeight: 170 }}>
-              <Button size="large" startIcon={<Add />} onClick={() => setDialog({ kind: 'new' })}>New structure</Button>
+              <Button size="large" startIcon={<Add />} onClick={() => setDialog({ kind: 'new' })}>{general ? 'New general structure' : 'New structure'}</Button>
             </Card>
             {structures.map(s => <StructureCard key={s._id} s={s} onOpen={id => navigate(`${home}/${id}`)} />)}
           </Box>
@@ -264,9 +319,16 @@ export default function PharmacyMarksStructuresPage() {
             </Stack>
             {summary.issues.length > 0 && <Alert severity="warning">Processing is blocked until fixed: {summary.issues.join(' · ')}</Alert>}
             <Box sx={cardGrid(320)}>
-              <ActionCard icon={Layers} color="#4f46e5" title="Components" value={summary.subcomponents} caption={`${plural(summary.components, 'component')} · sub-components, questions and scaling`} onClick={() => setDialog({ kind: 'edit' })}>
+              <ActionCard icon={Layers} color={accent} title="Components" value={summary.subcomponents} caption={`${plural(summary.components, 'component')} · Regular and Remedial sub-components, questions and scaling`} onClick={() => setDialog({ kind: 'edit' })}>
                 <AllocationBar components={summary.allocation} total={summary.fullmarks} />
-                <Stack direction="row" gap={0.75} mt={1.5} flexWrap="wrap">{detail.structure.components.filter(c => c.subcomponents.length).map(c => c.subcomponents.map(x => <Chip key={x._id} size="small" variant="outlined" sx={{ borderColor: alpha(COMPONENT_COLORS[c.code], 0.5) }} label={`${c.code} · ${x.name} · ${x.questions}Q · ${x.fullmarks}→${x.scaledmarks}`} />))}</Stack>
+                <Stack direction="row" gap={0.75} mt={1.5} flexWrap="wrap">{detail.structure.components.map(c => (c.subcomponents || []).map(x => <Chip key={x._id} size="small" variant="outlined" sx={{ borderColor: alpha(componentColor(c.code), 0.5) }} label={`${componentLabel(c)} · ${x.name} · ${x.questions}Q · ${x.fullmarks}→${x.scaledmarks}`} />))}</Stack>
+                {summary.remedialsubcomponents > 0 && (
+                  <Stack direction="row" gap={0.75} mt={1} flexWrap="wrap" alignItems="center">
+                    <Typography variant="caption" fontWeight={800} sx={{ color: '#e11d48' }}>REMEDIAL</Typography>
+                    {detail.structure.components.map(c => (c.remedial?.subcomponents || []).map(x => <Chip key={x._id} size="small" variant="outlined" sx={{ borderColor: alpha('#e11d48', 0.4) }} label={`${componentLabel(c)} · ${x.name} · ${x.questions}Q`} />))}
+                    {summary.allocation.filter(c => c.remedial).map(c => <Chip key={`max${c.code}`} size="small" sx={{ bgcolor: alpha('#e11d48', 0.08) }} label={c.maxmarks != null ? `${componentLabel(c)}: capped at ${c.maxmarks}` : `${componentLabel(c)}: actual remedial marks`} />)}
+                  </Stack>
+                )}
               </ActionCard>
               <ActionCard icon={LibraryAdd} color="#0d9488" title="Assign to courses" value={summary.courses} caption="Academic year, regulation, programs, semesters and courses" onClick={() => setDialog({ kind: 'assign' })}>
                 <Stack direction="row" gap={0.75} flexWrap="wrap">{summary.semesters.map(x => <Chip key={x.semester} size="small" label={`Sem ${x.semester}: ${x.courses}`} />)}</Stack>
@@ -281,14 +343,14 @@ export default function PharmacyMarksStructuresPage() {
         )}
       </Stack>
       <Dialog open={!!dialog} onClose={() => setDialog(null)} fullWidth maxWidth={dialog?.kind === 'assign' ? 'md' : 'lg'} scroll="paper">
-        <DialogTitle sx={{ fontWeight: 800 }}>
-          {dialog?.kind === 'new' ? 'New marks structure' : dialog?.kind === 'edit' ? `Components · ${detail?.structure.name}` : `Assign ${detail?.structure.name || ''} to courses`}
+        <DialogTitle component="div" sx={{ fontWeight: 800, fontSize: 20, pr: 7 }}>
+          {dialog?.kind === 'new' ? (general ? 'New general marks structure' : 'New marks structure') : dialog?.kind === 'edit' ? `Components · ${detail?.structure.name}` : `Assign ${detail?.structure.name || ''} to courses`}
           <IconButton aria-label="Close" sx={{ position: 'absolute', right: 12, top: 12 }} onClick={() => setDialog(null)}><Close /></IconButton>
         </DialogTitle>
         <Divider />
         <DialogContent>
-          {dialog?.kind === 'new' && <StructureEditor onSaved={saved} onCancel={() => setDialog(null)} />}
-          {dialog?.kind === 'edit' && detail && <StructureEditor initial={detail.structure} onSaved={saved} onCancel={() => setDialog(null)} />}
+          {dialog?.kind === 'new' && <StructureEditor kind={kind} onSaved={saved} onCancel={() => setDialog(null)} />}
+          {dialog?.kind === 'edit' && detail && <StructureEditor kind={kind} initial={detail.structure} onSaved={saved} onCancel={() => setDialog(null)} />}
           {dialog?.kind === 'assign' && detail && <AssignCourses structure={detail.structure} onSaved={m => { setNotice(m); refresh(); }} onCancel={() => setDialog(null)} />}
         </DialogContent>
         <DialogActions sx={{ display: 'none' }} />

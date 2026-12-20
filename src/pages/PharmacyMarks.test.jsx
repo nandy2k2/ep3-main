@@ -4,6 +4,8 @@ import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import ep1 from '../api/ep1';
 import StructuresPage from './PharmacyMarksStructuresPage';
 import AssignPage from './PharmacyMarksAssignPage';
+import GeneralStructuresPage from './GeneralMarksStructuresPage';
+import GeneralAssignPage from './GeneralMarksAssignPage';
 import EntryPage, { cellError } from './PharmacyMarksEntryPage';
 import ProgressPage, { entryRowsForExcel } from './PharmacyMarksProgressPage';
 import ProcessingPage, { flatten, resultColumns } from './PharmacyMarksProcessingPage';
@@ -80,7 +82,7 @@ test('component editor saves full marks, scaling, allocation, sub-components, qu
   fireEvent.change(within(dialog).getByLabelText('Full marks of I'), { target: { value: '10' } });
   expect(within(dialog).getByText(/Components allocate 110 of 100 full marks/)).toBeInTheDocument();
   fireEvent.change(within(dialog).getByLabelText('Full marks of E'), { target: { value: '50' } });
-  fireEvent.click(within(dialog).getByText('Add sub-component to I'));
+  fireEvent.click(within(dialog).getByText('Add regular sub-component to I'));
   const rows = within(dialog).getAllByLabelText(/Sub-component/);
   fireEvent.change(rows[rows.length - 1], { target: { value: 'Assignment' } });
   const full = within(dialog).getAllByLabelText('Full marks'), scaled = within(dialog).getAllByLabelText('Scaled to'), questions = within(dialog).getAllByLabelText('Questions');
@@ -94,6 +96,7 @@ test('component editor saves full marks, scaling, allocation, sub-components, qu
   expect(body.components.map(c => [c.code, c.fullmarks])).toEqual([['E', 50], ['M', 40], ['I', 10], ['V', 0]]);
   expect(body.components[2].subcomponents).toEqual([{ name: 'Assignment', fullmarks: 10, scaledmarks: 10, questions: 3 }]);
   expect(body.components[0].subcomponents[0]._id).toBe(id(1));
+  expect(body.components[2].remedial).toEqual({ maxmarks: null, copied: false, subcomponents: [] });
 });
 
 test('assign to courses cascades year, regulation, multi programs with auto codes, semesters and courses', async () => {
@@ -160,7 +163,7 @@ test('entry assignment: cascade, auto program and exam codes, component sub-comp
   expect(screen.getByLabelText('Exam code')).toHaveValue('ES26');
   fireEvent.click(screen.getByRole('button', { name: /^Assign/ }));
   await waitFor(() => expect(calls.some(c => c.method === 'post')).toBe(true));
-  expect(calls.find(c => c.method === 'post').data).toEqual({ academicyear: '2026-27', regulation: 'R1', programcode: 'BP', semester: '1', coursecodes: ['BP101'], componentcode: 'E', subcomponentids: [id(1)], useremail: 'meera@test', startdate: '2026-03-01', enddate: '2026-03-10', examcode: 'ES26' });
+  expect(calls.find(c => c.method === 'post').data).toEqual({ academicyear: '2026-27', regulation: 'R1', programcode: 'BP', semester: '1', coursecodes: ['BP101'], componentcode: 'E', subcomponentids: [id(1)], useremail: 'meera@test', startdate: '2026-03-01', enddate: '2026-03-10', examcode: 'ES26', mode: 'Regular', kind: 'pharmacy' });
 });
 
 test('typing in assignment search or the user picker does not re-render the shell or the grid', async () => {
@@ -251,7 +254,7 @@ const processed = [{ _id: 'R1', regno: 'S1', student: 'Asha', program: 'B Pharm'
 
 test('processing columns follow E M I V and Excel has component totals and sub-component detail', () => {
   const plan = resultColumns(processed);
-  expect(plan.subs.map(s => s.key)).toEqual(['E|Paper', 'M|Test']);
+  expect(plan.subs.map(s => s.key)).toEqual(['E|Regular|Paper', 'M|Regular|Test']);
   const [detail] = flatten(processed, plan), [brief] = flatten(processed, plan, false);
   expect(detail).toMatchObject({ 'E · Paper raw (80)': 'Not entered', 'M · Test raw (20)': 15, 'M · Test scaled (40)': 30, 'E total (60)': 0, 'M total (40)': 30, 'Final marks': 15, Status: 'Incomplete', Missing: 'E · Paper' });
   expect(Object.keys(brief).some(k => k.includes('raw'))).toBe(false);
@@ -271,8 +274,142 @@ test('processing: cascade, process posts the selection, grid shows results and E
   expect(screen.getByLabelText('Course codes')).toHaveValue('BP101');
   fireEvent.click(screen.getByRole('button', { name: 'Process' }));
   expect(await screen.findByText('Processed 1 student result')).toBeInTheDocument();
-  expect(calls.find(c => c.path === '/process').data).toEqual({ academicyear: '2026-27', examcode: 'ES26', programcode: 'BP', semester: '1', coursecodes: ['BP101'] });
+  expect(calls.find(c => c.path === '/process').data).toEqual({ academicyear: '2026-27', examcode: 'ES26', programcode: 'BP', semester: '1', coursecodes: ['BP101'], mode: 'Regular' });
   expect(within(screen.getByTestId('grid')).getByText('Asha', { exact: false })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Download Excel' }));
   expect(XLSX.utils.book_append_sheet.mock.calls.map(c => c[2])).toEqual(['Component totals', 'With sub-components']);
+});
+
+test('remedial set: tab per component, optional max marks with the blank rule shown, copy regular to remedial', async () => {
+  reply('get', '/structures', { structures: [summary], assignments: 0 });
+  reply('get', '/structures/S1', { structure, summary, maps: [] });
+  reply('put', '/structures/S1', (_, body) => ({ structure: { ...structure, ...body }, message: 'Structure saved' }));
+  mount('/pharmacy-marks-structures/S1', <StructuresPage />, '/pharmacy-marks-structures/:structureid?');
+  fireEvent.click(await screen.findByText('Components'));
+  const dialog = await screen.findByRole('dialog');
+  fireEvent.click(within(within(dialog).getByRole('group', { name: 'E sub-component set' })).getByRole('button', { name: /Remedial/ }));
+  expect(within(dialog).getByText('If Remedial max marks is blank, the actual remedial marks are counted', { selector: 'b' })).toBeInTheDocument();
+  fireEvent.change(within(dialog).getByLabelText('E remedial max marks'), { target: { value: '70' } });
+  expect(within(dialog).getByText('Cannot be more than 60')).toBeInTheDocument();
+  fireEvent.change(within(dialog).getByLabelText('E remedial max marks'), { target: { value: '30' } });
+  fireEvent.click(within(dialog).getByLabelText('Copy E regular to remedial'));
+  expect(within(dialog).getByLabelText('E remedial sub-component 1 name')).toHaveValue('Paper');
+  expect(within(dialog).getByLabelText('E remedial sub-component 1 name')).toBeDisabled();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Save structure' }));
+  await waitFor(() => expect(calls.some(c => c.method === 'put')).toBe(true));
+  const body = calls.find(c => c.method === 'put').data;
+  expect(body.components[0].remedial).toEqual({ maxmarks: 30, copied: true, subcomponents: [{ name: 'Paper', fullmarks: 80, scaledmarks: 60, questions: 2 }] });
+  expect(body.components[1].remedial).toEqual({ maxmarks: null, copied: false, subcomponents: [] });
+});
+
+test('general marks structure: free component names, add and remove components, saved as kind general', async () => {
+  reply('get', '/structures', { structures: [], assignments: 0 });
+  reply('post', '/structures', { structure: null, message: 'Structure created' });
+  mount('/general-marks-structures/all', <GeneralStructuresPage />, '/general-marks-structures/:structureid?');
+  fireEvent.click(await screen.findByRole('button', { name: 'New general structure' }));
+  expect(calls.find(c => c.path === '/structures').params).toEqual({ kind: 'general' });
+  const dialog = await screen.findByRole('dialog');
+  fireEvent.change(within(dialog).getByLabelText(/^Structure name/), { target: { value: 'Lab' } });
+  fireEvent.change(within(dialog).getByLabelText('Component 1 name'), { target: { value: 'Practical' } });
+  fireEvent.change(within(dialog).getByLabelText('Full marks of component 1'), { target: { value: '100' } });
+  fireEvent.click(within(dialog).getByText('Add regular sub-component to Practical'));
+  fireEvent.change(within(dialog).getByLabelText('Practical sub-component 1 name'), { target: { value: 'Experiment' } });
+  fireEvent.change(within(dialog).getByLabelText('Practical sub-component 1 full marks'), { target: { value: '50' } });
+  fireEvent.change(within(dialog).getByLabelText('Practical sub-component 1 scaled to'), { target: { value: '100' } });
+  fireEvent.change(within(dialog).getByLabelText('Practical sub-component 1 questions'), { target: { value: '4' } });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Add component' }));
+  fireEvent.change(within(dialog).getByLabelText('Component 2 name'), { target: { value: 'Record' } });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Remove component 2' }));
+  expect(within(dialog).queryByLabelText('Component 2 name')).not.toBeInTheDocument();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Create structure' }));
+  await waitFor(() => expect(calls.some(c => c.method === 'post')).toBe(true));
+  const body = calls.find(c => c.method === 'post').data;
+  expect(body.kind).toBe('general');
+  expect(body.components).toEqual([{ code: '', name: 'Practical', fullmarks: 100, subcomponents: [{ name: 'Experiment', fullmarks: 50, scaledmarks: 100, questions: 4 }], remedial: { maxmarks: null, copied: false, subcomponents: [] } }]);
+});
+
+test('remedial assignment lists only remedial sub-components; general page only allows courses with general structures', async () => {
+  setupAssign();
+  const comps = structure.components.map(c => (c.code === 'E' ? { ...c, remedial: { maxmarks: 30, subcomponents: [{ _id: id(11), name: 'Paper retest', questions: 2, fullmarks: 80 }] } } : { ...c, remedial: { maxmarks: null, subcomponents: [] } }));
+  reply('get', '/options/structure/S1', { _id: 'S1', name: 'B Pharm theory', components: comps });
+  const view = mount('/pharmacy-marks-entry-assignment', <AssignPage />, '/pharmacy-marks-entry-assignment');
+  await choose('Academic year', '2026-27');
+  await choose('Regulation', 'R1');
+  await pick('Program', 'B', /B Pharm/);
+  await choose('Semester', '1');
+  await pick('Courses', 'Pharm', /Pharmaceutics/);
+  fireEvent.click(await screen.findByRole('button', { name: 'Remedial' }));
+  fireEvent.mouseDown(screen.getByLabelText(/^Component/));
+  const options = await screen.findAllByRole('option');
+  expect(options.map(o => o.textContent)).toEqual(['E · External (60) · max 30']);
+  fireEvent.click(options[0]);
+  expect(screen.getByText('Remedial sub-components:')).toBeInTheDocument();
+  expect(screen.queryByLabelText(/^Paper · 2Q/)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByLabelText(/Paper retest · 2Q · 80/));
+  const user = screen.getByRole('combobox', { name: /^User for marks entry/ });
+  act(() => user.focus());
+  fireEvent.change(user, { target: { value: 'Me' } });
+  fireEvent.click(await screen.findByRole('option', { name: /Meera Rao/ }, { timeout: 2000 }));
+  fireEvent.change(screen.getByLabelText(/^Start date/), { target: { value: '2026-03-01' } });
+  fireEvent.change(screen.getByLabelText(/^End date/), { target: { value: '2026-03-10' } });
+  await pick('Exam', 'End', /End semester/);
+  fireEvent.click(screen.getByRole('button', { name: /^Assign/ }));
+  await waitFor(() => expect(calls.some(c => c.method === 'post')).toBe(true));
+  expect(calls.find(c => c.method === 'post').data).toMatchObject({ componentcode: 'E', mode: 'Remedial', kind: 'pharmacy', subcomponentids: [id(11)] });
+  view.unmount();
+  calls.length = 0;
+  reply('get', '/options/courses', [{ program: 'B Pharm', programcode: 'BP', semester: '1', course: 'Pharmaceutics', coursecode: 'BP101', structureid: 'S1', structure: 'B Pharm theory', structurekind: 'pharmacy' }, { program: 'B Pharm', programcode: 'BP', semester: '1', course: 'Lab work', coursecode: 'BP150', structureid: 'G1', structure: 'Lab', structurekind: 'general' }]);
+  mount('/general-marks-entry-assignment', <GeneralAssignPage />, '/general-marks-entry-assignment');
+  expect(await screen.findByText('General marks entry assignment', { selector: 'h5' })).toBeInTheDocument();
+  await choose('Academic year', '2026-27');
+  await waitFor(() => expect(calls.find(c => c.path === '/assignments')?.params).toEqual({ academicyear: '2026-27', kind: 'general' }));
+  await choose('Regulation', 'R1');
+  await pick('Program', 'B', /B Pharm/);
+  await choose('Semester', '1');
+  fireEvent.change(screen.getByRole('combobox', { name: /^Courses/ }), { target: { value: 'a' } });
+  expect((await screen.findByRole('option', { name: /Pharmaceutics/ })).getAttribute('aria-disabled')).toBe('true');
+  expect(screen.getByRole('option', { name: /Lab work/ }).getAttribute('aria-disabled')).toBe('false');
+}, 30000);
+
+test('remedial processing: mode is sent with the cascade and processing; Excel shows where each component came from', async () => {
+  const rem = [{ ...processed[0], mode: 'Remedial', subcomponents: [{ componentcode: 'E', set: 'Remedial', name: 'Paper', raw: 70, fullmarks: 80, scaled: 52.5, scaledmarks: 60, entered: true }, processed[0].subcomponents[0]],
+    components: [{ code: 'M', name: 'M', obtained: 30, fullmarks: 40, remedial: false }, { code: 'E', name: 'External', obtained: 30, fullmarks: 60, remedial: true, actual: 52.5, maxmarks: 30 }] }];
+  const plan = resultColumns(rem), [row] = flatten(rem, plan);
+  expect(row).toMatchObject({ 'E · Paper (Remedial) raw (80)': 70, 'E total (60)': 30, 'E from': 'Remedial (52.5 capped at 30)', 'M from': 'Regular', Set: 'Remedial' });
+  reply('get', '/progress/options', p => (p.academicyear ? { years: ['2026-27'], exams: [{ exam: 'End semester', examcode: 'ES26' }] } : { years: ['2026-27'], exams: [] }));
+  reply('get', '/process/courses', [{ programcode: 'BP', program: 'B Pharm', semester: '1', coursecode: 'BP101', course: 'Pharmaceutics' }]);
+  reply('post', '/process', { message: 'Processed 1 remedial student result', blocked: [], rows: rem });
+  mount('/pharmacy-marks-processing', <ProcessingPage />, '/pharmacy-marks-processing');
+  fireEvent.click(await screen.findByRole('button', { name: 'Remedial' }));
+  expect(screen.getByText('Remedial marks processing')).toBeInTheDocument();
+  await choose('Academic year', '2026-27');
+  await pick('Exam', 'End', /End semester/);
+  await waitFor(() => expect(calls.find(c => c.path === '/process/courses')?.params).toEqual({ academicyear: '2026-27', examcode: 'ES26', mode: 'Remedial' }));
+  await pick('Program', 'B', /B Pharm/);
+  await choose('Semester', '1');
+  fireEvent.click(screen.getByRole('button', { name: 'Process' }));
+  expect(await screen.findByText('Processed 1 remedial student result')).toBeInTheDocument();
+  expect(calls.find(c => c.path === '/process').data).toMatchObject({ mode: 'Remedial', programcode: 'BP', semester: '1' });
+});
+
+test('typing in the structure editor (regular or remedial) does not re-render the shell or the course grid, and saves the latest value', async () => {
+  const maps = [{ _id: 'M1', academicyear: '2026-27', regulation: 'R1', program: 'B Pharm', programcode: 'BP', semester: '1', course: 'Pharmaceutics', coursecode: 'BP101' }];
+  reply('get', '/structures', { structures: [summary], assignments: 0 });
+  reply('get', '/structures/S1', { structure, summary, maps });
+  reply('put', '/structures/S1', (_, body) => ({ structure: { ...structure, ...body }, message: 'Structure saved' }));
+  mount('/pharmacy-marks-structures/S1', <StructuresPage />, '/pharmacy-marks-structures/:structureid?');
+  fireEvent.click(await screen.findByText('Components'));
+  const dialog = await screen.findByRole('dialog');
+  await waitFor(() => expect(mockGrid).toBeGreaterThan(0));
+  const shell = mockShell, grid = mockGrid, requests = calls.length;
+  for (const v of ['P', 'Pa', 'Paper A']) fireEvent.change(within(dialog).getByLabelText('E sub-component 1 name'), { target: { value: v } });
+  fireEvent.click(within(within(dialog).getByRole('group', { name: 'M sub-component set' })).getByRole('button', { name: /Remedial/ }));
+  fireEvent.click(within(dialog).getByText('Add remedial sub-component to M'));
+  for (const v of ['R', 'Retest']) fireEvent.change(within(dialog).getByLabelText('M remedial sub-component 1 name'), { target: { value: v } });
+  expect(mockShell).toBe(shell); expect(mockGrid).toBe(grid); expect(calls.length).toBe(requests);
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Save structure' }));
+  await waitFor(() => expect(calls.some(c => c.method === 'put')).toBe(true));
+  const body = calls.find(c => c.method === 'put').data;
+  expect(body.components[0].subcomponents[0].name).toBe('Paper A');
+  expect(body.components[1].remedial.subcomponents[0].name).toBe('Retest');
 });

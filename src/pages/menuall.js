@@ -66,6 +66,8 @@ import LeadDocApprovalDashboardIcon from '@mui/icons-material/AccountTree';
 import LeadDocApprovalInboxIcon from '@mui/icons-material/MoveToInboxOutlined';
 import PharmacyStructureIcon from '@mui/icons-material/AccountTreeOutlined';
 import PharmacyAssignIcon from '@mui/icons-material/AssignmentInd';
+import GeneralStructureIcon from '@mui/icons-material/SchemaOutlined';
+import GeneralAssignIcon from '@mui/icons-material/AssignmentTurnedInOutlined';
 import PharmacyEntryIcon from '@mui/icons-material/EditNote';
 import PharmacyProgressIcon from '@mui/icons-material/DonutLarge';
 import PharmacyProcessIcon from '@mui/icons-material/Calculate';
@@ -302,6 +304,9 @@ export function menuitemsall() {
           </ListItem>
           <ListItem button component={RouterLink} to="/crm2-admin-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="CRM 2 Admin Dashboard" />}</ListItem>
           <ListItem button component={RouterLink} to="/crm2-admin-dashboard-2"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="CRM 2 Admin Dashboard 2" />}</ListItem>
+          <ListItem button component={RouterLink} to="/crm2-counselor-dashboard-2"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="CRM 2 Counselor Dashboard 2" />}</ListItem>
+          <ListItem button component={RouterLink} to="/fees-dashboard-admin"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Fees dashboard admin" />}</ListItem>
+          <ListItem button component={RouterLink} to="/crm2-admission-office-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Admission officer dashboard" />}</ListItem>
           <ListItem button component={RouterLink} to="/purchase2-manager-dashboard"><ListItemIcon><DashboardIcon/></ListItemIcon>{open&&<ListItemText primary="Purchase 2 Manager Dashboard"/>}</ListItem>
           <ListItem button component={RouterLink} to="/crm-admin-dashboard">
             <ListItemIcon>
@@ -462,6 +467,8 @@ export function menuitemsall() {
         <AccordionDetails>
           <ListItem button component={RouterLink} to="/pharmacy-marks-structures"><ListItemIcon><PharmacyStructureIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Marks structures" />}</ListItem>
           <ListItem button component={RouterLink} to="/pharmacy-marks-entry-assignment"><ListItemIcon><PharmacyAssignIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Marks entry assignment" />}</ListItem>
+          <ListItem button component={RouterLink} to="/general-marks-structures"><ListItemIcon><GeneralStructureIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="General marks structures" />}</ListItem>
+          <ListItem button component={RouterLink} to="/general-marks-entry-assignment"><ListItemIcon><GeneralAssignIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="General marks entry assignment" />}</ListItem>
           <ListItem button component={RouterLink} to="/pharmacy-marks-entry"><ListItemIcon><PharmacyEntryIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Marks entry" />}</ListItem>
           <ListItem button component={RouterLink} to="/pharmacy-marks-progress"><ListItemIcon><PharmacyProgressIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Marks entry progress" />}</ListItem>
           <ListItem button component={RouterLink} to="/pharmacy-marks-processing"><ListItemIcon><PharmacyProcessIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Marks processing" />}</ListItem>

@@ -10,7 +10,7 @@ import ep1 from '../api/ep1';
 import global1 from './global1';
 import { ProgramChoice } from './Crm2ProgramPages';
 import { useCrm2Dashboard } from './Crm2DashboardContext';
-import PublicAdmissionApplyTabbedProgramDraftPage from './PublicAdmissionApplyTabbedProgramDraftPage';
+import AdmissionSmartFormPage from './AdmissionSmartFormPage';
 const root = '/api/v2/crm2/applications';
 const formLabel = row => row.__addOption ? row.label : row.name || row.programapplied || '';
 export default function Crm2Applications({ lead, mode = '', api = ep1, portal = false }) {
@@ -64,9 +64,9 @@ export default function Crm2Applications({ lead, mode = '', api = ep1, portal = 
         <tbody>{rows.map(row => <tr key={row._id}><td><Button startIcon={<OpenInNew />} onClick={() => setApplication(row)}>{row.applicationnumber || row._id}</Button></td><td>{row.academicyear}</td><td>{row.programapplied}</td><td>{row.programcode}</td><td>{row.applicationstatus}</td><td>{payment(row, false)}</td><td>{payment(row, true)}</td></tr>)}</tbody></table>
       {!busy && !rows.length && <Typography sx={{ p: 2 }}><UiText text="No applications yet."/></Typography>}
     </Box>
-    <Dialog open={Boolean(application)} fullWidth maxWidth="xl" onClose={close}>
+    <Dialog open={Boolean(application)} fullWidth maxWidth="xl" onClose={close} PaperProps={{ sx: { bgcolor: '#f4f6fb', borderRadius: '22px' } }}>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><UiText text="Application ·"/>{application?.programapplied}<Localized  fields={["title"]} element={<IconButton title="Close application" onClick={close}><Close /></IconButton>}/></DialogTitle>
-      <DialogContent dividers>{context && <PublicAdmissionApplyTabbedProgramDraftPage key={application._id} crmContext={context} />}</DialogContent>
+      <DialogContent dividers sx={{ p: { xs: 1, md: 2.5 } }}>{context && <AdmissionSmartFormPage key={application._id} crmContext={context} />}</DialogContent>
     </Dialog>
   </Stack>;
 }

@@ -18,7 +18,8 @@ import { FeeAdjustPanel, FeePaymentsPanel, LeadEditor, PaymentsPanel } from './C
 import { LeadDocumentApprovals } from './Crm2DocApprovalInbox';
 
 const root = '/api/v2/crm2-admin/dashboard2';
-const scope = () => ({ colid: global1.colid, token: global1.token, user: global1.user || global1.email });
+// mode 'my' = counselor view (CRM 2 Counselor Dashboard 2): the server only returns leads assigned to the signed-in user.
+const scope = (mode = '') => ({ colid: global1.colid, token: global1.token, user: global1.user || global1.email, ...(mode === 'my' ? { leadmode: 'my' } : {}) });
 const text = v => String(v ?? '').trim();
 const date = v => (v ? new Date(v).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
 const dateTime = v => (v ? new Date(v).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '');
@@ -53,12 +54,12 @@ function Section({ icon: Icon, title, children, color = '#2563eb' }) {
 const FieldGrid = ({ children }) => <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(3, 1fr)' }, gap: 1.75 }}>{children}</Box>;
 
 // Login card: username always shown; password masked until revealed (fetched on demand, never cached in the list).
-export function LoginCard({ lead }) {
+export function LoginCard({ lead, mode = '' }) {
   const [shown, setShown] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const reveal = async () => {
     if (shown) { setShown(null); return; }
     setBusy(true); setError('');
-    try { const r = await ep1.post(`${root}/lead/${lead._id}/credentials`, scope()); setShown(r.data); }
+    try { const r = await ep1.post(`${root}/lead/${lead._id}/credentials`, scope(mode)); setShown(r.data); }
     catch (e) { setError(e?.response?.data?.message || 'Unable to show the password'); }
     finally { setBusy(false); }
   };
@@ -87,16 +88,16 @@ export function LoginCard({ lead }) {
   );
 }
 
-export function LeadView({ leadId, onEdit, onClose, onFullScreen, revision = 0 }) {
+export function LeadView({ leadId, onEdit, onClose, onFullScreen, revision = 0, mode = '' }) {
   const [state, setState] = useState({ loading: true }), [tab, setTab] = useState(0);
   useEffect(() => {
     const c = new AbortController();
     setState(s => ({ ...s, loading: true, error: '' }));
-    ep1.get(`${root}/lead/${encodeURIComponent(leadId)}`, { params: scope(), signal: c.signal })
+    ep1.get(`${root}/lead/${encodeURIComponent(leadId)}`, { params: scope(mode), signal: c.signal })
       .then(r => setState({ data: r.data }))
       .catch(e => { if (!c.signal.aborted) setState({ error: e?.response?.data?.message || 'Unable to load this lead' }); });
     return () => c.abort();
-  }, [leadId, revision]);
+  }, [leadId, revision, mode]);
   const d = state.data, lead = d?.lead;
   const journey = useMemo(() => (lead ? journeyOf(lead, d.applications) : []), [lead, d]);
   const activity = useMemo(() => {
@@ -180,7 +181,7 @@ export function LeadView({ leadId, onEdit, onClose, onFullScreen, revision = 0 }
               )}
             </Stack>
             <Stack spacing={2}>
-              <LoginCard lead={lead} />
+              <LoginCard lead={lead} mode={mode} />
               <Section icon={School} title="Programs interested" color="#059669">
                 {programs.length ? <Stack spacing={1}>{[...programs].sort((a, b) => (a.priority || 99) - (b.priority || 99)).map((p, i) => (
                   <Stack key={i} direction="row" alignItems="center" gap={1}>
@@ -238,27 +239,27 @@ export function LeadView({ leadId, onEdit, onClose, onFullScreen, revision = 0 }
 }
 
 // Popup with the lead view; Edit lead opens the new lead editor (Crm2LeadEdit2) inside, then returns to the view refreshed.
-export function LeadViewDialog({ leadId, onClose, onChanged }) {
+export function LeadViewDialog({ leadId, onClose, onChanged, mode = '', year = '' }) {
   const [editing, setEditing] = useState(null), [revision, setRevision] = useState(0);
   const closeEditor = () => { setEditing(null); setRevision(v => v + 1); onChanged?.(); };
-  const full = useCallback(lead => window.open(`/crm2-lead-view?id=${encodeURIComponent(lead._id)}`, '_blank', 'noopener'), []);
+  const full = useCallback(lead => window.open(`/crm2-lead-view?id=${encodeURIComponent(lead._id)}${mode === 'my' ? '&mode=my' : ''}`, '_blank', 'noopener'), [mode]);
   return (
     <Dialog open={!!leadId} onClose={onClose} fullWidth maxWidth="lg" PaperProps={{ sx: { borderRadius: '18px', overflow: 'hidden' } }}>
-      <DialogContent sx={{ p: 0 }}>{leadId && <LeadView leadId={leadId} revision={revision} onClose={onClose} onEdit={setEditing} onFullScreen={full} />}</DialogContent>
+      <DialogContent sx={{ p: 0 }}>{leadId && <LeadView leadId={leadId} mode={mode} revision={revision} onClose={onClose} onEdit={setEditing} onFullScreen={full} />}</DialogContent>
       <Dialog open={!!editing} onClose={closeEditor} fullWidth maxWidth="xl" PaperProps={{ sx: { borderRadius: '18px', overflow: 'hidden' } }}>
-        <DialogContent sx={{ p: 0 }}>{editing && <LeadEditor leadId={String(editing._id)} embedded onClose={closeEditor} onSaved={() => onChanged?.()} />}</DialogContent>
+        <DialogContent sx={{ p: 0 }}>{editing && <LeadEditor leadId={String(editing._id)} mode={mode} year={year} embedded onClose={closeEditor} onSaved={() => onChanged?.()} />}</DialogContent>
       </Dialog>
     </Dialog>
   );
 }
 
 export default function Crm2LeadViewPage() {
-  const [params] = useSearchParams(), id = params.get('id') || '';
+  const [params] = useSearchParams(), id = params.get('id') || '', mode = params.get('mode') === 'my' ? 'my' : '';
   return (
     <MenuPageShell title="Lead details">
       <Box sx={{ p: { xs: 1.5, md: 3 } }}>
         <Box sx={{ borderRadius: '18px', overflow: 'hidden', border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', maxWidth: 1200, mx: 'auto' }}>
-          {id ? <LeadView leadId={id} onEdit={() => window.location.assign(`/crm2-lead-edit-2?id=${encodeURIComponent(id)}`)} /> : <Alert severity="info" sx={{ m: 2 }}>Open a lead from CRM 2 Admin Dashboard 2 or its quick search.</Alert>}
+          {id ? <LeadView leadId={id} mode={mode} onEdit={() => window.location.assign(`/crm2-lead-edit-2?id=${encodeURIComponent(id)}${mode ? '&mode=my' : ''}`)} /> : <Alert severity="info" sx={{ m: 2 }}>Open a lead from CRM 2 Admin Dashboard 2 or its quick search.</Alert>}
         </Box>
       </Box>
     </MenuPageShell>

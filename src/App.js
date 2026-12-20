@@ -9,6 +9,8 @@ import PharmacyMarksAssignPage from './pages/PharmacyMarksAssignPage';
 import PharmacyMarksEntryPage from './pages/PharmacyMarksEntryPage';
 import PharmacyMarksProgressPage from './pages/PharmacyMarksProgressPage';
 import PharmacyMarksProcessingPage from './pages/PharmacyMarksProcessingPage';
+import GeneralMarksStructuresPage from './pages/GeneralMarksStructuresPage';
+import GeneralMarksAssignPage from './pages/GeneralMarksAssignPage';
 import HostelLeavePage from './pages/HostelLeavePages';
 import HostelApplicationPage from './pages/HostelApplicationPages';
 import DbBackupPage from './pages/DbBackupPage';
@@ -1158,6 +1160,7 @@ import StudentDemographicDashboardPage from "./pages/StudentDemographicDashboard
 import LmsDirectorDashboardPage from "./pages/LmsDirectorDashboardPage";
 import HodDashboardPage from "./pages/HodDashboardPage";
 import FeesDashboardPage from "./pages/FeesDashboardPage";
+import FeesDashboardAdmin from "./pages/FeesDashboardAdmin";
 import ExamDashboardPage, { ExamDashboard2Page } from "./pages/ExamDashboardPage";
 import { DummyHrAttendancePage, HrAttendanceDashboardPage, HrDailyAttendanceReportPage, TeamAttendanceReportPage } from "./pages/HrAttendanceDashboardPages";
 import MentoringWorkspacePage from "./pages/MentoringWorkspacePage";
@@ -1569,6 +1572,7 @@ import PublicAdmissionApplyGroupedPage from "./pages/PublicAdmissionApplyGrouped
 import PublicAdmissionApplyTabbedPage from "./pages/PublicAdmissionApplyTabbedPage";
 import PublicAdmissionApplyTabbedProgramPage from "./pages/PublicAdmissionApplyTabbedProgramPage";
 import PublicAdmissionApplyTabbedProgramDraftPage from "./pages/PublicAdmissionApplyTabbedProgramDraftPage";
+import AdmissionSmartFormPage from "./pages/AdmissionSmartFormPage";
 import PublicAdmissionApplyTabbedProgramCredentialDraftPage from "./pages/PublicAdmissionApplyTabbedProgramCredentialDraftPage";
 import PublicAdmissionApplyTabbedProgramCredentialDraftRedPage from "./pages/PublicAdmissionApplyTabbedProgramCredentialDraftRedPage";
 import PublicAdmissionApplyTabbedProgramCredentialDraftRedLevelPage from "./pages/PublicAdmissionApplyTabbedProgramCredentialDraftRedLevelPage";
@@ -2604,7 +2608,8 @@ import {Purchase2VendorCatalogPage,Purchase2VendorComparisonPage} from './pages/
 import StudentOnlineFees3aPage from './pages/StudentOnlineFees3aPage';
 import Crm2LeadEditorPage from './pages/Crm2LeadEditorPage';
 import Crm2AdminDashboard, { Crm2SeatCapacity } from './pages/Crm2AdminDashboard';
-import Crm2AdminDashboard2 from './pages/Crm2AdminDashboard2';
+import Crm2AdminDashboard2, { Crm2CounselorDashboard2 } from './pages/Crm2AdminDashboard2';
+import Crm2AdmissionOfficeDashboard from './pages/Crm2AdmissionOfficeDashboard';
 import Crm2LeadViewPage from './pages/Crm2LeadView';
 import Crm2LeadEdit2Page from './pages/Crm2LeadEdit2';
 import PublicCrm2LeadPayPage from './pages/PublicCrm2LeadPayPage';
@@ -3281,6 +3286,9 @@ function App() {
         <Route path="/pharmacy-marks-entry/:assignmentid" element={<PharmacyMarksEntryPage />} />
         <Route path="/pharmacy-marks-progress" element={<PharmacyMarksProgressPage />} />
         <Route path="/pharmacy-marks-processing" element={<PharmacyMarksProcessingPage />} />
+        <Route path="/general-marks-structures" element={<GeneralMarksStructuresPage />} />
+        <Route path="/general-marks-structures/:structureid" element={<GeneralMarksStructuresPage />} />
+        <Route path="/general-marks-entry-assignment" element={<GeneralMarksAssignPage />} />
         <Route path="/usercustomfields" element={<UserCustomFieldsPage />} />
         <Route path="/userdataupload" element={<UserDataUploadPage />} />
         <Route path="/notification-settings-students" element={<StudentNotificationSettingsPage />} />
@@ -4667,6 +4675,8 @@ function App() {
         <Route path="/crm2-seat-capacity" element={<Crm2SeatCapacity />} />
         <Route path="/crm2-admin-dashboard" element={<Crm2AdminDashboard />} />
         <Route path="/crm2-admin-dashboard-2" element={<Crm2AdminDashboard2 />} />
+        <Route path="/crm2-counselor-dashboard-2" element={<Crm2CounselorDashboard2 />} />
+        <Route path="/crm2-admission-office-dashboard" element={<Crm2AdmissionOfficeDashboard />} />
         <Route path="/crm2-lead-view" element={<Crm2LeadViewPage />} />
         <Route path="/crm2-lead-edit-2" element={<Crm2LeadEdit2Page />} />
         <Route path="/crm2-lead-pay" element={<PublicCrm2LeadPayPage />} />
@@ -4952,6 +4962,7 @@ function App() {
         <Route path="/admission-apply-tabbed" element={<PublicAdmissionApplyTabbedPage />} />
         <Route path="/admission-apply-tabbed-program" element={<PublicAdmissionApplyTabbedProgramPage />} />
         <Route path="/admission-apply-tabbed-program-draft" element={<PublicAdmissionApplyTabbedProgramDraftPage />} />
+        <Route path="/admission-apply-smart" element={<AdmissionSmartFormPage />} />
         <Route path="/admission-apply-tabbed-program-credential-draft" element={<PublicAdmissionApplyTabbedProgramCredentialDraftPage />} />
         <Route path="/admission-apply-tabbed-program-credential-draft-red" element={<PublicAdmissionApplyTabbedProgramCredentialDraftRedPage />} />
         <Route path="/admission-apply-tabbed-program-credential-draft-red-level" element={<PublicAdmissionApplyTabbedProgramCredentialDraftRedLevelPage />} />
@@ -5662,6 +5673,7 @@ function App() {
         <Route path="/lms-director-dashboard" element={<LmsDirectorDashboardPage />} />
         <Route path="/hod-dashboard" element={<HodDashboardPage />} />
         <Route path="/fees-dashboard" element={<FeesDashboardPage />} />
+        <Route path="/fees-dashboard-admin" element={<FeesDashboardAdmin />} />
         <Route path="/exam-dashboard" element={<ExamDashboardPage />} />
         <Route path="/exam-dashboard-2" element={<ExamDashboard2Page />} />
         <Route path="/accreditation-admin-projects" element={<AccreditationAdminDataPage kind="projects" />} />

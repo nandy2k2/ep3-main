@@ -1,0 +1,748 @@
+// Smart admission form: tab-by-tab applicant view for Dynamic admission forms.
+// Public: /admission-apply-smart?colid=..&formid=..[&level=..][&applicationid=..]
+// CRM 2: embedded by Crm2Applications with crmContext (counselor, CRM admin, lead portal) — same contract as the
+// older PublicAdmissionApplyTabbedProgramDraftPage, so saving, submitting and payments use the same records.
+// Each Next / Save checks the current tab: instant field checks, then the form's validation criteria (AI, scoped to the tab).
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import {
+  Alert, Box, Button, Checkbox, Chip, CircularProgress, Dialog, DialogContent, Divider, FormControlLabel, IconButton, InputAdornment, LinearProgress, Link,
+  MenuItem, Snackbar, Stack, TextField, Tooltip, Typography
+} from '@mui/material';
+import { alpha } from '@mui/material/styles';
+import {
+  AccountCircleOutlined, ArrowBack, ArrowForward, AutoAwesome, CheckCircle, CloudUpload, Delete, Description, Edit, GppGoodOutlined, HomeOutlined, Lock, Login,
+  Logout, Payments, PersonOutline, Print, Save, School, Search, Send, Visibility, VisibilityOff, WarningAmberRounded
+} from '@mui/icons-material';
+import defaultApi from '../api/ep1';
+import { FieldTheme, inputScope } from './crm2FieldTheme';
+import { BRAND, BRAND2, FormHero, StepRail } from './AdmissionSmartParts';
+import {
+  EDUCATION_PANELS, GRADES, MARKS_TYPES, RESULT_STATUSES, calculateAge, groupPages, stepLabels, validateCore, validatePersonal, validateSections
+} from './admissionSmartRules';
+
+const ACADEMIC_YEARS = ['2026-27', '2027-28', '2028-29'];
+const DOCUMENT_TYPES = ['Photo', 'Marksheet', 'ID Card', 'Admit Card', 'Address Proof', '10th Marksheet', '12th Marksheet', 'Aadhar card', 'Leaving or Transfer certificate', 'Castecertificate', 'Migration certificate'];
+const blankSubject = () => ({ subject: '', marks: '' });
+const todayString = () => new Date().toISOString().slice(0, 10);
+const msgOf = (e, fallback) => e?.response?.data?.msg || e?.response?.data?.message || e?.message || fallback;
+const paid = v => /^(paid|success)$/i.test(String(v || ''));
+const card = { p: { xs: 2, md: 2.75 }, borderRadius: '20px', bgcolor: '#fff', border: '1px solid #e6eaf2', boxShadow: '0 10px 30px rgba(15,23,42,.04)' };
+
+const newForm = () => ({
+  academicyear: ACADEMIC_YEARS[0], name: '', email: '', phone: '', username: '', password: '', confirmpassword: '', address: '', pin: '', gender: '', category: '', ews: 'No', ph: 'No', minority: 'No',
+  dateofbirth: '', dateofapplication: todayString(), age: '', programtype: '', programapplied: '', programcode: '', country_form: '', state_form: '', district_form: '',
+  tenthsubjectmarks: [blankSubject()], twelvesubjectmarks: [blankSubject()], documents: [], extraFields: {}
+});
+const fromApplication = (a = {}) => {
+  const f = { ...newForm(), ...a, tenthsubjectmarks: a.tenthsubjectmarks?.length ? a.tenthsubjectmarks : [blankSubject()], twelvesubjectmarks: a.twelvesubjectmarks?.length ? a.twelvesubjectmarks : [blankSubject()], documents: a.documents || [], extraFields: a.extraFields || {} };
+  delete f.confirmpassword;
+  for (const c of Object.values(EDUCATION_PANELS)) { if (Number(f[c.marks]) === 0) f[c.marks] = ''; if (f[c.cgpa] === 'NA') f[c.cgpa] = ''; }
+  return f;
+};
+
+/* ---------- inputs (memoised: a keystroke re-renders only its own field) ---------- */
+const Txt = memo(function Txt({ name, label, value, onChange, error, hint, required, type = 'text', multiline, disabled, span = 1, adornment, inputProps }) {
+  return <Box sx={{ gridColumn: { xs: '1 / -1', md: span === 3 ? '1 / -1' : `span ${span}` } }}>
+    <TextField fullWidth size="small" name={name} label={label} required={required} type={type} value={value ?? ''} disabled={disabled} multiline={multiline} minRows={multiline ? 2 : undefined}
+      onChange={e => onChange(name, e.target.value)} error={!!error} helperText={error || hint || ' '} InputLabelProps={type === 'date' ? { shrink: true } : undefined}
+      InputProps={adornment} inputProps={{ 'aria-label': label, ...inputProps }} />
+  </Box>;
+});
+const Sel = memo(function Sel({ name, label, value, options, onChange, error, hint, required, disabled, span = 1 }) {
+  return <Box sx={{ gridColumn: { xs: '1 / -1', md: `span ${span}` } }}>
+    <TextField select fullWidth size="small" name={name} label={label} required={required} value={value ?? ''} disabled={disabled} onChange={e => onChange(name, e.target.value)}
+      error={!!error} helperText={error || hint || ' '} SelectProps={{ MenuProps: { PaperProps: { sx: { maxHeight: 320 } } } }} inputProps={{ 'aria-label': label }}>
+      {!required && <MenuItem value=""><em>Not selected</em></MenuItem>}
+      {options.map(o => <MenuItem key={o} value={o}>{o}</MenuItem>)}
+    </TextField>
+  </Box>;
+});
+const Grid3 = ({ children }) => <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' }, columnGap: 2, rowGap: 0.5 }}>{children}</Box>;
+const Section = ({ icon: Icon = Description, title, subtitle, children, tone = BRAND }) => <Box sx={card}>
+  <Stack direction="row" gap={1.25} alignItems="center" sx={{ mb: 2 }}>
+    <Box sx={{ width: 38, height: 38, borderRadius: '12px', display: 'grid', placeItems: 'center', bgcolor: alpha(tone, 0.1), color: tone }}><Icon fontSize="small" /></Box>
+    <Box><Typography component="div" sx={{ fontWeight: 800, fontSize: '16px !important' }}>{title}</Typography>{subtitle && <Typography component="div" sx={{ fontSize: '12.5px !important', color: '#64748b' }}>{subtitle}</Typography>}</Box>
+  </Stack>
+  {children}
+</Box>;
+
+function AiPanel({ result, busy }) {
+  if (busy) return <Alert icon={<CircularProgress size={18} />} severity="info" sx={{ borderRadius: '14px' }}>Checking this step against the admission criteria…</Alert>;
+  if (!result || result.skipped) return null;
+  if (result.error) return <Alert severity="info" sx={{ borderRadius: '14px' }}>Criteria check could not run right now ({result.error}). You can continue; it runs again on submit.</Alert>;
+  if (!result.mandatory.length && !result.other.length) return <Alert icon={<GppGoodOutlined />} severity="success" sx={{ borderRadius: '14px' }}>This step meets the admission criteria.</Alert>;
+  return <Stack spacing={1}>
+    {result.mandatory.length > 0 && <Alert severity="error" icon={<GppGoodOutlined />} sx={{ borderRadius: '14px' }}><b>Must be fixed before you continue</b>
+      <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>{result.mandatory.map((i, n) => <li key={n}>{i.field ? <b>{i.field}: </b> : null}{i.comment || 'Does not meet the criteria'}</li>)}</ul></Alert>}
+    {result.other.length > 0 && <Alert severity="warning" icon={<WarningAmberRounded />} sx={{ borderRadius: '14px' }}><b>Please check</b>
+      <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>{result.other.map((i, n) => <li key={n}>{i.field ? <b>{i.field}: </b> : null}{i.comment || 'Please review'}</li>)}</ul></Alert>}
+  </Stack>;
+}
+
+/* ---------- page ---------- */
+export default function AdmissionSmartFormPage({ crmContext = null }) {
+  const location = useLocation();
+  const query = useMemo(() => new URLSearchParams(location.search), [location.search]);
+  const crm = !!crmContext;
+  const colid = crmContext?.colid || query.get('colid');
+  const formid = crmContext?.application?.formid || query.get('formid') || 'default';
+  const levelParam = query.get('level') || '';
+  const idParam = crmContext?.application?._id || query.get('applicationid') || '';
+  const api = useMemo(() => (crmContext ? {
+    get: (url, options) => (url === '/admission-dynamic/application'
+      ? (crmContext.api || defaultApi).get(`${crmContext.endpoint || '/api/v2/crm2/applications'}/application`, { ...options, params: { ...options?.params, ...crmContext.scope } })
+      : defaultApi.get(url, options)),
+    post: (url, data, options) => (['/admission-dynamic/applications-draft-save', '/admission-dynamic/applications-draft-submit'].includes(url)
+      ? (crmContext.api || defaultApi).post(`${crmContext.endpoint || '/api/v2/crm2/applications'}/save`, { ...data, ...crmContext.scope, submit: url.endsWith('-submit') }, options)
+      : defaultApi.post(url, data, options))
+  } : defaultApi), [crmContext]);
+
+  const [meta, setMeta] = useState({ institution: null, form: null, fields: [], gateways: [], address: [], boards: [], criteria: null, loaded: false });
+  const [form, setForm] = useState(newForm);
+  const [appId, setAppId] = useState('');
+  const [editable, setEditable] = useState(true);
+  const [loadingApp, setLoadingApp] = useState(!!idParam);
+  const [active, setActive] = useState(0);
+  const [errors, setErrors] = useState({});
+  const [stepState, setStepState] = useState({});
+  const [ai, setAi] = useState({});
+  const [aiBusy, setAiBusy] = useState(false);
+  const [busy, setBusy] = useState('');
+  const [toast, setToast] = useState(null);
+  const [declared, setDeclared] = useState(false);
+  const [submitted, setSubmitted] = useState(null);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [programs, setPrograms] = useState({ groups: [], loading: false });
+  const formRef = useRef(form); formRef.current = form;
+  const level = levelParam || meta.form?.level || '';
+
+  /* load form definition and masters */
+  useEffect(() => {
+    if (!colid) return undefined;
+    let live = true;
+    const safe = p => p.then(r => r.data).catch(() => null);
+    Promise.all([
+      safe(api.get(`/vins?colid=${colid}`)), safe(api.get(`/admission-dynamic/form?colid=${colid}&formid=${encodeURIComponent(formid)}`)),
+      safe(api.get(`/admission-dynamic/fields?colid=${colid}&formid=${encodeURIComponent(formid)}`)), safe(api.get('/api/v2/mastergateway', { params: { colid, status: 'Active' } })),
+      safe(api.get('/admission-address-configuration', { params: { colid, isactive: 'Yes' } })), safe(api.get('/admission-board-configuration', { params: { colid, isactive: 'Yes' } })),
+      safe(api.get('/admission-validation-criteria', { params: { colid, formid } }))
+    ]).then(([institution, formDef, fields, gw, address, boards, criteria]) => {
+      if (!live) return;
+      const crit = (Array.isArray(criteria) ? criteria : []).find(c => c.formid === formid) || (Array.isArray(criteria) ? criteria[0] : null);
+      setMeta({ institution, form: formDef, fields: Array.isArray(fields) ? fields : [], gateways: gw?.data || [], address: Array.isArray(address) ? address : [], boards: Array.isArray(boards) ? boards : [], criteria: crit && (crit.mandatorycriteria || crit.validationcriteria) ? crit : null, loaded: true });
+    });
+    return () => { live = false; };
+  }, [api, colid, formid]);
+
+  /* programs for the chosen year (public only) */
+  useEffect(() => {
+    if (crm || !colid || !form.academicyear) return undefined;
+    let live = true;
+    const lv = level ? `&level=${encodeURIComponent(level)}` : '';
+    setPrograms(p => ({ ...p, loading: true }));
+    (async () => {
+      try {
+        const types = (await api.get(`/admission-dynamic/program-types?colid=${colid}&year=${encodeURIComponent(form.academicyear)}${lv}`)).data || [];
+        const groups = await Promise.all(types.map(async type => ({ type, items: ((await api.get(`/admission-dynamic/programs?colid=${colid}&year=${encodeURIComponent(form.academicyear)}&type=${encodeURIComponent(type)}${lv}`)).data || [])
+          .map(p => ({ program: p.program || p.name || '', programcode: p.programcode || '', order: Number(p.Order ?? p.order ?? 0) || 0 })).sort((a, b) => a.order - b.order || a.program.localeCompare(b.program)) })));
+        if (live) setPrograms({ groups: groups.filter(g => g.items.length), loading: false });
+      } catch { if (live) setPrograms({ groups: [], loading: false }); }
+    })();
+    return () => { live = false; };
+  }, [api, colid, crm, form.academicyear, level]);
+
+  /* steps */
+  const pages = useMemo(() => groupPages(meta.fields), [meta.fields]);
+  const steps = useMemo(() => [
+    { key: 'core', kind: 'core', label: crm ? 'Program' : 'Program & account', icon: School },
+    { key: 'personal', kind: 'personal', label: 'About you', icon: PersonOutline },
+    ...pages.map(p => ({ key: `page:${p.page}`, kind: 'page', label: p.page, sections: p.sections, icon: Description })),
+    { key: 'documents', kind: 'documents', label: 'Documents', icon: CloudUpload },
+    { key: 'review', kind: 'review', label: 'Review & submit', icon: Send }
+  ], [crm, pages]);
+  const step = steps[Math.min(active, steps.length - 1)];
+
+  const validateStep = useCallback((s, f = formRef.current) => {
+    if (s.kind === 'core') return validateCore(f, { crm, needPassword: !crm && !f._id });
+    if (s.kind === 'personal') return validatePersonal(f);
+    if (s.kind === 'page') return validateSections(s.sections, f);
+    return {};
+  }, [crm]);
+
+  /* field updates */
+  const clearError = useCallback(key => setErrors(prev => { if (!prev[key]) return prev; const n = { ...prev }; delete n[key]; return n; }), []);
+  const setField = useCallback((name, value) => {
+    setForm(prev => {
+      const next = { ...prev, [name]: value };
+      if (name === 'dateofbirth' || name === 'dateofapplication') next.age = calculateAge(next.dateofbirth, next.dateofapplication);
+      if (name === 'academicyear') Object.assign(next, { programtype: '', programapplied: '', programcode: '' });
+      if (name === 'country_form') Object.assign(next, { state_form: '', district_form: '' });
+      if (name === 'state_form') next.district_form = '';
+      for (const c of Object.values(EDUCATION_PANELS)) {
+        if (name === c.result && value === 'Awaited') Object.assign(next, { [c.inst]: '', [c.type]: '', [c.marks]: '', [c.cgpa]: '' });
+        if (name === c.type) { next[c.marks] = ''; next[c.cgpa] = ''; }
+      }
+      return next;
+    });
+    clearError(name);
+  }, [clearError]);
+  const setExtra = useCallback((name, value) => {
+    const key = name.slice(2);
+    setForm(prev => ({ ...prev, extraFields: { ...(prev.extraFields || {}), [key]: value } }));
+    clearError(name);
+  }, [clearError]);
+  const pickProgram = useCallback((group, item) => { setForm(prev => ({ ...prev, programtype: group, programapplied: item.program, programcode: item.programcode })); clearError('programcode'); }, [clearError]);
+
+  /* load application (CRM, payment return, login) */
+  const fetchFees = useCallback(async app => {
+    const [fee, prov] = await Promise.all([
+      defaultApi.get('/api/v2/applicationfee', { params: { colid, academicyear: app.academicyear, programcode: app.programcode, active: 'Yes' } }).then(r => (r.data?.data || []).find(x => Number(x.amount || 0) > 0) || null).catch(() => null),
+      defaultApi.get('/api/v2/provisionaladmissionfee', { params: { colid, academicyear: app.academicyear, programcode: app.programcode } }).then(r => (r.data?.data || []).find(x => Number(x.amount || 0) > 0) || null).catch(() => null)
+    ]);
+    return { fee, prov };
+  }, [colid]);
+  const openApplication = useCallback(async (app, { viaLogin } = {}) => {
+    const canEdit = app.applicationstatus === 'Draft' || (crmContext?.allowSubmitted && app.applicationstatus === 'Applied');
+    setAppId(String(app._id || ''));
+    setForm(fromApplication(app));
+    setEditable(canEdit);
+    setErrors({}); setStepState({}); setAi({});
+    if (!canEdit || (app.applicationstatus === 'Applied' && !crmContext)) {
+      setSubmitted({ app, ...(await fetchFees(app)) });
+    } else if (viaLogin) setToast({ severity: 'success', text: 'Welcome back! Your application is loaded — carry on where you left off.' });
+  }, [crmContext, fetchFees]);
+
+  useEffect(() => {
+    if (!colid || !idParam) return undefined;
+    let live = true;
+    (async () => {
+      try {
+        const r = await api.get('/admission-dynamic/application', { params: { colid, id: idParam } });
+        if (!live) return;
+        const app = r.data;
+        if (!crm && app?.applicationstatus === 'Draft') { setForm(f => ({ ...f, username: app.email || '' })); setLoginOpen(true); }
+        else if (app) await openApplication(app);
+      } catch (e) { if (live) setToast({ severity: 'error', text: msgOf(e, 'Unable to load the application') }); }
+      finally { if (live) setLoadingApp(false); }
+    })();
+    return () => { live = false; };
+  }, [api, colid, crm, idParam, openApplication]);
+
+  /* payload + save */
+  const payload = useCallback((status, extra = {}) => {
+    const f = formRef.current, out = { ...f, ...extra };
+    delete out.confirmpassword;
+    for (const c of Object.values(EDUCATION_PANELS)) { out[c.marks] = Number(out[c.marks] || 0); if (!out[c.cgpa]) out[c.cgpa] = out[c.type] === 'Percentage' || !out[c.type] ? 'NA' : out[c.cgpa]; }
+    Object.assign(out, {
+      id: appId || undefined, colid, formid, applicationstatus: status, tenthmarks: 0, twelvemarks: 0, externaltheorymarks: 0, englishmarks: 0,
+      tenthsubjectmarks: (f.tenthsubjectmarks || []).filter(r => r.subject), twelvesubjectmarks: (f.twelvesubjectmarks || []).filter(r => r.subject),
+      twelvesubjects: (f.twelvesubjectmarks || []).filter(r => r.subject).map(r => r.subject).join(', ')
+    });
+    if (crm) delete out.password; else out.username = String(f.username || f.email || '').trim();
+    return out;
+  }, [appId, colid, crm, formid]);
+
+  const saveDraft = useCallback(async ({ quiet } = {}) => {
+    const f = formRef.current;
+    if (!editable) return null;
+    const core = validateCore(f, { crm, needPassword: !crm && !f._id });
+    const blocking = ['name', 'email', 'phone', 'password', 'confirmpassword'].filter(k => core[k]);
+    if (blocking.length) {
+      setErrors(prev => ({ ...prev, ...Object.fromEntries(blocking.map(k => [k, core[k]])) }));
+      if (!quiet) { setToast({ severity: 'warning', text: crm ? 'Name, email and phone are needed to save.' : 'To save, first fill in your name, email, mobile and a password on the first step.' }); setActive(0); }
+      return null;
+    }
+    setBusy('save');
+    try {
+      const r = await api.post('/admission-dynamic/applications-draft-save', payload('Draft'));
+      const saved = r.data;
+      setAppId(String(saved._id || ''));
+      setForm(prev => ({ ...prev, _id: saved._id, applicationid: saved.applicationid, applicationnumber: saved.applicationnumber, applicationstatus: saved.applicationstatus, confirmpassword: undefined }));
+      return saved;
+    } catch (e) { setToast({ severity: 'error', text: msgOf(e, 'Unable to save. Please try again.') }); return null; }
+    finally { setBusy(''); }
+  }, [api, crm, editable, payload]);
+
+  /* criteria (AI) check for one step */
+  const criteriaCheck = useCallback(async (s, { scoped = true } = {}) => {
+    if (!meta.criteria) return { skipped: true, mandatory: [], other: [] };
+    const f = formRef.current;
+    const sig = JSON.stringify(s.kind === 'page' ? [s.key, s.sections.map(x => x.fields.map(fl => (EDUCATION_PANELS[fl.type] ? Object.values(EDUCATION_PANELS[fl.type]).map(k => f[k]) : fl.type === 'addresspanel' ? [f.country_form, f.state_form, f.district_form] : f.extraFields?.[fl.fieldname])))] : s.kind === 'documents' ? f.documents : payload('Draft'));
+    // Only passes are reused; a failed or errored check always runs again so a wrong verdict never traps the applicant.
+    if (scoped && ai[s.key]?.sig === sig && !ai[s.key].error && !ai[s.key].mandatory.length) return ai[s.key];
+    setAiBusy(true);
+    try {
+      const r = await defaultApi.post('/admission-dynamic/validate-application-ai', { ...payload('Draft'), colid, formid, ...(scoped ? { validationscope: { tab: s.label, fields: stepLabels(s), documents: s.kind === 'documents' } } : {}) });
+      const issues = (r.data?.criteriaissues || []).filter(i => /^fail$/i.test(String(i.status || '')));
+      const result = { sig, skipped: !!r.data?.skipped, mandatory: issues.filter(i => /mandatory/i.test(String(i.criteriaType || i.type || ''))), other: issues.filter(i => !/mandatory/i.test(String(i.criteriaType || i.type || ''))), status: r.data?.validationstatus, comments: r.data?.validationcomments, mandatoryFailed: !!r.data?.mandatoryFailed };
+      if (scoped) setAi(prev => ({ ...prev, [s.key]: result }));
+      return result;
+    } catch (e) {
+      const result = { sig: '', error: msgOf(e, 'service unavailable'), mandatory: [], other: [] };
+      if (scoped) setAi(prev => ({ ...prev, [s.key]: result }));
+      return result;
+    } finally { setAiBusy(false); }
+  }, [ai, colid, formid, meta.criteria, payload]);
+
+  const markStep = (key, state) => setStepState(prev => (prev[key] === state ? prev : { ...prev, [key]: state }));
+  const focusFirstError = () => setTimeout(() => { const el = document.querySelector('[data-smart-form] [aria-invalid="true"]'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus?.(); } }, 60);
+
+  const checkStep = useCallback(async s => {
+    const errs = validateStep(s);
+    setErrors(prev => ({ ...prev, ...errs }));
+    if (Object.keys(errs).length) { markStep(s.key, 'error'); return { errs, crit: null }; }
+    const crit = s.kind === 'review' ? null : await criteriaCheck(s);
+    markStep(s.key, crit?.mandatory?.length ? 'error' : crit?.other?.length ? 'warn' : 'done');
+    return { errs, crit };
+  }, [criteriaCheck, validateStep]);
+
+  const goNext = async () => {
+    const { errs, crit } = await checkStep(step);
+    const count = Object.keys(errs).length;
+    if (count) { setToast({ severity: 'error', text: `${count === 1 ? '1 field needs' : `${count} fields need`} your attention on this step.` }); focusFirstError(); return; }
+    if (crit?.mandatory?.length) { setToast({ severity: 'error', text: 'This step does not meet a mandatory admission criterion yet. See the notes above.' }); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (editable && (appId || step.kind === 'core')) await saveDraft({ quiet: true });
+    setActive(i => Math.min(i + 1, steps.length - 1));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const saveNow = async () => {
+    const { errs, crit } = await checkStep(step);
+    const saved = await saveDraft();
+    if (!saved) return;
+    const count = Object.keys(errs).length, issues = (crit?.mandatory?.length || 0) + (crit?.other?.length || 0);
+    setToast(count || issues
+      ? { severity: 'warning', text: `Saved. ${count ? `${count} field${count > 1 ? 's' : ''}` : ''}${count && issues ? ' and ' : ''}${issues ? `${issues} criteria note${issues > 1 ? 's' : ''}` : ''} on this step still need attention.` }
+      : { severity: 'success', text: crm ? 'Application saved.' : 'Saved. You can log in any time with your email and password to continue.' });
+    if (count) focusFirstError();
+  };
+  const pickStep = useCallback(i => { setActive(i); window.scrollTo({ top: 0, behavior: 'smooth' }); }, []);
+
+  const submit = async () => {
+    for (let i = 0; i < steps.length - 1; i += 1) {
+      const errs = validateStep(steps[i]);
+      if (Object.keys(errs).length) { setErrors(prev => ({ ...prev, ...errs })); markStep(steps[i].key, 'error'); setActive(i); setToast({ severity: 'error', text: `Please complete “${steps[i].label}” first.` }); focusFirstError(); return; }
+      markStep(steps[i].key, stepState[steps[i].key] === 'warn' ? 'warn' : 'done');
+    }
+    if (!declared) { setToast({ severity: 'warning', text: 'Please tick the declaration to submit.' }); return; }
+    const full = await criteriaCheck(step, { scoped: false });
+    setAi(prev => ({ ...prev, review: full }));
+    if (full.mandatory.length || full.mandatoryFailed) {
+      for (const issue of full.mandatory) { const at = steps.findIndex(s => s.label.toLowerCase() === String(issue.tab || '').toLowerCase()); if (at >= 0) markStep(steps[at].key, 'error'); }
+      setToast({ severity: 'error', text: 'Your application does not meet a mandatory admission criterion. Please correct it and submit again.' });
+      return;
+    }
+    setBusy('submit');
+    try {
+      const draft = appId ? { _id: appId } : await api.post('/admission-dynamic/applications-draft-save', payload('Draft')).then(r => r.data);
+      const extra = full.skipped || full.error ? {} : { validationstatus: full.status || 'Pass', validationcomments: full.comments || '' };
+      const r = await api.post('/admission-dynamic/applications-draft-submit', { ...payload('Applied', extra), id: draft?._id || appId });
+      const app = r.data;
+      setAppId(String(app._id || ''));
+      setForm(fromApplication(app));
+      setEditable(!!crmContext?.allowSubmitted);
+      const fees = await fetchFees(app);
+      setSubmitted({ app: { ...app, paymentstatus: app.paymentstatus || (fees.fee ? 'Pending' : 'Not Required'), provisionalpaymentstatus: app.provisionalpaymentstatus || (fees.prov ? 'Pending' : 'Not Required') }, ...fees, justSubmitted: true });
+    } catch (e) { setToast({ severity: 'error', text: msgOf(e, 'Unable to submit the application. Please try again.') }); }
+    finally { setBusy(''); }
+  };
+
+  /* CRM dialog close asks us to save */
+  useEffect(() => {
+    if (!crmContext?.saveRef) return undefined;
+    crmContext.saveRef.current = async () => {
+      if (busy) return false;
+      if (loadingApp || !formRef.current._id || !editable || submitted) return true;
+      return Boolean(await saveDraft({ quiet: true }));
+    };
+    return () => { crmContext.saveRef.current = null; };
+  });
+
+  /* ---------- render ---------- */
+  const hero = <FormHero institution={meta.institution} form={meta.form} applicationNo={appId} status={form.applicationstatus} compact={crm} />;
+  const stepsView = useMemo(() => steps.map(s => ({ key: s.key, label: s.label, state: stepState[s.key] || 'todo', hint: stepState[s.key] === 'error' ? 'Needs attention' : stepState[s.key] === 'warn' ? 'Check the notes' : stepState[s.key] === 'done' ? 'Complete' : s.kind === 'review' ? 'Final check' : '' })), [stepState, steps]);
+  const progress = Math.round((steps.filter(s => s.kind !== 'review' && stepState[s.key] === 'done').length / Math.max(1, steps.length - 1)) * 100);
+
+  if (!colid) return <Box sx={{ maxWidth: 680, mx: 'auto', p: 3 }}><Alert severity="error">This admission link is incomplete: the institution id is missing.</Alert></Box>;
+  if (!meta.loaded || loadingApp) return <Box sx={{ maxWidth: 1180, mx: 'auto', p: { xs: 0, md: 3 } }}>{hero}<LinearProgress sx={{ mt: 2, borderRadius: 2 }} /><Typography sx={{ mt: 2, textAlign: 'center', color: '#64748b' }}>Loading your application…</Typography></Box>;
+
+  return <FieldTheme><Box data-smart-form sx={{ ...inputScope, bgcolor: crm ? 'transparent' : '#f4f6fb', minHeight: crm ? 0 : '100vh', pb: 6 }}>
+    <Box sx={{ maxWidth: 1240, mx: 'auto', px: { xs: 0, md: 3 }, pt: { xs: 0, md: crm ? 0 : 3 } }}>
+      {hero}
+      {submitted
+        ? <SuccessView data={submitted} form={form} meta={meta} colid={colid} crm={crm} canEdit={!!crmContext?.allowSubmitted}
+          onEdit={() => { setSubmitted(null); setActive(0); }} onRestart={() => { setSubmitted(null); setForm(newForm()); setAppId(''); setEditable(true); setStepState({}); setAi({}); setActive(0); setDeclared(false); }} />
+        : <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '270px minmax(0, 1fr)' }, gap: { xs: 2, md: 3 }, mt: { xs: 2, md: 3 }, px: { xs: 1.5, md: 0 } }}>
+          <Box sx={{ position: { md: 'sticky' }, top: 16, alignSelf: 'start' }}>
+            <StepRail steps={stepsView} active={active} onPick={pickStep} progress={progress} />
+            {!crm && !appId && <Button fullWidth startIcon={<Login />} onClick={() => setLoginOpen(true)} sx={{ mt: 1.5, borderRadius: '14px', py: 1.1, bgcolor: '#fff', border: '1px solid #e6eaf2' }}>Already started? Log in</Button>}
+            {!crm && appId && <Typography component="div" sx={{ mt: 1.5, fontSize: '12.5px !important', color: '#64748b', textAlign: 'center' }}><Lock sx={{ fontSize: 14, verticalAlign: 'middle', mr: 0.5 }} />Log in later with <b>{form.username || form.email}</b> and your password.</Typography>}
+          </Box>
+          <Stack spacing={2.25} sx={{ minWidth: 0 }}>
+            <Stack direction="row" alignItems="center" gap={1.5}>
+              <Box sx={{ width: 46, height: 46, borderRadius: '15px', display: 'grid', placeItems: 'center', color: '#fff', background: `linear-gradient(135deg, ${BRAND}, ${BRAND2})`, boxShadow: `0 10px 24px ${alpha(BRAND, 0.35)}` }}>{React.createElement(step.icon, {})}</Box>
+              <Box sx={{ flex: 1 }}><Typography component="div" sx={{ fontSize: '12px !important', color: '#64748b', fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase' }}>Step {active + 1} of {steps.length}</Typography>
+                <Typography component="div" sx={{ fontSize: '22px !important', fontWeight: 800 }}>{step.label}</Typography></Box>
+              {meta.criteria && step.kind !== 'review' && <Tooltip title="Each step is checked against this form's admission criteria when you press Next or Save"><Chip icon={<AutoAwesome />} label="Smart checks on" sx={{ fontWeight: 700, bgcolor: alpha(BRAND, 0.08), color: BRAND }} /></Tooltip>}
+            </Stack>
+            {!editable && <Alert severity="info" sx={{ borderRadius: '14px' }}>This application has been submitted and can no longer be changed.</Alert>}
+            <AiPanel result={ai[step.key]} busy={aiBusy} />
+
+            {step.kind === 'core' && <CoreStep form={form} errors={errors} crm={crm} programs={programs} onField={setField} onPick={pickProgram} disabled={!editable} isNew={!form._id} onLogin={() => setLoginOpen(true)} />}
+            {step.kind === 'personal' && <PersonalStep form={form} errors={errors} onField={setField} setForm={setForm} clearError={clearError} disabled={!editable} />}
+            {step.kind === 'page' && step.sections.map(s => <Section key={s.section} title={s.section} icon={Description}>
+              <Grid3>{s.fields.map(f => <CustomField key={f._id || f.fieldname} field={f} form={form} errors={errors} aiIssues={ai[step.key]} onField={setField} onExtra={setExtra} meta={meta} disabled={!editable} />)}</Grid3>
+            </Section>)}
+            {step.kind === 'documents' && <DocumentsStep form={form} setForm={setForm} colid={colid} formid={formid} disabled={!editable} onMessage={setToast} />}
+            {step.kind === 'review' && <ReviewStep steps={steps} form={form} meta={meta} stepState={stepState} onEdit={pickStep} declared={declared} setDeclared={setDeclared} />}
+
+            <Box sx={{ ...card, p: 1.5, position: 'sticky', bottom: 12, zIndex: 3, display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', boxShadow: '0 18px 40px rgba(15,23,42,.12)' }}>
+              <Button startIcon={<ArrowBack />} disabled={active === 0 || !!busy} onClick={() => pickStep(active - 1)} sx={{ borderRadius: '12px' }}>Back</Button>
+              <Box sx={{ flex: 1 }} />
+              {editable && <Button variant="outlined" startIcon={busy === 'save' ? <CircularProgress size={16} /> : <Save />} disabled={!!busy || aiBusy} onClick={saveNow} sx={{ borderRadius: '12px' }}>Save</Button>}
+              {step.kind !== 'review'
+                ? <Button variant="contained" endIcon={aiBusy ? <CircularProgress size={16} color="inherit" /> : <ArrowForward />} disabled={!!busy || aiBusy} onClick={goNext} sx={{ borderRadius: '12px', px: 3, background: `linear-gradient(90deg, ${BRAND}, ${BRAND2})` }}>Next</Button>
+                : editable && (form.applicationstatus === 'Applied'
+                  ? <Button variant="contained" startIcon={<Payments />} disabled={!!busy} onClick={async () => { const s = await saveDraft(); if (s) setSubmitted({ app: s, ...(await fetchFees(s)) }); }} sx={{ borderRadius: '12px', px: 3 }}>Save & view payments</Button>
+                  : <Button variant="contained" color="success" startIcon={busy === 'submit' || aiBusy ? <CircularProgress size={16} color="inherit" /> : <Send />} disabled={!!busy || aiBusy} onClick={submit} sx={{ borderRadius: '12px', px: 3 }}>Submit application</Button>)}
+            </Box>
+          </Stack>
+        </Box>}
+    </Box>
+    {!crm && <LoginDialog open={loginOpen} onClose={() => setLoginOpen(false)} colid={colid} formid={formid} initial={form.username || form.email} onLoggedIn={app => { setLoginOpen(false); openApplication(app, { viaLogin: true }); }} />}
+    <Snackbar open={!!toast} autoHideDuration={6500} onClose={(_, reason) => { if (reason !== 'clickaway') setToast(null); }} anchorOrigin={{ vertical: 'top', horizontal: 'center' }}>
+      {toast ? <Alert variant="filled" severity={toast.severity} onClose={() => setToast(null)} sx={{ borderRadius: '12px' }}>{toast.text}</Alert> : <span />}
+    </Snackbar>
+  </Box></FieldTheme>;
+}
+
+/* ---------- steps ---------- */
+function CoreStep({ form, errors, crm, programs, onField, onPick, disabled, isNew, onLogin }) {
+  const [search, setSearch] = useState('');
+  const [showPw, setShowPw] = useState(false);
+  const total = programs.groups.reduce((t, g) => t + g.items.length, 0);
+  const q = search.trim().toLowerCase();
+  return <>
+    <Section icon={School} title={crm ? 'Program' : 'Choose your program'} subtitle={crm ? 'Chosen when the application was created' : 'Pick the academic year, then the program you are applying for'}>
+      {crm ? <Grid3><Txt name="academicyear" label="Academic year" value={form.academicyear} onChange={onField} disabled /><Txt name="programapplied" label="Program" value={form.programapplied} onChange={onField} disabled span={2} /></Grid3>
+        : <>
+          <Stack direction={{ xs: 'column', sm: 'row' }} gap={2} sx={{ mb: 1 }}>
+            <Box sx={{ width: { sm: 220 } }}><Sel name="academicyear" label="Academic year" required value={form.academicyear} options={[...new Set([...ACADEMIC_YEARS, form.academicyear].filter(Boolean))]} onChange={onField} error={errors.academicyear} disabled={disabled} span={3} /></Box>
+            {total > 8 && <TextField size="small" placeholder="Search programs" value={search} onChange={e => setSearch(e.target.value)} sx={{ flex: 1 }} inputProps={{ 'aria-label': 'Search programs' }} InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> }} />}
+          </Stack>
+          {programs.loading && <LinearProgress sx={{ mb: 1, borderRadius: 2 }} />}
+          {!programs.loading && !total && <Alert severity="warning" sx={{ borderRadius: '12px' }}>No programs are open for {form.academicyear} yet.</Alert>}
+          {errors.programcode && <Typography role="alert" sx={{ color: '#dc2626', fontWeight: 600, mb: 1, fontSize: '13px !important' }}>{errors.programcode}</Typography>}
+          <Stack spacing={2} role="radiogroup" aria-label="Program">
+            {programs.groups.map(g => {
+              const items = g.items.filter(i => !q || `${i.program} ${i.programcode}`.toLowerCase().includes(q));
+              if (!items.length) return null;
+              return <Box key={g.type}>
+                <Typography component="div" sx={{ fontSize: '12px !important', fontWeight: 800, color: '#64748b', letterSpacing: 0.6, textTransform: 'uppercase', mb: 1 }}>{g.type}</Typography>
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }, gap: 1.25 }}>
+                  {items.map(i => {
+                    const on = form.programcode === i.programcode;
+                    return <Box key={i.programcode || i.program} role="radio" aria-checked={on} tabIndex={0} onClick={() => !disabled && onPick(g.type, i)} onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !disabled) { e.preventDefault(); onPick(g.type, i); } }}
+                      sx={{ p: 1.5, borderRadius: '14px', cursor: disabled ? 'default' : 'pointer', border: '1.5px solid', borderColor: on ? BRAND : '#e6eaf2', bgcolor: on ? alpha(BRAND, 0.06) : '#fff', boxShadow: on ? `0 0 0 4px ${alpha(BRAND, 0.12)}` : 'none', display: 'flex', gap: 1.25, alignItems: 'center', transition: 'all .15s', '&:hover': disabled ? {} : { borderColor: alpha(BRAND, 0.6) } }}>
+                      <Box sx={{ width: 20, height: 20, borderRadius: '50%', border: `2px solid ${on ? BRAND : '#cbd5e1'}`, display: 'grid', placeItems: 'center', flexShrink: 0 }}>{on && <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: BRAND }} />}</Box>
+                      <Box sx={{ minWidth: 0 }}><Typography component="div" sx={{ fontWeight: 700, fontSize: '14px !important' }}>{i.program}</Typography><Typography component="div" sx={{ fontSize: '12px !important', color: '#64748b' }}>{i.programcode}</Typography></Box>
+                    </Box>;
+                  })}
+                </Box>
+              </Box>;
+            })}
+          </Stack>
+        </>}
+    </Section>
+    <Section icon={AccountCircleOutlined} title="Your contact details" subtitle="We send updates about your application here">
+      <Grid3>
+        <Txt name="name" label="Full name (as on marksheet)" required value={form.name} onChange={onField} error={errors.name} disabled={disabled} />
+        <Txt name="email" label="Email" required type="email" value={form.email} onChange={onField} error={errors.email} disabled={disabled} />
+        <Txt name="phone" label="Mobile number" required value={form.phone} onChange={onField} error={errors.phone} disabled={disabled} inputProps={{ inputMode: 'tel' }} />
+      </Grid3>
+    </Section>
+    {!crm && <Section icon={Lock} title={isNew ? 'Create your login' : 'Your login'} subtitle={isNew ? 'Use your email (or mobile) and this password to come back and finish later' : 'Use these to log in and continue later'} tone="#0d9488">
+      {isNew && <Alert severity="info" icon={<Login />} sx={{ mb: 2, borderRadius: '12px' }} action={<Button size="small" onClick={onLogin}>Log in</Button>}>Started an application before? Log in instead of filling it again.</Alert>}
+      <Grid3>
+        <Txt name="username" label="Username" value={form.username} onChange={onField} hint={`Leave blank to use your email${form.email ? ` (${form.email})` : ''}`} disabled={disabled} />
+        <Txt name="password" label="Password" required={isNew} type={showPw ? 'text' : 'password'} value={form.password} onChange={onField} error={errors.password} hint="At least 6 characters" disabled={disabled}
+          adornment={{ endAdornment: <InputAdornment position="end"><IconButton size="small" onClick={() => setShowPw(v => !v)} aria-label={showPw ? 'Hide password' : 'Show password'}>{showPw ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}</IconButton></InputAdornment> }} />
+        {isNew && <Txt name="confirmpassword" label="Confirm password" required type={showPw ? 'text' : 'password'} value={form.confirmpassword} onChange={onField} error={errors.confirmpassword} disabled={disabled} />}
+      </Grid3>
+    </Section>}
+  </>;
+}
+
+function PersonalStep({ form, errors, onField, setForm, clearError, disabled }) {
+  const setSubject = (list, i, key, value) => { setForm(prev => { const rows = [...(prev[list] || [])]; rows[i] = { ...rows[i], [key]: value }; return { ...prev, [list]: rows }; }); clearError(`${list}.${i}.${key}`); };
+  const subjects = (title, list) => <Box sx={{ p: 1.75, borderRadius: '16px', bgcolor: '#f8fafc', border: '1px solid #eef2f7' }}>
+    <Stack direction="row" alignItems="center" sx={{ mb: 1 }}><Typography component="div" sx={{ fontWeight: 800, flex: 1, fontSize: '14px !important' }}>{title}</Typography>
+      {!disabled && <Button size="small" onClick={() => setForm(prev => ({ ...prev, [list]: [...(prev[list] || []), blankSubject()] }))}>Add subject</Button>}</Stack>
+    {(form[list] || []).map((row, i) => <Stack key={i} direction="row" gap={1} alignItems="flex-start">
+      <TextField size="small" label="Subject" value={row.subject} disabled={disabled} onChange={e => setSubject(list, i, 'subject', e.target.value)} error={!!errors[`${list}.${i}.subject`]} helperText={errors[`${list}.${i}.subject`] || ' '} sx={{ flex: 2 }} inputProps={{ 'aria-label': `${title} subject ${i + 1}` }} />
+      <TextField size="small" label="Marks" type="number" value={row.marks} disabled={disabled} onChange={e => setSubject(list, i, 'marks', e.target.value)} error={!!errors[`${list}.${i}.marks`]} helperText={errors[`${list}.${i}.marks`] || ' '} sx={{ flex: 1 }} inputProps={{ 'aria-label': `${title} marks ${i + 1}` }} />
+      {!disabled && (form[list] || []).length > 1 && <IconButton aria-label={`Remove ${title} subject ${i + 1}`} onClick={() => setForm(prev => ({ ...prev, [list]: prev[list].filter((_, j) => j !== i) }))} sx={{ mt: 0.25 }}><Delete fontSize="small" /></IconButton>}
+    </Stack>)}
+  </Box>;
+  return <>
+    <Section icon={PersonOutline} title="Personal details">
+      <Grid3>
+        <Sel name="gender" label="Gender" value={form.gender} options={['Male', 'Female', 'Not specified']} onChange={onField} disabled={disabled} />
+        <Txt name="dateofbirth" label="Date of birth" type="date" value={form.dateofbirth} onChange={onField} error={errors.dateofbirth} hint={form.age !== '' && form.age !== undefined && form.age !== null ? `Age ${form.age}` : ''} disabled={disabled} />
+        <Txt name="dateofapplication" label="Date of application" type="date" value={form.dateofapplication} onChange={onField} disabled={disabled} />
+        <Sel name="category" label="Category" value={form.category} options={['General', 'SC', 'ST', 'OBC']} onChange={onField} disabled={disabled} />
+        <Sel name="ews" label="EWS" required value={form.ews || 'No'} options={['No', 'Yes']} onChange={onField} disabled={disabled} />
+        <Sel name="ph" label="Person with disability (PH)" required value={form.ph || 'No'} options={['No', 'Yes']} onChange={onField} disabled={disabled} />
+        <Sel name="minority" label="Minority" required value={form.minority || 'No'} options={['No', 'Yes']} onChange={onField} disabled={disabled} />
+      </Grid3>
+    </Section>
+    <Section icon={HomeOutlined} title="Address">
+      <Grid3>
+        <Txt name="address" label="Address" multiline value={form.address} onChange={onField} disabled={disabled} span={2} />
+        <Txt name="pin" label="PIN code" value={form.pin} onChange={onField} error={errors.pin} disabled={disabled} inputProps={{ inputMode: 'numeric', maxLength: 6 }} />
+      </Grid3>
+    </Section>
+    <Section icon={School} title="Subjects and marks" subtitle="Add the subjects from your marksheets (optional)">
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>{subjects('Class 10', 'tenthsubjectmarks')}{subjects('Class 12', 'twelvesubjectmarks')}</Box>
+    </Section>
+  </>;
+}
+
+function aiMessageFor(aiIssues, label) {
+  const l = String(label || '').toLowerCase();
+  const hit = [...(aiIssues?.mandatory || []), ...(aiIssues?.other || [])].find(i => String(i.field || '').toLowerCase() === l);
+  return hit ? hit.comment || 'Does not meet the criteria' : '';
+}
+
+function CustomField({ field, form, errors, aiIssues, onField, onExtra, meta, disabled }) {
+  const required = field.isrequired === 'Yes';
+  if (field.type === 'addresspanel') {
+    const countries = [...new Set(meta.address.map(r => r.country).filter(Boolean))].sort();
+    const states = [...new Set(meta.address.filter(r => r.country === form.country_form).map(r => r.state).filter(Boolean))].sort();
+    const districts = [...new Set(meta.address.filter(r => r.country === form.country_form && r.state === form.state_form).map(r => r.district).filter(Boolean))].sort();
+    return <Box sx={{ gridColumn: '1 / -1' }}><Typography component="div" sx={{ fontWeight: 700, mb: 1, fontSize: '14px !important' }}>{field.label}</Typography><Grid3>
+      <Sel name="country_form" label="Country" required={required} value={form.country_form} options={countries} onChange={onField} error={errors.country_form} disabled={disabled} />
+      <Sel name="state_form" label="State" required={required} value={form.state_form} options={states} onChange={onField} error={errors.state_form} disabled={disabled || !form.country_form} />
+      <Sel name="district_form" label="District" required={required} value={form.district_form} options={districts} onChange={onField} error={errors.district_form} disabled={disabled || !form.state_form} />
+    </Grid3></Box>;
+  }
+  const c = EDUCATION_PANELS[field.type];
+  if (c) {
+    const boards = [...new Set(meta.boards.filter(r => r.level === c.level).map(r => r.board).filter(Boolean))].sort();
+    const declared = form[c.result] === 'Declared';
+    return <Box sx={{ gridColumn: '1 / -1', p: 1.75, borderRadius: '16px', bgcolor: '#f8fafc', border: '1px solid #eef2f7' }}>
+      <Typography component="div" sx={{ fontWeight: 800, mb: 1.25, fontSize: '14px !important' }}>{field.label || c.title}</Typography>
+      <Grid3>
+        <Sel name={c.result} label="Result status" required={required} value={form[c.result]} options={RESULT_STATUSES} onChange={onField} error={errors[c.result]} hint={form[c.result] === 'Awaited' ? 'You can update marks once results are out' : ''} disabled={disabled} />
+        {declared && (boards.length ? <Sel name={c.inst} label={c.instLabel} required value={form[c.inst]} options={boards} onChange={onField} error={errors[c.inst]} disabled={disabled} />
+          : <Txt name={c.inst} label={c.instLabel} required value={form[c.inst]} onChange={onField} error={errors[c.inst]} disabled={disabled} />)}
+        {declared && <Sel name={c.type} label="Marks given as" required value={form[c.type]} options={MARKS_TYPES} onChange={onField} error={errors[c.type]} disabled={disabled} />}
+        {declared && form[c.type] === 'Percentage' && <Txt name={c.marks} label="Percentage" required type="number" value={form[c.marks]} onChange={onField} error={errors[c.marks]} disabled={disabled} inputProps={{ min: 0, max: 100, step: 0.01 }} />}
+        {declared && form[c.type] === 'CGPA' && <Txt name={c.cgpa} label="CGPA" required type="number" value={form[c.cgpa]} onChange={onField} error={errors[c.cgpa]} disabled={disabled} inputProps={{ min: 0, max: 10, step: 0.01 }} />}
+        {declared && form[c.type] === 'Grade' && <Sel name={c.cgpa} label="Grade" required value={form[c.cgpa]} options={GRADES} onChange={onField} error={errors[c.cgpa]} disabled={disabled} />}
+      </Grid3>
+    </Box>;
+  }
+  const name = `x:${field.fieldname}`, value = form.extraFields?.[field.fieldname] ?? '', aiMsg = aiMessageFor(aiIssues, field.label);
+  if (field.type === 'dropdown') return <Sel name={name} label={field.label} required={required} value={value} options={field.options || []} onChange={onExtra} error={errors[name]} hint={aiMsg} disabled={disabled} />;
+  return <Txt name={name} label={field.label} required={required} type={field.type === 'number' || field.type === 'date' ? field.type : 'text'} multiline={field.type === 'textarea'} span={field.type === 'textarea' ? 3 : 1}
+    value={value} onChange={onExtra} error={errors[name] || (aiMsg && aiIssues?.mandatory?.some(i => String(i.field || '').toLowerCase() === String(field.label).toLowerCase()) ? aiMsg : '')} hint={aiMsg} disabled={disabled} />;
+}
+
+function DocumentsStep({ form, setForm, colid, formid, disabled, onMessage }) {
+  const [uploading, setUploading] = useState('');
+  const upload = async (type, file) => {
+    if (!file) return;
+    if (type === 'Photo' && (!/\.(jpe?g|png)$/i.test(file.name || '') || !['image/jpeg', 'image/jpg', 'image/png'].includes(file.type))) { onMessage({ severity: 'warning', text: 'Photo must be a JPG or PNG image.' }); return; }
+    if (file.size > 10 * 1024 * 1024) { onMessage({ severity: 'warning', text: 'Files must be 10 MB or smaller.' }); return; }
+    setUploading(type);
+    try {
+      const body = new FormData();
+      body.append('colid', colid); body.append('formid', formid); body.append('documenttype', type); body.append('description', ''); body.append('file', file);
+      const r = await defaultApi.post('/admission-dynamic/application-document-upload', body, { headers: { 'Content-Type': 'multipart/form-data' } });
+      setForm(prev => ({ ...prev, documents: [...(prev.documents || []), r.data] }));
+      onMessage({ severity: 'success', text: `${type} uploaded. Press Save or Next to keep it with your application.` });
+    } catch (e) { onMessage({ severity: 'error', text: msgOf(e, 'Upload failed. Please try again.') }); }
+    finally { setUploading(''); }
+  };
+  return <Section icon={CloudUpload} title="Upload your documents" subtitle="Clear scans or photos, up to 10 MB each. The photo must be JPG or PNG.">
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }, gap: 1.5 }}>
+      {DOCUMENT_TYPES.map(type => {
+        const docs = (form.documents || []).filter(d => d.documenttype === type), done = docs.length > 0, id = `smart-doc-${type.replace(/[^a-z0-9]/gi, '-')}`;
+        return <Box key={type} sx={{ p: 1.75, borderRadius: '16px', border: '1.5px dashed', borderColor: done ? alpha('#059669', 0.5) : '#d6dce8', bgcolor: done ? alpha('#059669', 0.04) : '#fbfcfe' }}>
+          <Stack direction="row" alignItems="center" gap={1}>
+            {done ? <CheckCircle sx={{ color: '#059669' }} /> : <Description sx={{ color: '#94a3b8' }} />}
+            <Typography component="div" sx={{ fontWeight: 700, flex: 1, fontSize: '14px !important' }}>{type}</Typography>
+            {!disabled && <Button size="small" component="label" htmlFor={id} disabled={!!uploading} startIcon={uploading === type ? <CircularProgress size={14} /> : <CloudUpload />}>{done ? 'Add' : 'Upload'}
+              <input id={id} hidden type="file" aria-label={`Upload ${type}`} accept={type === 'Photo' ? '.jpg,.jpeg,.png,image/jpeg,image/png' : undefined} onChange={e => { upload(type, e.target.files?.[0]); e.target.value = ''; }} /></Button>}
+          </Stack>
+          {docs.map((d, i) => <Stack key={`${d.url || d.filename}-${i}`} direction="row" alignItems="center" gap={1} sx={{ mt: 1, pl: 4 }}>
+            <Link href={d.url} target="_blank" rel="noreferrer" sx={{ flex: 1, minWidth: 0, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.originalname || d.filename || 'View file'}</Link>
+            {!disabled && <IconButton size="small" aria-label={`Remove ${type} ${d.originalname || ''}`} onClick={() => setForm(prev => ({ ...prev, documents: prev.documents.filter(x => x !== d) }))}><Delete fontSize="small" /></IconButton>}
+          </Stack>)}
+        </Box>;
+      })}
+    </Box>
+  </Section>;
+}
+
+function ReviewStep({ steps, form, meta, stepState, onEdit, declared, setDeclared }) {
+  const rows = s => {
+    if (s.kind === 'core') return [['Academic year', form.academicyear], ['Program', form.programapplied && `${form.programapplied} (${form.programcode})`], ['Name', form.name], ['Email', form.email], ['Mobile', form.phone]];
+    if (s.kind === 'personal') return [['Gender', form.gender], ['Date of birth', form.dateofbirth && `${form.dateofbirth}${form.age !== '' ? ` · age ${form.age}` : ''}`], ['Category', form.category], ['EWS / PH / Minority', [form.ews, form.ph, form.minority].join(' / ')], ['Address', [form.address, form.pin].filter(Boolean).join(' – ')]];
+    if (s.kind === 'documents') return [['Documents uploaded', (form.documents || []).map(d => d.documenttype).join(', ') || 'None']];
+    if (s.kind === 'page') return s.sections.flatMap(sec => sec.fields.map(f => {
+      if (f.type === 'addresspanel') return [f.label, [form.district_form, form.state_form, form.country_form].filter(Boolean).join(', ')];
+      const c = EDUCATION_PANELS[f.type];
+      if (c) return [f.label || c.title, form[c.result] === 'Declared' ? [form[c.inst], form[c.type] === 'Percentage' ? `${form[c.marks]}%` : form[c.cgpa]].filter(Boolean).join(' · ') : form[c.result]];
+      return [f.label, form.extraFields?.[f.fieldname]];
+    }));
+    return [];
+  };
+  const rules = [meta.criteria?.mandatorycriteria, meta.criteria?.validationcriteria].join('\n').split(/\n+/).map(x => x.trim()).filter(Boolean);
+  return <Stack spacing={2}>
+    {steps.filter(s => s.kind !== 'review').map((s, i) => <Box key={s.key} sx={card}>
+      <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 1.25 }}>
+        {stepState[s.key] === 'error' ? <WarningAmberRounded sx={{ color: '#dc2626' }} /> : stepState[s.key] === 'done' ? <CheckCircle sx={{ color: '#059669' }} /> : <Box sx={{ width: 22 }} />}
+        <Typography component="div" sx={{ fontWeight: 800, flex: 1, fontSize: '15px !important' }}>{s.label}</Typography>
+        <Button size="small" startIcon={<Edit />} onClick={() => onEdit(i)} aria-label={`Edit ${s.label}`}>Edit</Button>
+      </Stack>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, columnGap: 3, rowGap: 0.75 }}>
+        {rows(s).map(([label, value]) => <Stack key={label} direction="row" gap={1} sx={{ minWidth: 0 }}><Typography component="div" sx={{ fontSize: '13px !important', color: '#64748b', minWidth: 150 }}>{label}</Typography>
+          <Typography component="div" sx={{ fontSize: '13px !important', fontWeight: 600, wordBreak: 'break-word', color: value ? '#0f172a' : '#94a3b8' }}>{value || '—'}</Typography></Stack>)}
+      </Box>
+    </Box>)}
+    {rules.length > 0 && <Box sx={{ ...card, borderColor: alpha(BRAND, 0.25), bgcolor: alpha(BRAND, 0.02) }}>
+      <Stack direction="row" gap={1} alignItems="center" sx={{ mb: 1 }}><GppGoodOutlined sx={{ color: BRAND }} /><Typography component="div" sx={{ fontWeight: 800, fontSize: '15px !important' }}>Admission criteria</Typography></Stack>
+      <Typography component="div" sx={{ fontSize: '13px !important', color: '#64748b', mb: 1 }}>Your application is checked against these rules when you submit.</Typography>
+      <ul style={{ margin: 0, paddingLeft: 20 }}>{rules.map((r, i) => <li key={i}><Typography component="span" sx={{ fontSize: '13.5px !important' }}>{r}</Typography></li>)}</ul>
+    </Box>}
+    <Box sx={card}>
+      <FormControlLabel control={<Checkbox checked={declared} onChange={e => setDeclared(e.target.checked)} />} label={<Typography component="div" sx={{ fontSize: '13.5px !important' }}>I declare that the information in this application is true and correct. I understand admission depends on verification of documents, eligibility and seat availability, and may be cancelled if any information is found to be incorrect.</Typography>} />
+    </Box>
+  </Stack>;
+}
+
+/* ---------- after submission: acknowledgement + payments ---------- */
+function SuccessView({ data, form, meta, colid, crm, canEdit, onEdit, onRestart }) {
+  const { app, fee, prov, justSubmitted } = data;
+  const gateways = meta.gateways;
+  const [gatewayId, setGatewayId] = useState(() => (gateways.find(g => g.default === 'Yes') || gateways[0])?._id || '');
+  const [paying, setPaying] = useState('');
+  const [error, setError] = useState('');
+  const pay = async kind => {
+    const feeRow = kind === 'Provisional' ? prov : fee, gateway = gateways.find(g => g._id === gatewayId);
+    const amount = Number(feeRow?.amount || feeRow?.feeamount || 0), feeitem = kind === 'Provisional' ? 'Provisional Admission Fee' : 'Application Fee';
+    const applicationid = String(app._id || app.applicationid || ''), name = String(app.name || 'Admission Applicant').trim();
+    if (!amount || !applicationid) { setError(`${feeitem} details are incomplete.`); return; }
+    if (!gateway) { setError('No payment gateway is set up yet. Please contact the admissions office.'); return; }
+    setPaying(kind); setError('');
+    const back = new URL(window.location.href); if (!crm) { back.searchParams.set('applicationid', applicationid); }
+    try {
+      const gname = String(gateway.gatewayname || '').replace(/\s|-/g, '').toLowerCase();
+      if (gateway.type === 'External' && !gname.includes('easebuzz')) {
+        if (!gateway.externallink) throw new Error('The selected gateway has no payment link configured.');
+        const params = new URLSearchParams({ colid: String(colid), applicationid, student: name, name, email: app.email || '', phone: app.phone || '', academicyear: app.academicyear || '', program: app.programapplied || '', programcode: app.programcode || '', feeitem, amount: String(amount), type: 'Admission', paymentfor: kind, gateway: gateway.gatewayname || '', returnurl: gateway.callbackurl || back.href });
+        window.location.assign(`${gateway.externallink}${gateway.externallink.includes('?') ? '&' : '?'}${params}`);
+        return;
+      }
+      const endpoint = gname.includes('icici') ? '/api/v2/icicipayment/initiate' : '/api/v2/easebuzzpayment/initiate';
+      const r = await defaultApi.post(endpoint, { colid, user: name, name, student: name, regno: applicationid, feeitem, amount: String(amount), type: 'Admission', paymentfor: kind, applicationid, description: `${feeitem} for ${app.programapplied || app.programcode || 'Admission'}`, email: app.email || '', phone: app.phone || '', gateway: gateway.gatewayname || '', frontendcallbackurl: back.href });
+      const d = r.data || {}, url = d.data?.paymenturl || d.data?.paymentUrl || d.data?.payment_url || d.paymenturl || d.paymentUrl || d.payment_url || d.url || d.redirectUrl;
+      if (url) window.location.href = url; else throw new Error('The payment page link was not returned.');
+    } catch (e) { setError(msgOf(e, 'Unable to start the payment. Please try again.')); }
+    finally { setPaying(''); }
+  };
+  const feeCard = (kind, row, status) => {
+    if (!row) return null;
+    const done = paid(status);
+    return <Box key={kind} sx={{ ...card, flex: 1, minWidth: 240, borderColor: done ? alpha('#059669', 0.4) : alpha('#f59e0b', 0.4) }}>
+      <Stack direction="row" alignItems="center" gap={1}><Payments sx={{ color: done ? '#059669' : '#d97706' }} /><Typography component="div" sx={{ fontWeight: 800, flex: 1, fontSize: '15px !important' }}>{kind === 'Provisional' ? 'Provisional admission fee' : 'Application fee'}</Typography>
+        <Chip size="small" label={done ? 'Paid' : status || 'Pending'} color={done ? 'success' : 'warning'} sx={{ fontWeight: 700 }} /></Stack>
+      <Typography component="div" sx={{ fontSize: '28px !important', fontWeight: 800, my: 1 }}>₹{Number(row.amount || 0).toLocaleString('en-IN')}</Typography>
+      {done ? <Typography component="div" sx={{ fontSize: '13px !important', color: '#059669' }}>Received{app[kind === 'Provisional' ? 'provisionalpaymentrefno' : 'paymentrefno'] ? ` · ref ${app[kind === 'Provisional' ? 'provisionalpaymentrefno' : 'paymentrefno']}` : ''}</Typography>
+        : <Button fullWidth variant="contained" color="success" disabled={!!paying || !gateways.length} onClick={() => pay(kind)} startIcon={paying === kind ? <CircularProgress size={16} color="inherit" /> : <Payments />} sx={{ borderRadius: '12px', py: 1.1 }}>Pay now</Button>}
+    </Box>;
+  };
+  const pending = [fee && !paid(app.paymentstatus), prov && !paid(app.provisionalpaymentstatus)].some(Boolean);
+  const details = [['Application number', app.applicationnumber || app._id], ['Name', app.name], ['Email', app.email], ['Mobile', app.phone], ['Academic year', app.academicyear], ['Program', `${app.programapplied || ''} (${app.programcode || ''})`], ['Submitted on', app.updatedAt ? new Date(app.updatedAt).toLocaleString('en-IN') : '—'], ['Status', app.applicationstatus]];
+  return <Box sx={{ px: { xs: 1.5, md: 0 }, mt: 3 }}>
+    <style>{'@media print { body * { visibility: hidden !important; } #smart-ack, #smart-ack * { visibility: visible !important; } #smart-ack { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; } .smart-no-print { display: none !important; } }'}</style>
+    <Box className="smart-no-print" sx={{ ...card, textAlign: 'center', py: 4, mb: 2.5, background: `linear-gradient(180deg, ${alpha('#10b981', 0.08)}, #fff)` }}>
+      <Box sx={{ width: 72, height: 72, mx: 'auto', borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: alpha('#10b981', 0.15), mb: 1.5 }}><CheckCircle sx={{ fontSize: 44, color: '#059669' }} /></Box>
+      <Typography component="div" sx={{ fontSize: '24px !important', fontWeight: 800 }}>{justSubmitted ? 'Application submitted!' : 'Your application'}</Typography>
+      <Typography component="div" sx={{ color: '#64748b', mt: 0.5 }}>Application number <b style={{ fontFamily: 'monospace' }}>{app.applicationnumber || app._id}</b>{pending ? ' · complete the payment below' : ''}</Typography>
+      <Stack direction="row" justifyContent="center" gap={1} sx={{ mt: 2 }} flexWrap="wrap">
+        <Button variant="outlined" startIcon={<Print />} onClick={() => window.print()} sx={{ borderRadius: '12px' }}>Print acknowledgement</Button>
+        {canEdit && <Button startIcon={<Edit />} onClick={onEdit} sx={{ borderRadius: '12px' }}>Edit application</Button>}
+        {!crm && <Button startIcon={<Logout />} onClick={onRestart} sx={{ borderRadius: '12px' }}>Done</Button>}
+      </Stack>
+    </Box>
+    {(fee || prov) && <Box className="smart-no-print" sx={{ mb: 2.5 }}>
+      {error && <Alert severity="error" sx={{ mb: 1.5, borderRadius: '12px' }} onClose={() => setError('')}>{error}</Alert>}
+      {gateways.length > 1 && <TextField select size="small" label="Pay with" value={gatewayId} onChange={e => setGatewayId(e.target.value)} sx={{ mb: 1.5, minWidth: 240, bgcolor: '#fff' }}>{gateways.map(g => <MenuItem key={g._id} value={g._id}>{g.gatewayname}</MenuItem>)}</TextField>}
+      {!gateways.length && pending && <Alert severity="warning" sx={{ mb: 1.5, borderRadius: '12px' }}>Online payment is not set up yet. Please contact the admissions office to pay.</Alert>}
+      <Stack direction={{ xs: 'column', sm: 'row' }} gap={2}>{feeCard('Application', fee, app.paymentstatus)}{feeCard('Provisional', prov, app.provisionalpaymentstatus)}</Stack>
+      {!crm && pending && <Typography component="div" sx={{ mt: 1.5, fontSize: '12.5px !important', color: '#64748b' }}>You can also pay later: open this form again and log in with {form.username || app.email} and your password.</Typography>}
+    </Box>}
+    <Box id="smart-ack" sx={card}>
+      <Stack direction="row" gap={2} alignItems="center" sx={{ mb: 2 }}>
+        {meta.institution?.logolink && <Box component="img" src={meta.institution.logolink} alt="" sx={{ height: 56, objectFit: 'contain' }} />}
+        <Box sx={{ flex: 1 }}><Typography component="div" sx={{ fontWeight: 800, fontSize: '18px !important' }}>{meta.institution?.institutionname || 'Admissions'}</Typography>
+          <Typography component="div" sx={{ fontSize: '13px !important', color: '#64748b' }}>{meta.form?.title || 'Admission application'} · Acknowledgement</Typography></Box>
+        {(app.documents || []).find(d => /photo/i.test(d.documenttype || '') && d.url) && <Box component="img" src={(app.documents || []).find(d => /photo/i.test(d.documenttype || '') && d.url).url} alt="Applicant" sx={{ width: 84, height: 100, objectFit: 'cover', borderRadius: '10px', border: '1px solid #e2e8f0' }} />}
+      </Stack>
+      <Divider sx={{ mb: 2 }} />
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 1.25 }}>
+        {[...details, ...(fee ? [['Application fee', `₹${Number(fee.amount || 0).toLocaleString('en-IN')} · ${app.paymentstatus || 'Pending'}`]] : []), ...(prov ? [['Provisional fee', `₹${Number(prov.amount || 0).toLocaleString('en-IN')} · ${app.provisionalpaymentstatus || 'Pending'}`]] : [])]
+          .map(([l, v]) => <Box key={l} sx={{ p: 1.25, borderRadius: '12px', bgcolor: '#f8fafc' }}><Typography component="div" sx={{ fontSize: '11.5px !important', color: '#64748b' }}>{l}</Typography><Typography component="div" sx={{ fontSize: '14px !important', fontWeight: 700, wordBreak: 'break-word' }}>{v || '—'}</Typography></Box>)}
+      </Box>
+      {(app.documents || []).length > 0 && <Typography component="div" sx={{ mt: 2, fontSize: '13px !important' }}><b>Documents:</b> {(app.documents || []).map(d => d.documenttype).join(', ')}</Typography>}
+      <Typography component="div" sx={{ mt: 2, fontSize: '12px !important', color: '#64748b' }}>Admission is subject to verification of documents, eligibility and seat availability.</Typography>
+    </Box>
+  </Box>;
+}
+
+/* ---------- login to continue ---------- */
+function LoginDialog({ open, onClose, colid, formid, initial, onLoggedIn }) {
+  const [mode, setMode] = useState('login');
+  const [username, setUsername] = useState(initial || '');
+  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState(null);
+  useEffect(() => { if (open) { setUsername(u => u || initial || ''); setNote(null); } }, [open, initial]);
+  const login = async e => {
+    e.preventDefault(); setBusy(true); setNote(null);
+    try { const r = await defaultApi.post('/admission-dynamic/application-credential-retrieve', { colid, formid, username: username.trim(), password }); setPassword(''); onLoggedIn(r.data); }
+    catch (err) { setNote({ severity: 'error', text: msgOf(err, 'Login failed. Check your username and password.') }); }
+    finally { setBusy(false); }
+  };
+  const forgot = async e => {
+    e.preventDefault(); setBusy(true); setNote(null);
+    try { const r = await defaultApi.post('/admission-dynamic/application-forgot-password', { colid, formid, email: email.trim() }); setNote({ severity: 'success', text: r.data?.msg || 'Your login details have been emailed to you.' }); }
+    catch (err) { setNote({ severity: 'error', text: msgOf(err, 'Unable to send your login details.') }); }
+    finally { setBusy(false); }
+  };
+  return <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: '22px', overflow: 'hidden' } }}>
+    <Box sx={{ p: 3, color: '#fff', background: `linear-gradient(120deg, #1e1b4b, ${BRAND})` }}>
+      <Login /><Typography component="div" sx={{ fontSize: '20px !important', fontWeight: 800, mt: 1 }}>{mode === 'login' ? 'Continue your application' : 'Forgot your password?'}</Typography>
+      <Typography component="div" sx={{ fontSize: '13px !important', opacity: 0.85 }}>{mode === 'login' ? 'Log in with the email, mobile or username and the password you chose.' : 'We will email your login details to you.'}</Typography>
+    </Box>
+    <DialogContent sx={{ p: 3 }}>
+      <FieldTheme><Box sx={inputScope}>
+        {note && <Alert severity={note.severity} sx={{ mb: 2, borderRadius: '12px' }}>{note.text}</Alert>}
+        {mode === 'login' ? <form onSubmit={login}><Stack spacing={2}>
+          <TextField size="small" label="Email, mobile or username" value={username} onChange={e => setUsername(e.target.value)} autoFocus required inputProps={{ 'aria-label': 'Email, mobile or username' }} />
+          <TextField size="small" label="Password" type="password" value={password} onChange={e => setPassword(e.target.value)} required inputProps={{ 'aria-label': 'Password' }} />
+          <Button type="submit" variant="contained" disabled={busy || !username.trim() || !password} startIcon={busy ? <CircularProgress size={16} color="inherit" /> : <Login />} sx={{ borderRadius: '12px', py: 1.1 }}>Log in</Button>
+          <Link component="button" type="button" onClick={() => { setMode('forgot'); setNote(null); }} sx={{ alignSelf: 'center' }}>Forgot password?</Link>
+        </Stack></form> : <form onSubmit={forgot}><Stack spacing={2}>
+          <TextField size="small" label="Email used in the application" type="email" value={email} onChange={e => setEmail(e.target.value)} autoFocus required inputProps={{ 'aria-label': 'Email used in the application' }} />
+          <Button type="submit" variant="contained" disabled={busy || !email.trim()} sx={{ borderRadius: '12px', py: 1.1 }}>Email my login details</Button>
+          <Link component="button" type="button" onClick={() => { setMode('login'); setNote(null); }} sx={{ alignSelf: 'center' }}>Back to log in</Link>
+        </Stack></form>}
+      </Box></FieldTheme>
+    </DialogContent>
+  </Dialog>;
+}

@@ -1,0 +1,290 @@
+// Fees dashboard admin > Fee collection > Counter fee > Fees from ledger.
+// Like Counter Fee 4a, but before collecting it makes sure the semester ledger exists (created from the fee rows that
+// match the student's category, quota and gender) and adds the late fine from Fees date setup.
+// Payment, cheque handling and receipt use the existing Counter Fee 2 API, exactly as Counter Fee 4a does.
+import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import {
+  Alert, Autocomplete, Avatar, Box, Button, Checkbox, Chip, Dialog, DialogContent, DialogTitle, Divider, IconButton, InputAdornment,
+  LinearProgress, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography
+} from '@mui/material';
+import { alpha } from '@mui/material/styles';
+import {
+  Add, AutoAwesome, Close, DeleteOutline, FilterAlt, Gavel, PersonSearch, Payments, Receipt, Search
+} from '@mui/icons-material';
+import ep1 from '../api/ep1';
+import global1 from './global1';
+import { FieldTheme, inputScope } from './crm2FieldTheme';
+import CashDenominationEditor from './CashDenominationEditor';
+import CounterFeePartialPayment, { allocatePartialPayment } from './CounterFeePartialPayment';
+import CounterFee4ReceiptView from './CounterFee4ReceiptView';
+import { post, msg, inr, sortSem, todayIndia, niceDate } from './feesDashboardApi';
+import { tableFix } from './feesDashboardUi';
+
+const COLOR = '#0f766e';
+const MODES = ['Cash', 'UPI', 'Card', 'NEFT', 'RTGS', 'Cheque'];
+const modeFields = {
+  Cheque: [['bankName', 'Bank name'], ['chequeNumber', 'Cheque number'], ['chequeDate', 'Cheque date']],
+  NEFT: [['utrReference', 'UTR / reference number'], ['senderBankName', 'Sender bank'], ['receiverBankName', 'Receiver bank']],
+  RTGS: [['utrReference', 'UTR / reference number'], ['senderBankName', 'Sender bank'], ['receiverBankName', 'Receiver bank']],
+  Card: [['cardType', 'Card type'], ['utrReference', 'Reference number'], ['senderBankName', 'Sender bank'], ['receiverBankName', 'Receiver bank']],
+  UPI: [['upiReference', 'UPI transaction reference'], ['bankName', 'Bank name']]
+};
+const labels = Object.fromEntries(Object.values(modeFields).flat().concat([['denominations', 'Denomination details']]));
+const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+const r2 = v => Math.round(v * 100) / 100;
+// Same payment details text and reference Counter Fee 4a sends.
+export const paymentDetailsText = (mode, d) => Object.keys(d).filter(k => !['chequeNumber', 'utrReference', 'upiReference'].includes(k) && d[k] && ((modeFields[mode] || []).some(([f]) => f === k) || k === 'denominations')).map(k => `${labels[k]}: ${d[k]}`).join('; ');
+export const referenceFor = (mode, d) => (['NEFT', 'RTGS', 'Card'].includes(mode) ? d.utrReference || '' : mode === 'UPI' ? d.upiReference || '' : '');
+const initials = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const box = { p: 2.25, borderRadius: '18px', bgcolor: '#fff', border: '1px solid #e6eaf2', boxShadow: '0 10px 30px rgba(15,23,42,.04)' };
+
+/* ---------- student finder: dynamic filters (same fields as Counter Fee 4a) ---------- */
+const StudentFinder = memo(function StudentFinder({ onPick, picked }) {
+  const [fields, setFields] = useState([]), [values, setValues] = useState({}), [filters, setFilters] = useState([{ field: '', value: '' }]);
+  const [students, setStudents] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [q, setQ] = useState('');
+  const dq = useDeferredValue(q);
+  useEffect(() => { ep1.get('/api/v2/user-data/meta', { params: { colid: global1.colid } }).then(r => setFields(r.data?.filterFields || [])).catch(() => setError('Unable to load student filter fields')); }, []);
+  const loadValues = field => { if (!field || values[field]) return; ep1.get('/api/v2/user-data/options', { params: { colid: global1.colid, field } }).then(r => setValues(v => ({ ...v, [field]: r.data || [] }))).catch(() => setValues(v => ({ ...v, [field]: [] }))); };
+  const setFilter = (i, patch) => setFilters(f => f.map((x, k) => (k === i ? { ...x, ...patch } : x)));
+  const search = async () => {
+    setBusy(true); setError('');
+    try {
+      const active = filters.filter(f => f.field && String(f.value || '').trim());
+      const r = await ep1.post('/api/v2/user-data/search', { colid: global1.colid, filters: [{ field: 'role', value: 'Student' }, ...active], limit: 1000 });
+      setStudents(r.data || []);
+    } catch (e) { setError(msg(e, 'Unable to load students')); } finally { setBusy(false); }
+  };
+  const shown = useMemo(() => { const t = dq.trim().toLowerCase(); return (students || []).filter(s => !t || [s.name, s.regno, s.email, s.phone].some(v => String(v || '').toLowerCase().includes(t))).slice(0, 200); }, [students, dq]);
+  return (
+    <Box sx={box}>
+      <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 1.5 }}>
+        <Avatar variant="rounded" sx={{ bgcolor: alpha(COLOR, 0.12), color: COLOR, borderRadius: '12px' }}><PersonSearch /></Avatar>
+        <Box sx={{ flex: 1 }}><Typography component="div" fontWeight={800}>Find student</Typography><Typography component="div" variant="caption" color="text.secondary">Filter by any student field, then pick a student</Typography></Box>
+      </Stack>
+      <Stack spacing={1.25}>
+        {filters.map((f, i) => (
+          <Stack key={i} direction="row" gap={1} alignItems="center">
+            <Autocomplete size="small" sx={{ width: '42%' }} options={fields} getOptionLabel={o => o?.label || o?.field || ''} value={fields.find(x => x.field === f.field) || null}
+              onChange={(_, v) => { setFilter(i, { field: v?.field || '', value: '' }); loadValues(v?.field); }} renderInput={p => <TextField {...p} label="Filter by" inputProps={{ ...p.inputProps, 'aria-label': `Filter field ${i + 1}` }} />} />
+            <Autocomplete size="small" freeSolo sx={{ flex: 1 }} disabled={!f.field} options={values[f.field] || []} inputValue={f.value} onInputChange={(_, v) => setFilter(i, { value: v })}
+              onFocus={() => loadValues(f.field)} renderInput={p => <TextField {...p} label="Value" inputProps={{ ...p.inputProps, 'aria-label': `Filter value ${i + 1}` }} onKeyDown={e => { if (e.key === 'Enter') search(); }} />} />
+            <IconButton size="small" onClick={() => setFilters(x => (x.length > 1 ? x.filter((_, k) => k !== i) : [{ field: '', value: '' }]))} aria-label={`Remove filter ${i + 1}`}><DeleteOutline fontSize="small" /></IconButton>
+          </Stack>
+        ))}
+        <Stack direction="row" gap={1}>
+          <Button size="small" startIcon={<Add />} onClick={() => setFilters(x => [...x, { field: '', value: '' }])}>Add filter</Button>
+          <Box sx={{ flex: 1 }} />
+          <Button variant="contained" startIcon={<FilterAlt />} onClick={search} disabled={busy} sx={{ borderRadius: '10px', bgcolor: COLOR, '&:hover': { bgcolor: '#115e59' } }}>{busy ? 'Searching…' : 'Search students'}</Button>
+        </Stack>
+      </Stack>
+      {error && <Alert severity="error" sx={{ mt: 1.5 }}>{error}</Alert>}
+      {students && <>
+        <Divider sx={{ my: 1.75 }} />
+        <TextField size="small" fullWidth value={q} onChange={e => setQ(e.target.value)} placeholder={`Search ${students.length} students by name, reg no, email or phone`}
+          InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> }} inputProps={{ 'aria-label': 'Search found students' }} />
+        <Box sx={{ mt: 1, maxHeight: 420, overflowY: 'auto', mx: -0.5, px: 0.5 }}>
+          {!shown.length && <Typography component="div" variant="body2" color="text.secondary" sx={{ py: 2, textAlign: 'center' }}>No student found for these filters.</Typography>}
+          {shown.map(s => {
+            const on = picked === s._id;
+            return (
+              <Box key={s._id} role="button" tabIndex={0} aria-label={`Pick ${s.name}`} onClick={() => onPick(s)} onKeyDown={e => { if (e.key === 'Enter') onPick(s); }}
+                sx={{ display: 'flex', gap: 1.25, alignItems: 'center', p: 1.1, borderRadius: '12px', cursor: 'pointer', border: '1px solid', borderColor: on ? COLOR : 'transparent', bgcolor: on ? alpha(COLOR, 0.07) : 'transparent', '&:hover': { bgcolor: alpha(COLOR, 0.05) } }}>
+                <Avatar sx={{ width: 36, height: 36, fontSize: 14, bgcolor: on ? COLOR : '#cbd5e1' }}>{initials(s.name)}</Avatar>
+                <Box sx={{ minWidth: 0, flex: 1 }}><Typography component="div" fontWeight={700} noWrap>{s.name}</Typography>
+                  <Typography component="div" variant="caption" color="text.secondary" noWrap>{[s.regno, s.programcode || s.program, s.semester && `Sem ${s.semester}`].filter(Boolean).join(' · ')}</Typography></Box>
+              </Box>
+            );
+          })}
+        </Box>
+      </>}
+    </Box>
+  );
+});
+
+/* ---------- payment details (own state: typing here does not re-render the fee table) ---------- */
+const PaymentPanel = memo(function PaymentPanel({ rows, total, balance, busy, onAllocate, onPay, resetKey }) {
+  const [mode, setMode] = useState('Cash'), [details, setDetails] = useState({}), [remarks, setRemarks] = useState(''), [cash, setCash] = useState(null), [cashError, setCashError] = useState('');
+  useEffect(() => { setCash(null); }, [resetKey]);
+  // Editing an amount after confirming cash un-confirms it (same as Counter Fee 4a).
+  useEffect(() => { setCash(c => (c !== null && Math.abs(c - total) > 0.001 ? null : c)); }, [total]);
+  useEffect(() => { setDetails({}); setRemarks(''); }, [resetKey]);
+  const cashOk = mode !== 'Cash' || (cash !== null && Math.abs(cash - total) < 0.001);
+  return (
+    <Box sx={box}>
+      <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 1.5 }}>
+        <Avatar variant="rounded" sx={{ bgcolor: alpha('#4f46e5', 0.12), color: '#4f46e5', borderRadius: '12px' }}><Payments /></Avatar>
+        <Typography component="div" fontWeight={800} sx={{ flex: 1 }}>Payment</Typography>
+      </Stack>
+      <CounterFeePartialPayment key={`${resetKey}-${balance}`} balance={balance} amount={total} disabled={busy || !rows.length} onApply={onAllocate} />
+      <Typography component="div" variant="caption" fontWeight={700} color="text.secondary" sx={{ mt: 2, mb: 0.75 }}>PAYMENT MODE</Typography>
+      <ToggleButtonGroup exclusive value={mode} onChange={(_, v) => { if (v) { setMode(v); setDetails({}); setCash(null); } }} sx={{ flexWrap: 'wrap', gap: 0.75, '& .MuiToggleButton-root': { border: '1px solid #e2e8f0 !important', borderRadius: '10px !important', px: 2, textTransform: 'none', fontWeight: 700 }, '& .Mui-selected': { bgcolor: `${alpha(COLOR, 0.12)} !important`, color: `${COLOR} !important`, borderColor: `${COLOR} !important` } }}>
+        {MODES.map(m => <ToggleButton key={m} value={m}>{m}</ToggleButton>)}
+      </ToggleButtonGroup>
+      {mode === 'Cash' ? <>
+        <CashDenominationEditor key={resetKey} disabled={busy || !rows.length} onInvalidate={() => setCash(null)} onConfirm={(sum, den) => {
+          if (sum > balance + 0.001) { setCashError(`Cash total ${inr(sum)} is more than the selected balance ${inr(balance)}`); setCash(null); return; }
+          setCashError(''); onAllocate(sum); setCash(sum); setDetails(p => ({ ...p, denominations: den.map(d => `${d.denomination} x ${d.notes} = ${Number(d.denomination) * Number(d.notes)}`).join('; ') }));
+        }} />
+        {cashError && <Alert severity="error" sx={{ mt: 1.5 }}>{cashError}</Alert>}
+      </> : (
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.5, mt: 2 }}>
+          {(modeFields[mode] || []).map(([f, l]) => (f === 'cardType'
+            ? <Autocomplete key={f} size="small" options={['Debit', 'Credit']} value={details[f] || null} onChange={(_, v) => setDetails(p => ({ ...p, [f]: v || '' }))} renderInput={p => <TextField {...p} label={l} />} />
+            : <TextField key={f} size="small" label={l} type={f === 'chequeDate' ? 'date' : 'text'} InputLabelProps={f === 'chequeDate' ? { shrink: true } : undefined} value={details[f] || ''} onChange={e => setDetails(p => ({ ...p, [f]: e.target.value }))} inputProps={{ 'aria-label': l }} />))}
+        </Box>)}
+      {mode === 'Cash' && cash !== null && <Alert severity="success" sx={{ mt: 1.5 }}>Cash of {inr(cash)} confirmed</Alert>}
+      {mode === 'Cheque' && <Alert severity="info" sx={{ mt: 1.5 }}>Cheques are recorded as pending; the ledger updates after the cheque is realised.</Alert>}
+      <TextField fullWidth multiline minRows={2} size="small" label="Remarks" value={remarks} onChange={e => setRemarks(e.target.value)} sx={{ mt: 2 }} inputProps={{ 'aria-label': 'Remarks' }} />
+      <Button fullWidth size="large" variant="contained" startIcon={<Receipt />} disabled={busy || total <= 0 || !cashOk} onClick={() => onPay({ mode, details, remarks })}
+        sx={{ mt: 2, py: 1.4, borderRadius: '14px', fontWeight: 800, fontSize: 16, background: `linear-gradient(120deg, ${COLOR}, #4f46e5)` }}>
+        {busy ? 'Posting…' : `Collect ${inr(total)} & generate receipt`}
+      </Button>
+      {mode === 'Cash' && !cashOk && total > 0 && <Typography component="div" variant="caption" color="text.secondary" sx={{ mt: 0.75, textAlign: 'center' }}>Confirm the cash denominations first</Typography>}
+    </Box>
+  );
+});
+
+export default function FeesFromLedger({ options, onPosted }) {
+  const [student, setStudent] = useState(null), [scope, setScope] = useState({ academicyear: '', programcode: '', semester: '' }), [payday, setPayday] = useState(todayIndia());
+  const [data, setData] = useState(null), [busy, setBusy] = useState(false), [paying, setPaying] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
+  const [selection, setSelection] = useState([]), [amounts, setAmounts] = useState({}), [receipt, setReceipt] = useState(null), [round, setRound] = useState(0);
+
+  const pick = useCallback(s => {
+    setStudent(s); setData(null); setError(''); setNotice('');
+    setScope({ academicyear: s.academicyear || '', programcode: s.programcode || '', semester: String(s.semester || '') });
+  }, []);
+  const programs = useMemo(() => (options.programs || []).filter(p => p.year === scope.academicyear), [options.programs, scope.academicyear]);
+  const program = programs.find(p => String(p.programcode).toLowerCase() === scope.programcode.toLowerCase()) || null;
+  const semesters = useMemo(() => {
+    const configured = (options.semesters || []).filter(s => s.academicyear === scope.academicyear && program && String(s.programid) === String(program._id)).map(s => s.semester);
+    return sortSem([...(configured.length ? configured : options.semesterOptions || []), scope.semester].filter(Boolean));
+  }, [options, scope, program]);
+
+  const load = async (keep = false) => {
+    if (!student) return;
+    setBusy(true); setError(''); if (!keep) { setReceipt(null); setNotice(''); }
+    try {
+      const r = await post('/collect/prepare', { studentid: student._id, ...scope, payday });
+      setData(r.data);
+      const due = r.data.rows || [];
+      setSelection(due.map(x => x._id)); setAmounts(Object.fromEntries(due.map(x => [x._id, num(x.balance)]))); setRound(v => v + 1);
+    } catch (e) { setData(null); setError(msg(e, 'Unable to load the ledger')); } finally { setBusy(false); }
+  };
+
+  const rows = useMemo(() => data?.rows || [], [data]);
+  const picked = useMemo(() => rows.filter(r => selection.includes(r._id)), [rows, selection]);
+  const balance = r2(picked.reduce((t, r) => t + num(r.balance), 0));
+  const total = r2(picked.reduce((t, r) => t + num(amounts[r._id]), 0));
+  const setAmount = (id, v) => { const row = rows.find(r => r._id === id); setAmounts(a => ({ ...a, [id]: v === '' ? '' : Math.min(Math.max(0, num(v)), num(row?.balance)) })); };
+  const toggle = id => setSelection(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id]));
+  const allocate = useCallback(amount => { try { setAmounts(allocatePartialPayment(picked, amount)); setError(''); } catch (e) { setError(e.message); } }, [picked]);
+
+  const pay = useCallback(async ({ mode, details, remarks }) => {
+    const items = picked.map(r => ({ id: r._id, amountreceived: num(amounts[r._id]) })).filter(i => i.amountreceived > 0);
+    if (!items.length) { setError('Select fee items and enter the amount received'); return; }
+    setPaying(true); setError('');
+    try {
+      const r = await ep1.post('/api/v2/counterfee2/pay', {
+        colid: global1.colid, user: global1.user, name: global1.name, paiddate: payday, paymode: mode,
+        referenceNumber: referenceFor(mode, details), chequenumber: details.chequeNumber || '', paydetails: paymentDetailsText(mode, details),
+        remarks, transactionremarks: remarks, feecounter: global1.user, items
+      });
+      if (r.data.cheque) setNotice(`${r.data.pending || items.length} cheque payment(s) recorded as pending. The ledger updates after the cheque is realised.`);
+      else {
+        const rc = await ep1.get('/api/v2/counterfee2/receipt', { params: { colid: global1.colid, transactionid: r.data.transactionid } });
+        setReceipt({ receipt: rc.data.data, institution: rc.data.institution, note: rc.data.note });
+        setNotice(`Payment posted. Transaction ID ${r.data.transactionid}`);
+      }
+      onPosted?.();
+      await load(true);
+    } catch (e) { setError(msg(e, 'Unable to post the payment')); } finally { setPaying(false); }
+  }, [picked, amounts, payday, scope, student]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const fine = data?.fine;
+  return (
+    <FieldTheme><Box sx={{ ...inputScope, ...tableFix }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '380px 1fr' }, gap: 2.5, alignItems: 'start' }}>
+        <Box sx={{ position: { lg: 'sticky' }, top: 16 }}><StudentFinder onPick={pick} picked={student?._id} /></Box>
+        <Stack spacing={2.5} sx={{ minWidth: 0 }}>
+          {!student && <Box sx={{ ...box, textAlign: 'center', py: 7 }}>
+            <Avatar sx={{ width: 64, height: 64, mx: 'auto', bgcolor: alpha(COLOR, 0.1), color: COLOR }}><PersonSearch fontSize="large" /></Avatar>
+            <Typography component="div" sx={{ fontWeight: 800, fontSize: '18px !important', mt: 1.5 }}>Pick a student to collect fees</Typography>
+            <Typography component="div" variant="body2" color="text.secondary" sx={{ maxWidth: 460, mx: 'auto', mt: 0.5 }}>If the student has no ledger for the chosen semester yet, it is created from the fee configuration first. Late fines from Fees date setup are added automatically.</Typography>
+          </Box>}
+          {student && <Box sx={{ ...box, p: 0, overflow: 'hidden' }}>
+            <Box sx={{ p: 2.25, color: '#fff', background: `linear-gradient(120deg, #064e3b, ${COLOR} 55%, #4f46e5)` }}>
+              <Stack direction="row" gap={1.75} alignItems="center">
+                <Avatar src={student.photo || undefined} sx={{ width: 56, height: 56, bgcolor: 'rgba(255,255,255,.2)', fontWeight: 800 }}>{initials(student.name)}</Avatar>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography component="div" sx={{ fontSize: '21px !important', fontWeight: 800 }} noWrap>{student.name}</Typography>
+                  <Typography component="div" sx={{ opacity: 0.9, fontSize: '13px !important' }} noWrap>{[student.regno, student.email, student.phone].filter(Boolean).join(' · ')}</Typography>
+                </Box>
+                <Stack direction="row" gap={0.75} flexWrap="wrap" justifyContent="flex-end">
+                  {[data?.student?.category || student.feecategory || student.category, student.quota, student.gender].filter(Boolean).map(v => <Chip key={v} size="small" label={v} sx={{ bgcolor: 'rgba(255,255,255,.18)', color: '#fff', fontWeight: 700 }} />)}
+                </Stack>
+              </Stack>
+            </Box>
+            <Box sx={{ p: 2.25, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '150px minmax(180px, 1fr) 150px 165px auto' }, gap: 1.5, alignItems: 'center' }}>
+              <Autocomplete size="small" disableClearable options={options.years || []} value={scope.academicyear || null} onChange={(_, v) => setScope(s => ({ ...s, academicyear: v }))} renderInput={p => <TextField {...p} label="Academic year" inputProps={{ ...p.inputProps, 'aria-label': 'Collection academic year' }} />} />
+              <Autocomplete size="small" options={programs} value={program} getOptionLabel={p => `${p.program} (${p.programcode})`} isOptionEqualToValue={(a, b) => a.programcode === b.programcode}
+                onChange={(_, v) => setScope(s => ({ ...s, programcode: v?.programcode || '' }))} noOptionsText="No programs for this year" renderInput={p => <TextField {...p} label="Program" inputProps={{ ...p.inputProps, 'aria-label': 'Collection program' }} />} />
+              <Autocomplete size="small" disableClearable options={semesters} value={scope.semester || null} getOptionLabel={s => `Semester ${s}`} onChange={(_, v) => setScope(s => ({ ...s, semester: v }))} renderInput={p => <TextField {...p} label="Semester" inputProps={{ ...p.inputProps, 'aria-label': 'Collection semester' }} />} />
+              <TextField size="small" type="date" label="Receipt date" InputLabelProps={{ shrink: true }} value={payday} onChange={e => setPayday(e.target.value)} inputProps={{ max: todayIndia(), 'aria-label': 'Receipt date' }} />
+              <Button variant="contained" onClick={() => load()} disabled={busy || !scope.academicyear || !scope.programcode || !scope.semester || !payday} startIcon={<AutoAwesome />} sx={{ borderRadius: '10px', bgcolor: COLOR, '&:hover': { bgcolor: '#115e59' }, whiteSpace: 'nowrap' }}>{busy ? 'Loading…' : 'Load fees'}</Button>
+            </Box>
+            {busy && <LinearProgress />}
+          </Box>}
+          {error && <Alert severity="error" onClose={() => setError('')}>{error}</Alert>}
+          {notice && <Alert severity="success" onClose={() => setNotice('')}>{notice}</Alert>}
+          {data && <>
+            <Stack spacing={1}>
+              {data.created > 0 && <Alert severity="success" icon={<AutoAwesome />}>Ledger created: {data.created} fee item{data.created === 1 ? '' : 's'} added for {data.scope.program || data.scope.programcode} semester {data.scope.semester} ({data.scope.academicyear}).</Alert>}
+              {data.created === 0 && data.existing > 0 && <Alert severity="info">Existing ledger found for this semester; showing its balance.</Alert>}
+              {data.nofees && <Alert severity="warning">No ledger and no matching fees for {data.scope.programcode} semester {data.scope.semester} ({data.scope.academicyear}). Check the fee structure is assigned for the student's category ({data.student.category || 'not set'}) and quota ({data.student.quota || 'not set'}).</Alert>}
+              {fine && fine.status !== 'none' && <Alert severity={fine.amount > 0 ? 'warning' : fine.status === 'early' ? 'info' : 'success'} icon={fine.amount > 0 ? <Gavel /> : undefined}>
+                {fine.amount > 0 ? <><b>Late fine {inr(fine.amount)}</b> added. </> : null}{fine.message}</Alert>}
+              {fine && fine.status === 'none' && rows.length > 0 && <Alert severity="info" variant="outlined">{fine.message}</Alert>}
+            </Stack>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.5 }}>
+              {[['Semester fees', data.totals.amount, '#0f172a'], ['Paid', data.totals.paid, '#16a34a'], ['Balance', data.totals.balance, '#dc2626'], ['Receiving now', total, COLOR]].map(([l, v, c]) => (
+                <Box key={l} sx={{ ...box, p: 1.75 }}><Typography component="div" variant="caption" color="text.secondary" fontWeight={700}>{l}</Typography><Typography component="div" sx={{ fontSize: '22px !important', fontWeight: 800, color: c }}>{inr(v)}</Typography></Box>))}
+            </Box>
+            {rows.length ? <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: '1fr 400px' }, gap: 2.5, alignItems: 'start' }}>
+              <Box sx={{ ...box, p: 0, overflowX: 'auto' }}>
+                <Table size="small" sx={{ minWidth: 720, '& th': { fontWeight: 800, color: '#475569', bgcolor: '#f8fafc' } }}>
+                  <TableHead><TableRow>
+                    <TableCell padding="checkbox"><Checkbox size="small" checked={selection.length === rows.length} indeterminate={selection.length > 0 && selection.length < rows.length} onChange={e => setSelection(e.target.checked ? rows.map(r => r._id) : [])} inputProps={{ 'aria-label': 'Select all fee items' }} /></TableCell>
+                    <TableCell>Fee item</TableCell><TableCell>Due</TableCell><TableCell align="right">Amount</TableCell><TableCell align="right">Paid</TableCell><TableCell align="right">Balance</TableCell><TableCell align="right" sx={{ width: 150 }}>Receiving</TableCell>
+                  </TableRow></TableHead>
+                  <TableBody>{rows.map(r => {
+                    const on = selection.includes(r._id);
+                    return (
+                      <TableRow key={r._id} hover sx={r.isfine ? { bgcolor: alpha('#f59e0b', 0.08) } : undefined}>
+                        <TableCell padding="checkbox"><Checkbox size="small" checked={on} onChange={() => toggle(r._id)} inputProps={{ 'aria-label': `Select ${r.feeitem}` }} /></TableCell>
+                        <TableCell><Stack direction="row" gap={1} alignItems="center">{r.isfine && <Gavel sx={{ fontSize: 16, color: '#d97706' }} />}<Box><Typography component="div" fontWeight={700} sx={{ fontSize: '14px !important' }}>{r.feeitem}</Typography><Typography component="div" variant="caption" color="text.secondary">{r.feegroup}</Typography></Box></Stack></TableCell>
+                        <TableCell>{r.duedate ? niceDate(new Date(r.duedate).toISOString().slice(0, 10)) : ''}</TableCell>
+                        <TableCell align="right">{inr(r.amount)}</TableCell><TableCell align="right">{inr(r.paid)}</TableCell><TableCell align="right"><b>{inr(r.balance)}</b></TableCell>
+                        <TableCell align="right"><TextField size="small" type="number" disabled={!on} value={amounts[r._id] ?? ''} onChange={e => setAmount(r._id, e.target.value)}
+                          inputProps={{ min: 0, max: r.balance, step: '0.01', 'aria-label': `Receiving for ${r.feeitem}` }} InputProps={{ startAdornment: <InputAdornment position="start">₹</InputAdornment> }} sx={{ width: 140 }} /></TableCell>
+                      </TableRow>);
+                  })}</TableBody>
+                </Table>
+                <Stack direction="row" justifyContent="flex-end" gap={3} sx={{ p: 1.75, borderTop: '1px solid #eef2f7' }}>
+                  <Typography component="div" variant="body2" color="text.secondary">Selected balance <b>{inr(balance)}</b></Typography>
+                  <Typography component="div" variant="body2" color="text.secondary">Remaining after this <b>{inr(Math.max(0, r2(balance - total)))}</b></Typography>
+                </Stack>
+              </Box>
+              <PaymentPanel rows={picked} total={total} balance={balance} busy={paying} onAllocate={allocate} onPay={pay} resetKey={`${student?._id}-${round}`} />
+            </Box> : !data.nofees && <Box sx={{ ...box, textAlign: 'center', py: 5 }}><Typography component="div" sx={{ fontWeight: 800, fontSize: '18px !important', color: '#16a34a' }}>Nothing due</Typography>
+              <Typography component="div" variant="body2" color="text.secondary">All fees for this semester are paid.</Typography></Box>}
+          </>}
+        </Stack>
+      </Box>
+      <Dialog open={!!receipt} onClose={() => setReceipt(null)} fullWidth maxWidth="md" PaperProps={{ sx: { borderRadius: '20px' } }}>
+        <DialogTitle sx={{ display: 'flex', alignItems: 'center' }}><Receipt sx={{ mr: 1, color: COLOR }} /><Typography component="div" sx={{ flex: 1, fontWeight: 800 }}>Receipt</Typography>
+          <Tooltip title="Close"><IconButton onClick={() => setReceipt(null)} aria-label="Close receipt"><Close /></IconButton></Tooltip></DialogTitle>
+        <DialogContent dividers>{receipt?.receipt && <CounterFee4ReceiptView receipt={receipt.receipt} institution={receipt.institution} note={receipt.note} />}</DialogContent>
+      </Dialog>
+    </Box></FieldTheme>
+  );
+}

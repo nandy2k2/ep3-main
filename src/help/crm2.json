@@ -48,6 +48,53 @@
       ]
     },
     {
+      "id": "crm2-counselor-dashboard",
+      "title": "1a. CRM 2 Counselor Dashboard 2 (my leads)",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The same drill-down as CRM 2 Admin Dashboard 2, for counselors: it shows only the leads assigned to you (your email is the lead's counselor). Open it from Dashboard > CRM 2 Counselor Dashboard 2 (/crm2-counselor-dashboard-2). Form setup is not on this dashboard."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose the academic year. The header shows your total leads, pending (application started, not paid), converted (paid) and admitted, with percentages.",
+            "Lead funnel: click a stage bar or card to see it programwise, counselorwise, sourcewise or publisherwise, then click a box for the popup with stagewise and programwise details, lead list and Export.",
+            "Lead lists show username and a masked password; the eye shows the password of that lead only.",
+            "Open a lead to see its details (overview, programs and applications, activity, documents, payments). Edit lead opens the lead editor in my-leads mode.",
+            "Quick search finds your leads by name, email or phone across all academic years.",
+            "Add lead creates a lead assigned to you.",
+            "Lead document approval card: how many of your leads' documents are pending, overdue, sent back or approved. Click it for the list: document, program, status, current step, who it is with, due date and sent-back remarks. Filter by status or search; click a lead name to open the lead. It is read only; approvers act in Document approvals."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Screen item",
+              "What it means"
+            ],
+            [
+              "Total leads",
+              "Leads assigned to you that belong to the academic year (by year, program interested or program assignment)."
+            ],
+            [
+              "Counselorwise",
+              "Only you appear, because the dashboard shows only your leads."
+            ],
+            [
+              "Overdue (documents)",
+              "The current approval step is past its due date."
+            ],
+            [
+              "Sent back",
+              "An approver returned the document; the remarks say why. The lead re-uploads it, or you upload it in Edit lead."
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "id": "crm2-search",
       "title": "2. Quick search and lead details",
       "blocks": [
@@ -74,6 +121,10 @@
         {
           "type": "paragraph",
           "text": "This screen opens from Lead Master (Edit and New), the counselor dashboard (My leads), CRM 2 Admin Dashboards, the lead details view and the merge wizard."
+        },
+        {
+          "type": "paragraph",
+          "text": "Applications: Open form opens the Smart admission form, a tab-by-tab view that checks each step against the form's validation criteria on Next and Save. The program is locked; Save keeps the draft. After submission the application and provisional fees can be paid."
         },
         {
           "type": "paragraph",
@@ -142,6 +193,10 @@
         {
           "type": "paragraph",
           "text": "Applicants use the lead portal at /lead-login (the Lead login link on the website). It works on phones and computers."
+        },
+        {
+          "type": "paragraph",
+          "text": "Applications: Open form opens the Smart admission form, a tab-by-tab view that checks each step against the form's validation criteria on Next and Save. The program is locked; Save keeps the draft. After submission the application and provisional fees can be paid."
         },
         {
           "type": "steps",
@@ -353,8 +408,115 @@
       ]
     },
     {
+      "id": "crm2-admission-office",
+      "title": "9. Admission officer dashboard",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Admit leads as students once their program fees are paid and their documents and profile are verified. Open Dashboard > Admission officer dashboard (/crm2-admission-office-dashboard). Everything happens on one page: cards open lists, and a lead opens in a popup."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose an academic year at the top, or keep All years. The coloured bar shows how the leads are spread across the stages.",
+            "Five cards show how many leads are at each stage: Ready to admit, Awaiting documents, Awaiting profile verification, Fees pending and Admitted. Only leads who have paid program fees appear; the application fee alone does not count.",
+            "Click a card to see its leads with their fee, document and profile status. Search by name, email, phone or program, then press Open on a lead.",
+            "In the lead popup, Admission checklist shows each program's fees (paid, due and upcoming, item by item), the documents with their approval status, profile completeness and the four checks needed to admit. Payments & ledger lists the lead's payments and Student ledger rows; Profile details shows the profile and education records.",
+            "When the profile is complete, check it and press Verify profile (remarks are optional). Missing fields are listed; fill them in the lead edit screen first.",
+            "Press Admit. Choose the paid program, then the registration number: Automatic shows the next number (program code + year, e.g. MBA20260001; you can type a different prefix) or Enter manually. Check the login email, semester, section, admission year and department, and press Admit student.",
+            "The success screen shows the registration number, login email and a new 12-character password, with copy buttons. Note the password: it is shown only once.",
+            "To admit many leads at once, open Ready to admit, tick leads (or Select all), press Admit selected, set the prefix, semester and section and confirm. Each lead gets an automatic number. Leads that could not be admitted are listed with the reason; press Resolve to admit that lead on its own."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "What happens when a lead is admitted",
+              "Details"
+            ],
+            [
+              "Student user",
+              "A Student login is created in the institution with every lead field, the chosen program, semester, section and department (from Program master if left empty)."
+            ],
+            [
+              "Education records",
+              "Each education record is saved on the student, e.g. graduationinstitution, graduationmarks, graduationsubjects. Fields the student record does not have yet are created."
+            ],
+            [
+              "Registration number",
+              "Saved on the student, on the lead and on every Student ledger row of the lead (rows linked to the lead, or that used the lead's email before admission)."
+            ],
+            [
+              "Email already used",
+              "If another user of the institution already has the lead's email, admission stops and asks for a new email. The new email is used for the login and the ledger; the lead's email is kept as the student's alternate email."
+            ],
+            [
+              "Lead",
+              "Marked Admitted with the registration number and student login, and moves to the Admitted card."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crm2-form-setup",
+      "title": "10. Form setup (admission forms)",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Build the admission forms applicants fill in, set the validation criteria used to check their applications, and choose which programs offer each form. Open CRM 2 Admin Dashboard 2 and click the Form setup card. Forms built here are the same forms as Dynamic admission form, and assignments are the same as CRM 2 Program form mapping."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "The first screen shows totals (active forms, fields, forms with validation criteria, program-years assigned, forms not assigned) and one card per form: fields, pages, required fields, how many mandatory and additional validation rules it has, and how many programs and academic years it is assigned to. Search by form name, ID, level or year.",
+            "Click a form. Two boxes appear: Form & validation (fields, pages, required, rules) and Assigned programs (programs, academic years, program-years). New form opens an empty builder.",
+            "Form & validation opens the builder. At the top enter the form title, form ID (new forms only; it cannot be changed later), level and description, and keep Active on.",
+            "Fields tab: drag a field type (Short text, Number, Date, Dropdown, Long text) or a ready-made block (Address, Class 10, Class 12, UG degree, PG degree) from the left onto a section, or click it to add it to the last section. Drag the handle on a field to reorder it or move it to another section.",
+            "Click a field to edit it on the right: label, field name (filled in from the label; locked once saved), type, dropdown options (press Enter or separate with commas), Required, Show on the form, and Move to section (also moves it to another page).",
+            "Use the page tabs and + Page to split a long form into pages; rename or delete pages and sections. Fields of a deleted page or section move to the one before it.",
+            "Validation criteria tab: add Mandatory criteria (every rule must pass, or the application fails AI validation) and Additional criteria (checked and reported). Write each rule in plain words; click a suggestion to add it.",
+            "Preview tab shows the form page by page as applicants see it. Press Save form. Save stays disabled while a field needs attention (no label, a dropdown with no options, a repeated field name).",
+            "Assigned programs: tick one or more academic years, choose programs (searchable, Select all). The summary shows how many program-years will be added, how many already use the form, and how many are skipped because the program is not offered that year. Press Assign form.",
+            "Currently assigned lists program-years by academic year. Click chips to select them and Remove, or use the x on a chip.",
+            "Applicant link: under the two boxes, the Smart admission form link and QR code for this form. Copy link, Open, or click the QR code to download it. Share it on the website, posters or WhatsApp."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Screen item",
+              "What it means"
+            ],
+            [
+              "Mandatory / additional rules",
+              "Lines of validation criteria used by AI application validation when an applicant submits the form."
+            ],
+            [
+              "Ready-made block",
+              "A whole set of inputs (address or education). Each block can be on a form once."
+            ],
+            [
+              "Locked field name",
+              "Saved fields keep their name because submitted applications store answers under it."
+            ],
+            [
+              "Removed field",
+              "Taken out of the form for new applicants, but kept (switched off) so earlier answers stay readable."
+            ],
+            [
+              "Also offer another form",
+              "The program-year has more than one form; applicants choose between them."
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "id": "crm2-troubleshooting",
-      "title": "9. If something is not shown",
+      "title": "11. If something is not shown",
       "blocks": [
         {
           "type": "table",
@@ -534,6 +696,94 @@
             [
               "A lead field is missing from its usual block",
               "Look under Other details at the end of the tab; fields not yet placed in a block are listed there."
+            ],
+            [
+              "Lead not on the Admission officer dashboard",
+              "Only leads with a paid program fee (lead portal Pay now, or a Student ledger payment linked to the lead) are listed. The application fee does not count."
+            ],
+            [
+              "Lead stuck in Fees pending",
+              "Open the lead: an item still shows Due, or the lead has no fee category. Collect the due amount or set the fee category."
+            ],
+            [
+              "Lead stuck in Awaiting documents",
+              "A document is missing, under review or sent back. Finish it in Document approvals."
+            ],
+            [
+              "Verify profile is disabled",
+              "The profile is incomplete; the missing fields are listed. Fill them in the lead edit screen."
+            ],
+            [
+              "Admit is disabled",
+              "All four checks must be green: fees paid, documents verified, profile complete and verified."
+            ],
+            [
+              "The email is already used in this institution",
+              "Enter a new login email in the Admit popup; the lead's email is kept as the alternate email."
+            ],
+            [
+              "Registration number already in use",
+              "Choose Automatic, or type a number no student or lead uses."
+            ],
+            [
+              "Admission officer dashboard not in the menu or 'no access'",
+              "Grant /crm2-admission-office-dashboard in Menu access. All and Sysadmin always have access."
+            ],
+            [
+              "Form setup card missing on CRM 2 Admin Dashboard 2",
+              "Grant /crm2-admin-dashboard-2, /dynamic-admission-form or /crm2-program-form-mapping in Menu access."
+            ],
+            [
+              "Save form is disabled",
+              "Hover the button: a field has no label, a dropdown has no options, two fields share a name, or the title is empty."
+            ],
+            [
+              "A ready-made block cannot be added",
+              "It is already on the form (each block once)."
+            ],
+            [
+              "Field name cannot be changed",
+              "It was saved before; add a new field instead and switch the old one off."
+            ],
+            [
+              "Program missing in Assign",
+              "Only programs in Program master for the ticked academic years are listed."
+            ],
+            [
+              "Skipped: program not offered that year",
+              "Add the program for that academic year in Program master, then assign again."
+            ],
+            [
+              "Applicants do not see the form",
+              "Check the form is Active and assigned to their academic year and program."
+            ],
+            [
+              "Open form shows a red criteria box",
+              "A mandatory validation criterion for that step is not met. Fix the named answer and press Next again."
+            ],
+            [
+              "Open form: criteria check skipped",
+              "The form has no validation criteria or no AI configuration is active; field checks still run."
+            ],
+            [
+              "Smart form QR opens localhost",
+              "Copy or download the link and QR again from the deployed site."
+            ],
+            [
+              "Counselor Dashboard 2 says no access",
+              "Ask an admin to grant /crm2-counselor-dashboard-2 in Menu access for your role."
+            ],
+            [
+              "A lead is missing on Counselor Dashboard 2",
+              "The lead's counselor email must be exactly your login email, and the lead must belong to the selected academic year. Ask an admin to reassign the lead to you."
+            ],
+            [
+              "Counselor: 'Lead not found among the leads assigned to you'",
+              "The lead was reassigned to someone else. Refresh the dashboard."
+            ],
+            [
+              "Counselor document list is empty",
+              "None of your leads' documents is in an approval workflow: no workflow is assigned to the lead's program and year, or no documents are uploaded."
             ]
           ]
         }

@@ -357,6 +357,73 @@ const menuManagementSections = [
 
 const feesSections = [
   {
+    title: "Fees Dashboard Admin (Fee Structures, Fees Date Setup, Fees from Ledger)",
+    summary: "One drill-down screen with three boxes. Fees setup builds fee structures (fee category, fee item, amount) and assigns them to academic years, programs, semesters, categories (General/SC/ST/OBC) and quotas; assigning writes rows into Fee configuration regulation with the structure name and id. Fees date setup sets the payment window and late-fine ranges. Fee collection > Counter fee > Fees from ledger collects at the counter, creating the semester ledger first when it does not exist and adding the late fine.",
+    workflow: [
+      "Before you start: fill Fee category master, Fee item master and Quota master (Fee configuration new), Program master for the academic year, and Program semester for each program.",
+      "Open Dashboard > Fees dashboard admin and choose the academic year in the header.",
+      "Click Fees setup. Two cards appear: Structurewise and Programwise.",
+      "Structurewise > New fee structure: enter a name, then one row per fee item with its fee category and amount. Add fee item adds rows; the total and per-category subtotals update as you type. Save structure.",
+      "Click a structure card. The Fee structure card shows its items and total (click it to edit). The Assigned programs card shows how many programs, program-semesters and academic years use it.",
+      "Click Assigned programs: choose the academic year, one or more programs (program codes fill in automatically, All selects every program), the semesters (taken from those programs' Program semester setup), one or more categories and the quota.",
+      "Read the preview: how many program-semesters will be added, already use this structure, or use another structure. If some use another structure, tick Replace to move them to this one.",
+      "Press Assign structure. Fee rows are created for every program x semester x category with the chosen quota.",
+      "Programwise shows every program of the year: which semesters, categories and quotas have a structure, and programs with no fees. Click a program to see or remove its assignments.",
+      "Editing a structure updates the fee rows of every program it is assigned to. Removing an assignment deletes its fee rows.",
+      "Assigned rows appear in Fee configuration regulation with the Fee Structure and Fee Structure ID columns. Their approval status is kept when the structure is edited or re-assigned.",
+      "Fees date setup: click the box, then New fees date setup. Choose the academic year, programs (codes fill in), semesters, the payment start date and the last date to pay without fine.",
+      "Add fine ranges: From and To dates after the last date, an amount, and Flat or Per day. Use Try a payment date to see the fine for any day. Save applies the same dates to every chosen program-semester (existing ones are replaced).",
+      "Fine rule: the range the payment date falls in sets the fine. Flat = its amount. Per day = its amount x days late after the last date to pay. A gap between ranges uses the range before it. The fine stops growing when the last range ends: any later payment is charged the fine as on that end date.",
+      "Fee collection > Counter fee > Fees from ledger: add student filters (any student field), press Search students and pick a student. Academic year, program and semester fill in from the student; change them if needed. Choose the receipt date and press Load fees.",
+      "If the student ledger has no entries for that academic year, program code and semester, the ledger is created first from the fee rows that match the student's fee category (or category), quota, gender and regulation. If entries exist, only their balance is shown.",
+      "If the receipt date is after the last date to pay and something is still due, the late fine is added as a Late payment fine ledger row (updated if the date changes, removed if nothing else is due).",
+      "Tick the items to collect, adjust Receiving amounts or use Apply payment amount, choose the payment mode (Cash needs denominations confirmed), add remarks and press Collect. Payment, cheque handling and the receipt are the same as Counter Fee 4a."
+    ],
+    screens: [
+      "Header: academic year selector and totals (structures, programs with fees, program-semesters, programs without fees).",
+      "Fees setup box: structures, active structures, program-semesters assigned and programs without fees for the year.",
+      "Structure card: total amount, fee categories, fee items, programs, program-semesters and academic years. Inactive structures are greyed.",
+      "Fee structure editor: name, description, Active switch, fee item rows (fee category, fee item, amount), live total. Save stays disabled until every row is complete and no fee item repeats.",
+      "Assign popup: academic year, programs, semesters, category chips, quota, preview counts, Replace option and the Currently assigned list (tick rows and Remove).",
+      "Program card: semesters, structures and assignments, or an amber No fee structure assigned warning.",
+      "Fees date setup card: program, semester, payment window, a timeline (green = pay without fine, red = fine ranges), fine chips and a status: Upcoming, Open, Fine applies or Closed.",
+      "Fees from ledger: student finder on the left; student header with category, quota and gender; academic year, program, semester and receipt date; banners for ledger created / existing ledger / no fees and the late fine; totals; fee table (fine row in amber); payment panel; receipt popup."
+    ],
+    useCases: [
+      "Keep one structure for General students and a lower one for SC/ST, assigned to the same programs and semesters.",
+      "Charge management-quota students a different structure from government-quota students.",
+      "Spot programs that have no fees for the new academic year before admissions open."
+    ],
+    controls: [
+      "Every structure, assignment and fee row is limited to your institution.",
+      "Each academic year + program + semester + category + quota uses only one structure; moving it needs Replace.",
+      "A structure that is still assigned cannot be deleted; an inactive structure cannot be assigned.",
+      "Fee rows already used in a student ledger are never deleted; they stay when a structure is edited or unassigned."
+    ],
+    troubleshooting: [
+      "Page says you have no access: grant /fees-dashboard-admin in Menu access to your role (All and Sysadmin always have it).",
+      "No academic years or programs: programs come from Program master for the chosen year. Add programs for that year.",
+      "No semesters to pick: choose programs first; semesters come from Program semester for those programs. Set them up in Fee configuration new.",
+      "Quota list empty: add quotas in Quota master.",
+      "Fee category or item not suggested: add it in Fee category master or Fee item master, or type it in the editor.",
+      "Assign button disabled: complete every field; if the preview shows rows using another structure, tick Replace.",
+      "Structure cannot be assigned: it is Inactive. Edit it and switch Active on.",
+      "Delete is disabled: remove the structure's assignments first.",
+      "Some fee rows were kept after removing: they are already in student ledgers, so they are kept for accounting.",
+      "Students or leads are not charged: their category (General/SC/ST/OBC) or quota must match the assignment; then apply fees to students as usual.",
+      "Errors after installing: restart the backend so the new fee structure API is loaded.",
+      "No semesters in Fees date setup: choose programs first; semesters come from Program semester for those programs.",
+      "Fine range will not save: it must start after the last date to pay, end on or after its start, have an amount above 0, and not overlap another range.",
+      "Fees from ledger shows No ledger and no matching fees: no fee row for that year, program code and semester matches the student's category / quota / gender. Assign a structure for that category and quota, or correct the student's category or quota.",
+      "No late fine added: there is no fees date setup for that program-semester, the receipt date is within the window, no fine range has started yet, or nothing else is due.",
+      "Fine looks too high: per day fines count every day after the last date to pay (not from the range's start). The fine is capped at the last range's end date; shorten that range to lower the cap.",
+      "Existing ledger but an item is missing: when a ledger already exists nothing new is created. Apply the missing fee with Fee application.",
+      "Collect button disabled for Cash: confirm the cash denominations first.",
+      "Cheque collected but balance unchanged: cheques stay pending until realised, as in Counter Fee 4a."
+    ],
+    links: [["/fees-dashboard-admin", "Fees dashboard admin"], ["/fee-configuration-new-quotas", "Quota master"]]
+  },
+  {
     title: "Fee Configuration And Approval",
     summary: "Define fee templates with academic year, regulation, program, major, minor, semester, medium, gender, fee type, books, and cashbooks, then route them through approval.",
     workflow: [
@@ -731,14 +798,20 @@ const userManagementSections = [
       "For the Student role, access control uses Student menu management: pick a program and tick the student pages for that program.",
       "Users opens a short list of the role's users with search and Load more. Use Add user: the role is locked, so it is not asked again.",
       "When adding a student, student fields appear: enrollment no, roll no, program (fills program code), admission year, academic year, regulation, semester, section and gender.",
-      "Institution is picked from the institution master or typed. Use the generate button for a random 12-character password, and copy it before saving."
+      "Institution is picked from the institution master or typed. Use the generate button for a random 12-character password, and copy it before saving.",
+      "To find any user, type at least 2 letters of a name, email or phone number in the search box at the top. Matches show name, email, phone, role and department or enrollment no. Pick one to open their profile. You can also click any row in a role's Users list.",
+      "The profile opens in tabs. Staff: Personal, Work, Family & address, Account. Students: Personal, Academic, Admission & fees, Family & address, Account. Education appears when education records were saved at admission, and Other shows any remaining filled fields.",
+      "Press Edit to change fields in any tab, then Save. Only the fields you changed are saved, and the Save button shows how many. Cancel discards the changes.",
+      "In Account you can change the role (staff only), set Active or Inactive, and set a new password with the generate and copy buttons. Leave the password empty to keep the current one."
     ],
     screens: [
       "Role cards: role name, user count and access summary. All and Sysadmin show All pages with a lock - their access is controlled by the app.",
       "Group cards: department or program with the number of users.",
       "Access control popup: search box, Allowed only filter, menu tree with checkboxes, +added / -removed counter, Save.",
       "Users popup: name, email, phone, department and designation for staff; enrollment no, program, semester, section and academic year for students.",
-      "Add user form: role chip (locked), name, email, phone, password with generate and copy, institution, staff or student fields."
+      "Add user form: role chip (locked), name, email, phone, password with generate and copy, institution, staff or student fields.",
+      "User search: search box in the header; results show photo or initials, name, email, phone and a role chip.",
+      "User profile popup: header with name, email, phone, role, Active or Inactive and enrollment no or department; tabs with titled blocks; Edit, Save (count) and Cancel."
     ],
     useCases: [
       "Give the Accounts role the new fee reports in one place.",
@@ -748,13 +821,20 @@ const userManagementSections = [
     controls: [
       "Everything is limited to your institution.",
       "Access for All and Sysadmin cannot be changed; Student, All and Sysadmin cannot be created or renamed to.",
-      "Duplicate email is refused when adding a user."
+      "Duplicate email is refused when adding a user.",
+      "Passwords, two-factor secrets and device tokens are never shown. Last sign-in, Added by, Created and Last updated cannot be changed.",
+      "Only All or Sysadmin users can edit an All or Sysadmin user or give those roles. You cannot change your own role or deactivate yourself. A student cannot be moved to a staff role here."
     ],
     troubleshooting: [
       "Page not in the menu: grant /user-management-dashboard in Menu access for your role.",
       "Student card missing: it appears once at least one student exists in the institution.",
       "No institution suggestions: add the institution in the institution master, or type it.",
-      "Access change not visible to a user: they must log in again; a user page exclusion can still hide a page."
+      "Access change not visible to a user: they must log in again; a user page exclusion can still hide a page.",
+      "Search shows 'Type at least 2 characters' or nothing: type 2 or more letters; for phone numbers type at least 3 digits. Only users of your institution are searched, and only the first 25 matches are shown.",
+      "Edit button missing: the user is All or Sysadmin and you are not.",
+      "'Another user already has this email' on save: emails must be unique; use a different email.",
+      "Role or Status cannot be changed: it is your own account, or the user is a student (their role is fixed).",
+      "A field you expected is not in any tab: open the Other tab; fields that are empty there are hidden."
     ],
     links: [["/user-management-dashboard", "User management dashboard"], ["/mbuser", "User management"], ["/studentmenumanagement", "Student menu management"]]
   }
@@ -1447,6 +1527,56 @@ const admissionSections = [
     ]
   },
   {
+    title: "Smart Admission Form (Tab-wise, Checked Step by Step)",
+    summary: "A tab-by-tab applicant form for any dynamic admission form. Every step is checked when the applicant presses Next or Save: field rules straight away, then this form's validation criteria for that step. Applicants log in to continue later and pay the application and provisional fees after submitting. CRM 2 Open form uses the same screen.",
+    workflow: [
+      "Open Dynamic Admission Form, choose the form and level, and go to Share Admission Form. The purple Smart admission form card at the top shows the link and its QR code: Copy, Print QR or Open. The same link and a downloadable QR appear in CRM 2 Admin Dashboard 2 > Form setup > the form.",
+      "Applicant, step 1 Program & account: choose the academic year and a program card (search appears when there are many), enter full name, email and mobile, and choose a password (the username defaults to the email).",
+      "Next checks the step: required fields, email, 10-digit mobile, passwords match. Then this step is checked against the form's validation criteria. If all is well the draft is saved and the next step opens; the application number appears in the header.",
+      "Step 2 About you: gender, date of birth (age is worked out), category, EWS/PH/minority, address and PIN, and Class 10/12 subject marks if used.",
+      "One step per page of the form (for example Family, Education). Address and education blocks check result status, board and marks; Aadhaar, PAN, PIN, email and mobile fields are checked by format from their name.",
+      "Documents: upload each document type; it is saved instantly. Photo must be JPG or PNG; files up to 10 MB.",
+      "Review & submit: a summary of every step with Edit buttons, the admission criteria, and the declaration. Submit checks every step (and jumps to the first one that needs attention), runs the full criteria check, then submits.",
+      "After submitting: the application number, Pay now cards for the application fee and provisional admission fee (when configured), and a printable acknowledgement.",
+      "Coming back: open the same link and press Already started? Log in. Use email, mobile or username with the password; Forgot password emails it. A draft opens where it was left; a submitted application opens the payment screen.",
+      "CRM 2: Open form on an application (lead edit, lead details, counselor dashboard and the lead portal) now opens this screen with the program locked and no login section. Save keeps the draft; the lead portal can also update a submitted application."
+    ],
+    screens: [
+      "Step rail (left): each step shows Complete, Needs attention or its hint, plus overall progress. Click a step to jump to it.",
+      "Smart checks on: the step is checked against the form's admission criteria on Next and Save.",
+      "Must be fixed before you continue (red): a mandatory criterion failed for this step; Next stays on the step.",
+      "Worth checking (amber): an additional criterion is not met; the applicant can continue.",
+      "Save: always saves the draft, then reports anything still to fix.",
+      "Admission criteria (review step): the form's mandatory and additional rules in plain words."
+    ],
+    useCases: [
+      "Put the QR code on posters, prospectus and admission desks so applicants apply from their phone.",
+      "Catch ineligible or incomplete applications at the step where the problem is, instead of after submission.",
+      "Let counselors fill or correct a lead's application from CRM 2 in the same screen the applicant sees."
+    ],
+    controls: [
+      "Generate the link and QR from the live site; a link copied on localhost points to localhost.",
+      "Criteria checks use the institution's AI configuration. Each step is checked once per change; a passing step is not checked again until its answers change.",
+      "Applicant passwords are stored as entered (same as the existing admission forms)."
+    ],
+    troubleshooting: [
+      "No programs on step 1: no programs are set up for that academic year (and level). Check program setup or choose another year.",
+      "Criteria check skipped: the form has no validation criteria, or no AI configuration is active. Field checks still run.",
+      "Next keeps showing a criteria problem: fix the answer named in the red box; the check runs again on the next Next.",
+      "Cannot log in: use the email, mobile or username used when starting, with the same form link; use Forgot password to get it by email.",
+      "Email or mobile already used: an application already exists with it for this form. Log in instead of starting again.",
+      "No Pay now buttons: no active application or provisional fee is set for the program and year, or no active payment gateway.",
+      "Photo will not upload: use a JPG or PNG under 10 MB.",
+      "Submitted application cannot be edited: applicants cannot change it after submitting; staff can update it from CRM 2.",
+      "QR opens localhost: copy or print the link again from the deployed site."
+    ],
+    links: [
+      ["/dynamic-admission-form", "Dynamic admission form (link and QR)"],
+      ["/admission-validation-criteria", "Validation criteria"],
+      ["/crm2-admin-dashboard-2?view=forms", "Form setup (CRM 2)"]
+    ]
+  },
+  {
     title: "Applications, Profiles, And Application Management",
     summary: "View all submitted applications, open profile views, perform dynamic filtering, bulk upload applications, change statuses, send emails, and maintain complete applicant records.",
     workflow: [
@@ -1666,6 +1796,7 @@ export function AdmissionHelpPage() {
       sections={admissionSections}
       studentLinks={[
         ["/admission-application-lookup", "Retrieve application"],
+        ["/admission-apply-smart", "Smart admission form (add ?colid=...&formid=...)"],
         ["/admission-apply", "Public admission apply"],
         ["/admission-apply-grouped", "Grouped admission apply"],
         ["/admission-apply-tabbed-program", "Tabbed program admission"],

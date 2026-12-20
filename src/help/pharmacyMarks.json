@@ -1,203 +1,255 @@
 {
- "title": "Pharmacy marks processing help",
- "description": "Set up marks structures, assign them to courses, give marks entry to teachers with a date window, track progress and process final marks. All data is limited to the signed-in institution.",
- "sections": [
-  {
-   "id": "pm-overview",
-   "title": "1. How the module fits together",
-   "blocks": [
+  "title": "Pharmacy marks processing help",
+  "description": "Set up marks structures, assign them to courses, give marks entry to teachers with a date window, track progress and process final marks. All data is limited to the signed-in institution.",
+  "sections": [
     {
-     "type": "paragraph",
-     "text": "Pharmacy marks processing has five pages in the Pharmacy marks processing menu group. Work through them in this order."
-    },
-    {
-     "type": "table",
-     "rows": [
-      [
-       "Page",
-       "What it is for"
-      ],
-      [
-       "Marks structures",
-       "Define structures: full marks, scaling, the E / M / I / V components and their sub-components and questions. Assign each structure to courses."
-      ],
-      [
-       "Marks entry assignment",
-       "Give a teacher marks entry for chosen courses, a component and sub-components, for an exam, between a start and end date."
-      ],
-      [
-       "Marks entry",
-       "Teachers see their assignments as cards and enter marks question by question."
-      ],
-      [
-       "Marks entry progress",
-       "See every assignment for an exam with percentage complete, search and filter, view details and export."
-      ],
-      [
-       "Marks processing",
-       "Aggregate sub-components and components, apply scaling and rounding, and download the result in Excel."
+      "id": "pm-overview",
+      "title": "1. How the module fits together",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Pharmacy marks processing has seven pages in the Pharmacy marks processing menu group: five for pharmacy (E / M / I / V) structures and two General pages for structures with components of any name. Marks entry, progress and processing are shared by both. Every component has a Regular and a Remedial sub-component set."
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Page",
+              "What it is for"
+            ],
+            [
+              "Marks structures",
+              "Define structures: full marks, scaling, the E / M / I / V components and their sub-components and questions. Assign each structure to courses."
+            ],
+            [
+              "Marks entry assignment",
+              "Give a teacher marks entry for chosen courses, a component and sub-components, for an exam, between a start and end date."
+            ],
+            [
+              "Marks entry",
+              "Teachers see their assignments as cards and enter marks question by question."
+            ],
+            [
+              "Marks entry progress",
+              "See every assignment for an exam with percentage complete, search and filter, view details and export."
+            ],
+            [
+              "Marks processing",
+              "Aggregate sub-components and components, apply scaling and rounding, and download the result in Excel."
+            ],
+            [
+              "General marks structures",
+              "Same as Marks structures, but you name each component yourself (1 to 20 components), for example Practical exam, Lab record, Attendance."
+            ],
+            [
+              "General marks entry assignment",
+              "Same as Marks entry assignment, for courses mapped to a general structure. The components and sub-components of the general structure can be selected."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Grant the five pages in Menu access: /pharmacy-marks-structures, /pharmacy-marks-entry-assignment, /pharmacy-marks-entry, /pharmacy-marks-progress and /pharmacy-marks-processing. Marks entry must be granted to the roles of the teachers who enter marks."
+        }
       ]
-     ]
     },
     {
-     "type": "paragraph",
-     "text": "Grant the five pages in Menu access: /pharmacy-marks-structures, /pharmacy-marks-entry-assignment, /pharmacy-marks-entry, /pharmacy-marks-progress and /pharmacy-marks-processing. Marks entry must be granted to the roles of the teachers who enter marks."
-    }
-   ]
-  },
-  {
-   "id": "pm-structures",
-   "title": "2. Marks structures",
-   "blocks": [
-    {
-     "type": "steps",
-     "items": [
-      "Open Marks structures. The first card shows how many structures exist; click it to see each structure as a card.",
-      "Each structure card shows its number of components and how many courses it is assigned to, semester-wise and program-wise. Click a structure to open it.",
-      "In Components, set Full marks, Scaled full marks (what the total is scaled to) and how the full marks are split between E, M, I and V. The split must add up to the full marks.",
-      "For each component add sub-components with their Full marks, Scaled to value and number of Questions.",
-      "Switch on Round off final marks if the final marks should be rounded.",
-      "In Assign to courses choose Academic year, Regulation, Programs (searchable, many allowed; program codes fill in automatically), Semesters and Courses, then save."
-     ]
-    },
-    {
-     "type": "table",
-     "rows": [
-      [
-       "Screen item",
-       "Meaning"
-      ],
-      [
-       "Structures card",
-       "Total number of structures"
-      ],
-      [
-       "Ready / not ready",
-       "A structure is ready when its marks add up; processing is blocked until then"
-      ],
-      [
-       "Courses mapped",
-       "Courses the structure is assigned to"
-      ],
-      [
-       "Already here",
-       "The course is already assigned to this structure; a course using another structure shows 'Uses <structure name>' (one structure per course)"
+      "id": "pm-structures",
+      "title": "2. Marks structures",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Open Marks structures. The first card shows how many structures exist; click it to see each structure as a card.",
+            "Each structure card shows its number of components and how many courses it is assigned to, semester-wise and program-wise. Click a structure to open it.",
+            "In Components, set Full marks, Scaled full marks (what the total is scaled to) and how the full marks are split between E, M, I and V. The split must add up to the full marks.",
+            "For each component add sub-components with their Full marks, Scaled to value and number of Questions.",
+            "Switch on Round off final marks if the final marks should be rounded.",
+            "In Assign to courses choose Academic year, Regulation, Programs (searchable, many allowed; program codes fill in automatically), Semesters and Courses, then save."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Screen item",
+              "Meaning"
+            ],
+            [
+              "Structures card",
+              "Total number of structures"
+            ],
+            [
+              "Ready / not ready",
+              "A structure is ready when its marks add up; processing is blocked until then"
+            ],
+            [
+              "Courses mapped",
+              "Courses the structure is assigned to"
+            ],
+            [
+              "Already here",
+              "The course is already assigned to this structure; a course using another structure shows 'Uses <structure name>' (one structure per course)"
+            ]
+          ]
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open a structure and click the Components card. Each component has two tabs: Regular and Remedial.",
+            "Regular: the sub-components used for every student (full marks, scaled to, number of questions).",
+            "Remedial: the sub-components used when a student takes a remedial. Add them, or tick Copy regular to remedial to reuse the regular set (it follows the regular set while ticked; untick to edit it separately).",
+            "Remedial max marks (optional): the most a student can get in that component from remedial marks. If Remedial max marks is blank, the actual remedial marks are counted for that component.",
+            "Remedial sub-components must scale to the component full marks, the same rule as the regular set.",
+            "General marks structures: click New general structure, then Add component for each component and give it a name and full marks. Sub-components, the Remedial tab, copy and max marks work the same way."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Once marks are entered, a sub-component cannot be removed and its questions or full marks cannot be lowered."
+        }
       ]
-     ]
     },
     {
-     "type": "paragraph",
-     "text": "Once marks are entered, a sub-component cannot be removed and its questions or full marks cannot be lowered."
-    }
-   ]
-  },
-  {
-   "id": "pm-assign",
-   "title": "3. Marks entry assignment",
-   "blocks": [
-    {
-     "type": "steps",
-     "items": [
-      "Choose Academic year, Regulation, Program (program code fills in) and Semester.",
-      "Select one or more courses, the component, and one or more sub-components.",
-      "Choose the teacher, the start date and end date for entry.",
-      "Choose the Exam (searchable). The list comes from Create exam for the selected academic year; the exam code fills in.",
-      "Save. The same sub-component of a course for the same exam cannot be given to two people at once."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "pm-entry",
-   "title": "4. Marks entry (teachers)",
-   "blocks": [
-    {
-     "type": "steps",
-     "items": [
-      "Open Marks entry. Each card is a course and component assigned to you, showing students, how many are complete and the entry window ('Open now' when you can enter).",
-      "Click a card to open the marks sheet directly. Students are loaded from examroll for the matching academic year, exam code, program code and course code.",
-      "Questions are columns. Enter marks; the row total is calculated. Save stores both question-wise and total marks.",
-      "Cards outside the date window are locked."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "pm-progress",
-   "title": "5. Marks entry progress",
-   "blocks": [
-    {
-     "type": "steps",
-     "items": [
-      "Choose Academic year and Exam (exam code fills in).",
-      "Every assignment appears as a card with a progress ring showing the percentage of marks entered.",
-      "Search by course, user or sub-component, and filter by Program, Semester, User, Component and Status.",
-      "Click a card to view details, or export all entered data to Excel."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "pm-processing",
-   "title": "6. Marks processing",
-   "blocks": [
-    {
-     "type": "steps",
-     "items": [
-      "Choose Academic year, Exam (exam code fills in), Program (program code fills in), Semester and Courses (course codes fill in).",
-      "Click Process. Each sub-component is scaled to its share of the component, components are added to a total, and the total is scaled to the final figure and rounded if the switch is on.",
-      "The grid shows Students, Complete and Incomplete counts and supports filtering on any column.",
-      "Download the Excel file. Sheet 1 has component totals; sheet 2 also has each sub-component's raw and scaled marks."
-     ]
-    },
-    {
-     "type": "paragraph",
-     "text": "A sub-component with no marks counts as 0 and the student is marked Incomplete with the missing parts listed."
-    }
-   ]
-  },
-  {
-   "id": "pm-troubleshooting",
-   "title": "7. If something is not shown",
-   "blocks": [
-    {
-     "type": "table",
-     "rows": [
-      [
-       "Problem",
-       "What to check"
-      ],
-      [
-       "Exam dropdown is empty",
-       "Create the exam in Create exam for that academic year."
-      ],
-      [
-       "Teacher sees no cards in Marks entry",
-       "An assignment must exist for that teacher, and the page must be granted to their role."
-      ],
-      [
-       "Card is locked",
-       "Today is outside the start and end dates of the assignment."
-      ],
-      [
-       "No students in the marks sheet",
-       "Examroll must have rows with the same academic year, exam code, program code and course code."
-      ],
-      [
-       "Course not offered when assigning",
-       "The course must exist for that program, regulation and semester."
-      ],
-      [
-       "Processing is blocked",
-       "The structure's marks do not add up - fix the E / M / I / V split or sub-component marks."
-      ],
-      [
-       "Pages missing from the menu",
-       "Grant the five pages in Menu access."
+      "id": "pm-assign",
+      "title": "3. Marks entry assignment",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Choose Academic year, Regulation, Program (program code fills in) and Semester.",
+            "Select one or more courses, the component, and one or more sub-components.",
+            "Choose the teacher, the start date and end date for entry.",
+            "Choose the Exam (searchable). The list comes from Create exam for the selected academic year; the exam code fills in.",
+            "Save. The same sub-component of a course for the same exam cannot be given to two people at once.",
+            "Choose Regular or Remedial after the courses. Remedial lists only components that have a remedial set, and only their remedial sub-components (with the max marks shown).",
+            "General marks entry assignment works the same way but only offers courses whose structure is a general structure; courses mapped to a pharmacy structure are greyed out, and the other way round."
+          ]
+        }
       ]
-     ]
+    },
+    {
+      "id": "pm-entry",
+      "title": "4. Marks entry (teachers)",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Open Marks entry. Each card is a course and component assigned to you, showing students, how many are complete and the entry window ('Open now' when you can enter).",
+            "Click a card to open the marks sheet directly. Students are loaded from examroll for the matching academic year, exam code, program code and course code.",
+            "Questions are columns. Enter marks; the row total is calculated. Save stores both question-wise and total marks.",
+            "Cards outside the date window are locked.",
+            "Remedial assignments show a red Remedial badge on the card and in the sheet header. Remedial marks are entered for the remedial sub-components only."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pm-progress",
+      "title": "5. Marks entry progress",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Choose Academic year and Exam (exam code fills in).",
+            "Every assignment appears as a card with a progress ring showing the percentage of marks entered.",
+            "Search by course, user or sub-component, and filter by Program, Semester, User, Component and Status.",
+            "Click a card to view details, or export all entered data to Excel.",
+            "Use the Regular / Remedial filter to see one set. The component filter lists the components of the assignments shown, including general component names. The Excel export has a Set column."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pm-processing",
+      "title": "6. Marks processing",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Choose Regular or Remedial at the top. Regular processes every student on the examroll from regular marks.",
+            "Choose Academic year, Exam (exam code fills in), Program (program code fills in), Semester and Courses (course codes fill in).",
+            "Click Process. Each sub-component is scaled to its share of the component, components are added to a total, and the total is scaled to the final figure and rounded if the switch is on.",
+            "The grid shows Students, Complete and Incomplete counts and supports filtering on any column.",
+            "Download the Excel file. Sheet 1 has component totals; sheet 2 also has each sub-component's raw and scaled marks."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "A sub-component with no marks counts as 0 and the student is marked Incomplete with the missing parts listed."
+        },
+        {
+          "type": "paragraph",
+          "text": "Remedial processing: only students with at least one remedial mark in the course are processed. For each component where the student has remedial marks, the remedial total replaces the regular total, capped at the Remedial max marks if one is set (if blank, the actual remedial marks are counted). Components without remedial marks keep their regular marks. The grid and Excel show a column per component saying whether it came from Regular or Remedial and whether it was capped. Remedial results are stored apart from regular results, so processing one never overwrites the other."
+        }
+      ]
+    },
+    {
+      "id": "pm-troubleshooting",
+      "title": "7. If something is not shown",
+      "blocks": [
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Problem",
+              "What to check"
+            ],
+            [
+              "Exam dropdown is empty",
+              "Create the exam in Create exam for that academic year."
+            ],
+            [
+              "Teacher sees no cards in Marks entry",
+              "An assignment must exist for that teacher, and the page must be granted to their role."
+            ],
+            [
+              "Card is locked",
+              "Today is outside the start and end dates of the assignment."
+            ],
+            [
+              "No students in the marks sheet",
+              "Examroll must have rows with the same academic year, exam code, program code and course code."
+            ],
+            [
+              "Course not offered when assigning",
+              "The course must exist for that program, regulation and semester."
+            ],
+            [
+              "Processing is blocked",
+              "The structure's marks do not add up - fix the E / M / I / V split or sub-component marks."
+            ],
+            [
+              "Pages missing from the menu",
+              "Grant the five pages in Menu access."
+            ],
+            [
+              "Remedial button shows no components",
+              "The structure has no remedial sub-components. Open the Remedial tab of the component in Marks structures and add them or tick Copy regular to remedial."
+            ],
+            [
+              "Remedial max marks will not save",
+              "It cannot be more than the full marks of that component."
+            ],
+            [
+              "Remedial processing shows no students",
+              "Only students with remedial marks are processed. Check that remedial marks were entered for that exam, and that Remedial is selected at the top."
+            ],
+            [
+              "Remedial result looks lower than expected",
+              "The component is capped at its Remedial max marks. Clear the max marks to count the actual remedial marks."
+            ],
+            [
+              "Course greyed out in General marks entry assignment",
+              "That course is mapped to a pharmacy structure. Use Marks entry assignment, or remove the course from that structure and map it to a general structure."
+            ],
+            [
+              "General pages missing from the menu",
+              "Grant /general-marks-structures and /general-marks-entry-assignment in Menu access."
+            ]
+          ]
+        }
+      ]
     }
-   ]
-  }
- ]
+  ]
 }

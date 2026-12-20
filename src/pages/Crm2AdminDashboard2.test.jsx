@@ -2,7 +2,7 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import ep1 from '../api/ep1';
-import Page, { groupsFor, metrics, inStage, pct } from './Crm2AdminDashboard2';
+import Page, { Crm2CounselorDashboard2, groupsFor, metrics, inStage, pct } from './Crm2AdminDashboard2';
 
 let mockShell = 0;
 jest.mock('../api/ep1', () => { const fn = jest.fn(); fn.get = jest.fn(); fn.post = jest.fn(); return fn; });
@@ -27,6 +27,7 @@ const data = {
 beforeEach(() => {
   mockShell = 0;
   ep1.get.mockImplementation(async (url, cfg = {}) => {
+    if (url.endsWith('/crm2-doc-approval/my-leads')) return { data: { data: [{ _id: 'r1', leadid: 'Ravi', leadname: 'Ravi Kumar', documentname: 'Class 12 marksheet', url: 'https://cdn/x.pdf', programcode: 'MBA', status: 'Pending', currentstep: 0, stepcount: 2, stepname: 'Registrar check', approvername: 'Meera', overdue: true }], counts: { total: 1, pending: 1, overdue: 1, approved: 0, sentback: 0, leads: 1 } } };
     if (url.endsWith('/crm2-doc-approval/workflows')) return { data: { data: [{ _id: 'w1', name: 'UG documents', status: 'Active', stepcount: 2, programs: 3, assignments: 3, years: ['2025-26'], steps: [] }], summary: { workflows: 1, active: 1, programs: 3, assignments: 3 } } };
     if (url.endsWith('/crm2-doc-approval/options')) return { data: { years: [], programs: [], users: [], roles: [], documenttypes: [] } };
     if (url.endsWith('/options')) return { data: { years: ['2025-26', '2024-25'] } };
@@ -160,4 +161,43 @@ test('the Lead document approval card opens the same workflow flow inside the da
   expect(await screen.findByRole('button', { name: 'Assigned programs' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Lead funnel' }));
   expect(await screen.findByRole('button', { name: 'Lead document approval' })).toBeInTheDocument();
+});
+
+const renderCounselor = (path = '/crm2-counselor-dashboard-2') => render(<MemoryRouter initialEntries={[path]}><Crm2CounselorDashboard2 /></MemoryRouter>);
+
+test('counselor dashboard asks only for my leads everywhere and has no Form setup', async () => {
+  renderCounselor();
+  expect(await screen.findByText('My leads dashboard')).toBeInTheDocument();
+  await screen.findByRole('button', { name: 'Open Total leads from funnel' });
+  const dash = ep1.get.mock.calls.find(c => c[0].endsWith('/dashboard2'));
+  expect(dash[1].params).toMatchObject({ leadmode: 'my', academicyear: '2025-26' });
+  expect(screen.queryByRole('button', { name: 'Form setup' })).not.toBeInTheDocument();
+  expect(ep1.get.mock.calls.some(c => c[0].includes('crm2-form-setup'))).toBe(false);
+  expect(await screen.findByRole('button', { name: 'Lead document approval' })).toHaveTextContent('overdue');
+
+  fireEvent.change(screen.getByLabelText('Quick lead search'), { target: { value: 'ra' } });
+  await waitFor(() => expect(ep1.get.mock.calls.some(c => c[0].endsWith('/dashboard2/search') && c[1].params.leadmode === 'my')).toBe(true), { timeout: 2000 });
+});
+
+test('counselor lead popups, passwords, lead details and edit stay in my-leads mode', async () => {
+  renderCounselor('/crm2-counselor-dashboard-2?year=2025-26&stage=leads&dim=source&group=Web');
+  const dialog = await screen.findByRole('dialog');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Show password for Asha' }));
+  await within(dialog).findByText('Pa55-word');
+  expect(ep1.post).toHaveBeenCalledWith('/api/v2/crm2-admin/dashboard2/lead/Asha/credentials', expect.objectContaining({ leadmode: 'my' }));
+  fireEvent.click(within(dialog).getAllByRole('button', { name: 'Open' })[1]);
+  expect(await screen.findByText('Ravi Kumar')).toBeInTheDocument();
+  expect(ep1.get.mock.calls.find(c => c[0].includes('/dashboard2/lead/'))[1].params).toMatchObject({ leadmode: 'my' });
+  fireEvent.click(screen.getByRole('button', { name: 'Edit lead' }));
+  await screen.findByLabelText('Lead portal login');
+  expect(ep1.get.mock.calls.find(c => c[0] === '/api/v2/crm2/lead-editor/Ravi')[1].params).toMatchObject({ leadmode: 'my' });
+});
+
+test('counselor document card lists where each of their leads\' documents is in approval', async () => {
+  renderCounselor('/crm2-counselor-dashboard-2?year=2025-26&view=docapproval');
+  expect(await screen.findByText("Your leads' documents")).toBeInTheDocument();
+  expect(await screen.findByText('Class 12 marksheet')).toBeInTheDocument();
+  expect(screen.getByText('1 of 2 · Registrar check')).toBeInTheDocument();
+  expect(screen.getByText('Overdue')).toBeInTheDocument();
+  expect(screen.queryByText('UG documents')).not.toBeInTheDocument();
 });

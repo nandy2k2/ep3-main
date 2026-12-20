@@ -8,7 +8,7 @@ import { EditNote, EventBusy, Groups, Lock, Save } from '@mui/icons-material';
 import { useNavigate, useParams } from 'react-router-dom';
 import MenuPageShell from './MenuPageShell';
 import {
-  COMPONENT_COLORS, ComponentChip, EmptyState, Hero, PM_PAGES, Ring, SearchField, WindowChip, cardGrid, errorText, plural, pmGet, pmSend, round2, useDeferredSearch
+  ComponentChip, EmptyState, Hero, ModeChip, PM_PAGES, Ring, SearchField, WindowChip, cardGrid, componentColor, componentLabel, errorText, plural, pmGet, pmSend, round2, useDeferredSearch
 } from './PharmacyMarksShared';
 
 const home = PM_PAGES.entry;
@@ -26,14 +26,14 @@ const subTotal = list => round2(list.reduce((t, v) => t + (v === '' || !Number.i
 const asText = v => (v == null ? '' : String(v));
 
 const AssignmentCard = memo(function AssignmentCard({ a, onOpen }) {
-  const color = COMPONENT_COLORS[a.componentcode] || '#4f46e5', open = a.window === 'Open';
+  const color = componentColor(a.componentcode), open = a.window === 'Open';
   return (
     <Card elevation={0} sx={{ borderRadius: '18px', border: '1px solid', borderColor: open ? alpha(color, 0.4) : 'divider', overflow: 'hidden', transition: 'all .2s', '&:hover': { transform: 'translateY(-3px)', boxShadow: `0 16px 30px -18px ${alpha(color, 0.8)}` } }}>
       <Box sx={{ height: 5, bgcolor: open ? color : 'action.disabledBackground' }} />
-      <CardActionArea onClick={() => onOpen(a._id)} sx={{ p: 2.25 }} aria-label={`Enter marks for ${a.course} ${a.componentcode}`}>
+      <CardActionArea onClick={() => onOpen(a._id)} sx={{ p: 2.25 }} aria-label={`Enter marks for ${a.course} ${a.componentcode}${a.mode === 'Remedial' ? ' remedial' : ''}`}>
         <Stack direction="row" gap={2} alignItems="flex-start">
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Stack direction="row" gap={1} alignItems="center" mb={0.5}><ComponentChip code={a.componentcode} name={a.component} /><WindowChip {...a} /></Stack>
+            <Stack direction="row" gap={1} alignItems="center" mb={0.5} flexWrap="wrap"><ComponentChip code={a.componentcode} name={a.component} />{a.mode === 'Remedial' && <ModeChip mode="Remedial" />}<WindowChip {...a} /></Stack>
             <Typography fontWeight={800} sx={{ lineHeight: 1.25 }}>{a.course}</Typography>
             <Typography variant="body2" color="text.secondary">{a.coursecode} · Semester {a.semester} · {a.program}</Typography>
             <Typography variant="body2" color="text.secondary">{a.exam} ({a.examcode})</Typography>
@@ -113,7 +113,7 @@ export const EntrySheet = memo(function EntrySheet({ sheet, onSaved }) {
     if (e.key === 'Enter' || e.key === 'ArrowDown') go(1, 0); else if (e.key === 'ArrowUp') go(-1, 0);
     else if (e.key === 'ArrowRight' && t.selectionStart === t.value.length) go(0, 1); else if (e.key === 'ArrowLeft' && t.selectionStart === 0) go(0, -1);
   };
-  const color = COMPONENT_COLORS[a.componentcode] || '#4f46e5';
+  const color = componentColor(a.componentcode);
   return (
     <Stack gap={2}>
       {readOnly && <Alert icon={a.window === 'Upcoming' ? <EventBusy /> : <Lock />} severity="info">{a.window === 'Upcoming' ? `Marks entry opens on ${a.startdate}.` : `Marks entry closed on ${a.enddate}.`} You can view the marks but not change them.</Alert>}
@@ -195,13 +195,13 @@ export default function PharmacyMarksEntryPage() {
           <Hero icon={EditNote} color="#d97706" title="Marks entry" subtitle="Courses and components assigned to you. Marks can be entered only inside each window."
             stats={[{ label: 'Assigned', value: rows.length }, { label: 'Open now', value: counts.open }, { label: 'Complete', value: counts.done }]} />
         ) : a && (
-          <Hero icon={EditNote} color={COMPONENT_COLORS[a.componentcode] || '#d97706'} title={`${a.course} · ${a.componentcode}${a.component && a.component !== a.componentcode ? ` ${a.component}` : ''}`}
+          <Hero icon={EditNote} color={a.mode === 'Remedial' ? '#e11d48' : componentColor(a.componentcode)} title={`${a.course} · ${componentLabel({ code: a.componentcode, name: a.component })}${a.mode === 'Remedial' ? ' · Remedial' : ''}`}
             subtitle={`${a.coursecode} · Semester ${a.semester} · ${a.program} · ${a.exam} (${a.examcode})`}
-            stats={[{ label: 'Students', value: sheet.students.length }, { label: 'Window', value: a.window }]} />
+            stats={[{ label: 'Students', value: sheet.students.length }, { label: 'Set', value: a.mode || 'Regular' }, { label: 'Window', value: a.window }]} />
         )}
         <Breadcrumbs>
           <Link component="button" underline="hover" onClick={() => navigate(home)}>My marks entry</Link>
-          {a && <Typography color="text.primary">{a.course} · {a.componentcode}</Typography>}
+          {a && <Typography color="text.primary">{a.course} · {componentLabel({ code: a.componentcode, name: a.component })}{a.mode === 'Remedial' ? ' · Remedial' : ''}</Typography>}
         </Breadcrumbs>
         {error && <Alert severity="error">{error}</Alert>}
         {!assignmentid && !mine && !error && <Box sx={cardGrid(320)}>{[0, 1, 2].map(i => <Skeleton key={i} variant="rounded" height={190} sx={{ borderRadius: '18px' }} />)}</Box>}
