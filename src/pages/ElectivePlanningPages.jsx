@@ -7,6 +7,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveCo
 import ep1 from '../api/ep1';
 import global1 from './global1';
 import MenuPageShell from './MenuPageShell';
+import { printColours } from '../utils/colourSkin';
 
 const BASE = '/api/v2/electives';
 const EMPTY = [];
@@ -33,7 +34,7 @@ export function printElectives({ rows, institution, title, year }) {
   const logo = institution.logolink || institution.insdetails?.logolink;
   const logoMarkup = /^https?:\/\//i.test(logo || '') ? `<img alt="Institution logo" src="${escapeHtml(logo)}" style="max-width:90px;max-height:90px">` : '';
   const doc = frame.contentDocument;
-  doc.open(); doc.write(`<!doctype html><html><head><title>${escapeHtml(title)}</title><style>@page{size:landscape;margin:12mm}body{font:11px Arial;color:#111}header{text-align:center;margin-bottom:16px}h1{font-size:22px}h2{font-size:16px}table{border-collapse:collapse;width:100%;table-layout:auto}th,td{border:1px solid #777;padding:5px;overflow-wrap:anywhere}thead{display:table-header-group}tr{break-inside:avoid}</style></head><body><header>${logoMarkup}<h1>${escapeHtml(institution.institutionname || global1.insname || 'Institution')}</h1>${['address', 'institutionaddress', 'city', 'state', 'pincode', 'phone', 'email', 'website'].filter(field => institution[field]).map(field => `<div>${escapeHtml(institution[field])}</div>`).join('')}<h2>${escapeHtml(title)}</h2><div>Academic year: ${escapeHtml(year)}</div></header><table><thead><tr>${fields.map(field => `<th>${escapeHtml(LABELS[field] || field)}</th>`).join('')}</tr></thead><tbody>${flat.map(row => `<tr>${fields.map(field => `<td>${escapeHtml(row[field] ?? '-')}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`); doc.close();
+  doc.open(); doc.write(printColours(`<!doctype html><html><head><title>${escapeHtml(title)}</title><style>@page{size:landscape;margin:12mm}body{font:11px Arial;color:#111}header{text-align:center;margin-bottom:16px}h1{font-size:22px}h2{font-size:16px}table{border-collapse:collapse;width:100%;table-layout:auto}th,td{border:1px solid #777;padding:5px;overflow-wrap:anywhere}thead{display:table-header-group}tr{break-inside:avoid}</style></head><body><header>${logoMarkup}<h1>${escapeHtml(institution.institutionname || global1.insname || 'Institution')}</h1>${['address', 'institutionaddress', 'city', 'state', 'pincode', 'phone', 'email', 'website'].filter(field => institution[field]).map(field => `<div>${escapeHtml(institution[field])}</div>`).join('')}<h2>${escapeHtml(title)}</h2><div>Academic year: ${escapeHtml(year)}</div></header><table><thead><tr>${fields.map(field => `<th>${escapeHtml(LABELS[field] || field)}</th>`).join('')}</tr></thead><tbody>${flat.map(row => `<tr>${fields.map(field => `<td>${escapeHtml(row[field] ?? '-')}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`)); doc.close();
   const ready = async () => {
     await Promise.all(Array.from(doc.images).map(img => img.complete ? Promise.resolve() : new Promise(resolve => { img.onload = resolve; img.onerror = resolve; setTimeout(resolve, 4000); })));
     frame.contentWindow.onafterprint = () => frame.remove(); frame.contentWindow.focus(); frame.contentWindow.print();

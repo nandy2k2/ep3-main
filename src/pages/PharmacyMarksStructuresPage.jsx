@@ -6,7 +6,7 @@ import {
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import {
-  AccountTree, Add, AssignmentInd, Calculate, Close, Delete, DonutLarge, EditNote, Layers, LibraryAdd, Refresh, Replay, WarningAmber, School
+  AccountTree, Add, AssignmentInd, Calculate, Close, Delete, DonutLarge, EditNote, Layers, LibraryAdd, Refresh, Replay, UploadFile, WarningAmber, School
 } from '@mui/icons-material';
 import { DataGrid } from '@mui/x-data-grid';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -15,6 +15,7 @@ import {
   ActionCard, AllocationBar, COMPONENT_CODES, EmptyState, Hero, KIND, PM_PAGES, cardGrid, componentColor, componentLabel, errorText, plural, pmGet, pmSend,
   round2, structureIssues, useOptions
 } from './PharmacyMarksShared';
+import MarksStructureUpload from './MarksStructureUpload';
 
 const key = c => `${c.programcode}|${c.semester}|${c.coursecode}`;
 const blankSub = () => ({ name: '', fullmarks: '', scaledmarks: '', questions: 1 });
@@ -253,8 +254,8 @@ const MapGrid = memo(function MapGrid({ rows, onRemove }) {
 export default function PharmacyMarksStructuresPage({ kind = 'pharmacy' }) {
   const { structureid } = useParams(), navigate = useNavigate(), home = KIND[kind].structures, general = kind === 'general', accent = KIND[kind].color;
   const [data, setData] = useState(null), [detail, setDetail] = useState(null), [error, setError] = useState(''), [notice, setNotice] = useState('');
-  const [dialog, setDialog] = useState(null), [tick, setTick] = useState(0);
-  const refresh = useCallback(() => setTick(t => t + 1), []);
+  const [dialog, setDialog] = useState(null), [uploading, setUploading] = useState(false), [tick, setTick] = useState(0);
+  const refresh = useCallback(() => setTick(t => t + 1), []), closeUpload = useCallback(() => setUploading(false), []);
   useEffect(() => {
     const c = new AbortController(); setError('');
     pmGet('/structures', { kind }, c.signal).then(d => { if (!c.signal.aborted) setData(d); }).catch(e => { if (!c.signal.aborted) setError(errorText(e)); });
@@ -287,7 +288,7 @@ export default function PharmacyMarksStructuresPage({ kind = 'pharmacy' }) {
       <Stack gap={3} sx={{ p: { xs: 2, md: 3 }, minWidth: 0 }}>
         <Hero icon={AccountTree} color={accent} title={general ? 'General marks structures' : 'Pharmacy marks processing'} subtitle={general ? 'Components and sub-components with any names, Regular and Remedial sets, mapped to courses' : 'Structures, course mapping, marks entry and processing in one flow'}
           stats={[{ label: 'Structures', value: structures.length }, { label: 'Ready', value: totals.ready }, { label: 'Courses mapped', value: totals.courses }]} />
-        <Stack direction="row" alignItems="center" justifyContent="space-between"><Breadcrumbs>{crumbs}</Breadcrumbs><IconButton aria-label="Refresh" onClick={refresh}><Refresh /></IconButton></Stack>
+        <Stack direction="row" alignItems="center" gap={1}><Breadcrumbs sx={{ flex: 1 }}>{crumbs}</Breadcrumbs>{data && !single && <Button variant="outlined" startIcon={<UploadFile />} onClick={() => setUploading(true)} sx={{ borderRadius: '10px', color: accent, borderColor: alpha(accent, 0.5) }}>Bulk upload</Button>}<IconButton aria-label="Refresh" onClick={refresh}><Refresh /></IconButton></Stack>
         {error && <Alert severity="error" onClose={() => setError('')}>{error}</Alert>}
         {!data && !error && <Box sx={cardGrid(280)}>{[0, 1, 2].map(i => <Skeleton key={i} variant="rounded" height={170} sx={{ borderRadius: '18px' }} />)}</Box>}
         {data && !structureid && (
@@ -355,6 +356,7 @@ export default function PharmacyMarksStructuresPage({ kind = 'pharmacy' }) {
         </DialogContent>
         <DialogActions sx={{ display: 'none' }} />
       </Dialog>
+      {uploading && <MarksStructureUpload kind={kind} onClose={closeUpload} onDone={refresh} />}
       <Snackbar open={!!notice} autoHideDuration={4000} onClose={() => setNotice('')} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}><Alert severity="success" variant="filled" onClose={() => setNotice('')}>{notice}</Alert></Snackbar>
     </MenuPageShell>
   );

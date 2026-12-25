@@ -60,6 +60,11 @@ test('public flow: each Next checks the step, criteria block a step, then submit
   expect(save[1]).toEqual(expect.objectContaining({ username: 'asha@x.in', password: 'secret1', programcode: 'BBA', applicationstatus: 'Draft' }));
   expect(save[1]).not.toHaveProperty('confirmpassword');
 
+  for (const gone of ['Address', 'Subjects and marks', 'PIN code']) expect(screen.queryByText(gone)).not.toBeInTheDocument();
+  next(); expect(await screen.findByText('Enter your date of birth')).toBeInTheDocument(); expect(screen.getByText('Personal details')).toBeInTheDocument();
+  type('Date of birth', `${new Date().getFullYear() - 10}-01-01`); next();
+  expect(await screen.findByText('You must be at least 16 years old to apply')).toBeInTheDocument(); expect(screen.getByText('Personal details')).toBeInTheDocument();
+  type('Date of birth', '2000-01-01');
   next();
   expect(await screen.findByText('Parents')).toBeInTheDocument();
   next();
@@ -89,6 +94,38 @@ test('public flow: each Next checks the step, criteria block a step, then submit
   expect(screen.getByRole('button', { name: 'Pay now' })).toBeEnabled();
 });
 
+test('a repeated email or mobile keeps the applicant on the first step, from Next, Save and the step list', async () => {
+  const pass = ep1.post.getMockImplementation(); let taken = ['phone'];
+  ep1.post.mockImplementation(async (url, body) => { if (url.includes('draft-save') && taken.length) throw Object.assign(new Error('400'), { response: { status: 400, data: { code: 'DUPLICATE_APPLICANT', fields: taken, msg: 'Already used' } } }); return pass(url, body); });
+  renderPublic();
+  const rail = () => fireEvent.click(screen.getByRole('button', { name: /Step 3: Family/ })), saves = () => ep1.post.mock.calls.filter(c => c[0].includes('draft-save')).length;
+  fireEvent.click(await screen.findByRole('radio', { name: /BBA/ }));
+  rail(); expect(await screen.findByText('Enter your full name')).toBeInTheDocument(); expect(saves()).toBe(0); expect(screen.getByText('Choose your program')).toBeInTheDocument();
+  type('Full name (as on marksheet)', 'Asha Rao'); type('Email', 'asha@x.in'); type('Mobile number', '9876543210'); type('Password', 'secret1'); type('Confirm password', 'secret1');
+  const settled = async n => { await waitFor(() => expect(saves()).toBe(n)); await waitFor(() => expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled()); expect(screen.getByText('Choose your program')).toBeInTheDocument(); };
+  next(); await settled(1); expect(screen.getByText(/This mobile number is already used/)).toBeInTheDocument(); expect(screen.queryByText(/This email is already used/)).not.toBeInTheDocument(); expect(screen.getByLabelText('Mobile number')).toHaveAttribute('aria-invalid', 'true');
+  rail(); await settled(2); taken = ['email']; type('Mobile number', '9123456780'); expect(screen.queryByText(/This mobile number is already used/)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Save as draft' })); await settled(3); expect(screen.getByText(/This email is already used/)).toBeInTheDocument();
+  taken = []; type('Email', 'new@x.in'); next(); expect(await screen.findByText('Personal details')).toBeInTheDocument();
+});
+
+test('Address block 2: both addresses, copy checkbox, checks and saved columns', async () => {
+  const get = ep1.get.getMockImplementation(), row = (state, district, country = 'India') => ({ country, state, district });
+  ep1.get.mockImplementation(async (url, opts) => (url.startsWith('/admission-dynamic/fields?') ? { data: [{ _id: 'a2', fieldname: 'address_panel_2', label: 'Address block 2', type: 'addresspanel2', page: 'Address', section: 'Your addresses', isrequired: 'Yes', isactive: 'Yes' }] } : url === '/admission-address-configuration' ? { data: [row('Maharashtra', 'Pune'), row('Goa', 'North Goa')] } : get(url, opts)));
+  renderPublic(); fireEvent.click(await screen.findByRole('radio', { name: /BBA/ }));
+  type('Full name (as on marksheet)', 'Asha Rao'); type('Email', 'asha@x.in'); type('Mobile number', '9876543210'); type('Password', 'secret1'); type('Confirm password', 'secret1'); next();
+  await screen.findByText('Personal details'); type('Date of birth', '2000-01-01'); next(); await screen.findByText('Same as permanent address');
+  next(); expect(await screen.findAllByText('Enter the address')).toHaveLength(2);
+  const choose = async (label, option) => { fireEvent.mouseDown(within(document.querySelector(`[aria-label="${label}"]`).closest('.MuiFormControl-root')).getByRole('combobox')); fireEvent.click(await screen.findByRole('option', { name: option })); await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument()); };
+  type('Permanent address', '12 MG Road'); await choose('Permanent address: Country', 'India'); await choose('Permanent address: State', 'Maharashtra'); await choose('Permanent address: District', 'Pune'); type('Permanent address: PIN code', '4110');
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Same as permanent address' })); expect(screen.getByLabelText('Correspondence address')).toHaveValue('12 MG Road'); expect(screen.getByLabelText('Correspondence address')).toBeDisabled(); expect(screen.queryByText('Enter the address')).not.toBeInTheDocument();
+  next(); expect(await screen.findByText('Enter a 6-digit PIN code')).toBeInTheDocument();
+  type('Permanent address: PIN code', '411001'); expect(screen.getByLabelText('Correspondence address: PIN code')).toHaveValue('411001'); // stays in step while ticked
+  next(); expect(await screen.findByText('Upload your documents')).toBeInTheDocument();
+  const body = ep1.post.mock.calls.filter(c => c[0].includes('draft-save')).pop()[1]; expect(body).toMatchObject({ permanent_state: 'Maharashtra', correspondence_same: 'Yes', correspondence_address: '12 MG Road', correspondence_district: 'Pune', correspondence_pin: '411001' });
+  next(); expect(await screen.findAllByText('12 MG Road, India, Maharashtra, Pune, 411001')).toHaveLength(2);
+}, 30000);
+
 test('log in to continue loads the saved draft', async () => {
   renderPublic();
   fireEvent.click(await screen.findByRole('button', { name: 'Already started? Log in' }));
@@ -108,7 +145,7 @@ test('CRM mode: program is locked, no login section, Save goes to the CRM endpoi
   expect(screen.getByLabelText('Program')).toBeDisabled();
   expect(screen.queryByText('Create your login')).not.toBeInTheDocument();
   type('Mobile number', '9123456780');
-  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save as draft' }));
   await waitFor(() => expect(ep1.post).toHaveBeenCalledWith('/api/v2/crm2/applications/save', expect.objectContaining({ id: 'app9', leadid: 'lead1', phone: '9123456780', submit: false }), undefined));
   const body = ep1.post.mock.calls.find(c => c[0] === '/api/v2/crm2/applications/save')[1];
   expect(body).not.toHaveProperty('password');
@@ -126,4 +163,35 @@ test('typing does not re-render the step rail or header, or call the server', as
   expect(parts.counts.hero).toBe(before.hero);
   expect(ep1.get.mock.calls.length).toBe(calls);
   expect(ep1.post).not.toHaveBeenCalled();
+});
+
+test('a required document from the form list blocks Next until it is uploaded', async () => {
+  const get = ep1.get.getMockImplementation(), post = ep1.post.getMockImplementation();
+  ep1.get.mockImplementation(async (url, opts) => (url === '/admission-form-documents' ? { data: { data: [{ documentname: 'Migration proof', description: 'From your last college', required: 'Yes', allowedfiletypes: 'pdf', status: 'Active' }] } } : get(url, opts)));
+  ep1.post.mockImplementation(async (url, body) => (url.includes('document-upload') ? { data: { documenttype: 'Migration proof', originalname: 'm.pdf', url: 'u' } } : post(url, body)));
+  renderPublic();
+  fireEvent.click(await screen.findByRole('radio', { name: /BBA/ }));
+  type('Full name (as on marksheet)', 'Asha Rao'); type('Email', 'asha@x.in'); type('Mobile number', '9876543210'); type('Password', 'secret1'); type('Confirm password', 'secret1'); next();
+  await screen.findByText('Personal details'); type(/Date of birth/, '2000-01-01'); next();
+  fireEvent.change(await screen.findByLabelText(/Father's name/), { target: { value: 'Mr Rao' } }); next();
+  await screen.findByText('Upload your documents'); expect(screen.queryByText('Admit Card')).toBeNull(); expect(screen.getByText(/From your last college/)).toBeInTheDocument();
+  next(); expect(await screen.findByText('Upload this document to continue')).toBeInTheDocument();
+  const input = screen.getByLabelText('Upload Migration proof');
+  fireEvent.change(input, { target: { files: [new File(['x'], 'm.png', { type: 'image/png' })] } }); expect(await screen.findByText(/upload a PDF file/)).toBeInTheDocument();
+  fireEvent.change(input, { target: { files: [new File(['x'], 'm.pdf', { type: 'application/pdf' })] } }); expect(await screen.findByText('m.pdf')).toBeInTheDocument();
+  expect(screen.queryByText('Upload this document to continue')).toBeNull();
+});
+
+test('Save as draft is on every step, saves unfinished answers and skips the criteria check', async () => {
+  renderPublic();
+  fireEvent.click(await screen.findByRole('radio', { name: /BBA/ }));
+  const draft = () => fireEvent.click(screen.getByRole('button', { name: 'Save as draft' })), saves = () => ep1.post.mock.calls.filter(c => c[0].includes('draft-save'));
+  draft(); expect(await screen.findByText(/To save, first fill in your name/)).toBeInTheDocument(); expect(saves()).toHaveLength(0);
+  type('Full name (as on marksheet)', 'Asha Rao'); type('Email', 'asha@x.in'); type('Mobile number', '9876543210'); type('Password', 'secret1'); type('Confirm password', 'secret1'); next();
+  await screen.findByText('Personal details'); const checks = () => ep1.post.mock.calls.filter(c => c[0].includes('validate-application-ai')).length, before = checks();
+  draft(); expect(await screen.findByText(/Draft saved\. .*still to fill in before you submit/)).toBeInTheDocument();
+  expect(saves().at(-1)[1]).toEqual(expect.objectContaining({ applicationstatus: 'Draft', name: 'Asha Rao' })); expect(checks()).toBe(before); expect(screen.getByText('Personal details')).toBeInTheDocument();
+  type(/Date of birth/, '2000-01-01'); next(); fireEvent.change(await screen.findByLabelText(/Father's name/), { target: { value: 'Mr Rao' } }); expect(screen.getByRole('button', { name: 'Save as draft' })).toBeInTheDocument(); next();
+  await screen.findByText('Upload your documents'); expect(screen.getByRole('button', { name: 'Save as draft' })).toBeInTheDocument(); next();
+  expect(await screen.findByRole('button', { name: 'Submit application' })).toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Save as draft' })).toBeInTheDocument();
 });

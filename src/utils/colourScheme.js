@@ -1,5 +1,6 @@
 import ep1 from "../api/ep1";
 import global1 from "../pages/global1";
+import { applySkin, areaOf, sectionDefaults } from "./colourSkin";
 
 export const colourSchemeStorageKey = "campus_colour_scheme";
 export const colourSchemeChangedEvent = "campus-colour-scheme-changed";
@@ -21,7 +22,8 @@ export const defaultColourScheme = {
   border: "#dbeafe",
   text: "#263044",
   mutedText: "#64748b",
-  buttonText: "#ffffff"
+  buttonText: "#ffffff",
+  ...sectionDefaults
 };
 
 const safeScheme = (scheme = {}) => ({ ...defaultColourScheme, ...(scheme || {}) });
@@ -107,6 +109,7 @@ export const applyColourScheme = (schemeInput = {}) => {
   root.style.setProperty("--campus-text", scheme.text);
   root.style.setProperty("--campus-muted-text", scheme.mutedText);
   root.style.setProperty("--campus-button-text", scheme.buttonText);
+  applySkin(scheme);
   return scheme;
 };
 
@@ -121,13 +124,25 @@ export const persistColourScheme = (schemeInput = {}) => {
   return scheme;
 };
 
-export const loadColourScheme = async () => {
-  const cached = getStoredColourScheme();
-  applyColourScheme(cached);
-  if (!global1.colid) return cached;
+// Public forms and the lead login take the institution from their link, or from the lead who logged in.
+const publicColid = () => {
+  if (typeof window === "undefined" || areaOf(window.location.pathname) === "app") return "";
+  return new URLSearchParams(window.location.search).get("colid") || "";
+};
+
+let asked = 0;
+export const loadColourScheme = async (forColid) => {
+  const outside = typeof window !== "undefined" && areaOf(window.location.pathname) !== "app";
+  const cached = outside && String(publicColid() || forColid || "") !== String(global1.colid || "") ? defaultColourScheme : getStoredColourScheme();
+  const colid = forColid || publicColid() || global1.colid;
+  const mine = (asked += 1);
+  if (!forColid) applyColourScheme(cached);
+  if (!colid) return cached;
   try {
-    const res = await ep1.get("/api/v2/colour-scheme", { params: { colid: global1.colid } });
-    if (res.data?.data) return persistColourScheme(res.data.data);
+    const res = await ep1.get("/api/v2/colour-scheme", { params: { colid } });
+    if (mine !== asked) return getStoredColourScheme();
+    // A visitor's page only uses the colours; it does not replace the ones kept for staff on this computer.
+    if (res.data?.data) return outside ? applyColourScheme(res.data.data) : persistColourScheme(res.data.data);
   } catch {
     // Keep cached/default palette if backend is unavailable.
   }

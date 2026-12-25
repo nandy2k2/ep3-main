@@ -279,7 +279,7 @@ export default function AdmissionFeeReceiptPage() {
           </Paper>
         </Box>
 
-        <Box id="admission-fee-receipt-print" sx={{ bgcolor: "white", color: "#111827", maxWidth: "190mm", mx: "auto", p: 3, border: "1px solid #d1d5db", borderRadius: 1 }}>
+        <Box id="admission-fee-receipt-print" className="campus-receipt" sx={{ bgcolor: "white", color: "#111827", maxWidth: "190mm", mx: "auto", p: 3, border: "1px solid #d1d5db", borderRadius: 1 }}>
           {selectedPayment ? (
             <>
               <Stack alignItems="center" spacing={0.5} sx={{ textAlign: "center", mb: 2 }}>
@@ -296,7 +296,7 @@ export default function AdmissionFeeReceiptPage() {
                 <Grid item xs={6}><Typography variant="body2" textAlign="right"><b>Academic Year:</b> {selectedPayment.academicyear || "NA"}</Typography></Grid>
               </Grid>
 
-              <Paper elevation={0} sx={{ p: 1.5, mb: 2, border: "1px solid #e5e7eb", bgcolor: "#f9fafb" }}>
+              <Paper elevation={0} sx={{ p: 1.5, mb: 2, border: "1px solid #e5e7eb", bgcolor: "var(--campus-receipt-box, #f9fafb)" }}>
                 <Grid container spacing={1}>
                   <Grid item xs={12} sm={6}><Typography variant="body2"><b>Student:</b> {selectedPayment.student || "NA"}</Typography></Grid>
                   <Grid item xs={12} sm={6}><Typography variant="body2"><b>Phone:</b> {selectedPayment.phone || "NA"}</Typography></Grid>
@@ -306,7 +306,7 @@ export default function AdmissionFeeReceiptPage() {
               </Paper>
 
               <Box sx={{ border: "1px solid #111827", borderRadius: 0.5, overflow: "hidden", mb: 2 }}>
-                <Grid container sx={{ bgcolor: "#111827", color: "#fff", fontWeight: 900 }}>
+                <Grid container sx={{ bgcolor: "var(--campus-receipt-head-bg, #111827)", color: "var(--campus-receipt-head-text, #fff)", fontWeight: 900 }}>
                   <Grid item xs={4} sx={{ p: 1, borderRight: "1px solid #374151" }}>Item</Grid>
                   <Grid item xs={2} sx={{ p: 1, borderRight: "1px solid #374151" }}>Amount</Grid>
                   <Grid item xs={3} sx={{ p: 1, borderRight: "1px solid #374151" }}>Reference Number</Grid>

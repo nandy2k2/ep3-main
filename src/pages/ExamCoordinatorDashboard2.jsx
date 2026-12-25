@@ -14,6 +14,7 @@ import MenuPageShell from './MenuPageShell';
 import ep1 from '../api/ep1';
 import global1 from './global1';
 import { ContextNew, CoordinatorGrid, MarksPopup } from './ExamCoordinatorDashboard';
+import ExamFormsPopup from './ExamFormsPopup';
 
 const root = '/api/v2/exam-coordinator-dashboard';
 const home = '/exam-coordinator-dashboard-2';
@@ -45,7 +46,6 @@ const yes = v => /^yes$/i.test(String(v || ''));
 const tabsFor = kind => ({
   roll: [['All'], ...['Paid', 'Waived', 'Partially Paid', 'Unpaid', 'Unlinked'].map(t => [t, r => (r.paymentstatus || 'Unlinked').toLowerCase() === t.toLowerCase()])],
   students: [['All'], ['Fees pending', r => r.unpaid > 0], ['Without barcode', r => r.barcodes < r.courses]],
-  forms: [['All'], ['Submitted', r => r.status === 'Submitted'], ['Draft', r => r.status === 'Draft'], ['Form setup']],
   barcode: [['All'], ['Generated', r => Boolean(r.shortbarcode)], ['Pending', r => !r.shortbarcode]],
   timetable: [['All'], ['Scheduled', r => r.examdate && r.examslot], ['Unscheduled', r => !r.examdate || !r.examslot]],
   fees: [['All'], ['Payments']],
@@ -279,14 +279,14 @@ function DetailsDialog({ context, onClose }) {
 
   const tabs = useMemo(() => tabsFor(metric.kind), [metric.kind]);
   const rows = useMemo(() => {
-    const source = tab === 'Form setup' ? data?.definitions || [] : tab === 'Payments' ? data?.payments || [] : data?.rows || [];
+    const source = tab === 'Payments' ? data?.payments || [] : data?.rows || [];
     const test = tabs.find(([name]) => name === tab)?.[1];
     return source.filter(r => (!test || test(r)) && (!query || Object.values(r).some(v => v != null && typeof v !== 'object' && String(v).toLowerCase().includes(query))));
   }, [data, tab, query, tabs]);
   const count = useCallback(test => (test ? (data?.rows || []).filter(test).length : null), [data]);
   const accent = metric.accent || accents[0];
   const Icon = metric.icon;
-  const refresh = () => { setRevision(v => v + 1); if (metric.kind === 'forms') setTab('Form setup'); };
+  const refresh = () => setRevision(v => v + 1);
 
   return (
     <Dialog open fullWidth maxWidth="xl" onClose={onClose} PaperProps={{ sx: { borderRadius: '20px', height: '92vh' } }}>
@@ -461,6 +461,7 @@ export default function ExamCoordinatorDashboard2() {
 
         {detail && (detail.metric.kind === 'marks'
           ? <MarksPopup context={{ assignmentid: detail.assignmentid, examcode: detail.examcode, kind: 'marks' }} onClose={closeDetail} />
+          : detail.metric?.kind === 'forms' ? <ExamFormsPopup assignmentid={detail.assignmentid} examcode={detail.examcode} onClose={closeDetail} />
           : <DetailsDialog context={detail} onClose={closeDetail} />)}
       </Stack>
     </MenuPageShell>

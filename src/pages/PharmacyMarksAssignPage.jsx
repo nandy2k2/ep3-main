@@ -35,11 +35,12 @@ const UserPicker = memo(function UserPicker({ value, onChange }) {
   );
 });
 
-const blank = { regulation: '', program: null, semester: '', courses: [], mode: 'Regular', componentcode: '', subcomponentids: [], user: null, startdate: '', enddate: '', exam: null };
+const blank = { regulation: '', program: null, semester: '', courses: [], mode: 'Regular', componentcode: '', subcomponentids: [], structure: null, user: null, startdate: '', enddate: '', exam: null };
 const setOf = (c, mode) => (mode === 'Remedial' ? c.remedial?.subcomponents || [] : c.subcomponents || []);
 
 export const AssignEditor = memo(function AssignEditor({ year, onYear, onCreated, kind = 'pharmacy' }) {
   const general = kind === 'general';
+  const [reload, setReload] = useState(0);
   const [d, setD] = useState(blank), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const set = patch => setD(x => ({ ...x, ...patch }));
   const programcode = d.program?.programcode || '';
@@ -47,9 +48,14 @@ export const AssignEditor = memo(function AssignEditor({ year, onYear, onCreated
   const regs = useOptions('/options/regulations', { academicyear: year }, !!year);
   const progs = useOptions('/options/programs', { academicyear: year, regulation: d.regulation }, !!year && !!d.regulation);
   const sems = useOptions('/options/semesters', { academicyear: year, regulation: d.regulation, programcodes: programcode }, !!programcode);
-  const courses = useOptions('/options/courses', { academicyear: year, regulation: d.regulation, programcodes: programcode, semesters: d.semester }, !!programcode && !!d.semester);
+  const courses = useOptions('/options/courses', { academicyear: year, regulation: d.regulation, programcodes: programcode, semesters: d.semester, ...(reload ? { reload } : {}) }, !!programcode && !!d.semester);
   const exams = useOptions('/options/exams', { academicyear: year }, !!year);
-  const structureIds = useMemo(() => [...new Set(d.courses.map(c => c.structureid))], [d.courses]);
+  // A course without a structure takes the one of the other chosen courses, or the one picked here.
+  const mapped = useMemo(() => [...new Set(d.courses.map(c => c.structureid).filter(Boolean))], [d.courses]);
+  const unmapped = useMemo(() => d.courses.filter(c => !c.structureid), [d.courses]);
+  const structureIds = mapped.length ? mapped : unmapped.length && d.structure ? [d.structure._id] : [];
+  const choices = useOptions('/options/structures', {}, unmapped.length > 0);
+  const names = unmapped.map(c => c.course).join(', '), one = unmapped.length === 1;
   const structure = useOptions(`/options/structure/${structureIds[0]}`, {}, structureIds.length === 1);
   const component = structure.data?.components.find(c => c.code === d.componentcode);
   const usable = (structure.data?.components || []).filter(c => setOf(c, d.mode).length);
@@ -57,8 +63,8 @@ export const AssignEditor = memo(function AssignEditor({ year, onYear, onCreated
   const save = async e => {
     e.preventDefault(); setBusy(true); setError('');
     try {
-      const r = await pmSend('post', '/assignments', { academicyear: year, regulation: d.regulation, programcode, semester: d.semester, coursecodes: d.courses.map(c => c.coursecode), componentcode: d.componentcode, mode: d.mode, kind, subcomponentids: d.subcomponentids, useremail: d.user?.email, startdate: d.startdate, enddate: d.enddate, examcode: d.exam?.examcode });
-      onCreated(r.message); setD(x => ({ ...x, courses: [], componentcode: '', subcomponentids: [] }));
+      const r = await pmSend('post', '/assignments', { academicyear: year, regulation: d.regulation, programcode, semester: d.semester, coursecodes: d.courses.map(c => c.coursecode), componentcode: d.componentcode, mode: d.mode, kind, ...(unmapped.length ? { structureid: structureIds[0] } : {}), subcomponentids: d.subcomponentids, useremail: d.user?.email, startdate: d.startdate, enddate: d.enddate, examcode: d.exam?.examcode });
+      onCreated(r.message); setD(x => ({ ...x, courses: [], structure: null, componentcode: '', subcomponentids: [] })); if (unmapped.length) setReload(n => n + 1);
     } catch (err) { setError(errorText(err)); } finally { setBusy(false); }
   };
   return (
@@ -88,11 +94,21 @@ export const AssignEditor = memo(function AssignEditor({ year, onYear, onCreated
               {(sems.data || []).map(y => <MenuItem key={y} value={y}>{y}</MenuItem>)}
             </Select></FormControl>
           <Autocomplete multiple disableCloseOnSelect disabled={!d.semester} sx={{ gridColumn: { md: 'span 2' } }} options={courses.data || []} value={d.courses} loading={courses.loading}
-            getOptionDisabled={o => !o.structureid || (o.structurekind || 'pharmacy') !== kind} isOptionEqualToValue={(o, v) => o.coursecode === v.coursecode} getOptionLabel={o => `${o.course} (${o.coursecode})`}
-            onChange={(_, v) => set({ courses: v, componentcode: '', subcomponentids: [] })}
-            renderOption={(p, o) => <li {...p} key={o.coursecode}><Stack direction="row" gap={1} sx={{ width: '100%' }} alignItems="center"><Typography sx={{ flex: 1 }}>{o.course} <Typography component="span" variant="caption" color="text.secondary">{o.coursecode}</Typography></Typography><Chip size="small" variant="outlined" label={!o.structureid ? 'No structure' : (o.structurekind || 'pharmacy') !== kind ? `${o.structure} · ${o.structurekind === 'general' ? 'general' : 'pharmacy'}` : o.structure} /></Stack></li>}
-            renderInput={p => <TextField {...p} required={!d.courses.length} label="Courses" placeholder={general ? 'Courses with a general marks structure' : 'Courses with a marks structure'} />} />
+            isOptionEqualToValue={(o, v) => o.coursecode === v.coursecode} getOptionLabel={o => `${o.course} (${o.coursecode})`}
+            onChange={(_, v) => set({ courses: v, ...(v.some(c => !c.structureid) ? {} : { structure: null }), componentcode: '', subcomponentids: [] })}
+            renderOption={(p, o) => <li {...p} key={o.coursecode}><Stack direction="row" gap={1} sx={{ width: '100%' }} alignItems="center"><Typography sx={{ flex: 1 }}>{o.course} <Typography component="span" variant="caption" color="text.secondary">{o.coursecode}</Typography></Typography><Chip size="small" variant="outlined" color={o.structureid ? 'default' : 'warning'} label={!o.structureid ? 'No structure yet' : (o.structurekind || 'pharmacy') !== kind ? `${o.structure} · ${o.structurekind === 'general' ? 'general' : 'pharmacy'}` : o.structure} /></Stack></li>}
+            renderInput={p => <TextField {...p} required={!d.courses.length} label="Courses" placeholder="Search courses" />} />
         </Box>
+        {unmapped.length > 0 && mapped.length === 1 && <Alert severity="info">{names} {one ? 'has' : 'have'} no marks structure yet. {one ? 'It' : 'They'} will use {structure.data?.name || 'the same structure as the other courses'} when you click Assign.</Alert>}
+        {unmapped.length > 0 && !mapped.length && (
+          <Stack gap={1}>
+            <Autocomplete options={choices.data || []} value={d.structure} loading={choices.loading} isOptionEqualToValue={(o, v) => o._id === v._id} getOptionLabel={o => o.name}
+              onChange={(_, v) => set({ structure: v, componentcode: '', subcomponentids: [] })}
+              renderOption={(p, o) => <li {...p} key={o._id}><Stack direction="row" gap={1} sx={{ width: '100%' }} alignItems="center"><Typography sx={{ flex: 1 }}>{o.name}</Typography><Chip size="small" variant="outlined" label={`${o.kind === 'general' ? 'General' : 'Pharmacy'} · ${o.fullmarks} marks`} /></Stack></li>}
+              renderInput={p => <TextField {...p} required label="Marks structure" placeholder="Search structures" error={!!choices.error} helperText={choices.error || `${names} ${one ? 'has' : 'have'} no marks structure yet. The one you choose is saved for ${one ? 'it' : 'them'} when you click Assign.`} />} />
+            {choices.data && !choices.data.length && <Alert severity="warning">There is no marks structure you can use. Create one in Marks structures or General marks structures, or ask for access to those pages.</Alert>}
+          </Stack>
+        )}
         {structureIds.length > 1 && <Alert severity="warning">The selected courses use different structures. Assign them separately.</Alert>}
         {structureIds.length === 1 && (
           <Stack direction={{ xs: 'column', sm: 'row' }} gap={2} alignItems={{ sm: 'center' }}>
@@ -103,7 +119,7 @@ export const AssignEditor = memo(function AssignEditor({ year, onYear, onCreated
             <Typography variant="body2" color="text.secondary">{d.mode === 'Remedial' ? 'Remedial sub-components of the structure. Their marks replace the regular marks of that component for these students (capped at the remedial max marks, if set).' : 'Regular sub-components of the structure.'}</Typography>
           </Stack>
         )}
-        {structureIds.length === 1 && structure.data && !usable.length && <Alert severity="info">{structure.data.name} has no {d.mode.toLowerCase()} sub-components yet. Add them in {general ? 'General marks structures' : 'Marks structures'}.</Alert>}
+        {structureIds.length === 1 && structure.data && !usable.length && <Alert severity="info">{structure.data.name} has no {d.mode.toLowerCase()} sub-components yet. Add them in {structure.data.kind === 'general' ? 'General marks structures' : 'Marks structures'}.</Alert>}
         {structureIds.length === 1 && (
           <Box sx={grid3}>
             <FormControl required><InputLabel id="as-comp">Component</InputLabel>
@@ -138,7 +154,7 @@ export const AssignEditor = memo(function AssignEditor({ year, onYear, onCreated
           <TextField label="Exam code" value={d.exam?.examcode || ''} InputProps={{ readOnly: true }} />
         </Box>
         <Stack direction="row" justifyContent="flex-end">
-          <Button type="submit" variant="contained" startIcon={<AssignmentInd />} disabled={busy || !d.courses.length || !d.subcomponentids.length || !d.user || !d.exam} sx={{ borderRadius: '10px', px: 3 }}>
+          <Button type="submit" variant="contained" startIcon={<AssignmentInd />} disabled={busy || !d.courses.length || structureIds.length !== 1 || !d.subcomponentids.length || !d.user || !d.exam} sx={{ borderRadius: '10px', px: 3 }}>
             Assign {d.courses.length > 1 ? plural(d.courses.length, 'course') : ''}
           </Button>
         </Stack>

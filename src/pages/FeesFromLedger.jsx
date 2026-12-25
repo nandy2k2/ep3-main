@@ -1,28 +1,32 @@
 // Fees dashboard admin > Fee collection > Counter fee > Fees from ledger.
 // Like Counter Fee 4a, but before collecting it makes sure the semester ledger exists (created from the fee rows that
 // match the student's category, quota and gender) and adds the late fine from Fees date setup.
-// Payment, cheque handling and receipt use the existing Counter Fee 2 API, exactly as Counter Fee 4a does.
-import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+// Payment and cheque handling use the existing Counter Fee 2 API, as Counter Fee 4a does. A payment gateway QR code can
+// (withCredit = the Counter fee with credit screen: the student's credit ledger balance pays first.)
+// be created instead; its ledger entry and receipt are made by the server once the gateway confirms the payment.
+import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Alert, Autocomplete, Avatar, Box, Button, Checkbox, Chip, Dialog, DialogContent, DialogTitle, Divider, IconButton, InputAdornment,
-  LinearProgress, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography
+  Alert, Autocomplete, Avatar, Box, Button, Checkbox, Chip, Divider, IconButton, InputAdornment,
+  LinearProgress, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, ToggleButton, ToggleButtonGroup, Typography
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import {
-  Add, AutoAwesome, Close, DeleteOutline, FilterAlt, Gavel, PersonSearch, Payments, Receipt, Search
+  Add, AutoAwesome, DeleteOutline, FilterAlt, Gavel, PersonSearch, Payments, QrCode2, Receipt, Search
 } from '@mui/icons-material';
 import ep1 from '../api/ep1';
 import global1 from './global1';
 import { FieldTheme, inputScope } from './crm2FieldTheme';
 import CashDenominationEditor from './CashDenominationEditor';
 import CounterFeePartialPayment, { allocatePartialPayment } from './CounterFeePartialPayment';
-import CounterFee4ReceiptView from './CounterFee4ReceiptView';
-import { post, msg, inr, sortSem, todayIndia, niceDate } from './feesDashboardApi';
+import FeeReceiptPopup from './FeeReceiptPopup';
+import CreditBar from './CreditBar';
+import { QrList, QrPopup, QrSetup } from './CounterQrPay';
+import { get, post, msg, inr, sortSem, todayIndia, niceDate } from './feesDashboardApi';
 import { tableFix } from './feesDashboardUi';
 
 const COLOR = '#0f766e';
-const MODES = ['Cash', 'UPI', 'Card', 'NEFT', 'RTGS', 'Cheque'];
-const modeFields = {
+const MODES = ['Cash', 'UPI', 'Card', 'NEFT', 'RTGS', 'Cheque', 'QR code'];
+export const modeFields = {
   Cheque: [['bankName', 'Bank name'], ['chequeNumber', 'Cheque number'], ['chequeDate', 'Cheque date']],
   NEFT: [['utrReference', 'UTR / reference number'], ['senderBankName', 'Sender bank'], ['receiverBankName', 'Receiver bank']],
   RTGS: [['utrReference', 'UTR / reference number'], ['senderBankName', 'Sender bank'], ['receiverBankName', 'Receiver bank']],
@@ -39,7 +43,7 @@ const initials = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).
 const box = { p: 2.25, borderRadius: '18px', bgcolor: '#fff', border: '1px solid #e6eaf2', boxShadow: '0 10px 30px rgba(15,23,42,.04)' };
 
 /* ---------- student finder: dynamic filters (same fields as Counter Fee 4a) ---------- */
-const StudentFinder = memo(function StudentFinder({ onPick, picked }) {
+export const StudentFinder = memo(function StudentFinder({ onPick, picked }) {
   const [fields, setFields] = useState([]), [values, setValues] = useState({}), [filters, setFilters] = useState([{ field: '', value: '' }]);
   const [students, setStudents] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [q, setQ] = useState('');
   const dq = useDeferredValue(q);
@@ -102,23 +106,26 @@ const StudentFinder = memo(function StudentFinder({ onPick, picked }) {
 });
 
 /* ---------- payment details (own state: typing here does not re-render the fee table) ---------- */
-const PaymentPanel = memo(function PaymentPanel({ rows, total, balance, busy, onAllocate, onPay, resetKey }) {
+const PaymentPanel = memo(function PaymentPanel({ rows, total, balance, busy, onAllocate, onPay, onQr, onQrList, qrBusy, programcode, resetKey, credit = 0 }) {
   const [mode, setMode] = useState('Cash'), [details, setDetails] = useState({}), [remarks, setRemarks] = useState(''), [cash, setCash] = useState(null), [cashError, setCashError] = useState('');
   useEffect(() => { setCash(null); }, [resetKey]);
   // Editing an amount after confirming cash un-confirms it (same as Counter Fee 4a).
   useEffect(() => { setCash(c => (c !== null && Math.abs(c - total) > 0.001 ? null : c)); }, [total]);
   useEffect(() => { setDetails({}); setRemarks(''); }, [resetKey]);
+  const whole = credit > 0 && total <= 0;
   const cashOk = mode !== 'Cash' || (cash !== null && Math.abs(cash - total) < 0.001);
   return (
     <Box sx={box}>
       <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 1.5 }}>
         <Avatar variant="rounded" sx={{ bgcolor: alpha('#4f46e5', 0.12), color: '#4f46e5', borderRadius: '12px' }}><Payments /></Avatar>
         <Typography component="div" fontWeight={800} sx={{ flex: 1 }}>Payment</Typography>
+        <Button size="small" startIcon={<QrCode2 />} onClick={onQrList}>QR payments</Button>
       </Stack>
-      <CounterFeePartialPayment key={`${resetKey}-${balance}`} balance={balance} amount={total} disabled={busy || !rows.length} onApply={onAllocate} />
+      {whole && <Alert severity="success">The credit covers the whole amount, so there is nothing more to collect.</Alert>}
+      {!whole && <><CounterFeePartialPayment key={`${resetKey}-${balance}`} balance={balance} amount={total} disabled={busy || !rows.length} onApply={onAllocate} />
       <Typography component="div" variant="caption" fontWeight={700} color="text.secondary" sx={{ mt: 2, mb: 0.75 }}>PAYMENT MODE</Typography>
       <ToggleButtonGroup exclusive value={mode} onChange={(_, v) => { if (v) { setMode(v); setDetails({}); setCash(null); } }} sx={{ flexWrap: 'wrap', gap: 0.75, '& .MuiToggleButton-root': { border: '1px solid #e2e8f0 !important', borderRadius: '10px !important', px: 2, textTransform: 'none', fontWeight: 700 }, '& .Mui-selected': { bgcolor: `${alpha(COLOR, 0.12)} !important`, color: `${COLOR} !important`, borderColor: `${COLOR} !important` } }}>
-        {MODES.map(m => <ToggleButton key={m} value={m}>{m}</ToggleButton>)}
+        {MODES.map(m => <ToggleButton key={m} value={m}>{m === 'QR code' && <QrCode2 sx={{ fontSize: 18, mr: 0.5 }} />}{m}</ToggleButton>)}
       </ToggleButtonGroup>
       {mode === 'Cash' ? <>
         <CashDenominationEditor key={resetKey} disabled={busy || !rows.length} onInvalidate={() => setCash(null)} onConfirm={(sum, den) => {
@@ -126,31 +133,33 @@ const PaymentPanel = memo(function PaymentPanel({ rows, total, balance, busy, on
           setCashError(''); onAllocate(sum); setCash(sum); setDetails(p => ({ ...p, denominations: den.map(d => `${d.denomination} x ${d.notes} = ${Number(d.denomination) * Number(d.notes)}`).join('; ') }));
         }} />
         {cashError && <Alert severity="error" sx={{ mt: 1.5 }}>{cashError}</Alert>}
-      </> : (
+      </> : mode !== 'QR code' && (
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.5, mt: 2 }}>
           {(modeFields[mode] || []).map(([f, l]) => (f === 'cardType'
             ? <Autocomplete key={f} size="small" options={['Debit', 'Credit']} value={details[f] || null} onChange={(_, v) => setDetails(p => ({ ...p, [f]: v || '' }))} renderInput={p => <TextField {...p} label={l} />} />
             : <TextField key={f} size="small" label={l} type={f === 'chequeDate' ? 'date' : 'text'} InputLabelProps={f === 'chequeDate' ? { shrink: true } : undefined} value={details[f] || ''} onChange={e => setDetails(p => ({ ...p, [f]: e.target.value }))} inputProps={{ 'aria-label': l }} />))}
         </Box>)}
       {mode === 'Cash' && cash !== null && <Alert severity="success" sx={{ mt: 1.5 }}>Cash of {inr(cash)} confirmed</Alert>}
-      {mode === 'Cheque' && <Alert severity="info" sx={{ mt: 1.5 }}>Cheques are recorded as pending; the ledger updates after the cheque is realised.</Alert>}
-      <TextField fullWidth multiline minRows={2} size="small" label="Remarks" value={remarks} onChange={e => setRemarks(e.target.value)} sx={{ mt: 2 }} inputProps={{ 'aria-label': 'Remarks' }} />
-      <Button fullWidth size="large" variant="contained" startIcon={<Receipt />} disabled={busy || total <= 0 || !cashOk} onClick={() => onPay({ mode, details, remarks })}
+      {mode === 'Cheque' && <Alert severity="info" sx={{ mt: 1.5 }}>Cheques are recorded as pending; the ledger updates after the cheque is realised.</Alert>}</>}
+      <TextField fullWidth multiline minRows={2} size="small" label="Remarks" value={remarks} onChange={e => setRemarks(e.target.value)} sx={{ mt: 2 }} inputProps={{ 'aria-label': 'Remarks', maxLength: 300 }} />
+      {whole ? <Button fullWidth size="large" variant="contained" startIcon={<Receipt />} disabled={busy} onClick={() => onPay({ mode: 'Credit ledger', details: {}, remarks })} sx={{ mt: 2, py: 1.4, borderRadius: '14px', fontWeight: 800, fontSize: 16, background: 'linear-gradient(120deg, #7c3aed, #4f46e5)' }}>{busy ? 'Posting…' : `Use ${inr(credit)} credit & generate receipt`}</Button>
+        : mode === 'QR code' ? <QrSetup programcode={programcode} busy={qrBusy} disabled={busy || !rows.length} total={total} onCreate={o => onQr({ ...o, remarks })} /> : <Button fullWidth size="large" variant="contained" startIcon={<Receipt />} disabled={busy || total <= 0 || !cashOk} onClick={() => onPay({ mode, details, remarks })}
         sx={{ mt: 2, py: 1.4, borderRadius: '14px', fontWeight: 800, fontSize: 16, background: `linear-gradient(120deg, ${COLOR}, #4f46e5)` }}>
         {busy ? 'Posting…' : `Collect ${inr(total)} & generate receipt`}
-      </Button>
-      {mode === 'Cash' && !cashOk && total > 0 && <Typography component="div" variant="caption" color="text.secondary" sx={{ mt: 0.75, textAlign: 'center' }}>Confirm the cash denominations first</Typography>}
+      </Button>}
+      {!whole && mode === 'Cash' && !cashOk && total > 0 && <Typography component="div" variant="caption" color="text.secondary" sx={{ mt: 0.75, textAlign: 'center' }}>Confirm the cash denominations first</Typography>}
     </Box>
   );
 });
 
-export default function FeesFromLedger({ options, onPosted }) {
+export default function FeesFromLedger({ options, onPosted, withCredit = false }) {
   const [student, setStudent] = useState(null), [scope, setScope] = useState({ academicyear: '', programcode: '', semester: '' }), [payday, setPayday] = useState(todayIndia());
   const [data, setData] = useState(null), [busy, setBusy] = useState(false), [paying, setPaying] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
-  const [selection, setSelection] = useState([]), [amounts, setAmounts] = useState({}), [receipt, setReceipt] = useState(null), [round, setRound] = useState(0);
+  const [selection, setSelection] = useState([]), [amounts, setAmounts] = useState({}), [receipt, setReceipt] = useState(null), [qr, setQr] = useState(null), [qrBusy, setQrBusy] = useState(false), [qrList, setQrList] = useState(false), [round, setRound] = useState(0);
+  const [wallet, setWallet] = useState(null), [creditWish, setCreditWish] = useState(null), [receipts, setReceipts] = useState([]);
 
   const pick = useCallback(s => {
-    setStudent(s); setData(null); setError(''); setNotice('');
+    setStudent(s); setData(null); setError(''); setNotice(''); setWallet(null); setCreditWish(null); setReceipts([]);
     setScope({ academicyear: s.academicyear || '', programcode: s.programcode || '', semester: String(s.semester || '') });
   }, []);
   const programs = useMemo(() => (options.programs || []).filter(p => p.year === scope.academicyear), [options.programs, scope.academicyear]);
@@ -162,9 +171,10 @@ export default function FeesFromLedger({ options, onPosted }) {
 
   const load = async (keep = false) => {
     if (!student) return;
-    setBusy(true); setError(''); if (!keep) { setReceipt(null); setNotice(''); }
+    setBusy(true); setError(''); if (!keep) { setReceipt(null); setNotice(''); setReceipts([]); }
     try {
-      const r = await post('/collect/prepare', { studentid: student._id, ...scope, payday });
+      const [r, w] = await Promise.all([post('/collect/prepare', { studentid: student._id, ...scope, payday }), withCredit ? get(`/credit/student/${student._id}`) : null]);
+      setWallet(w?.data?.data || null); setCreditWish(null);
       setData(r.data);
       const due = r.data.rows || [];
       setSelection(due.map(x => x._id)); setAmounts(Object.fromEntries(due.map(x => [x._id, num(x.balance)]))); setRound(v => v + 1);
@@ -175,15 +185,26 @@ export default function FeesFromLedger({ options, onPosted }) {
   const picked = useMemo(() => rows.filter(r => selection.includes(r._id)), [rows, selection]);
   const balance = r2(picked.reduce((t, r) => t + num(r.balance), 0));
   const total = r2(picked.reduce((t, r) => t + num(amounts[r._id]), 0));
+  // null = use as much credit as possible.
+  const usable = Math.min(wallet?.available || 0, total), credit = creditWish === null ? usable : Math.min(creditWish, usable), collect = r2(total - credit);
   const setAmount = (id, v) => { const row = rows.find(r => r._id === id); setAmounts(a => ({ ...a, [id]: v === '' ? '' : Math.min(Math.max(0, num(v)), num(row?.balance)) })); };
   const toggle = id => setSelection(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id]));
   const allocate = useCallback(amount => { try { setAmounts(allocatePartialPayment(picked, amount)); setError(''); } catch (e) { setError(e.message); } }, [picked]);
 
+  const allocateRest = useCallback(amount => allocate(r2(amount + credit)), [allocate, credit]);
+
   const pay = useCallback(async ({ mode, details, remarks }) => {
     const items = picked.map(r => ({ id: r._id, amountreceived: num(amounts[r._id]) })).filter(i => i.amountreceived > 0);
     if (!items.length) { setError('Select fee items and enter the amount received'); return; }
-    setPaying(true); setError('');
+    setPaying(true); setError(''); setReceipts([]);
     try {
+      if (credit > 0) {
+        const { data: { data: d } } = await post('/credit/pay', { studentid: student._id, items: items.map(i => ({ id: i.id, amount: i.amountreceived })), credit, paiddate: payday, paymode: mode, reference: referenceFor(mode, details), chequenumber: details.chequeNumber || '', paydetails: paymentDetailsText(mode, details), remarks });
+        const made = [d.money && ['Payment receipt', d.money], d.credit && ['Credit receipt', d.credit]].filter(Boolean);
+        setReceipts(made); setReceipt(made[0]?.[1].transactionid || null);
+        setNotice(`${inr(d.creditused)} paid from credit${d.money ? ` and ${inr(d.money.amount)} received` : ''}.${d.cheque ? ' The cheque is recorded as pending; the ledger updates after it is realised.' : ''}`);
+        onPosted?.(); await load(true); return;
+      }
       const r = await ep1.post('/api/v2/counterfee2/pay', {
         colid: global1.colid, user: global1.user, name: global1.name, paiddate: payday, paymode: mode,
         referenceNumber: referenceFor(mode, details), chequenumber: details.chequeNumber || '', paydetails: paymentDetailsText(mode, details),
@@ -191,14 +212,25 @@ export default function FeesFromLedger({ options, onPosted }) {
       });
       if (r.data.cheque) setNotice(`${r.data.pending || items.length} cheque payment(s) recorded as pending. The ledger updates after the cheque is realised.`);
       else {
-        const rc = await ep1.get('/api/v2/counterfee2/receipt', { params: { colid: global1.colid, transactionid: r.data.transactionid } });
-        setReceipt({ receipt: rc.data.data, institution: rc.data.institution, note: rc.data.note });
-        setNotice(`Payment posted. Transaction ID ${r.data.transactionid}`);
+        setReceipt(r.data.transactionid);
+        setNotice(`Payment posted. Receipt no ${r.data.data?.receiptno || r.data.transactionid}`);
       }
       onPosted?.();
       await load(true);
     } catch (e) { setError(msg(e, 'Unable to post the payment')); } finally { setPaying(false); }
-  }, [picked, amounts, payday, scope, student]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [picked, amounts, payday, scope, student, credit]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const createQr = useCallback(async ({ gateway, minutes, remarks }) => {
+    const items = picked.map(r => ({ id: r._id, amount: num(amounts[r._id]) })).filter(i => i.amount > 0);
+    if (!items.length) { setError('Select fee items and enter the amount to receive'); return; }
+    setQrBusy(true); setError('');
+    try { setQr((await post('/qr/create', { studentid: student._id, items, ...(credit > 0 ? { credit } : {}), gateway, minutes, remarks, origin: window.location.origin })).data.data); }
+    catch (e) { const old = e?.response?.data?.existing; if (old) { setNotice(''); setQr(old); } setError(msg(e, 'Unable to create the QR code')); } finally { setQrBusy(false); }
+  }, [picked, amounts, student, credit]);
+  const openList = useCallback(() => setQrList(true), []);
+  // The student on screen may have changed since the QR code was made, so always reload through the latest load().
+  const latest = useRef(null); latest.current = load;
+  const qrPaid = useCallback(id => { setQr(null); setError(''); setReceipt(id); setNotice(`QR payment received. Receipt ${id}`); onPosted?.(); if (data) latest.current(true); }, [data, onPosted]);
 
   const fine = data?.fine;
   return (
@@ -236,7 +268,9 @@ export default function FeesFromLedger({ options, onPosted }) {
           </Box>}
           {error && <Alert severity="error" onClose={() => setError('')}>{error}</Alert>}
           {notice && <Alert severity="success" onClose={() => setNotice('')}>{notice}</Alert>}
+          {receipts.length > 1 && <Stack direction="row" gap={1} flexWrap="wrap">{receipts.map(([l, r]) => <Button key={l} variant="outlined" startIcon={<Receipt />} onClick={() => setReceipt(r.transactionid)} sx={{ borderRadius: '12px' }}>{l} · {inr(r.amount)}</Button>)}</Stack>}
           {data && <>
+            {wallet && <CreditBar wallet={wallet} usable={usable} value={credit} total={total} onChange={setCreditWish} />}
             <Stack spacing={1}>
               {data.created > 0 && <Alert severity="success" icon={<AutoAwesome />}>Ledger created: {data.created} fee item{data.created === 1 ? '' : 's'} added for {data.scope.program || data.scope.programcode} semester {data.scope.semester} ({data.scope.academicyear}).</Alert>}
               {data.created === 0 && data.existing > 0 && <Alert severity="info">Existing ledger found for this semester; showing its balance.</Alert>}
@@ -246,7 +280,7 @@ export default function FeesFromLedger({ options, onPosted }) {
               {fine && fine.status === 'none' && rows.length > 0 && <Alert severity="info" variant="outlined">{fine.message}</Alert>}
             </Stack>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.5 }}>
-              {[['Semester fees', data.totals.amount, '#0f172a'], ['Paid', data.totals.paid, '#16a34a'], ['Balance', data.totals.balance, '#dc2626'], ['Receiving now', total, COLOR]].map(([l, v, c]) => (
+              {[['Semester fees', data.totals.amount, '#0f172a'], ['Paid', data.totals.paid, '#16a34a'], ['Balance', data.totals.balance, '#dc2626'], [credit > 0 ? 'To collect after credit' : 'Receiving now', collect, COLOR]].map(([l, v, c]) => (
                 <Box key={l} sx={{ ...box, p: 1.75 }}><Typography component="div" variant="caption" color="text.secondary" fontWeight={700}>{l}</Typography><Typography component="div" sx={{ fontSize: '22px !important', fontWeight: 800, color: c }}>{inr(v)}</Typography></Box>))}
             </Box>
             {rows.length ? <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: '1fr 400px' }, gap: 2.5, alignItems: 'start' }}>
@@ -274,17 +308,15 @@ export default function FeesFromLedger({ options, onPosted }) {
                   <Typography component="div" variant="body2" color="text.secondary">Remaining after this <b>{inr(Math.max(0, r2(balance - total)))}</b></Typography>
                 </Stack>
               </Box>
-              <PaymentPanel rows={picked} total={total} balance={balance} busy={paying} onAllocate={allocate} onPay={pay} resetKey={`${student?._id}-${round}`} />
+              <PaymentPanel rows={picked} total={collect} balance={r2(balance - credit)} credit={credit} busy={paying} onAllocate={allocateRest} onPay={pay} onQr={createQr} onQrList={openList} qrBusy={qrBusy} programcode={data.scope.programcode} resetKey={`${student?._id}-${round}`} />
             </Box> : !data.nofees && <Box sx={{ ...box, textAlign: 'center', py: 5 }}><Typography component="div" sx={{ fontWeight: 800, fontSize: '18px !important', color: '#16a34a' }}>Nothing due</Typography>
               <Typography component="div" variant="body2" color="text.secondary">All fees for this semester are paid.</Typography></Box>}
           </>}
         </Stack>
       </Box>
-      <Dialog open={!!receipt} onClose={() => setReceipt(null)} fullWidth maxWidth="md" PaperProps={{ sx: { borderRadius: '20px' } }}>
-        <DialogTitle sx={{ display: 'flex', alignItems: 'center' }}><Receipt sx={{ mr: 1, color: COLOR }} /><Typography component="div" sx={{ flex: 1, fontWeight: 800 }}>Receipt</Typography>
-          <Tooltip title="Close"><IconButton onClick={() => setReceipt(null)} aria-label="Close receipt"><Close /></IconButton></Tooltip></DialogTitle>
-        <DialogContent dividers>{receipt?.receipt && <CounterFee4ReceiptView receipt={receipt.receipt} institution={receipt.institution} note={receipt.note} />}</DialogContent>
-      </Dialog>
+      <QrList open={qrList} onClose={() => setQrList(false)} onOpen={setQr} refreshKey={qr ? 1 : 0} />
+      {qr && <QrPopup row={qr} onClose={() => setQr(null)} onPaid={qrPaid} />}
+      <FeeReceiptPopup id={receipt} onClose={() => setReceipt(null)} />
     </Box></FieldTheme>
   );
 }

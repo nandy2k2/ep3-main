@@ -67,6 +67,7 @@ export default function PublicCrm2LeadPayPage() {
               {data.items?.length > 0 && <Stack spacing={0.5} sx={{ pt: 1, borderTop: '1px dashed', borderColor: alpha('#4f46e5', 0.2) }}>
                 {data.items.map((item, index) => <Row key={`${item.feeitem}-${index}`} label={[item.semester && `Sem ${item.semester}`, item.feeitem].filter(Boolean).join(' · ')} value={inr(item.amount)} />)}
               </Stack>}
+              {data.creditamount > 0 && <Row label="Paid from your credit" value={`- ${inr(data.creditamount)}`} />}
               {!paid && data.expiresAt && <Row label="Link valid till" value={when(data.expiresAt)} />}
               {paid && <><Row label="Receipt no" value={data.receiptno} /><Row label="Paid on" value={when(data.paiddate)} /></>}
             </Stack>

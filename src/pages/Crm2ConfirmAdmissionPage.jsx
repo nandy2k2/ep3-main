@@ -16,6 +16,7 @@ import MenuPageShell from './MenuPageShell';
 import ep1 from '../api/ep1';
 import global1 from './global1';
 import { ScholarshipItemsGrid } from './AdmissionScholarshipItems';
+import { printColours } from '../utils/colourSkin';
 const root = '/api/v2/crm2-admissions';
 const scope = () => ({ colid: global1.colid, user: global1.user || global1.email });
 const steps = ['Select programwise lead', 'Admit student', 'Apply fees', 'Apply scholarships', 'Confirmation'];
@@ -105,7 +106,7 @@ export default function Crm2ConfirmAdmissionPage() {
       <Typography><UiText text="Ledger balance: "/>{data.ledger.reduce((sum, row) => sum + Number(row.balance || 0), 0).toFixed(2)}</Typography>
       <Stack direction="row" gap={2}><Button disabled={busy} startIcon={<Print />} onClick={print}><UiText text="Print preview"/></Button><Button disabled={busy} onClick={() => { setStep(0); setAssignment(null); setAdmissionid(''); setData(null); setTemporary(''); setForm({ regno: '', semester: '1', section: 'A', regulation: '', password: '', meritpercentage: '' }); }}><UiText text="New admission"/></Button></Stack>
     </Stack>}
-    <Dialog open={Boolean(preview)} fullWidth maxWidth="lg" onClose={() => setPreview('')}><DialogTitle><UiText text="Admission confirmation"/><Stack direction="row" gap={1}><Button onClick={async () => { const frame = document.getElementById('admission-confirmation-print'); await Promise.all([...frame.contentDocument.images].map(image => image.complete ? Promise.resolve() : new Promise(resolve => { image.onload = resolve; image.onerror = resolve; }))); frame.contentWindow.focus(); frame.contentWindow.print(); }}><UiText text="Print"/></Button><Button onClick={() => setPreview('')}><UiText text="Close"/></Button></Stack></DialogTitle><DialogContent sx={{ height: '75vh' }}><iframe id="admission-confirmation-print" title="Admission confirmation print preview" srcDoc={preview} style={{ border: 0, width: '100%', height: '100%' }} /></DialogContent></Dialog>
+    <Dialog open={Boolean(preview)} fullWidth maxWidth="lg" onClose={() => setPreview('')}><DialogTitle><UiText text="Admission confirmation"/><Stack direction="row" gap={1}><Button onClick={async () => { const frame = document.getElementById('admission-confirmation-print'); await Promise.all([...frame.contentDocument.images].map(image => image.complete ? Promise.resolve() : new Promise(resolve => { image.onload = resolve; image.onerror = resolve; }))); frame.contentWindow.focus(); frame.contentWindow.print(); }}><UiText text="Print"/></Button><Button onClick={() => setPreview('')}><UiText text="Close"/></Button></Stack></DialogTitle><DialogContent sx={{ height: '75vh' }}><iframe id="admission-confirmation-print" title="Admission confirmation print preview" srcDoc={printColours(preview)} style={{ border: 0, width: '100%', height: '100%' }} /></DialogContent></Dialog>
     <Snackbar open={Boolean(notice)} autoHideDuration={7000} anchorOrigin={{ vertical: 'top', horizontal: 'center' }} sx={{ zIndex: theme => theme.zIndex.modal + 200 }} onClose={() => setNotice(null)}><Alert variant="filled" severity={notice?.severity || 'success'} onClose={() => setNotice(null)}><UiText text={notice?.message}/></Alert></Snackbar>
   </Stack></MenuPageShell>;
 }

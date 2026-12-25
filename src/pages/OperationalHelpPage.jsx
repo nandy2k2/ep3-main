@@ -10,8 +10,13 @@ import electives from '../help/electives.json';
 import purchaseNew from '../help/purchaseNew.json';
 import pharmacyMarks from '../help/pharmacyMarks.json';
 import crm2 from '../help/crm2.json';
+import onboarding from '../help/onboarding.json';
+import academicCoordinator from '../help/academicCoordinator.json';
+import facultyDashboard from '../help/facultyDashboard.json';
+import booking from '../help/booking.json';
+import transport from '../help/transport.json';
 
-const documents = { feeAccounting, electives, purchaseNew, pharmacyMarks, crm2 };
+const documents = { feeAccounting, electives, purchaseNew, pharmacyMarks, crm2, onboarding, academicCoordinator, facultyDashboard, booking, transport };
 const Section = memo(function Section({ section }) {
   const [figure, setFigure] = useState(null);
   return <Box component="section" id={section.id} sx={{ py: 2, borderBottom: '1px solid', borderColor: 'divider', scrollMarginTop: 90 }}>

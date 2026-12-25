@@ -3,13 +3,13 @@
 // The lead session token is separate from staff login; every request is scoped by the server to the lead's own record.
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Alert, Autocomplete, Badge, Box, Button, Checkbox, Chip, CircularProgress, Collapse, Dialog, DialogActions, DialogContent,
-  DialogTitle, FormControlLabel, Grid, IconButton, InputAdornment, LinearProgress, Paper, Skeleton, Snackbar, Stack, Tab, Tabs,
+  Alert, Autocomplete, Avatar, Badge, Box, Button, Checkbox, Chip, CircularProgress, Collapse, Dialog, DialogActions, DialogContent,
+  DialogTitle, FormControlLabel, Grid, IconButton, InputAdornment, LinearProgress, Paper, Skeleton, Snackbar, Stack, Switch, Tab, Tabs,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Tooltip, Typography, useMediaQuery, useTheme
 } from '@mui/material';
 import {
   AccountBalanceWalletOutlined, BadgeOutlined, CategoryOutlined, ContactPhoneOutlined, EventOutlined, FamilyRestroom, PlaceOutlined,
-  ReceiptLongOutlined, SupervisorAccountOutlined,
+  ReceiptLongOutlined, SavingsOutlined, SupervisorAccountOutlined,
   ArrowForward, AssignmentOutlined, AutoAwesome, CameraAlt, CheckCircle, ChevronRight, CloudUpload, Delete, DescriptionOutlined,
   EmailOutlined, FolderOpenOutlined, ForumOutlined, HomeOutlined, Image as ImageIcon, InfoOutlined, KeyboardCapslock, LockOutlined,
   Login, Logout, OpenInNew, PaymentsOutlined, PersonOutline, PhoneOutlined, PictureAsPdf, RadioButtonUnchecked, Refresh, Save,
@@ -20,6 +20,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import { INPUT_COMPONENTS } from './crm2FieldTheme';
 import { Link } from 'react-router-dom';
 import ep1 from '../api/ep1';
+import { loadColourScheme } from '../utils/colourScheme';
 import { ProgramChoice } from './Crm2ProgramPages';
 import Crm2ProgramsInterested from './Crm2ProgramsInterested';
 import Crm2Education from './Crm2Education';
@@ -31,7 +32,9 @@ const root = '/api/v2/lead-portal', storage = 'crm2LeadPortalToken';
 const LOGO = 'https://campus.technology/images/logo.png';
 const INK = '#0f172a', MUTED = '#64748b', LINE = '#e6eaf2';
 const GRADIENT = 'linear-gradient(135deg, #312e81 0%, #4f46e5 45%, #7c3aed 75%, #0891b2 100%)';
-const BUTTON_GRADIENT = 'linear-gradient(135deg, #4f46e5, #7c3aed)';
+const BUTTON_GRADIENT = 'linear-gradient(135deg, var(--campus-skin-button, #4f46e5), var(--campus-skin-button, #7c3aed))';
+// Settings > Colour scheme > Lead login; without it the page keeps these colours.
+const MAIN = 'var(--campus-skin-main, #4f46e5)', DEEP = 'var(--campus-skin-main, #3730a3)', SOFT = 'color-mix(in srgb, var(--campus-skin-main, #6366f1) 11%, #fff)';
 
 const readToken = () => sessionStorage.getItem(storage) || localStorage.getItem(storage) || '';
 const dropToken = () => { sessionStorage.removeItem(storage); localStorage.removeItem(storage); };
@@ -99,7 +102,7 @@ function FieldBlock({ title, icon: Icon, done, total, children }) {
   const complete = total > 0 && done === total;
   return <Box sx={{ borderRadius: 3.5, border: `1px solid ${LINE}`, bgcolor: '#fff', overflow: 'hidden' }}>
     <Stack direction="row" alignItems="center" spacing={1.25} sx={{ px: 2.25, py: 1.5, bgcolor: '#fafbff', borderBottom: `1px solid ${LINE}` }}>
-      <Box sx={{ width: 32, height: 32, borderRadius: 2, display: 'grid', placeItems: 'center', bgcolor: '#eef2ff', color: '#4f46e5' }}><Icon sx={{ fontSize: 18 }} /></Box>
+      <Box sx={{ width: 32, height: 32, borderRadius: 2, display: 'grid', placeItems: 'center', bgcolor: SOFT, color: MAIN }}><Icon sx={{ fontSize: 18 }} /></Box>
       <Typography component="div" role="heading" aria-level={3} sx={{ fontWeight: 750, color: INK, flex: 1 }}>{title}</Typography>
       <Chip size="small" icon={complete ? <CheckCircle sx={{ fontSize: '16px !important' }} /> : undefined} label={`${done}/${total}`}
         sx={{ fontWeight: 700, bgcolor: complete ? '#ecfdf5' : '#f1f5f9', color: complete ? '#047857' : MUTED, '& .MuiChip-icon': { color: '#059669' } }} />
@@ -235,8 +238,8 @@ function LoginScreen({ onLoggedIn }) {
               startIcon={busy ? <CircularProgress size={18} color="inherit" /> : <Login />}
               sx={{ py: 1.4, borderRadius: 3, fontWeight: 800, fontSize: 16, textTransform: 'none', background: BUTTON_GRADIENT, boxShadow: '0 12px 24px -10px rgba(79,70,229,.7)', '&:hover': { background: BUTTON_GRADIENT, filter: 'brightness(1.08)' } }}>Log in</Button>
             <Stack direction="row" spacing={1} alignItems="flex-start" sx={{ p: 1.5, borderRadius: 3, bgcolor: '#f1f5ff' }}>
-              <InfoOutlined sx={{ color: '#4f46e5', fontSize: 20, mt: '2px' }} />
-              <Typography variant="body2" sx={{ color: '#3730a3' }}>New here? Your login is created by the admissions team after you enquire. Ask your counsellor to send it by WhatsApp or email.</Typography>
+              <InfoOutlined sx={{ color: MAIN, fontSize: 20, mt: '2px' }} />
+              <Typography variant="body2" sx={{ color: DEEP }}>New here? Your login is created by the admissions team after you enquire. Ask your counsellor to send it by WhatsApp or email.</Typography>
             </Stack>
           </Stack>
         </Paper>
@@ -252,7 +255,7 @@ function LoginScreen({ onLoggedIn }) {
         <Stack spacing={1.25} sx={{ mt: 2 }}>
           {['Contact your admissions counsellor by phone, WhatsApp or email.', 'They set a new password for you and can send it by WhatsApp or email.', 'Sign in with it, then change it under Security in your portal.'].map((step, index) =>
             <Stack direction="row" spacing={1.5} key={step} alignItems="flex-start">
-              <Box sx={{ width: 24, height: 24, borderRadius: '50%', bgcolor: '#eef2ff', color: '#4f46e5', fontWeight: 800, fontSize: 13, display: 'grid', placeItems: 'center', flexShrink: 0 }}>{index + 1}</Box>
+              <Box sx={{ width: 24, height: 24, borderRadius: '50%', bgcolor: SOFT, color: MAIN, fontWeight: 800, fontSize: 13, display: 'grid', placeItems: 'center', flexShrink: 0 }}>{index + 1}</Box>
               <Typography variant="body2">{step}</Typography>
             </Stack>)}
         </Stack>
@@ -268,7 +271,7 @@ const NavTabs = memo(function NavTabs({ sections, tab, onChange, vertical, unrea
   return <Tabs value={tab} onChange={(_, value) => onChange(value)} orientation={vertical ? 'vertical' : 'horizontal'} variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile
     TabIndicatorProps={{ sx: vertical ? { left: 0, width: 3, borderRadius: 2, background: BUTTON_GRADIENT } : { height: 3, borderRadius: 2, background: BUTTON_GRADIENT } }}
     sx={{ '& .MuiTab-root': { textTransform: 'none', fontWeight: 600, color: MUTED, minHeight: 46, justifyContent: vertical ? 'flex-start' : 'center', borderRadius: 2.5, mx: vertical ? 1 : 0, px: 1.75, gap: 0.5 },
-      '& .Mui-selected': { color: '#4338ca !important', bgcolor: vertical ? '#eef2ff' : 'transparent' } }}>
+      '& .Mui-selected': { color: 'var(--campus-skin-main, #4338ca) !important', bgcolor: vertical ? SOFT : 'transparent' } }}>
     {sections.map(section => {
       const Icon = GROUP_ICONS[section] || SECTION_ICONS[section] || DescriptionOutlined;
       const label = section === 'Queries'
@@ -284,7 +287,7 @@ function SectionCard({ title, subtitle, icon: Icon, action, children, progress }
   return <Paper elevation={0} sx={{ ...card, overflow: 'hidden' }}>
     <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" spacing={1.5} sx={{ px: { xs: 2.5, md: 3.5 }, pt: 3, pb: 2 }}>
       <Stack direction="row" spacing={1.75} alignItems="center" sx={{ minWidth: 0 }}>
-        {Icon && <Box sx={{ width: 44, height: 44, borderRadius: 3, display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg,#eef2ff,#f5f3ff)', color: '#4f46e5', flexShrink: 0 }}><Icon /></Box>}
+        {Icon && <Box sx={{ width: 44, height: 44, borderRadius: 3, display: 'grid', placeItems: 'center', background: SOFT, color: MAIN, flexShrink: 0 }}><Icon /></Box>}
         <Box sx={{ minWidth: 0 }}>
           <Typography component="div" role="heading" aria-level={2} sx={{ fontSize: 20, fontWeight: 800, color: INK }}>{title}</Typography>
           {subtitle && <Typography variant="body2" sx={{ color: MUTED }}>{subtitle}</Typography>}
@@ -324,15 +327,15 @@ function StatCard({ icon: Icon, label, value, hint, color, onClick }) {
 function fileIcon(url = '') {
   if (/\.pdf($|\?)/i.test(url)) return <PictureAsPdf sx={{ color: '#dc2626' }} />;
   if (/\.(png|jpe?g|webp|gif)($|\?)/i.test(url)) return <ImageIcon sx={{ color: '#0891b2' }} />;
-  return <DescriptionOutlined sx={{ color: '#4f46e5' }} />;
+  return <DescriptionOutlined sx={{ color: MAIN }} />;
 }
 
 function DropZone({ disabled, onFile, accept, label, hint }) {
   const [over, setOver] = useState(false);
   return <Box component="label" onDragOver={event => { event.preventDefault(); if (!disabled) setOver(true); }} onDragLeave={() => setOver(false)}
     onDrop={event => { event.preventDefault(); setOver(false); if (!disabled && event.dataTransfer.files?.[0]) onFile(event.dataTransfer.files[0]); }}
-    sx={{ display: 'block', textAlign: 'center', p: 3.5, borderRadius: 4, border: `2px dashed ${over ? '#6366f1' : '#cbd5e1'}`, bgcolor: over ? '#eef2ff' : '#f8fafc', cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.6 : 1, transition: 'all .15s', '&:hover': disabled ? {} : { borderColor: '#6366f1', bgcolor: '#f5f7ff' } }}>
-    <CloudUpload sx={{ fontSize: 38, color: '#6366f1' }} />
+    sx={{ display: 'block', textAlign: 'center', p: 3.5, borderRadius: 4, border: `2px dashed ${over ? MAIN : '#cbd5e1'}`, bgcolor: over ? SOFT : '#f8fafc', cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.6 : 1, transition: 'all .15s', '&:hover': disabled ? {} : { borderColor: MAIN, bgcolor: '#f5f7ff' } }}>
+    <CloudUpload sx={{ fontSize: 38, color: MAIN }} />
     <Typography sx={{ fontWeight: 700, color: INK, mt: 0.5 }}>{label}</Typography>
     <Typography variant="body2" sx={{ color: MUTED }}>{hint}</Typography>
     <input hidden type="file" accept={accept} disabled={disabled} onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) onFile(file); }} />
@@ -364,7 +367,7 @@ function PasswordPanel({ api, email, onChanged, beforeChange }) {
       <Grid item xs={12} md={5}>
         <Stack spacing={1.5} sx={{ p: 2.5, borderRadius: 3, bgcolor: '#f8fafc', border: `1px solid ${LINE}` }}>
           <Typography variant="overline" sx={{ color: MUTED, fontWeight: 700 }}>You sign in with</Typography>
-          <Stack direction="row" spacing={1.25} alignItems="center"><EmailOutlined sx={{ color: '#4f46e5' }} /><Typography sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{email}</Typography></Stack>
+          <Stack direction="row" spacing={1.25} alignItems="center"><EmailOutlined sx={{ color: MAIN }} /><Typography sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{email}</Typography></Stack>
           <Typography variant="body2" sx={{ color: MUTED }}>or the username your admissions team gave you.</Typography>
           <Alert severity="info" icon={<ShieldOutlined />} sx={{ borderRadius: 2.5 }}>Changing your password signs you out on every other device.</Alert>
         </Stack>
@@ -416,7 +419,7 @@ function ProgramFees({ api, lead, go, onStarted }) {
   const keyOf = row => `${row.academicyear}|${row.programcode}`;
   const [selected, setSelected] = useState(() => programs[0] ? keyOf(programs[0]) : '');
   const [state, setState] = useState({ loading: false, data: null, error: '' });
-  const [chosen, setChosen] = useState(() => new Set()), [busy, setBusy] = useState(false), [checkout, setCheckout] = useState(null), [payError, setPayError] = useState('');
+  const [chosen, setChosen] = useState(() => new Set()), [busy, setBusy] = useState(false), [checkout, setCheckout] = useState(null), [payError, setPayError] = useState(''), [useCredit, setUseCredit] = useState(true);
   const current = programs.find(row => keyOf(row) === selected) || programs[0];
   const year = current?.academicyear, code = current?.programcode;
   const load = useCallback(async () => {
@@ -433,13 +436,15 @@ function ProgramFees({ api, lead, go, onStarted }) {
   const items = state.data?.items || [];
   const due = items.filter(item => item.status === 'Due');
   const selectedTotal = due.filter(item => chosen.has(item.feeid)).reduce((sum, item) => sum + item.amount, 0);
+  // Same rule as the server: at least ₹1 goes to the gateway unless the credit covers everything.
+  const credit = state.data?.credit || 0, raw = useCredit ? Math.min(credit, selectedTotal) : 0, rest = Math.round((selectedTotal - raw) * 100) / 100, toPay = rest > 0 && rest < 1 ? Math.min(1, selectedTotal) : rest, creditUsed = Math.round((selectedTotal - toPay) * 100) / 100;
   const toggle = feeid => setChosen(previous => { const next = new Set(previous); if (next.has(feeid)) next.delete(feeid); else next.add(feeid); return next; });
   const toggleAll = () => setChosen(previous => previous.size === due.length ? new Set() : new Set(due.map(item => item.feeid)));
   const pay = async () => {
     setBusy(true); setPayError('');
     try {
-      const result = await api.post(`${root}/fees/pay`, { academicyear: year, programcode: code, feeids: [...chosen] });
-      setCheckout(result.data.data); onStarted?.();
+      const result = await api.post(`${root}/fees/pay`, { academicyear: year, programcode: code, feeids: [...chosen], ...(creditUsed > 0 ? { usecredit: true } : {}) });
+      setCheckout(result.data.data); onStarted?.(); if (result.data.data?.creditamount) load();
     } catch (error) { setPayError(message(error)); }
     finally { setBusy(false); }
   };
@@ -455,7 +460,7 @@ function ProgramFees({ api, lead, go, onStarted }) {
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap role="radiogroup" aria-label="Program">
             {programs.map(row => { const active = keyOf(row) === keyOf(current); return <Chip key={keyOf(row)} role="radio" aria-checked={active} clickable onClick={() => setSelected(keyOf(row))}
               label={`${row.program || row.programcode} · ${row.academicyear}`} icon={active ? <CheckCircle /> : undefined}
-              sx={{ height: 38, borderRadius: 3, px: 0.5, fontWeight: 700, bgcolor: active ? '#eef2ff' : '#fff', color: active ? '#3730a3' : INK, border: `1.5px solid ${active ? '#6366f1' : LINE}`, '& .MuiChip-icon': { color: '#4f46e5' } }} />; })}
+              sx={{ height: 38, borderRadius: 3, px: 0.5, fontWeight: 700, bgcolor: active ? SOFT : '#fff', color: active ? DEEP : INK, border: `1.5px solid ${active ? MAIN : LINE}`, '& .MuiChip-icon': { color: MAIN } }} />; })}
           </Stack>
         </Box>
         {state.loading && !state.data ? <Stack spacing={1}>{[0, 1, 2].map(key => <Skeleton key={key} variant="rounded" height={44} />)}</Stack>
@@ -496,27 +501,35 @@ function ProgramFees({ api, lead, go, onStarted }) {
                       </TableBody>
                     </Table>
                   </TableContainer>
+                  {credit > 0 && <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }} sx={{ p: 2, borderRadius: 3.5, border: '1.5px solid #ddd6fe', background: 'linear-gradient(120deg,#faf5ff,#eef2ff)' }}>
+                    <Avatar variant="rounded" sx={{ bgcolor: '#7c3aed', borderRadius: 2.5 }}><SavingsOutlined /></Avatar>
+                    <Box sx={{ flex: 1 }}><Typography sx={{ fontWeight: 800, color: INK }}>You have {rupees(credit)} credit</Typography><Typography variant="body2" sx={{ color: MUTED }}>Money you already paid, such as a provisional fee. It is taken off the amount you pay now.</Typography></Box>
+                    <FormControlLabel sx={{ mr: 0 }} control={<Switch checked={useCredit} onChange={event => setUseCredit(event.target.checked)} />} label="Use my credit" />
+                  </Stack>}
                   {payError && <Alert severity="warning" sx={{ borderRadius: 3 }}>{payError}</Alert>}
                   <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }} justifyContent="space-between" sx={{ p: 2.25, borderRadius: 3.5, color: '#fff', background: due.length ? 'linear-gradient(120deg,#1e1b4b,#4338ca)' : 'linear-gradient(120deg,#065f46,#059669)' }}>
                     <Box>
-                      <Typography sx={{ opacity: 0.8, fontSize: 13, fontWeight: 600 }}>{due.length ? 'Selected to pay now' : 'Nothing due right now'}</Typography>
-                      <Typography sx={{ fontSize: 26, fontWeight: 800 }}>{rupees(due.length ? selectedTotal : 0)}</Typography>
+                      <Typography sx={{ opacity: 0.8, fontSize: 13, fontWeight: 600 }}>{due.length ? (creditUsed > 0 ? 'To pay after credit' : 'Selected to pay now') : 'Nothing due right now'}</Typography>
+                      <Typography sx={{ fontSize: 26, fontWeight: 800 }}>{rupees(due.length ? toPay : 0)}</Typography>
+                      {due.length > 0 && creditUsed > 0 && <Typography sx={{ opacity: 0.85, fontSize: 13 }}>{rupees(selectedTotal)} selected, less {rupees(creditUsed)} credit</Typography>}
                       {!due.length && state.data.upcoming > 0 && <Typography sx={{ opacity: 0.85, fontSize: 13 }}>{rupees(state.data.upcoming)} becomes payable on the due dates shown.</Typography>}
                     </Box>
                     {due.length > 0 && <Button variant="contained" size="large" disabled={busy || !selectedTotal} onClick={pay} startIcon={busy ? <CircularProgress size={18} color="inherit" /> : <LockOutlined />}
-                      sx={{ bgcolor: '#fff', color: '#312e81', fontWeight: 800, borderRadius: 3, textTransform: 'none', px: 3, '&:hover': { bgcolor: '#eef2ff' } }}>Pay {rupees(selectedTotal)} securely</Button>}
+                      sx={{ bgcolor: '#fff', color: '#312e81', fontWeight: 800, borderRadius: 3, textTransform: 'none', px: 3, '&:hover': { bgcolor: SOFT } }}>{creditUsed > 0 && !toPay ? `Pay with ${rupees(creditUsed)} credit` : `Pay ${rupees(toPay)} securely`}</Button>}
                   </Stack>
                 </>}
       </Stack>}
     <Dialog open={Boolean(checkout)} onClose={() => setCheckout(null)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 4 } }}>
-      <DialogTitle sx={{ fontWeight: 800 }}>Your payment is ready</DialogTitle>
+      <DialogTitle component="div" sx={{ fontWeight: 800, fontSize: '20px !important' }}>{checkout?.status === 'Paid' ? 'Paid from your credit' : 'Your payment is ready'}</DialogTitle>
       <DialogContent>
+        {checkout?.creditamount > 0 && <Alert severity="success" sx={{ mb: 2, borderRadius: 3 }}>{rupees(checkout.creditamount)} {checkout.status === 'Paid' ? 'was paid from your credit.' : 'of your credit is set aside for this payment.'}</Alert>}
+        {checkout?.status === 'Paid' ? <Typography color="text.secondary">Nothing more to pay. Receipt {checkout.receiptno}</Typography> : <>
         <Typography sx={{ fontSize: 30, fontWeight: 800, color: INK }}>{rupees(checkout?.amount)}</Typography>
-        <Typography color="text.secondary" sx={{ mt: 0.5 }}>You will pay on the secure payment page by UPI, card or net banking. Come back here and press Refresh after paying.</Typography>
+        <Typography color="text.secondary" sx={{ mt: 0.5 }}>You will pay on the secure payment page by UPI, card or net banking. Come back here and press Refresh after paying.</Typography></>}
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2.5 }}>
-        <Button onClick={() => setCheckout(null)} sx={{ textTransform: 'none' }}>Later</Button>
-        <Button variant="contained" href={checkout ? `/crm2-lead-pay?token=${encodeURIComponent(checkout.paytoken)}` : undefined} endIcon={<ArrowForward />} sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 800, background: BUTTON_GRADIENT }}>Continue to payment</Button>
+        <Button onClick={() => setCheckout(null)} sx={{ textTransform: 'none' }}>{checkout?.status === 'Paid' ? 'Close' : 'Later'}</Button>
+        {checkout?.status !== 'Paid' && <Button variant="contained" href={checkout ? `/crm2-lead-pay?token=${encodeURIComponent(checkout.paytoken)}` : undefined} endIcon={<ArrowForward />} sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 800, background: BUTTON_GRADIENT }}>Continue to payment</Button>}
       </DialogActions>
     </Dialog>
   </SectionCard>;
@@ -539,6 +552,7 @@ function PaymentsPanel({ api, lead, go, payments, onRefresh, loading }) {
                 </Stack>
                 <Typography variant="body2" sx={{ color: MUTED }}>{[row.program, row.academicyear, row.mode === 'Manual' ? row.method : 'Online', row.status === 'Paid' ? `Paid ${day(row.paiddate)}` : `Requested ${day(row.createdAt)}`].filter(Boolean).join(' · ')}</Typography>
                 {row.items?.length > 0 && <Typography variant="body2" sx={{ color: MUTED }}>{row.items.map(item => item.feeitem).join(', ')}</Typography>}
+                {row.creditamount > 0 && <Typography variant="caption" sx={{ color: '#6d28d9', fontWeight: 700, display: 'block' }}>{rupees(row.creditamount)} from credit</Typography>}
                 {row.receiptno && <Typography variant="caption" sx={{ color: '#047857', fontWeight: 700 }}>Receipt {row.receiptno}</Typography>}
                 {row.status === 'Pending' && row.expiresAt && <Typography variant="caption" sx={{ color: '#b45309', display: 'block' }}>Pay by {day(row.expiresAt)}</Typography>}
                 {row.status === 'Expired' && <Typography variant="caption" sx={{ color: 'error.main', display: 'block' }}>This payment link has expired.</Typography>}
@@ -632,6 +646,9 @@ function LeadPortalApp() {
   const theme = useTheme();
   const vertical = useMediaQuery(theme.breakpoints.up('md'));
   const toast = useCallback((text, severity = 'success') => setNotice({ text, severity }), []);
+  // After login the institution is known even when the link did not name it.
+  const institution = lead?.colid;
+  useEffect(() => { if (institution) loadColourScheme(institution); }, [institution]);
   const signedOut = useCallback(() => { dropToken(); setToken(''); setLead(null); setDirty(false); setApplications(null); setPayments(null); setTab('Overview'); }, []);
 
   const api = useMemo(() => {
@@ -843,7 +860,7 @@ function LeadPortalApp() {
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={{ xs: 2, sm: 3 }} alignItems={{ sm: 'center' }} sx={{ position: 'relative' }}>
           <Box sx={{ position: 'relative', width: 'fit-content' }}>
             <Box sx={{ p: '3px', borderRadius: '50%', background: 'rgba(255,255,255,.35)' }}><LeadPhotoAvatar photo={lead.photo} name={lead.name} size={88} /></Box>
-            <Tooltip title="Change photo"><IconButton component="label" aria-label="Change photo" disabled={uploading} size="small" sx={{ position: 'absolute', right: -2, bottom: -2, bgcolor: '#fff', color: '#4f46e5', boxShadow: 2, '&:hover': { bgcolor: '#eef2ff' } }}>
+            <Tooltip title="Change photo"><IconButton component="label" aria-label="Change photo" disabled={uploading} size="small" sx={{ position: 'absolute', right: -2, bottom: -2, bgcolor: '#fff', color: MAIN, boxShadow: 2, '&:hover': { bgcolor: SOFT } }}>
               {uploading ? <CircularProgress size={16} /> : <CameraAlt fontSize="small" />}
               <input hidden type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) upload(file, 'photo'); }} />
             </IconButton></Tooltip>
@@ -936,7 +953,7 @@ function LeadPortalApp() {
                       <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography sx={{ fontWeight: 700, color: INK }} noWrap>{document.documentname || 'Document'}</Typography>
                         {docStatus[document.url] && <DocStatusBadge status={docStatus[document.url]} />}
-                        <Typography variant="caption" component="a" href={document.url} target="_blank" rel="noreferrer" sx={{ color: '#4f46e5', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{document.title || 'View document'}</Typography>
+                        <Typography variant="caption" component="a" href={document.url} target="_blank" rel="noreferrer" sx={{ color: MAIN, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{document.title || 'View document'}</Typography>
                       </Box>
                       <Tooltip title="Open"><IconButton size="small" component="a" href={document.url} target="_blank" rel="noreferrer" aria-label={`Open ${document.documentname || 'document'}`}><OpenInNew fontSize="small" /></IconButton></Tooltip>
                       <Tooltip title="Remove"><IconButton size="small" aria-label="Remove document" onClick={() => removeDocument(index)}><Delete fontSize="small" /></IconButton></Tooltip>

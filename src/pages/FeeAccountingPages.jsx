@@ -15,6 +15,7 @@ import ep1 from '../api/ep1';
 import global1 from './global1';
 import MenuPageShell from './MenuPageShell';
 import { formatTime12Hour } from '../utils/formatTime12Hour';
+import { printColours } from '../utils/colourSkin';
 
 const base = '/api/v2/fee-accounting';
 const titles = { mapping: 'Fee accounting mapping', posting: 'Fee accounting posting', reconciliation: 'Fee accounting reconciliation', log: 'Fee accounting log' };
@@ -149,7 +150,7 @@ export default function FeeAccountingPage({ mode }) {
   const printReport = () => {
     const target = document.createElement('iframe'); target.style.display = 'none'; document.body.appendChild(target);
     const doc = target.contentDocument;
-    const style = doc.createElement('style'); style.textContent = '@page{size:A4 landscape;margin:10mm}body{font-family:Arial,sans-serif}h1{font-size:20px}table{width:100%;table-layout:fixed}td,th{overflow-wrap:anywhere}thead{display:table-header-group}tr{break-inside:avoid}'; doc.head.appendChild(style);
+    const style = doc.createElement('style'); style.textContent = '@page{size:A4 landscape;margin:10mm}body{font-family:Arial,sans-serif}h1{font-size:20px}table{width:100%;table-layout:fixed}td,th{overflow-wrap:anywhere}thead{display:table-header-group}tr{break-inside:avoid}'; doc.head.appendChild(style); doc.head.insertAdjacentHTML('beforeend', printColours('<i></i>').replace('<i></i>', ''));
     const institution = options.institution || {};
     if (/^https?:\/\//i.test(institution.logolink || '')) { const logo = doc.createElement('img'); logo.src = institution.logolink; logo.alt = ''; logo.style.height = '60px'; doc.body.appendChild(logo); }
     for (const field of ['institutionname', 'address']) if (institution[field]) { const line = doc.createElement(field === 'institutionname' ? 'h2' : 'p'); line.textContent = institution[field]; doc.body.appendChild(line); }

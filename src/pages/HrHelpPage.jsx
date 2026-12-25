@@ -41,6 +41,64 @@ const colors = ["#2563eb", "#16a34a", "#f97316", "#7c3aed", "#dc2626", "#0f766e"
 
 const modules = [
   {
+    title: "Payroll Dashboard 2",
+    icon: <PaymentsIcon />,
+    summary: "Create salary structures, assign them to many employees, process the monthly salary, pay by NEFT and keep an employee ledger, all on one screen. Menu: Dashboard > Payroll Dashboard 2.",
+    links: [
+      ["/payroll-dashboard-2", "Payroll Dashboard 2"],
+      ["/payroll-dashboard-2?view=process", "Process salary"],
+      ["/payroll-dashboard-2?view=sheet", "Salary sheet"],
+      ["/payroll-dashboard-2?view=ledger", "Employee ledger"]
+    ],
+    workflow: [
+      "Salary structures: click New structure and add components as a fixed amount or a percentage of Basic. Only one Basic is allowed.",
+      "Assign to employees: tick the employees, click Assign structure, choose the structure and the effective date. Type a Basic only for people whose Basic is different. Add their bank accounts in the last column.",
+      "Process salary: choose the month and year. Click an employee to see the fixed salary and add variable salary or unpaid days. To add one item for many people, tick them and click Add variable item.",
+      "Tick the employees and click Process salary. Every item is added to the employee ledger with its due date and balance.",
+      "Salary sheet: check the totals, print salary slips, then tick employees and click Create NEFT file. Choose the account to pay from and the bank.",
+      "NEFT files: download the bank file, or print one NEFT form for each employee and a bank letter. After the bank confirms, click Mark as paid and tick any returned payment.",
+      "Employee ledger: see each item by date with group, amount, due date, pay date and balance. Add other amounts, such as an advance, with Add entry."
+    ],
+    businessCases: [
+      "Bulk upload: structures, assignments, variable salary, bank accounts and ledger entries each have an Excel template with sample rows.",
+      "Troubleshooting: an employee is missing in Process salary. Assign a salary structure with an effective date on or before the end of that month.",
+      "Troubleshooting: Cannot process. The reason is under the status, for example salary already generated on another HR page, or deductions more than earnings. Process a month in one place only.",
+      "Troubleshooting: a processed salary is wrong. In the Salary sheet, tick it and click Reverse, correct it, then process again. A paid salary, or one in an open NEFT file, cannot be reversed.",
+      "Troubleshooting: the bank refuses the file. Compare it with the sample file of your bank. In NEFT files > Bank layouts, copy the layout and change the columns.",
+      "Recording a payment here never sends money. It only updates the ledger."
+    ]
+  },
+  {
+    title: "Income Tax, PF And ESI On Salary",
+    icon: <PaymentsIcon />,
+    summary: "Employees choose the old or new tax regime and upload proofs. Payroll deducts TDS, PF and ESI, keeps a ledger for each and prepares the filing documents. Menu: Dashboard > My salary and tax (employees) and Dashboard > Payroll Dashboard 2 (payroll office).",
+    links: [
+      ["/my-salary-tax", "My salary and tax"],
+      ["/payroll-dashboard-2?view=taxsetup", "Tax and PF setup"],
+      ["/payroll-dashboard-2?view=declarations", "Tax declarations"],
+      ["/payroll-dashboard-2?view=statutory", "TDS, PF and ESI ledgers"],
+      ["/payroll-dashboard-2?view=filing", "Filing documents"]
+    ],
+    workflow: [
+      "Tax and PF setup: click Tax and PF settings, check the rates with your auditor or consultant, add the TAN, PF code and ESI code, choose which of TDS, PF and ESI to deduct, and save. Nothing is deducted by itself before this.",
+      "In the same place, click each employee and add the PAN, UAN, ESI number and date of birth. For salary already paid in this tax year before you started here, fill in Paid earlier. You can also upload these details from Excel.",
+      "Employees open My salary and tax (Dashboard menu). They see their salary slips, compare the old and new tax regimes, enter deductions and rent, upload proofs and submit.",
+      "Tax declarations: click an employee, open the proofs, change the approved amounts if needed, then Approve or Send back with a remark.",
+      "Process salary: TDS, PF and ESI are worked out again for each employee and shown with the reason. A TDS amount typed as a variable item is used in place of the automatic one.",
+      "TDS, PF and ESI ledgers: after processing, each has its own ledger with the amount to deposit and the last date. After paying on the government portal, click Record deposit and enter the challan details.",
+      "Filing documents: download the PF ECR file, the ESI Excel file and the quarterly TDS workbook, and print the yearly salary and TDS working for each employee. After filing, click Mark as filed and enter the acknowledgement number."
+    ],
+    businessCases: [
+      "The PF ECR and ESI files cannot be downloaded while a UAN or ESI number is missing. The list at the top of the document says what to correct.",
+      "The TDS workbook has the figures for the return software or your consultant. It is not the upload file of the tax department. The official yearly certificate (Form 130, earlier Form 16) is downloaded from TRACES.",
+      "Troubleshooting: TDS, PF or ESI is not deducted. Save Tax and PF settings first. For PF, a person above the wage limit needs a UAN, or choose Always deduct in the employee's details.",
+      "Troubleshooting: TDS looks too high or too low. Check Paid earlier, the regime and the approved deductions. After the proof month in the settings, only approved amounts count.",
+      "Troubleshooting: an employee cannot change the declaration. It is approved, closed in the settings, or past the last date. Send it back from Tax declarations to reopen an approved one.",
+      "Troubleshooting: a salary cannot be reversed because its TDS, PF or ESI is deposited. Cancel the deposit record first, and remove the filed mark if there is one.",
+      "Troubleshooting: an employee sees No access on My salary and tax. Allow /my-salary-tax for that role in Menu access. Each person sees only their own details."
+    ]
+  },
+  {
     title: "User Management And Employee Master",
     icon: <BadgeIcon />,
     summary: "Create, govern, enrich, approve, and print role-based employee and student profiles.",

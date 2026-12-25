@@ -97,6 +97,12 @@ export function menuitems () {
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{fontSize: '14px'}} primary="Faculty Dashboard" />}
           </ListItem>
+          <ListItem button component={RouterLink} to="/faculty-dashboard-3">
+            <ListItemIcon>
+              <DashboardIcon />
+            </ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{fontSize: '14px'}} primary="Faculty dashboard 3" />}
+          </ListItem>
           <ListItem button component={RouterLink} to="/facultyacademicwizard">
             <ListItemIcon>
               <PersonIcon />

@@ -18,13 +18,13 @@ const labels={academicyear:'Academic year',student:'Student',regno:'Regno',trans
 const date=value=>value?new Date(value).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'';
 const Results=memo(function Results({rows,report,onSelect}) {
   const fields=report?Object.keys(labels):['transactionid','student','regno','academicyear','program','programcode','semester','paiddate','totalpaid','cancelled'];
-  const columns=fields.map(field=>({field,headerName:labels[field] || ({totalpaid:'Amount',cancelled:'Cancelled'})[field],width:field==='cancelnote'?280:170,valueFormatter:p=>['paiddate','cancelledat'].includes(field)?date(p.value):field==='cancelled'?(p.value?'Yes':'No'):p.value}));
+  const columns=fields.map(field=>({field,headerName:labels[field] || ({totalpaid:'Amount',cancelled:'Cancelled'})[field],width:field==='cancelnote'?280:170,...(field==='transactionid'&&!report?{valueGetter:p=>p.row.receiptno||p.row.transactionid}:{}),valueFormatter:p=>['paiddate','cancelledat'].includes(field)?date(p.value):field==='cancelled'?(p.value?'Yes':'No'):p.value}));
   if(!report) columns.unshift({field:'action',headerName:'Action',width:120,sortable:false,renderCell:p=><Button size="small" startIcon={<BlockIcon/>} disabled={p.row.cancelled} onClick={()=>onSelect(p.row)}><UiText text="Cancel"/></Button>});
   return <Box sx={{height:520,width:'100%'}}><Localized  fields={["columns"]} element={<DataGrid rows={rows} columns={columns} getRowId={r=>r._id} disableSelectionOnClick components={{Toolbar:GridToolbar}} sx={{'& .MuiDataGrid-cell':{whiteSpace:'normal',lineHeight:'normal'}}} rowHeight={70}/>}/></Box>;
 });
 const CancellationDialog=memo(function CancellationDialog({receipt,busy,onClose,onConfirm}) {
   const [reason,setReason]=useState(''),[note,setNote]=useState('');
-  return <Dialog open fullWidth maxWidth="md" onClose={busy?undefined:onClose}><DialogTitle component="div" sx={{fontSize:'20px !important',lineHeight:1.4}}><UiText text="Cancel receipt "/>{receipt.transactionid}</DialogTitle><DialogContent>
+  return <Dialog open fullWidth maxWidth="md" onClose={busy?undefined:onClose}><DialogTitle component="div" sx={{fontSize:'20px !important',lineHeight:1.4}}><UiText text="Cancel receipt "/>{receipt.receiptno||receipt.transactionid}</DialogTitle><DialogContent>
     <Alert severity="warning"><UiText text="This reverses the entire receipt in the student ledger. It does not refund cash or initiate a bank refund."/></Alert>
     <Typography sx={{my:2}}>{receipt.student} · {receipt.regno} · ₹{Number(receipt.totalpaid || 0).toLocaleString('en-IN')}</Typography>
     {(receipt.items || []).map((item,i)=><Typography key={i}>{item.feecategory} / {item.feeitem}: ₹{item.paidamount}</Typography>)}

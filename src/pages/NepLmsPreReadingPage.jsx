@@ -110,7 +110,7 @@ function PreReadingManager({ admin = false }) {
       const data = res.data?.data || [];
       const filtered = admin ? data : data.filter((row) => clean(row.facultyemail).toLowerCase() === clean(global1.user).toLowerCase());
       setCourses(filtered);
-      if (!admin) setCourseId(filtered[0]?._id || "");
+      if (!admin) setCourseId((filtered.find((row) => row._id === new URLSearchParams(window.location.search).get("course")) || filtered[0])?._id || "");
       else {
         setSelectedFacultyEmail("");
         setCourseId("");

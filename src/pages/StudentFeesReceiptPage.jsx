@@ -13,6 +13,7 @@ import {
   Paper,
   Select,
   Stack,
+  Table,
   Tooltip,
   Typography
 } from "@mui/material";
@@ -26,6 +27,10 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import ep1 from "../api/ep1";
 import global1 from "./global1";
 import { amountInWords } from "./feesReceiptUtils";
+import { ReceiptItems, ReceiptTerms, useReceiptSettings } from "./FeeReceiptBlocks";
+import { columnsOf } from "./feeReceiptLayout";
+
+const ORIGINAL = [["feegroup", "Fee Group"], ["feeitem", "Fee Item"], ["paid", "Paid"], ["paymode", "Pay Mode"], ["paydetails", "Pay Details"], ["paiddate", "Pay Date"]];
 
 const filterFields = [
   { field: "academicyear", label: "Academic Year" },
@@ -64,6 +69,7 @@ function uniqueValues(rows, field, options) {
 
 export default function StudentFeesReceiptPage() {
   const navigate = useNavigate();
+  const receiptSettings = useReceiptSettings(), receiptColumns = columnsOf(receiptSettings, "ledger", ORIGINAL);
   const [rows, setRows] = useState([]);
   const [students, setStudents] = useState([]);
   const [options, setOptions] = useState({});
@@ -311,7 +317,7 @@ export default function StudentFeesReceiptPage() {
         />
       </Paper>
 
-      <Box id="fees-receipt-print" sx={{ bgcolor: "white", p: 3, border: "1px solid #ddd", maxWidth: "210mm", mx: "auto", color: "#111827", "@media print": { p: 0 } }}>
+      <Box id="fees-receipt-print" className="campus-receipt" sx={{ bgcolor: "white", p: 3, border: "1px solid #ddd", maxWidth: "210mm", mx: "auto", color: "#111827", "@media print": { p: 0 } }}>
         <Stack alignItems="center" spacing={0.5} sx={{ mb: 1.5, textAlign: "center" }}>
           {institution?.logolink && <Box component="img" src={institution.logolink} alt="Logo" sx={{ width: 70, height: 70, objectFit: "contain" }} />}
           <Typography variant="h6" fontWeight={800}>{institution?.institutionname || global1.insname || "Institution"}</Typography>
@@ -319,7 +325,7 @@ export default function StudentFeesReceiptPage() {
           <Typography variant="subtitle1" fontWeight={800} sx={{ mt: 0.75 }}>Fees Receipt</Typography>
         </Stack>
 
-        <Grid container spacing={1} sx={{ mb: 1.5, borderTop: "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", py: 1 }}>
+        <Grid container spacing={1} sx={{ mb: 1.5, borderTop: "1px solid var(--campus-receipt-border, #cbd5e1)", borderBottom: "1px solid var(--campus-receipt-border, #cbd5e1)", py: 1 }}>
           <Grid item xs={12} sm={5}><Typography variant="body2"><b>Student:</b> {selectedStudent.name}</Typography></Grid>
           <Grid item xs={6} sm={3}><Typography variant="body2"><b>Reg No:</b> {selectedStudent.regno}</Typography></Grid>
           <Grid item xs={6} sm={4}><Typography variant="body2"><b>Program:</b> {selectedStudent.programcode}</Typography></Grid>
@@ -332,29 +338,12 @@ export default function StudentFeesReceiptPage() {
           <Grid item xs={12}><Typography variant="body2"><b>Address:</b> {selectedStudent.address}</Typography></Grid>
         </Grid>
 
-        <Grid container sx={{ border: "1px solid #cbd5e1", borderBottom: 0, fontSize: 12 }}>
-          {["Fee Group", "Fee Item", "Paid", "Pay Mode", "Pay Details", "Pay Date"].map((head, index) => (
-            <Grid item xs={index === 0 ? 2.2 : index === 1 ? 2.6 : index === 4 ? 2.2 : 1.666} key={head} sx={{ bgcolor: "#eef3f7", borderRight: index === 5 ? 0 : "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", p: 0.75, fontWeight: 800, textAlign: index === 2 ? "right" : "left" }}>
-              {head}
-            </Grid>
-          ))}
-          {selectedRows.map((row) => (
-            <React.Fragment key={row._id}>
-              <Grid item xs={2.2} sx={{ borderRight: "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", p: 0.75 }}>{row.feegroup}</Grid>
-              <Grid item xs={2.6} sx={{ borderRight: "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", p: 0.75 }}>{row.feeitem}</Grid>
-              <Grid item xs={1.666} sx={{ borderRight: "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", p: 0.75, textAlign: "right" }}>{money(row.paid)}</Grid>
-              <Grid item xs={1.666} sx={{ borderRight: "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", p: 0.75 }}>{row.paymode || ""}</Grid>
-              <Grid item xs={2.2} sx={{ borderRight: "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", p: 0.75 }}>{row.paydetails || ""}</Grid>
-              <Grid item xs={1.666} sx={{ borderBottom: "1px solid #cbd5e1", p: 0.75 }}>{row.paiddate ? String(row.paiddate).slice(0, 10) : ""}</Grid>
-            </React.Fragment>
-          ))}
-          <Grid item xs={4.8} sx={{ bgcolor: "#eef3f7", borderRight: "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", p: 0.75, fontWeight: 800 }}>Total</Grid>
-          <Grid item xs={1.666} sx={{ bgcolor: "#eef3f7", borderRight: "1px solid #cbd5e1", borderBottom: "1px solid #cbd5e1", p: 0.75, textAlign: "right", fontWeight: 800 }}>{money(totals.paid)}</Grid>
-          <Grid item xs={5.534} sx={{ bgcolor: "#eef3f7", borderBottom: "1px solid #cbd5e1", p: 0.75 }} />
-        </Grid>
+        <Table size="small" sx={{ tableLayout: "fixed", "& th, & td": { border: "1px solid var(--campus-receipt-border, #cbd5e1)", p: 0.75, fontSize: 12, color: "inherit", overflowWrap: "anywhere", verticalAlign: "top" }, "& th": { bgcolor: "var(--campus-receipt-head-bg, #eef3f7)", color: "var(--campus-receipt-head-text, inherit)", fontWeight: 800 }, "& tbody tr:last-of-type td": { bgcolor: "var(--campus-receipt-box, #eef3f7)" } }}>
+          <ReceiptItems cols={receiptColumns} items={selectedRows} paid="paid" total={totals.paid} empty="" />
+        </Table>
         <Typography variant="body2" sx={{ mt: 1, fontWeight: 800 }}>Amount in Words: {amountInWords(totals.paid)}</Typography>
         {receiptNote?.note && (
-          <Box sx={{ mt: 1.5, border: "1px solid #cbd5e1", p: 1, borderRadius: 1 }}>
+          <Box sx={{ mt: 1.5, border: "1px solid var(--campus-receipt-border, #cbd5e1)", p: 1, borderRadius: 1 }}>
             <Typography variant="body2" fontWeight={800}>Note</Typography>
             <Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }}>{receiptNote.note}</Typography>
           </Box>
@@ -364,6 +353,7 @@ export default function StudentFeesReceiptPage() {
           <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1, textAlign: "center", fontWeight: 700 }}>Checked by</Box></Grid>
           <Grid item xs={6}><Box sx={{ borderTop: "1px solid #111827", pt: 1, textAlign: "center", fontWeight: 700 }}>Approved by</Box></Grid>
         </Grid>
+        <ReceiptTerms settings={receiptSettings} />
       </Box>
     </Box>
   );

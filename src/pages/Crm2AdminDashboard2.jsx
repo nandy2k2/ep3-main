@@ -20,6 +20,10 @@ import { LeadEditor } from './Crm2LeadEdit2';
 import { DocApprovalCard, DocApprovalFlow } from './Crm2LeadDocApproval';
 import { FormSetupCard, FormSetupFlow } from './Crm2FormSetup';
 import { MyDocsCard, MyDocsFlow } from './Crm2CounselorDocs';
+import { MyCounterCard, MyCounterFlow } from './Crm2MyCounter';
+import { SettingsCard, SettingsFlow } from './Crm2Settings';
+import { WalkinCard, WalkinFlow } from './Crm2WalkinLeads';
+import { AiAgentsCard, AiAgentsFlow } from './Crm2AiAgents';
 
 const root = '/api/v2/crm2-admin';
 // mode 'my' = CRM 2 Counselor Dashboard 2: every call adds leadmode=my and the server returns only the counselor's own leads.
@@ -413,7 +417,7 @@ export default function Crm2AdminDashboard2({ counselor = false }) {
   const mode = counselor ? 'my' : '';
   const [params, setParams] = useSearchParams();
   const year = params.get('year') || '', stage = params.get('stage') || '', dimKey = params.get('dim') || '', groupKey = params.get('group'), view = params.get('view') || '';
-  const special = view === 'docapproval' || (!counselor && view === 'forms');
+  const special = view === 'docapproval' || (!counselor && ['forms', 'walkins', 'agents', 'settings'].includes(view)) || (counselor && view === 'counter');
   const [years, setYears] = useState([]), [data, setData] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [revision, setRevision] = useState(0);
   const [adding, setAdding] = useState(false);
 
@@ -487,7 +491,11 @@ export default function Crm2AdminDashboard2({ counselor = false }) {
         </Box>
 
         {view === 'docapproval' && (counselor ? <MyDocsFlow rootCrumb={['Lead funnel', () => go({})]} onOpenLead={onOpen} /> : <DocApprovalFlow rootCrumb={['Lead funnel', () => go({})]} />)}
+        {counselor && view === 'counter' && <MyCounterFlow rootCrumb={['Lead funnel', () => go({})]} />}
         {!counselor && view === 'forms' && <FormSetupFlow rootCrumb={['Lead funnel', () => go({})]} />}
+        {!counselor && view === 'walkins' && <WalkinFlow rootCrumb={['Lead funnel', () => go({})]} onOpenLead={onOpen} revision={revision} />}
+        {!counselor && view === 'agents' && <AiAgentsFlow rootCrumb={['Lead funnel', () => go({})]} />}
+        {!counselor && view === 'settings' && <SettingsFlow rootCrumb={['Lead funnel', () => go({})]} />}
         {!special && <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
           <Breadcrumbs sx={{ flex: 1 }}>
             {crumbs.map(([label, next], i) => (i < crumbs.length - 1
@@ -500,11 +508,16 @@ export default function Crm2AdminDashboard2({ counselor = false }) {
         </Stack>}
         {busy && <LinearProgress sx={{ borderRadius: 2 }} />}
         {error && <Alert severity="error" action={<Button onClick={() => setRevision(v => v + 1)}>Retry</Button>}>{error}</Alert>}
-        {!year && !busy && !error && years.length === 0 && <Empty title="No academic years yet" text="Academic years come from Program master. Add programs for an academic year first." />}
+        {!special && !year && !busy && !error && years.length === 0 && <Empty title="No academic years yet" text="Academic years come from Program master. Add programs for an academic year first." />}
 
         {!special && data && !stageInfo && (counselor
           ? <MyDocsCard onOpen={() => go({ view: 'docapproval' })} />
           : <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: '1fr 1fr' }, gap: 2 }}><DocApprovalCard onOpen={() => go({ view: 'docapproval' })} /><FormSetupCard onOpen={() => go({ view: 'forms' })} /></Box>)}
+        {/* Walk-in leads and counters do not depend on the academic year, so these cards show even before a year is loaded. */}
+        {!special && !counselor && !stageInfo && <WalkinCard revision={revision} onOpen={() => go({ view: 'walkins' })} />}
+        {!special && !counselor && !stageInfo && <AiAgentsCard revision={revision} onOpen={() => go({ view: 'agents' })} />}
+        {!special && !counselor && !stageInfo && <SettingsCard revision={revision} onOpen={() => go({ view: 'settings' })} />}
+        {!special && counselor && !stageInfo && <MyCounterCard onOpen={() => go({ view: 'counter' })} />}
         {!special && data && !stageInfo && (total ? <>
           <SectionTitle title="Lead funnel" subtitle={`${data.year} · click a stage to see it programwise, counselorwise, sourcewise or publisherwise`} />
           <FunnelGraphic funnel={data.funnel} total={total} onOpen={openStage} />

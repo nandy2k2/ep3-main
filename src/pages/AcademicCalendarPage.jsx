@@ -20,7 +20,7 @@ import global1 from "./global1";
 import MenuPageShell from "./MenuPageShell";
 
 const years = Array.from({ length: 10 }, (_, index) => `${2023 + index}-${String(24 + index).padStart(2, "0")}`);
-const types = ["Holiday", "Working day"];
+const builtInTypes = ["Holiday", "Working day"];
 const emptyForm = {
   academicyear: "2026-27",
   regulation: "",
@@ -47,6 +47,7 @@ export default function AcademicCalendarPage() {
   const [rows, setRows] = useState([]);
   const [regulationSubjectRows, setRegulationSubjectRows] = useState([]);
   const [form, setForm] = useState(emptyForm);
+  const [types, setTypes] = useState(builtInTypes);
   const [editId, setEditId] = useState("");
   const [loading, setLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
@@ -56,6 +57,10 @@ export default function AcademicCalendarPage() {
   useEffect(() => {
     loadRows();
     loadRegulationSubjects();
+    // University setup > Calendar event types; without them the two built-in types stay.
+    ep1.get("/api/v2/academiccalendar/types", { params: { colid: global1.colid } })
+      .then((res) => { if (res.data?.data?.length) setTypes(res.data.data.map((item) => item.name)); })
+      .catch(() => {});
   }, []);
 
   const uniqueSorted = (values) => Array.from(new Set(values.map((value) => String(value || "").trim()).filter(Boolean)))
@@ -331,7 +336,7 @@ export default function AcademicCalendarPage() {
             </Grid>
             <Grid item xs={12} md={2}>
               <TextField select fullWidth label="Type" value={form.type} onChange={(e) => setField("type", e.target.value)}>
-                {types.map((type) => <MenuItem key={type} value={type}>{type}</MenuItem>)}
+                {(types.includes(form.type) ? types : [...types, form.type]).map((type) => <MenuItem key={type} value={type}>{type}</MenuItem>)}
               </TextField>
             </Grid>
             <Grid item xs={12} md={2}>

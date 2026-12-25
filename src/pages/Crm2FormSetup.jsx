@@ -1,5 +1,7 @@
 // CRM 2 form setup, opened from the Form setup card on CRM 2 Admin Dashboard 2 (?view=forms).
-// Level 1: one card per admission form (fields, pages, validation criteria, programs assigned).
+// First cards: Application forms, Lead forms and Email templates (Crm2LeadFormCenter.jsx, ?section=leadforms or
+// emailtemplates), and Campus visit form (Crm2CampusVisit.jsx, ?section=campus).
+// Application forms, level 1: one card per admission form (fields, pages, validation criteria, programs assigned).
 // Level 2: two boxes. "Form & validation" opens the drag-and-drop builder (pages, sections, fields, validation
 // criteria, preview); "Assigned programs" assigns the form to academic years and programs (CRM 2 Program form mapping).
 // Data: /api/v2/crm2-form-setup (same records as Dynamic admission form and Program form mapping; colid from login).
@@ -11,7 +13,7 @@ import {
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import {
-  Add, ArrowDropDownCircleOutlined, ArrowForward, CalendarMonthOutlined, CheckCircle, Close, Delete, DragIndicator, DynamicFormOutlined, EditNote, ErrorOutline,
+  Add, ArrowDropDownCircleOutlined, ArrowForward, CalendarMonthOutlined, CheckCircle, Close, Delete, DescriptionOutlined, DragIndicator, DynamicFormOutlined, EditNote, ErrorOutline,
   EventOutlined, GppGoodOutlined, HomeOutlined, LibraryAddCheckOutlined, Lock, NotesOutlined, NumbersOutlined, Preview, Rule, Save, School, Search, ShortTextOutlined,
   ViewAgendaOutlined, WorkspacesOutlined
 } from '@mui/icons-material';
@@ -22,6 +24,9 @@ import QRCode from 'qrcode';
 import ep1 from '../api/ep1';
 import global1 from './global1';
 import { FieldTheme, inputScope } from './crm2FieldTheme';
+import { CampusVisitCard, CampusVisitDashboard } from './Crm2CampusVisit';
+import { LeadFormCards, LeadFormCenter } from './Crm2LeadFormCenter';
+import { DocumentsEditor, documentProblems, fromDocuments, toDocuments } from './Crm2FormDocuments';
 
 const root = '/api/v2/crm2-form-setup';
 const auth = () => ({ headers: { Authorization: `Bearer ${global1.token}` } });
@@ -43,6 +48,7 @@ export const TYPES = {
   dropdown: { label: 'Dropdown', icon: ArrowDropDownCircleOutlined, hint: 'Pick one option' },
   textarea: { label: 'Long text', icon: NotesOutlined, hint: 'Paragraph answer' },
   addresspanel: { label: 'Address block', icon: HomeOutlined, hint: 'Country, state, city, address', panel: true },
+  addresspanel2: { label: 'Address block 2', icon: HomeOutlined, hint: 'Permanent and correspondence address', panel: true, canRequire: true },
   educationpanel10th: { label: 'Class 10 block', icon: School, hint: 'Board, year, marks', panel: true },
   educationpanel12th: { label: 'Class 12 block', icon: School, hint: 'Board, year, marks, subjects', panel: true },
   educationpanelug: { label: 'UG degree block', icon: School, hint: 'University, year, marks', panel: true },
@@ -98,7 +104,7 @@ export const FormSetupCard = memo(function FormSetupCard({ onOpen }) {
         <Avatar variant="rounded" sx={{ width: 52, height: 52, borderRadius: '16px', bgcolor: alpha(ACCENT, 0.12), color: ACCENT }}><DynamicFormOutlined /></Avatar>
         <Box sx={{ flex: 1 }}>
           <Typography sx={{ fontWeight: 800, fontSize: 17 }}>Form setup</Typography>
-          <Typography variant="body2" color="text.secondary">Admission forms with drag-and-drop fields, validation criteria, and the programs each form is assigned to.</Typography>
+          <Typography variant="body2" color="text.secondary">Application forms (fields, documents, validation criteria, programs) lead forms, email templates, and the campus visit form with its queue.</Typography>
         </Box>
         <Stack direction="row" gap={1.25}>
           {[[summary?.forms, 'forms', ACCENT], [summary?.withcriteria, 'with criteria', RULES], [summary?.programs, 'program-years', ASSIGN], [summary?.unassigned, 'unassigned', '#d97706']].map(([n, label, color]) => (
@@ -170,14 +176,16 @@ export function SmartLink({ form, onCopied }) {
   </Card>;
 }
 
-function BigBox({ icon: Icon, color, title, lines, action, onClick }) {
+export function BigBox({ icon: Icon, color, title, note, lines, names, action, onClick }) {
   return <Card elevation={0} sx={cardSx(color)}>
-    <CardActionArea onClick={onClick} sx={{ p: 3, height: '100%' }} aria-label={title}>
+    <CardActionArea onClick={onClick} sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start' }} aria-label={title}>
       <Stack spacing={2}>
         <Stack direction="row" alignItems="center" gap={1.5}><Avatar variant="rounded" sx={{ width: 52, height: 52, borderRadius: '16px', bgcolor: alpha(color, 0.12), color }}><Icon /></Avatar>
           <Typography sx={{ fontWeight: 800, fontSize: 19, flex: 1 }}>{title}</Typography><ArrowForward sx={{ color }} /></Stack>
+        {note && <Typography variant="body2" color="text.secondary">{note}</Typography>}
         <Stack direction="row" gap={1.25} flexWrap="wrap">{lines.map(([n, label]) => <Box key={label} sx={{ px: 2, py: 1.25, borderRadius: '14px', bgcolor: alpha(color, 0.07), minWidth: 96 }}>
           <Typography component="div" sx={{ fontSize: '26px !important', fontWeight: 800, color, lineHeight: 1.1 }}>{typeof n === 'number' ? fmt(n) : n}</Typography><Typography variant="caption" color="text.secondary">{label}</Typography></Box>)}</Stack>
+        {names?.length > 0 && <Stack direction="row" gap={0.75} flexWrap="wrap">{names.slice(0, 5).map((n, i) => <Chip key={`${n}-${i}`} size="small" label={n} sx={{ fontWeight: 600, maxWidth: 220 }} />)}{names.length > 5 && <Chip size="small" variant="outlined" label={`+${names.length - 5} more`} />}</Stack>}
         <Typography sx={{ color, fontWeight: 700 }}>{action}</Typography>
       </Stack>
     </CardActionArea>
@@ -186,8 +194,8 @@ function BigBox({ icon: Icon, color, title, lines, action, onClick }) {
 
 export function FormSetupFlow({ rootCrumb }) {
   const [params, setParams] = useSearchParams();
-  const formid = params.get('form') || '', panel = params.get('panel') || '';
-  const nav = useCallback(next => { const p = new URLSearchParams(params); p.delete('form'); p.delete('panel'); for (const [k, v] of Object.entries(next)) if (v) p.set(k, v); setParams(p); }, [params, setParams]);
+  const formid = params.get('form') || '', panel = params.get('panel') || '', section = formid ? 'applications' : params.get('section') || '';
+  const nav = useCallback(next => { const p = new URLSearchParams(params); for (const k of ['form', 'panel', 'section', 'screen']) p.delete(k); for (const [k, v] of Object.entries(next)) if (v) p.set(k, v); setParams(p); }, [params, setParams]);
   const [state, setState] = useState({ loading: true, rows: [], summary: null }), [revision, setRevision] = useState(0), [query, setQuery] = useState(''), [toast, setToast] = useState('');
   useEffect(() => {
     const c = new AbortController();
@@ -198,16 +206,26 @@ export function FormSetupFlow({ rootCrumb }) {
   const refresh = useCallback(text => { if (text) setToast(text); setRevision(v => v + 1); }, []);
   const form = state.rows.find(r => r.formid === formid);
   const list = useMemo(() => state.rows.filter(r => !query || [r.title, r.formid, r.level, ...(r.years || [])].some(v => String(v || '').toLowerCase().includes(query))), [state.rows, query]);
-  const crumbs = [rootCrumb, ['Form setup', () => nav({})], ...(formid ? [[form?.title || formid, () => nav({ form: formid })]] : [])];
+  const applications = section === 'applications', toApplications = () => nav({ section: 'applications' });
+  if (section === 'leadforms' || section === 'emailtemplates') return <LeadFormCenter key={section} section={section} crumbs={[rootCrumb, ['Form setup', () => nav({})]]} onSection={next => nav({ section: next })} />;
+  if (section === 'campus') return <CampusVisitDashboard crumbs={[rootCrumb, ['Form setup', () => nav({})]]} screen={params.get('screen') || ''} onScreen={screen => nav({ section: 'campus', screen })} />;
+  const crumbs = [rootCrumb, ['Form setup', () => nav({})], ...(applications ? [['Application forms', toApplications]] : []), ...(formid ? [[form?.title || formid, () => nav({ form: formid })]] : [])];
   return <Stack spacing={2.5}>
     <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
       <Breadcrumbs sx={{ flex: 1 }}>{crumbs.map(([label, go], i) => (i < crumbs.length - 1 ? <Link key={label} component="button" underline="hover" onClick={go} sx={{ fontWeight: 600 }}>{label}</Link> : <Typography key={label} fontWeight={700} color="text.primary">{label}</Typography>))}</Breadcrumbs>
-      {!formid && <FormSearch onChange={setQuery} />}
-      {!formid && <Button variant="contained" startIcon={<Add />} onClick={() => nav({ form: 'new', panel: 'builder' })} sx={{ borderRadius: '10px' }}>New form</Button>}
+      {applications && !formid && <FormSearch onChange={setQuery} />}
+      {applications && !formid && <Button variant="contained" startIcon={<Add />} onClick={() => nav({ form: 'new', panel: 'builder' })} sx={{ borderRadius: '10px' }}>New form</Button>}
     </Stack>
     {state.loading && <LinearProgress sx={{ borderRadius: 2 }} />}
     {state.error && <Alert severity="error" action={<Button onClick={() => refresh()}>Retry</Button>}>{state.error}</Alert>}
-    {!formid && state.summary && <>
+    {!section && <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' }, gap: 2.5 }}>
+      {state.summary && <BigBox icon={DynamicFormOutlined} color={ACCENT} title="Application forms" note="Admission forms applicants fill in: fields, documents, validation criteria and the programs each form is used for."
+        lines={[[state.summary.forms, 'active forms'], [state.summary.inactive || 0, 'inactive'], [state.summary.fields, 'fields'], [state.rows.reduce((t, r) => t + (r.documents || 0), 0), 'documents'], [state.summary.withcriteria, 'with criteria'], [state.summary.programs, 'program-years'], [state.summary.unassigned, 'not assigned']]}
+        names={state.rows.map(r => r.title)} action="Open application forms" onClick={toApplications} />}
+      <LeadFormCards onOpen={next => nav({ section: next })} />
+      <CampusVisitCard onOpen={() => nav({ section: 'campus' })} />
+    </Box>}
+    {applications && !formid && state.summary && <>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(5, 1fr)' }, gap: 1.5 }}>
         {[[state.summary.forms, 'Active forms', ACCENT], [state.summary.fields, 'Fields', '#4f46e5'], [state.summary.withcriteria, 'With validation criteria', RULES], [state.summary.programs, 'Program-years assigned', ASSIGN], [state.summary.unassigned, 'Forms not assigned', '#d97706']].map(([n, label, color]) => (
           <Box key={label} sx={{ p: 2, borderRadius: '16px', bgcolor: '#fff', border: '1px solid', borderColor: alpha(color, 0.18) }}>
@@ -230,13 +248,13 @@ export function FormSetupFlow({ rootCrumb }) {
         <Chip label={form.isactive === 'Yes' ? 'Active' : 'Inactive'} sx={{ fontWeight: 700, bgcolor: alpha(form.isactive === 'Yes' ? '#059669' : '#64748b', 0.1), color: form.isactive === 'Yes' ? '#059669' : '#64748b' }} />
       </Stack>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2.5 }}>
-        <BigBox icon={EditNote} color={ACCENT} title="Form & validation" lines={[[form.fields, 'fields'], [form.pages, 'pages'], [form.required, 'required'], [form.mandatory + form.additional, 'validation rules']]} action="Open the form builder" onClick={() => nav({ form: formid, panel: 'builder' })} />
+        <BigBox icon={EditNote} color={ACCENT} title="Form & validation" lines={[[form.fields, 'fields'], [form.pages, 'pages'], [form.required, 'required'], [form.documents || 0, 'documents'], [form.mandatory + form.additional, 'validation rules']]} action="Open the form builder" onClick={() => nav({ form: formid, panel: 'builder' })} />
         <BigBox icon={WorkspacesOutlined} color={ASSIGN} title="Assigned programs" lines={[[form.programs, 'programs'], [form.years.length, 'academic years'], [form.assignments, 'program-years']]} action="Assign to programs" onClick={() => nav({ form: formid, panel: 'assign' })} />
       </Box>
       <SmartLink form={form} onCopied={() => setToast('Smart admission form link copied')} />
     </>}
-    {formid && formid !== 'new' && !form && !state.loading && !state.error && <Alert severity="warning" action={<Button onClick={() => nav({})}>All forms</Button>}>This form was not found for your institution.</Alert>}
-    {panel === 'builder' && (formid === 'new' || form) && <FormBuilder key={formid} formid={formid === 'new' ? '' : formid} onClose={() => nav(formid === 'new' ? {} : { form: formid })} onSaved={(text, id) => { refresh(text); nav({ form: id }); }} />}
+    {formid && formid !== 'new' && !form && !state.loading && !state.error && <Alert severity="warning" action={<Button onClick={toApplications}>All forms</Button>}>This form was not found for your institution.</Alert>}
+    {panel === 'builder' && (formid === 'new' || form) && <FormBuilder key={formid} formid={formid === 'new' ? '' : formid} onClose={() => nav(formid === 'new' ? { section: 'applications' } : { form: formid })} onSaved={(text, id) => { refresh(text); nav({ form: id }); }} />}
     {panel === 'assign' && form && <AssignDialog key={formid} form={form} onClose={() => nav({ form: formid })} onChanged={refresh} />}
     <Snackbar open={!!toast} autoHideDuration={4500} onClose={() => setToast('')} message={toast} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} />
   </Stack>;
@@ -314,7 +332,7 @@ function Properties({ field, pages, location, onChange, onMove, issues }) {
       {Object.entries(TYPES).filter(([, m]) => !m.panel).map(([k, m]) => <MenuItem key={k} value={k}>{m.label}</MenuItem>)}</TextField>}
     {field.type === 'dropdown' && <OptionsEditor options={field.options} onChange={options => set({ options })} />}
     {meta.panel && <Alert severity="info" sx={{ borderRadius: '12px' }}>{meta.label} adds its own set of inputs ({meta.hint.toLowerCase()}) on the applicant form.</Alert>}
-    {!meta.panel && <FormControlLabel control={<Switch checked={field.isrequired} onChange={e => set({ isrequired: e.target.checked })} />} label={<Box><Typography fontWeight={700}>Required</Typography><Typography variant="caption" color="text.secondary">Applicants must fill it in</Typography></Box>} />}
+    {(!meta.panel || meta.canRequire) && <FormControlLabel control={<Switch checked={field.isrequired} onChange={e => set({ isrequired: e.target.checked })} />} label={<Box><Typography fontWeight={700}>Required</Typography><Typography variant="caption" color="text.secondary">Applicants must fill it in</Typography></Box>} />}
     <FormControlLabel control={<Switch checked={field.isactive} onChange={e => set({ isactive: e.target.checked })} />} label={<Box><Typography fontWeight={700}>Show on the form</Typography><Typography variant="caption" color="text.secondary">Off hides it but keeps earlier answers</Typography></Box>} />
     <Divider />
     <TextField select size="small" label="Move to section" value={`${location.page}|${location.section}`} onChange={e => onMove(field.uid, ...e.target.value.split('|'))}>
@@ -366,12 +384,13 @@ export function FormBuilder({ formid, onClose, onSaved }) {
   const [loading, setLoading] = useState(!!formid), [error, setError] = useState(''), [saving, setSaving] = useState(false);
   const [meta, setMeta] = useState({ title: '', newformid: '', level: '', description: '', isactive: 'Yes' });
   const [pages, setPages] = useState(() => toPages([])), [pageIdx, setPageIdx] = useState(0), [selected, setSelected] = useState(''), [tab, setTab] = useState(0);
-  const [mandatory, setMandatory] = useState(['']), [additional, setAdditional] = useState(['']), [dirty, setDirty] = useState(false), [dragging, setDragging] = useState(null);
+  const [mandatory, setMandatory] = useState(['']), [additional, setAdditional] = useState(['']), [docs, setDocs] = useState([]), [removedDocs, setRemovedDocs] = useState([]), [dirty, setDirty] = useState(false), [dragging, setDragging] = useState(null);
   useEffect(() => {
     if (!formid) return undefined;
     const c = new AbortController();
     api.get(`/forms/${encodeURIComponent(formid)}`, undefined, c.signal).then(r => {
-      const { form, fields, criteria } = r.data;
+      const { form, fields, criteria, documents } = r.data;
+      setDocs(toDocuments(documents)); setRemovedDocs([]);
       setMeta({ title: form.title || '', newformid: '', level: form.level || '', description: form.description || '', isactive: form.isactive || 'Yes' });
       setPages(toPages(fields));
       const split = t => { const l = String(t || '').split(/\n+/).map(x => x.trim()).filter(Boolean); return l.length ? l : ['']; };
@@ -383,6 +402,10 @@ export function FormBuilder({ formid, onClose, onSaved }) {
   const mutate = useCallback(fn => { setPages(p => fn(p)); setDirty(true); }, []);
   const page = pages[Math.min(pageIdx, pages.length - 1)];
   const issues = useMemo(() => problems(pages), [pages]);
+  const docIssues = useMemo(() => documentProblems(docs), [docs]);
+  const changeDocs = useCallback(fn => { setDocs(fn); setDirty(true); }, []);
+  // Only saved documents have an id to delete; the server ignores anything else.
+  const removeDoc = useCallback(id => setRemovedDocs(list => [...list, id]), []);
   const allFields = useMemo(() => pages.flatMap(p => p.sections.flatMap(s => s.fields)), [pages]);
   const usedPanels = useMemo(() => new Set(allFields.filter(f => typeOf(f.type).panel).map(f => f.type)), [allFields]);
   const locate = useCallback(id => { for (const p of pages) for (const s of p.sections) { const i = s.fields.findIndex(f => f.uid === id); if (i >= 0) return { page: p.id, section: s.id, index: i }; } return null; }, [pages]);
@@ -446,11 +469,11 @@ export function FormBuilder({ formid, onClose, onSaved }) {
   }));
 
   const pageNames = pages.map(p => p.name.trim());
-  const blocking = [!meta.title.trim() && 'Enter the form title', issues.size && `${plural(issues.size, 'field')} need attention`, !allFields.length && 'Add at least one field', new Set(pageNames).size !== pageNames.length && 'Two pages have the same name', pageNames.some(n => !n) && 'Every page needs a name'].filter(Boolean);
+  const blocking = [!meta.title.trim() && 'Enter the form title', issues.size && `${plural(issues.size, 'field')} need attention`, docIssues.size && `${plural(docIssues.size, 'document')} need attention`, !allFields.length && 'Add at least one field', new Set(pageNames).size !== pageNames.length && 'Two pages have the same name', pageNames.some(n => !n) && 'Every page needs a name'].filter(Boolean);
   const save = async () => {
     setSaving(true); setError('');
     try {
-      const r = await api.post('/forms/save', { form: { formid, ...meta }, fields: toFields(pages), criteria: { mandatorycriteria: mandatory.map(x => x.trim()).filter(Boolean).join('\n'), validationcriteria: additional.map(x => x.trim()).filter(Boolean).join('\n') } });
+      const r = await api.post('/forms/save', { form: { formid, ...meta }, fields: toFields(pages), documents: fromDocuments(docs), removeddocuments: removedDocs, criteria: { mandatorycriteria: mandatory.map(x => x.trim()).filter(Boolean).join('\n'), validationcriteria: additional.map(x => x.trim()).filter(Boolean).join('\n') } });
       setDirty(false); onSaved(r.data.message, r.data.formid);
     } catch (e) { setError(msg(e, 'Unable to save the form')); } finally { setSaving(false); }
   };
@@ -466,7 +489,7 @@ export function FormBuilder({ formid, onClose, onSaved }) {
         <Box sx={{ flex: 1, minWidth: 0 }}><Typography component="div" sx={{ fontSize: '19px !important', fontWeight: 800 }} noWrap>{formid ? meta.title || 'Form' : 'New admission form'}</Typography>
           <Typography variant="caption" sx={{ opacity: 0.85 }}>{plural(allFields.length, 'field')} · {plural(pages.length, 'page')}{dirty ? ' · unsaved changes' : ''}</Typography></Box>
         <Tabs value={tab} onChange={(_, v) => setTab(v)} textColor="inherit" TabIndicatorProps={{ sx: { bgcolor: '#fff', height: 3, borderRadius: 2 } }} sx={{ '& .MuiTab-root': { textTransform: 'none', fontWeight: 700, color: 'rgba(255,255,255,.75)', minHeight: 44 }, '& .Mui-selected': { color: '#fff !important' } }}>
-          <Tab icon={<EditNote fontSize="small" />} iconPosition="start" label="Fields" /><Tab icon={<GppGoodOutlined fontSize="small" />} iconPosition="start" label="Validation criteria" /><Tab icon={<Preview fontSize="small" />} iconPosition="start" label="Preview" />
+          <Tab icon={<EditNote fontSize="small" />} iconPosition="start" label="Fields" /><Tab icon={<DescriptionOutlined fontSize="small" />} iconPosition="start" label={`Documents (${docs.length})`} /><Tab icon={<GppGoodOutlined fontSize="small" />} iconPosition="start" label="Validation criteria" /><Tab icon={<Preview fontSize="small" />} iconPosition="start" label="Preview" />
         </Tabs>
         <Tooltip title={blocking.join(' · ')} describeChild><span><Button variant="contained" onClick={save} disabled={saving || loading || blocking.length > 0} startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <Save />} sx={{ bgcolor: '#fff', color: '#0369a1', borderRadius: '12px', boxShadow: 'none', '&:hover': { bgcolor: '#e0f2fe' } }}>Save form</Button></span></Tooltip>
         <IconButton onClick={close} sx={{ color: '#fff' }} aria-label="Close builder"><Close /></IconButton>
@@ -516,14 +539,15 @@ export function FormBuilder({ formid, onClose, onSaved }) {
         </Box>
         <DragOverlay>{dragField ? <FieldCard field={dragField} overlay /> : dragType ? <Box sx={{ p: 1.25, borderRadius: '12px', bgcolor: '#fff', boxShadow: `0 18px 40px ${alpha('#0f172a', 0.2)}`, fontWeight: 700, display: 'flex', gap: 1, alignItems: 'center' }}>{React.createElement(TYPES[dragType].icon, { sx: { color: ACCENT } })}{TYPES[dragType].label}</Box> : null}</DragOverlay>
       </DndContext>}
-      {tab === 1 && <Box sx={{ p: { xs: 2, md: 2.5 }, maxWidth: 1100, mx: 'auto' }}>
+      {tab === 1 && <DocumentsEditor docs={docs} issues={docIssues} onChange={changeDocs} onRemoved={removeDoc} />}
+      {tab === 2 && <Box sx={{ p: { xs: 2, md: 2.5 }, maxWidth: 1100, mx: 'auto' }}>
         <Alert severity="info" icon={<GppGoodOutlined />} sx={{ borderRadius: '14px', mb: 2 }}>When an applicant submits this form, AI application validation checks the answers and documents against these rules. Mandatory rules must all pass; additional rules are checked and reported. Write each rule in plain words.</Alert>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
           <RuleList title="Mandatory criteria" hint="Every rule must pass, or the application fails validation" color="#dc2626" rules={mandatory} onChange={v => { setMandatory(v); setDirty(true); }} suggestions={SUGGESTIONS.slice(0, 3)} />
           <RuleList title="Additional criteria" hint="Checked and reported, but do not fail the application on their own" color={RULES} rules={additional} onChange={v => { setAdditional(v); setDirty(true); }} suggestions={SUGGESTIONS.slice(3)} />
         </Box>
       </Box>}
-      {tab === 2 && <Box sx={{ p: { xs: 2, md: 2.5 } }}><PreviewForm pages={pages} /></Box>}
+      {tab === 3 && <Box sx={{ p: { xs: 2, md: 2.5 } }}><PreviewForm pages={pages} /></Box>}
     </Box></FieldTheme>}
   </Dialog>;
 }

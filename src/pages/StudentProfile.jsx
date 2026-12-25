@@ -1,878 +1,125 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-  Grid,
-  Typography,
-  Card,
-  CardContent,
-  CardHeader,
-  Divider,
-  Box,
-  CircularProgress,
-  Alert,
-  AlertTitle,
-  Avatar,
-  useTheme,
-  useMediaQuery,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  Paper,
-} from "@mui/material";
-import {
-  Email as EmailIcon,
-  Phone as PhoneIcon,
-  Book as BookIcon,
-  School as SchoolIcon,
-  FileCopy as FileCopyIcon,
-  DirectionsBus as LocalBusIcon,
-  Event as EventIcon,
-  Home as HomeIcon,
-  Apartment as ApartmentIcon,
-  Badge as BadgeIcon,
-  EmojiTransportation as EmojiTransportationIcon,
-  AirlineSeatReclineNormal as SeatIcon,
-  Bed as BedIcon,          // <-- Add this line
-} from "@mui/icons-material";
+// One student on Academic coordinator dashboard 2: details, leads with the same email or phone, applications, documents,
+// marks, publications, activities and mentoring, with charts and export.
+import React, { memo, useCallback, useMemo, useState } from 'react';
+import { Alert, Avatar, Box, Button, ButtonBase, Checkbox, FormControlLabel, Link, MenuItem, Stack, TextField, Tooltip, Typography } from '@mui/material';
+import { alpha } from '@mui/material/styles';
+import { ArticleOutlined, AssignmentIndOutlined, BadgeOutlined, ChevronRight, DownloadOutlined, EmojiEventsOutlined, FolderOutlined, HandshakeOutlined, HubOutlined, InsertDriveFileOutlined, OpenInNew, PrintOutlined, SchoolOutlined, SpaceDashboardOutlined } from '@mui/icons-material';
+import { Empty, Failed, Heading, Loading, Pill, Popup, fmt, plural, primary, surface, useLoad } from './Crm2CampusVisitScreens';
+import { Grid, PrintPreview, save } from './payrollKit';
+import { ROOT, semesterName, showDate } from './academicCoordinatorModel';
+import { PARTS, SETS, counts, figures, fileName, firstSet, journey, outOf, outcome, pct, profileHtml, sheets, show, tables, tally } from './studentProfileModel';
 
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import ep1 from "../api/ep1";
-import global1 from "./global1";
+const BLUE = '#2563eb', GREEN = '#059669', RED = '#dc2626', AMBER = '#b45309', MUTED = '#64748b', INK = '#334155';
+const LOOK = { overview: [SpaceDashboardOutlined, '#1d4ed8'], details: [BadgeOutlined, '#0f766e'], leads: [HubOutlined, '#7c3aed'], applications: [AssignmentIndOutlined, '#2563eb'], documents: [FolderOutlined, '#0891b2'], marks: [SchoolOutlined, '#4f46e5'], publications: [ArticleOutlined, '#be185d'], activities: [EmojiEventsOutlined, '#b45309'], mentoring: [HandshakeOutlined, '#059669'] };
+const HERO = 'linear-gradient(120deg, #1e1b4b, #4338ca 50%, #0891b2)', STATE = { Active: GREEN, Cancelled: RED, Inactive: AMBER };
+const grid = min => ({ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${min}px), 1fr))`, gap: 2 }), tone = s => ({ pass: GREEN, clear: RED, other: MUTED }[outcome({ status: s })]);
+const Card = ({ title, note, children, sx }) => <Box sx={{ ...surface, p: 2.5, ...sx }}>{title && <Heading size={16}>{title}</Heading>}{note && <Typography variant="body2" color="text.secondary">{note}</Typography>}<Box sx={{ mt: title ? 1.75 : 0 }}>{children}</Box></Box>;
+const Quiet = ({ children }) => <Typography variant="body2" color="text.secondary">{children}</Typography>;
+export const Photo = ({ s, size = 56, sx }) => <Avatar src={s.photo || undefined} alt={s.photo ? `Photo of ${s.name}` : undefined} sx={{ width: size, height: size, borderRadius: `${size * 0.28}px`, fontSize: size * 0.36, fontWeight: 800, color: '#fff', background: 'linear-gradient(135deg, #4f46e5, #0891b2)', ...sx }}>{String(s.name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()}</Avatar>;
+export const StatePill = ({ state }) => <Pill color={STATE[state] || MUTED} label={state} />;
+const Facts = ({ list, min = 190 }) => <Box component="dl" sx={{ ...grid(min), gap: 1.75, m: 0 }}>{list.map(([l, v], i) => <Box key={`${l}${i}`} sx={{ minWidth: 0 }}><Typography component="dt" sx={{ fontSize: 12.5, color: MUTED }}>{l}</Typography><Typography component="dd" sx={{ m: 0, fontWeight: 650, fontSize: 14.5, color: '#0f172a', overflowWrap: 'anywhere' }}>{/^https?:\/\//.test(v) ? <Link href={v} target="_blank" rel="noreferrer">Open link</Link> : show(v)}</Typography></Box>)}</Box>;
+const Groups = ({ list, color }) => <Stack spacing={2}>{list.map(g => <Box key={g.title} sx={{ p: 2, borderRadius: '16px', bgcolor: alpha(color, 0.045), border: `1px solid ${alpha(color, 0.12)}` }}><Typography sx={{ fontWeight: 800, fontSize: 14, color, mb: 1.25 }}>{g.title}</Typography><Facts list={g.facts} /></Box>)}</Stack>;
+const Out = ({ href, label = 'Open' }) => (href ? <Button size="small" component="a" href={href} target="_blank" rel="noreferrer" startIcon={<OpenInNew />} onClick={e => e.stopPropagation()}>{label}</Button> : null);
 
-const StudentProfile = () => {
-  const navigate = useNavigate();
-  const colid = global1.colid;
-  const regno = global1.regno;
-  const email = global1.user;
+/* ---------- charts ---------- */
+const Bar = memo(function Bar({ label, value, max, text, color, tip }) { return <Tooltip title={tip || ''} arrow><Box><Stack direction="row" gap={1}><Typography noWrap sx={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: INK }}>{label}</Typography><Typography sx={{ fontSize: 13.5, fontWeight: 800, color: '#0f172a' }}>{text}</Typography></Stack><Box sx={{ mt: 0.5, height: 9, borderRadius: '4px', bgcolor: alpha(color, 0.12) }}><Box sx={{ height: 9, borderRadius: '4px', bgcolor: color, width: `${max ? Math.min(100, (value / max) * 100) : 0}%` }} /></Box></Box></Tooltip>; });
+function SemesterChart({ rows }) {
+  if (!rows.length) return <Quiet>The chart appears when marks are entered.</Quiet>;
+  return <Box role="img" aria-label={rows.map(r => `${semesterName(r.semester) || 'No semester'} ${r.percent}%`).join(', ')}><Stack direction="row" gap={1.5} alignItems="flex-end" sx={{ height: 190, borderBottom: '1px solid #cbd5e1' }}>{rows.map(r => <Tooltip key={r.semester} arrow title={`${semesterName(r.semester) || 'No semester'}: ${r.percent}% in ${plural(r.courses, 'course')}`}><Box sx={{ flex: 1, maxWidth: 84, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', borderRadius: '8px', '&:hover': { bgcolor: '#f1f5f9' } }}><Typography sx={{ fontSize: 12.5, fontWeight: 800, color: INK, mb: 0.5 }}>{r.percent}%</Typography><Box sx={{ width: '62%', maxWidth: 40, height: `${Math.min(100, r.percent) * 0.82}%`, minHeight: 2, bgcolor: '#4f46e5', borderRadius: '4px 4px 0 0' }} /></Box></Tooltip>)}</Stack>
+    <Stack direction="row" gap={1.5} sx={{ mt: 0.75 }}>{rows.map(r => <Typography key={r.semester} noWrap sx={{ flex: 1, maxWidth: 84, textAlign: 'center', fontSize: 12, color: MUTED }}>{/^\d+$/.test(r.semester) ? `Sem ${r.semester}` : r.semester || 'Not set'}</Typography>)}</Stack></Box>;
+}
+function ResultBar({ f }) {
+  const list = [['Passed', f.passed, GREEN], ['To clear', f.clear, RED], ['No result yet', f.other, '#94a3b8']];
+  return <Box><Stack direction="row" gap="2px" sx={{ height: 16, borderRadius: '6px', overflow: 'hidden', bgcolor: '#eef1f6' }}>{list.filter(([, n]) => n).map(([l, n, c]) => <Tooltip key={l} arrow title={`${l}: ${plural(n, 'course')}`}><Box sx={{ flex: n, bgcolor: c }} /></Tooltip>)}</Stack>
+    <Stack direction="row" gap={2.5} flexWrap="wrap" sx={{ mt: 1.5 }}>{list.map(([l, n, c]) => <Box key={l}><Typography component="div" sx={{ fontSize: '24px !important', fontWeight: 800, color: '#0f172a', lineHeight: 1.1 }}>{fmt(n)}</Typography><Stack direction="row" gap={0.75} alignItems="center"><Box sx={{ width: 10, height: 10, borderRadius: '3px', bgcolor: c }} /><Typography sx={{ fontSize: 13, color: INK }}>{l}</Typography></Stack></Box>)}</Stack></Box>;
+}
+const Timeline = ({ list, color, onPick }) => <Box sx={{ borderLeft: `2px solid ${alpha(color, 0.25)}`, ml: 0.75, pl: 2.25 }}>{list.map((x, i) => { const c = x.part ? LOOK[x.part][1] : color, inner = <><Box sx={{ position: 'absolute', left: -25, top: 6, width: 12, height: 12, borderRadius: '50%', bgcolor: '#fff', border: `3px solid ${c}` }} /><Typography sx={{ fontSize: 12.5, color: MUTED }}>{[showDate(x.at), x.type, x.by].filter(Boolean).join(' · ')}</Typography><Typography sx={{ fontWeight: 700, fontSize: 14.5, color: '#0f172a', overflowWrap: 'anywhere' }}>{x.title}</Typography>{x.text && <Typography sx={{ fontSize: 14, color: INK, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{x.text}</Typography>}{x.note && <Quiet>{x.note}</Quiet>}{x.action && <Typography sx={{ fontSize: 14, color: INK }}><b>Action taken:</b> {x.action}</Typography>}{x.followup && <Typography sx={{ fontSize: 14, color: AMBER }}><b>Follow up:</b> {showDate(x.followup)}</Typography>}{x.remarks && <Quiet>{x.remarks}</Quiet>}</>;
+  return onPick ? <ButtonBase key={i} onClick={() => onPick(x.part)} sx={{ display: 'block', width: '100%', textAlign: 'left', position: 'relative', pb: 1.75, fontFamily: 'inherit' }}>{inner}</ButtonBase> : <Box key={i} sx={{ position: 'relative', pb: 2 }}>{inner}</Box>; })}</Box>;
 
-  // State variables
-  const [userData, setUserData] = useState(null);
-  const [examMarksData, setExamMarksData] = useState([]); // Array now
-  const [applicationFormData, setApplicationFormData] = useState(null);
-  const [busSeatAllocationData, setBusSeatAllocationData] = useState(null);
-  const [eventRegistrationData, setEventRegistrationData] = useState([]);
-  const [hostelBedAllocationData, setHostelBedAllocationData] = useState(null);
-  const [rubricData, setRubricData] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+/* ---------- parts ---------- */
+function Overview({ d, onPart }) {
+  const set = firstSet(d.marks), f = useMemo(() => figures(d.marks[set]), [d, set]), c = counts(d), steps = useMemo(() => journey(d).slice(0, 8), [d]), kinds = tally(d.activities, 'kind'), name = SETS.find(([s]) => s === set)[1], key = d.profile.find(g => g.title === 'Academic')?.facts.slice(0, 12) || [];
+  const tiles = [['marks', 'Average', pct(f.average), f.courses ? `${plural(f.courses, 'course')} in ${name}` : 'No marks yet'], ['marks', 'Courses to clear', fmt(f.clear), `${fmt(f.passed)} passed`], ['applications', 'Applications', fmt(c.applications), d.applications[0]?.status || 'None found'], ['leads', 'Leads', fmt(c.leads), d.leads[0]?.stage || (c.leads ? 'No stage' : 'None found')], ['documents', 'Documents', fmt(c.documents), `${fmt(d.documents.filter(x => x.url).length)} can be opened`], ['publications', 'Publications', fmt(c.publications), 'Papers and seminars'], ['activities', 'Activities', fmt(c.activities), kinds[0] ? `Most: ${kinds[0].name}` : 'None yet'], ['mentoring', 'Mentoring', fmt(d.mentoring.timeline.length), d.mentoring.mentors[0]?.name ? `Mentor: ${d.mentoring.mentors[0].name}` : 'No mentor yet']];
+  return <Stack spacing={2}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', lg: 'repeat(4, 1fr)' }, gap: 1.75 }}>{tiles.map(([p, l, v, n]) => { const [I, color] = LOOK[p]; return <ButtonBase key={l} aria-label={`${l}: ${v}`} onClick={() => onPart(p)} sx={{ ...surface, display: 'block', textAlign: 'left', p: 2, fontFamily: 'inherit', transition: 'transform .15s, box-shadow .15s', '&:hover': { transform: 'translateY(-2px)', boxShadow: `0 14px 30px ${alpha(color, 0.18)}` } }}><Stack direction="row" gap={1.25} alignItems="center"><Avatar variant="rounded" sx={{ width: 38, height: 38, borderRadius: '12px', bgcolor: alpha(color, 0.12), color }}><I fontSize="small" /></Avatar><Typography sx={{ fontWeight: 700, fontSize: 14, color: INK }}>{l}</Typography></Stack><Typography component="div" sx={{ fontSize: '30px !important', fontWeight: 800, color: '#0f172a', lineHeight: 1.2, mt: 1 }}>{v}</Typography><Typography noWrap sx={{ fontSize: 13, color: MUTED }}>{n}</Typography></ButtonBase>; })}</Box>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1.2fr 1fr' }, gap: 2 }}>
+      <Card title="Average by semester" note={`${name}, latest exam of each course`}><SemesterChart rows={f.semesters} /></Card><Card title="Results" note={`${name}, latest exam of each course`}>{f.courses ? <><ResultBar f={f} /><Stack spacing={1.25} sx={{ mt: 2.5 }}>{f.ranked.slice(0, 4).map(r => <Bar key={r._id} label={r.course || r.coursecode} value={r.percent} max={100} text={`${r.percent}%`} color="#4f46e5" tip={`${outOf(r)}${r.exam ? `, ${r.exam}` : ''}`} />)}</Stack></> : <Quiet>No marks are entered for this student yet.</Quiet>}</Card>
+      <Card title="Journey" note="Latest first. Click a step to open it.">{steps.length ? <Timeline list={steps} color={BLUE} onPick={onPart} /> : <Quiet>Nothing is recorded yet.</Quiet>}</Card>
+      <Stack spacing={2}><Card title="Academic details">{key.length ? <Facts list={key} min={150} /> : <Quiet>No academic details are entered.</Quiet>}</Card><Card title="Activities by type">{kinds.length ? <Stack spacing={1.25}>{kinds.slice(0, 6).map(x => <Bar key={x.name} label={x.name} value={x.n} max={kinds[0].n} text={fmt(x.n)} color="#b45309" tip={plural(x.n, 'record')} />)}</Stack> : <Quiet>No activities are recorded.</Quiet>}</Card></Stack>
+    </Box></Stack>;
+}
+const DocTile = memo(function DocTile({ x }) {
+  const image = /\.(png|jpe?g|webp|gif)(\?|$)/i.test(x.url) || /^data:image/.test(x.url), color = LOOK.documents[1];
+  return <Box sx={{ ...surface, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}><Box sx={{ height: 118, bgcolor: alpha(color, 0.07), display: 'grid', placeItems: 'center', overflow: 'hidden' }}>{image ? <Box component="img" src={x.url} alt="" loading="lazy" sx={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <InsertDriveFileOutlined sx={{ fontSize: 46, color }} />}</Box>
+    <Box sx={{ p: 1.75, flex: 1 }}><Typography sx={{ fontWeight: 750, fontSize: 14.5, overflowWrap: 'anywhere' }}>{x.name}</Typography><Typography noWrap sx={{ fontSize: 12.5, color: MUTED }}>{[x.filename !== x.name && x.filename, showDate(x.at)].filter(Boolean).join(' · ')}</Typography><Stack direction="row" gap={0.75} flexWrap="wrap" sx={{ mt: 1 }}>{x.from.map(s => <Pill key={s} color={{ Student: '#0f766e', Application: BLUE, Lead: '#7c3aed' }[s]} label={s} />)}</Stack></Box>
+    <Box sx={{ px: 1.25, pb: 1.25 }}>{x.url ? <Out href={x.url} label="Open document" /> : <Typography sx={{ fontSize: 12.5, color: MUTED, px: 0.5 }}>This file can&apos;t be opened from here.</Typography>}</Box></Box>;
+});
+const Documents = ({ list }) => <Box sx={grid(230)}>{list.map((x, i) => <DocTile key={i} x={x} />)}</Box>;
+const Matched = ({ r }) => <>{r.matched.length ? <Pill color={GREEN} label={`Same ${r.matched.join(' and ')}`} /> : <Pill color={MUTED} label="Linked record" />}{r.other && <Pill color={AMBER} label="Another name, please check" />}</>;
+function BigCard({ color, title, note, pills, facts, onOpen, label }) {
+  return <ButtonBase onClick={onOpen} aria-label={label} sx={{ ...surface, display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start', textAlign: 'left', p: 2.25, borderTop: `4px solid ${color}`, fontFamily: 'inherit', '&:hover': { boxShadow: `0 16px 34px ${alpha(color, 0.2)}` } }}><Heading size={17}>{title}</Heading><Quiet>{note}</Quiet><Stack direction="row" gap={0.75} flexWrap="wrap" sx={{ my: 1.5 }}>{pills}</Stack><Box sx={{ flex: 1 }}><Facts list={facts.filter(([, v]) => v !== '' && v !== undefined && v !== null)} min={130} /></Box><Stack direction="row" alignItems="center" sx={{ mt: 1.75, color, fontWeight: 700, fontSize: 13.5 }}>See all details<ChevronRight fontSize="small" /></Stack></ButtonBase>;
+}
+function Leads({ list }) {
+  const [open, setOpen] = useState(null), color = LOOK.leads[1];
+  return <><Box sx={grid(330)}>{list.map(l => <BigCard key={l._id} color={color} label={`Open lead ${l.name}`} title={l.name || 'No name'} note={`${l.kind} lead${l.at ? `, added ${showDate(l.at)}` : ''}`} pills={<><Matched r={l} />{l.stage && <Pill color={color} label={l.stage} />}</>} facts={[['Source', l.source], ['Counsellor', l.counsellor], ['Email', l.email], ['Phone', l.phone], ['Follow ups', String(l.timeline.length)], ['Next follow up', l.followup]]} onOpen={() => setOpen(l)} />)}</Box>
+    {open && <Popup title={open.name || 'Lead'} note={`${open.kind} lead. ${open.matched.length ? `It has the same ${open.matched.join(' and ')} as the student.` : 'It is linked to the student by reg no.'}`} icon={HubOutlined} color={color} maxWidth="lg" onClose={() => setOpen(null)}><Stack spacing={2.5}><Groups list={open.groups} color={color} />
+      {open.programs.length > 0 && <Box><Heading size={15}>Programs interested</Heading><Stack direction="row" gap={1} flexWrap="wrap" sx={{ mt: 1 }}>{open.programs.map((p, i) => <Pill key={i} color={BLUE} label={`${p.priority ? `${p.priority}. ` : ''}${p.program} (${p.programcode}), ${p.academicyear}`} />)}</Stack></Box>}
+      {open.education.length > 0 && <Box><Heading size={15}>Education</Heading><Stack spacing={1.25} sx={{ mt: 1 }}>{open.education.map((e, i) => <Box key={i} sx={{ p: 1.75, borderRadius: '14px', bgcolor: '#f8fafc' }}><Facts list={[['Level', e.level], ['Institution', e.institution], ['Board', e.board], ['Passing year', e.passingyear], ['Marks', e.marks], ['Grade', e.grade], ['Subjects', e.subjects]].filter(([, v]) => v !== undefined && v !== null && v !== '')} min={150} /></Box>)}</Stack></Box>}
+      {open.payments.length > 0 && <Box><Heading size={15} sx={{ mb: 1 }}>Payments</Heading><Grid rows={open.payments} columns={PAY} /></Box>}{open.documents.length > 0 && <Box><Heading size={15} sx={{ mb: 1 }}>Documents</Heading><Documents list={open.documents.map(x => ({ ...x, from: [x.from] }))} /></Box>}
+      <Box><Heading size={15} sx={{ mb: 1.5 }}>Follow ups, notes and tasks</Heading>{open.timeline.length ? <Timeline list={open.timeline} color={color} /> : <Quiet>No follow up is recorded.</Quiet>}</Box></Stack></Popup>}</>;
+}
+const PAY = [{ key: 'at', label: 'Date', render: r => showDate(r.at) }, { key: 'purpose', label: 'Purpose' }, { key: 'program', label: 'Program', wide: 160 }, { key: 'amount', label: 'Amount', num: true }, { key: 'mode', label: 'Mode' }, { key: 'status', label: 'Status' }, { key: 'receiptno', label: 'Receipt no' }, { key: 'reference', label: 'Reference' }];
+function Applications({ list }) {
+  const [open, setOpen] = useState(null), color = LOOK.applications[1], marks = (title, rows) => rows.length > 0 && <Card title={title} sx={{ boxShadow: 'none' }}><Stack spacing={0.75}>{rows.map((s, i) => <Stack key={i} direction="row"><Typography sx={{ flex: 1, fontSize: 14 }}>{s.subject}</Typography><Typography sx={{ fontSize: 14, fontWeight: 800 }}>{s.marks ?? '–'}</Typography></Stack>)}</Stack></Card>;
+  return <><Box sx={grid(330)}>{list.map(a => <BigCard key={a._id} color={color} label={`Open application ${a.number || a.name}`} title={a.program || a.programcode || 'No program chosen'} note={[a.number, a.form].filter(Boolean).join(' · ') || 'Application'} pills={<><Pill color={/reject|cancel/i.test(a.status) ? RED : /draft|progress|incomplete/i.test(a.status) ? AMBER : GREEN} label={a.status} /><Matched r={a} /></>} facts={[['Name', a.name], ['Academic year', a.academicyear], ['Program code', a.programcode], ['Payment', a.payment], ['Paid', a.paid ? `₹${fmt(a.paid)}` : ''], ['Documents', String(a.documents.length)], ['Started on', a.at]]} onOpen={() => setOpen(a)} />)}</Box>
+    {open && <Popup title={open.program || 'Application'} note={[open.number, open.form, open.academicyear].filter(Boolean).join(' · ')} icon={AssignmentIndOutlined} color={color} maxWidth="lg" onClose={() => setOpen(null)}><Stack spacing={2.5}><Groups list={open.groups} color={color} />{(open.tenth.length > 0 || open.twelfth.length > 0) && <Box sx={grid(300)}>{marks('Class 10 subjects', open.tenth)}{marks('Class 12 subjects', open.twelfth)}</Box>}<Box><Heading size={15} sx={{ mb: 1 }}>Documents</Heading>{open.documents.length ? <Documents list={open.documents.map(x => ({ ...x, from: [x.from] }))} /> : <Quiet>No document is uploaded in this application.</Quiet>}</Box></Stack></Popup>}</>;
+}
+const Percent = ({ v }) => (v === null || v === undefined ? '–' : <Stack direction="row" gap={1} alignItems="center"><Box sx={{ width: 64, height: 7, borderRadius: 4, bgcolor: '#e0e7ff' }}><Box sx={{ width: `${Math.min(100, v)}%`, height: 7, borderRadius: 4, bgcolor: '#4f46e5' }} /></Box><Typography sx={{ fontSize: 13.5, fontWeight: 800 }}>{v}%</Typography></Stack>);
+const MARKS = [{ key: 'academicyear', label: 'Year' }, { key: 'semester', label: 'Semester' }, { key: 'exam', label: 'Exam', wide: 150, render: r => r.exam || r.examcode }, { key: 'course', label: 'Course', wide: 190, render: r => <Box><Typography sx={{ fontWeight: 700, fontSize: 14 }}>{r.course}</Typography><Typography sx={{ fontSize: 12.5, color: MUTED }}>{r.coursecode}</Typography></Box> }, { key: 'obtained', label: 'Marks', value: r => r.obtained ?? -1, render: outOf }, { key: 'percent', label: 'Percent', value: r => r.percent ?? -1, render: r => <Percent v={r.percent} /> }, { key: 'grade', label: 'Grade', render: r => r.grade || '–' }, { key: 'status', label: 'Status', render: r => <Stack direction="row" gap={0.5}>{r.status && <Pill color={tone(r.status)} label={r.status} />}{r.remedial && <Pill color={AMBER} label="Remedial" />}</Stack> }];
+const ENTRIES = [{ key: 'component', label: 'Component' }, { key: 'subcomponent', label: 'Test', wide: 140 }, { key: 'mode', label: 'Mode' }, { key: 'questions', label: 'Question marks', wide: 240, plain: true, render: r => r.questions.map((q, i) => `Q${i + 1}: ${q ?? '–'}`).join(', ') || '–' }, { key: 'obtained', label: 'Marks', render: outOf }];
+const only = (rows, f) => [...new Set(rows.map(r => r[f]).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })), k = v => String(v || '').toLowerCase();
+function Marks({ marks }) {
+  const [set, setSet] = useState(() => firstSet(marks)), [year, setYear] = useState(''), [sem, setSem] = useState(''), [open, setOpen] = useState(null), color = LOOK.marks[1], all = marks[set], rows = useMemo(() => all.filter(r => (!year || r.academicyear === year) && (!sem || r.semester === sem)), [all, year, sem]), f = useMemo(() => figures(rows), [rows]);
+  // Question marks of courses that are not processed yet would otherwise not be visible anywhere.
+  const waiting = useMemo(() => { const done = new Set(marks.pharmacy.map(r => `${k(r.examcode)}|${k(r.coursecode)}`)); return marks.entries.filter(e => !done.has(`${k(e.examcode)}|${k(e.coursecode)}`)); }, [marks]), entries = open ? marks.entries.filter(e => set === 'pharmacy' && k(e.coursecode) === k(open.coursecode) && k(e.examcode) === k(open.examcode)) : [];
+  const pick = (label, value, onChange, list, name = v => v) => <TextField select size="small" label={label} value={value} onChange={e => onChange(e.target.value)} InputLabelProps={{ shrink: true }} SelectProps={{ displayEmpty: true }} sx={{ minWidth: 150 }}><MenuItem value="">All</MenuItem>{list.map(v => <MenuItem key={v} value={v}>{name(v)}</MenuItem>)}</TextField>;
+  return <Stack spacing={2}><Stack direction="row" gap={1.25} flexWrap="wrap" alignItems="center" sx={{ ...surface, p: 1.5 }}><Stack direction="row" gap={1} flexWrap="wrap" role="group" aria-label="Marks from" sx={{ flex: 1 }}>{SETS.map(([s, l]) => <Button key={s} aria-pressed={set === s} variant={set === s ? 'contained' : 'outlined'} onClick={() => { setSet(s); setYear(''); setSem(''); }} sx={set === s ? primary(color) : { borderRadius: '12px' }}>{l} ({fmt(marks[s].length)})</Button>)}</Stack>{all.length > 0 && <>{pick('Academic year', year, setYear, only(all, 'academicyear'))}{pick('Semester', sem, setSem, only(all, 'semester'), semesterName)}</>}</Stack>
+    {!all.length ? <Empty icon={SchoolOutlined} color={color} title="No marks here" text={`Nothing is entered in ${SETS.find(([s]) => s === set)[1]} for this student.`} /> : <><Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr', xl: '1fr 1fr 1fr' }, gap: 2 }}><Card title={`Average ${pct(f.average)}`} note="By semester"><SemesterChart rows={f.semesters} /></Card><Card title="Results" note="Latest exam of each course"><ResultBar f={f} /></Card><Card title="Courses" note="Highest percent first"><Stack spacing={1.25}>{f.ranked.slice(0, 6).map(r => <Bar key={r._id} label={r.course || r.coursecode} value={r.percent} max={100} text={`${r.percent}%`} color={color} tip={outOf(r)} />)}{!f.ranked.length && <Quiet>No percentage yet.</Quiet>}</Stack></Card></Box>
+      <Grid rows={rows} columns={MARKS} onOpen={setOpen} openLabel={r => r.course} minWidth={900} /><Quiet>Click a row to see theory, practical, viva or component marks.</Quiet></>}
+    {set === 'pharmacy' && waiting.length > 0 && <Box><Heading size={16} sx={{ mb: 1 }}>Entered, not processed yet</Heading><Grid rows={waiting} columns={[{ key: 'exam', label: 'Exam', wide: 130 }, { key: 'course', label: 'Course', wide: 170 }, ...ENTRIES]} /></Box>}
+    {open && <Popup title={open.course || open.coursecode} note={[open.coursecode, open.exam || open.examcode, semesterName(open.semester), open.academicyear].filter(Boolean).join(' · ')} icon={SchoolOutlined} color={color} maxWidth="md" onClose={() => setOpen(null)}><Stack spacing={2.5}><Facts list={[['Marks', outOf(open)], ['Percent', pct(open.percent)], ['Grade', open.grade], ['Grade point', open.gradepoint], ['GPA', open.gpa], ['Credit', open.credit], ['Attempt', open.attempt], ['Status', open.status], ['Structure', open.structure], ['Regulation', open.regulation], ['Exam date', open.examdate], ['Processed on', open.at], ['Still missing', (open.missing || []).join(', ')]].filter(([, v]) => v !== '' && v !== null && v !== undefined)} min={140} />
+      {open.parts.length > 0 && <Box><Heading size={15} sx={{ mb: 1.25 }}>{set === 'pharmacy' ? 'Components' : 'Theory, practical and viva'}</Heading><Stack spacing={1.5}>{open.parts.map((p, i) => <Bar key={i} label={[p.name, p.grade && `Grade ${p.grade}`, p.status].filter(Boolean).join(' · ')} value={p.percent || 0} max={100} text={`${outOf(p)}${p.percent !== null ? ` (${p.percent}%)` : ''}`} color={color} />)}</Stack></Box>}{entries.length > 0 && <Box><Heading size={15} sx={{ mb: 1 }}>Question marks</Heading><Grid rows={entries} columns={ENTRIES} /></Box>}</Stack></Popup>}</Stack>;
+}
+const Publications = ({ list }) => <Box sx={grid(330)}>{list.map(p => <Card key={p._id} title={p.title || 'No title'} note={[p.kind, showDate(p.at)].filter(Boolean).join(' · ')} sx={{ borderTop: `4px solid ${LOOK.publications[1]}` }}><Facts list={[['Journal', p.journal], ['Publication type', p.publicationtype], ['Category', p.category], ['Level', p.level], ['ISSN', p.issn], ['DOI', p.doi], ['Organizer', p.organizer], ['Venue', p.venue], ['Status', p.status], ['Remarks', p.remarks]].filter(([, v]) => v)} min={130} /><Stack direction="row" gap={1} sx={{ mt: 1 }}><Out href={p.link} label="Open link" /><Out href={p.file} label="Open file" /></Stack></Card>)}</Box>;
+function Activities({ list }) {
+  const [kind, setKind] = useState(''), kinds = tally(list, 'kind'), color = LOOK.activities[1], shown = list.filter(x => !kind || x.kind === kind);
+  return <Stack spacing={2}><Stack direction="row" gap={1} flexWrap="wrap" role="group" aria-label="Type">{[{ name: '', n: list.length }, ...kinds].map(x => <Button key={x.name} size="small" aria-pressed={kind === x.name} variant={kind === x.name ? 'contained' : 'outlined'} onClick={() => setKind(x.name)} sx={kind === x.name ? primary(color) : { borderRadius: '12px' }}>{x.name || 'All'} ({fmt(x.n)})</Button>)}</Stack>
+    <Box sx={grid(300)}>{shown.map(x => <Card key={x._id} sx={{ borderLeft: `4px solid ${color}` }}><Stack direction="row" gap={0.75} flexWrap="wrap" sx={{ mb: 1 }}><Pill color={color} label={x.kind} />{x.result && <Pill color={/^prize/i.test(x.result) ? GREEN : BLUE} label={x.result} />}</Stack><Heading size={16}>{x.title || x.kind}</Heading><Quiet>{[x.type !== x.title && x.type, x.place, showDate(x.at)].filter(Boolean).join(' · ')}</Quiet>{x.detail && <Typography sx={{ fontSize: 14, color: INK, mt: 1, overflowWrap: 'anywhere' }}>{x.detail}</Typography>}<Out href={x.link} label="Open file" /></Card>)}</Box></Stack>;
+}
+const Mentoring = ({ m }) => <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '380px minmax(0, 1fr)' }, gap: 2, alignItems: 'start' }}><Card title="Mentors">{m.mentors.length ? <Stack spacing={1.5}>{m.mentors.map(p => <Stack key={p._id} direction="row" gap={1.5} alignItems="center" sx={{ p: 1.5, borderRadius: '14px', bgcolor: alpha(GREEN, 0.06) }}><Photo s={p} size={42} /><Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 750, fontSize: 14.5 }}>{p.name || p.email}</Typography><Typography sx={{ fontSize: 13, color: INK }}>{[p.role, p.note].filter(Boolean).join(' · ')}</Typography><Typography noWrap sx={{ fontSize: 12.5, color: MUTED }}>{[p.email, p.academicyear, p.status].filter(Boolean).join(' · ')}</Typography></Box></Stack>)}</Stack> : <Quiet>No mentor is assigned.</Quiet>}</Card>
+  <Card title="Sessions, home visits and interactions" note={plural(m.timeline.length, 'record')}>{m.timeline.length ? <Timeline list={m.timeline} color={GREEN} /> : <Quiet>No mentoring session is recorded.</Quiet>}</Card></Box>;
 
-  const theme = useTheme();
-  const isSmallScreen = useMediaQuery(theme.breakpoints.down("sm"));
+const EMPTY = { details: ['No details', 'Nothing is filled in for this student.'], leads: ['No lead found', 'No CRM lead has the same email or phone as this student.'], applications: ['No application found', 'No application has the same email, phone or reg no, or belongs to a matching lead.'], documents: ['No documents', 'Nothing is uploaded on the student, the leads or the applications.'], publications: ['No publications', 'Publications and seminars of the student appear here.'], activities: ['No activities', 'Extra curricular, sports, NSS and cultural activities and awards appear here.'], mentoring: ['No mentoring record', 'Mentors, sessions and home visits appear here.'] };
+/* ---------- export ---------- */
+function ExportPopup({ d, onClose, onPrint }) {
+  const list = PARTS.filter(([p]) => p !== 'overview'), [on, setOn] = useState(() => new Set(list.map(([p]) => p))), [error, setError] = useState(''), wanted = list.map(([p]) => p).filter(p => on.has(p)), ready = useMemo(() => tables(d, wanted), [d, on]); // eslint-disable-line react-hooks/exhaustive-deps
+  const excel = async () => { try { await save([['Student', [['Name', d.student.name], ['Reg no', String(d.student.regno)], ['Email', d.student.email], ['Phone', String(d.student.phone)], ['Program', d.student.program], ['Semester', String(d.student.semester)], ['Status', d.student.state]]], ...sheets(ready)], `${fileName(d.student)}.xlsx`); onClose(); } catch { setError('The Excel file could not be made. Try again.'); } };
+  return <Popup title="Export this profile" note="Choose what to include. Sections without records are left out." icon={DownloadOutlined} color={BLUE} onClose={onClose} actions={<><Button onClick={onClose}>Cancel</Button><Button variant="outlined" startIcon={<PrintOutlined />} disabled={!wanted.length} onClick={() => onPrint(profileHtml(d, wanted))} sx={{ borderRadius: '12px' }}>Print or PDF</Button><Button variant="contained" startIcon={<DownloadOutlined />} disabled={!ready.length} onClick={excel} sx={primary(BLUE)}>Excel</Button></>}>
+    {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>{list.map(([p, l]) => <FormControlLabel key={p} label={l} control={<Checkbox checked={on.has(p)} onChange={() => setOn(o => { const n = new Set(o); if (!n.delete(p)) n.add(p); return n; })} />} />)}</Box></Popup>;
+}
 
-  // Helper render function for consistent field display
-  const renderField = (label, value, icon, sideBySide = false) => {
-    if (value === undefined || value === null || value === "") return null;
-    return (
-      <Box
-        key={label}
-        display="flex"
-        alignItems="center"
-        gap={1}
-        sx={{
-          mb: sideBySide ? 1.5 : 2,
-          flexWrap: sideBySide ? "wrap" : "nowrap",
-        }}
-      >
-        {icon && (
-          <Box
-            sx={{
-              color: "primary.main",
-              minWidth: 24,
-              textAlign: "center",
-              ml: 0.5,
-            }}
-          >
-            {icon}
-          </Box>
-        )}
-        <Box>
-          <Typography
-            variant="subtitle2"
-            color="textSecondary"
-            sx={{ mr: 1, fontWeight: 600, fontSize: "0.9rem" }}
-          >
-            {label}:
-          </Typography>
-          <Typography
-            variant="body1"
-            fontWeight={500}
-            sx={{ fontSize: "1rem", wordBreak: "break-word" }}
-          >
-            {value}
-          </Typography>
-        </Box>
-      </Box>
-    );
-  };
-
-  // Reusable card wrapper
-  const ProfileCard = ({ title, icon, children }) => (
-    <Card
-      variant="outlined"
-      sx={{
-        borderRadius: 3,
-        boxShadow: 3,
-        width: "100%",
-        minHeight: 150,
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
-      <CardHeader
-        avatar={icon}
-        title={
-          <Typography
-            variant="h6"
-            sx={{
-              fontWeight: 700,
-              color: "white",
-              fontSize: isSmallScreen ? "1.2rem" : "1.4rem",
-              letterSpacing: "0.03em",
-            }}
-          >
-            {title}
-          </Typography>
-        }
-        sx={{
-          bgcolor: "primary.main",
-          borderRadius: "8px 8px 0 0",
-          px: 3,
-          py: 1.5,
-        }}
-      />
-      <Divider />
-      <CardContent
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 2.5,
-          px: 3,
-          py: 2.5,
-        }}
-      >
-        {children}
-      </CardContent>
-    </Card>
-  );
-
-  // Render application sections dynamically
-  const renderSection = (title, fields) => {
-    const present = fields.filter(
-      (f) =>
-        applicationFormData?.[f] !== undefined &&
-        applicationFormData?.[f] !== null &&
-        applicationFormData?.[f] !== ""
-    );
-    if (present.length === 0) return null;
-    return (
-      <Accordion
-        defaultExpanded
-        sx={{
-          mb: 1,
-          boxShadow: "none",
-          borderRadius: 2,
-          border: "1px solid #ddd",
-        }}
-      >
-        <AccordionSummary
-          expandIcon={<ExpandMoreIcon />}
-          sx={{ px: 2, minHeight: 48 }}
-        >
-          <Typography
-            variant="h6"
-            sx={{
-              fontWeight: 700,
-              fontSize: "1.2rem",
-              letterSpacing: "0.03em",
-            }}
-          >
-            {title}
-          </Typography>
-        </AccordionSummary>
-        <AccordionDetails sx={{ px: 3, pb: 2 }}>
-          <Grid container spacing={2}>
-            {present.map((f) => (
-              <Grid item xs={12} sm={6} md={4} key={f}>
-                <Typography
-                  variant="subtitle2"
-                  color="textSecondary"
-                  sx={{ fontWeight: 700, fontSize: "0.9rem" }}
-                >
-                  {f.replace(/([A-Z])/g, " $1")}
-                </Typography>
-                <Typography sx={{ fontSize: "1rem", fontWeight: 500, mt: 0.5 }}>
-                  {String(applicationFormData?.[f])}
-                </Typography>
-              </Grid>
-            ))}
-          </Grid>
-        </AccordionDetails>
-      </Accordion>
-    );
-  };
-
-  // Render array fields in application form data
-  const renderArraySection = (title, arrKey) => {
-    const list = applicationFormData?.[arrKey];
-    if (!Array.isArray(list) || list.length === 0) return null;
-    return (
-      <Accordion
-        sx={{
-          mb: 1,
-          boxShadow: "none",
-          borderRadius: 2,
-          border: "1px solid #ddd",
-        }}
-      >
-        <AccordionSummary
-          expandIcon={<ExpandMoreIcon />}
-          sx={{ px: 2, minHeight: 48 }}
-        >
-          <Typography
-            variant="h6"
-            sx={{
-              fontWeight: 700,
-              fontSize: "1.2rem",
-              letterSpacing: "0.03em",
-            }}
-          >
-            {title}
-          </Typography>
-        </AccordionSummary>
-        <AccordionDetails sx={{ px: 3, pb: 2 }}>
-          <Grid container spacing={2}>
-            {list.map((item, idx) => (
-              <Grid item xs={12} key={idx}>
-                <Paper
-                  variant="outlined"
-                  sx={{ p: 2, backgroundColor: "#fafafa", borderRadius: 1 }}
-                >
-                  <Grid container spacing={2}>
-                    {Object.entries(item).map(([k, v]) => (
-                      <Grid item xs={12} sm={6} md={4} key={k}>
-                        <Typography
-                          variant="subtitle2"
-                          color="textSecondary"
-                          sx={{ fontWeight: 700, fontSize: "0.9rem" }}
-                        >
-                          {k.replace(/([A-Z])/g, " $1")}
-                        </Typography>
-                        <Typography
-                          sx={{ fontSize: "1rem", fontWeight: 500, mt: 0.5 }}
-                        >
-                          {String(v)}
-                        </Typography>
-                      </Grid>
-                    ))}
-                  </Grid>
-                </Paper>
-              </Grid>
-            ))}
-          </Grid>
-        </AccordionDetails>
-      </Accordion>
-    );
-  };
-
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        const [
-          userRes,
-          examRes,
-          appFormRes,
-          busRes,
-          eventRes,
-          hostelRes,
-          rubricRes,
-        ] = await Promise.all([
-          ep1.get(
-            `/api/v2/getuserds?colid=${colid}&regno=${regno}&email=${email}`
-          ),
-          ep1.get(`/api/v2/getexammarks?colid=${colid}&regno=${regno}`),
-          ep1.get(`/api/v2/getapplicationformds?colid=${colid}&email=${email}`),
-          ep1.get(`/api/v2/getbusseatallocation?colid=${colid}&regno=${regno}`),
-          ep1.get(`/api/v2/geteventregistration?colid=${colid}&email=${email}`),
-          ep1.get(
-            `/api/v2/gethostelbedallocation?colid=${colid}&regno=${regno}`
-          ),
-          ep1.get(`/api/v2/getrubricds?colid=${colid}&regno=${regno}`),
-        ]);
-
-        setUserData(userRes.data);
-        setExamMarksData(
-          Array.isArray(examRes.data)
-            ? examRes.data
-            : examRes.data
-            ? [examRes.data]
-            : []
-        );
-        setApplicationFormData(appFormRes.data);
-        setBusSeatAllocationData(busRes.data);
-        setEventRegistrationData(eventRes.data);
-        setHostelBedAllocationData(hostelRes.data);
-        setRubricData(Array.isArray(rubricRes.data) ? rubricRes.data : []);
-      } catch (err) {
-        setError(
-          err.response?.data?.error || err.message || "Failed to fetch data"
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (colid && regno && email) {
-      fetchData();
-    } else {
-      navigate("/", { replace: true });
-    }
-  }, [colid, regno, email, navigate]);
-
-  if (loading)
-    return (
-      <Box
-        display="flex"
-        justifyContent="center"
-        alignItems="center"
-        height="100vh"
-      >
-        <CircularProgress size={80} />
-      </Box>
-    );
-
-  if (error)
-    return (
-      <Box
-        display="flex"
-        justifyContent="center"
-        alignItems="center"
-        height="100vh"
-      >
-        <Alert severity="error" sx={{ maxWidth: 500, m: "auto" }}>
-          <AlertTitle>Error</AlertTitle>
-          {error}
-        </Alert>
-      </Box>
-    );
-
-  return (
-    <Box sx={{ p: isSmallScreen ? 2 : 4, maxWidth: 1200, mx: "auto" }}>
-      {/* Profile Header */}
-      <Card
-        sx={{
-          display: "flex",
-          flexDirection: isSmallScreen ? "column" : "row",
-          alignItems: "center",
-          p: isSmallScreen ? 2 : 3,
-          mb: 5,
-          boxShadow: 4,
-          borderRadius: 3,
-          width: "100%",
-        }}
-      >
-        <Avatar
-          src={userData?.photo || ""}
-          alt={userData?.name}
-          sx={{
-            width: 140,
-            height: 140,
-            mr: isSmallScreen ? 0 : 4,
-            mb: isSmallScreen ? 2 : 0,
-            boxShadow: 3,
-          }}
-        />
-        <Box sx={{ flexGrow: 1 }}>
-          <Typography
-            variant={isSmallScreen ? "h5" : "h4"}
-            fontWeight="bold"
-            sx={{ mb: 0.5 }}
-          >
-            {userData?.name}
-          </Typography>
-          <Typography
-            variant="body1"
-            color="textSecondary"
-            sx={{ mb: 1, fontSize: isSmallScreen ? "1rem" : "1.1rem" }}
-          >
-            {userData?.department} | {userData?.programcode}
-          </Typography>
-          <Typography
-            variant="body1"
-            sx={{ mb: 0.7, fontWeight: 600, fontSize: "1.05rem" }}
-          >
-            Reg No: {userData?.regno}
-          </Typography>
-          <Typography
-            variant="body2"
-            color="textSecondary"
-            sx={{ fontSize: "0.9rem", fontWeight: 500 }}
-          >
-            Semester {userData?.semester} | Admission Year{" "}
-            {userData?.admissionyear}
-          </Typography>
-          <Box
-            mt={2}
-            display="flex"
-            gap={3}
-            flexWrap="wrap"
-            sx={{ fontSize: "1rem" }}
-          >
-            {renderField(
-              "Email",
-              userData?.email,
-              <EmailIcon fontSize="small" />
-            )}
-            {renderField(
-              "Phone",
-              userData?.phone,
-              <PhoneIcon fontSize="small" />
-            )}
-          </Box>
-        </Box>
-      </Card>
-
-      {/* Info Cards - Stacked in Column*/}
-      <Grid container direction="column" rowSpacing={4}>
-        {/* Application Form Data */}
-        {applicationFormData && Object.keys(applicationFormData).length > 0 && (
-          <Grid item xs={12}>
-            <ProfileCard
-              title="Application Info"
-              icon={<FileCopyIcon sx={{ color: "white" }} />}
-            >
-              {renderSection("Personal Details", [
-                "name",
-                "email",
-                "phone",
-                "dateOfBirth",
-                "maritalStatus",
-                "bloodGroup",
-                "address",
-                "category",
-                "caste",
-                "reservedCategory",
-                "religion",
-                "aadhaarNumber",
-                "language1",
-                "language2",
-              ])}
-              {renderSection("Parent / Guardian", [
-                "parentName",
-                "parentPhoneNumber",
-                "parentAnnualIncome",
-                "parentOccupation",
-                "guardianName",
-                "guardianPhoneNumber",
-              ])}
-              {renderSection("Program Choice", [
-                "programOptingFor",
-                "previousQualifyingExamRegNo",
-                "capID",
-                "referenceNumber",
-                "hostelRequired",
-                "transportationRequired",
-              ])}
-              {renderSection("10th Details", [
-                "tenthExamName",
-                "tenthBoardName",
-                "tenthMarks",
-                "tenthSchoolName",
-                "tenthYearOfPassing",
-                "tenthNoOfAttempts",
-              ])}
-              {renderSection("12th Details", [
-                "twelfthExamName",
-                "twelfthBoardName",
-                "twelfthMarks",
-                "twelfthSchoolName",
-                "twelfthYearOfPassing",
-                "twelfthNoOfAttempts",
-              ])}
-              {renderSection("UG Details", [
-                "institutionName",
-                "universityName",
-                "ugCGPA",
-                "ugYearOfPassing",
-                "ugNoOfChances",
-              ])}
-              {renderArraySection("10th Subjects", "tenthSubjects")}
-              {renderArraySection("12th Subjects", "twelfthSubjects")}
-              {renderArraySection("UG Semesters", "semesters")}
-            </ProfileCard>
-          </Grid>
-        )}
-
-        {/* Academic Info: Multiple exam marks accordions */}
-        {examMarksData && examMarksData.length > 0 && (
-          <Grid item xs={12}>
-            <ProfileCard
-              title="Academic Info"
-              icon={<SchoolIcon sx={{ color: "white" }} />}
-            >
-              {examMarksData.map((exam, idx) => (
-                <Accordion
-                  key={exam._id || idx}
-                  defaultExpanded
-                  sx={{ mb: 1, borderRadius: 2, border: "1px solid #ddd" }}
-                >
-                  <AccordionSummary
-                    expandIcon={<ExpandMoreIcon />}
-                    sx={{ px: 2, minHeight: 48 }}
-                  >
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        fontWeight: 700,
-                        fontSize: "1.2rem",
-                        letterSpacing: "0.03em",
-                      }}
-                    >
-                      {`${exam.coursecode || "Course Code"} - ${
-                        exam.course || "Course"
-                      } (${exam.semester || ""})`}
-                    </Typography>
-                  </AccordionSummary>
-                  <AccordionDetails sx={{ px: 3, pb: 2 }}>
-                    <Grid container spacing={2}>
-                      <Grid item xs={6}>
-                        {renderField(
-                          "Course Code",
-                          exam.coursecode,
-                          <BookIcon />,
-                          true
-                        )}
-                      </Grid>
-                      <Grid item xs={6}>
-                        {renderField(
-                          "Exam Code",
-                          exam.examcode,
-                          <BadgeIcon />,
-                          true
-                        )}
-                      </Grid>
-                      <Grid item xs={6}>
-                        {renderField(
-                          "IA Marks",
-                          exam.iamarks,
-                          <FileCopyIcon />,
-                          true
-                        )}
-                      </Grid>
-                      <Grid item xs={6}>
-                        {renderField(
-                          "EA Marks",
-                          exam.eamarks,
-                          <FileCopyIcon />,
-                          true
-                        )}
-                      </Grid>
-                      <Grid item xs={6}>
-                        {renderField(
-                          "Total Marks",
-                          exam.totalmarks,
-                          <BadgeIcon />,
-                          true
-                        )}
-                      </Grid>
-                      <Grid item xs={6}>
-                        {renderField("Grade", exam.egrade, <BadgeIcon />, true)}
-                      </Grid>
-                    </Grid>
-                  </AccordionDetails>
-                </Accordion>
-              ))}
-            </ProfileCard>
-          </Grid>
-        )}
-
-        {/* Bus Seat Allocation */}
-        {busSeatAllocationData &&
-          Object.keys(busSeatAllocationData).length > 0 && (
-            <Grid item xs={12}>
-              <ProfileCard
-                title="Bus Seat Allocation"
-                icon={<LocalBusIcon sx={{ color: "white" }} />}
-              >
-                {renderField(
-                  "Bus Number",
-                  busSeatAllocationData?.busnumber,
-                  <EmojiTransportationIcon />
-                )}
-                {renderField(
-                  "Seat No",
-                  busSeatAllocationData?.seatno,
-                  <SeatIcon />
-                )}
-              </ProfileCard>
-            </Grid>
-          )}
-
-        {/* Hostel Bed Allocation */}
-        {hostelBedAllocationData &&
-          Object.keys(hostelBedAllocationData).length > 0 && (
-            <Grid item xs={12}>
-              <ProfileCard
-                title="Hostel Info"
-                icon={<HomeIcon sx={{ color: "white" }} />}
-              >
-                {renderField(
-                  "Building",
-                  hostelBedAllocationData?.buildingname,
-                  <ApartmentIcon />
-                )}
-                {renderField(
-                  "Room",
-                  hostelBedAllocationData?.roomname,
-                  <HomeIcon />
-                )}
-                {renderField(
-                  "Bed",
-                  hostelBedAllocationData?.bednumber,
-                  <BedIcon />
-                )}
-              </ProfileCard>
-            </Grid>
-          )}
-
-        {/* Event Participation */}
-        {eventRegistrationData && eventRegistrationData.length > 0 && (
-          <Grid item xs={12}>
-            <ProfileCard
-              title="Event Participation"
-              icon={<EventIcon sx={{ color: "white" }} />}
-            >
-              {eventRegistrationData.map((eventRegistration, index) => (
-                <Accordion
-                  key={eventRegistration._id || index}
-                  defaultExpanded
-                  sx={{ mb: 1, borderRadius: 2, border: "1px solid #ddd" }}
-                >
-                  <AccordionSummary
-                    expandIcon={<ExpandMoreIcon />}
-                    sx={{ px: 2, minHeight: 48 }}
-                  >
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        fontWeight: 700,
-                        fontSize: "1.2rem",
-                        letterSpacing: "0.03em",
-                      }}
-                    >
-                      Event {index + 1}:{" "}
-                      {eventRegistration.eventid?.name || "N/A"}
-                    </Typography>
-                  </AccordionSummary>
-                  <AccordionDetails sx={{ px: 3, pb: 2 }}>
-                    <Grid container spacing={2}>
-                      <Grid item xs={6}>
-                        {renderField(
-                          "Start Date",
-                          eventRegistration.eventid?.startdate
-                            ? new Date(
-                                eventRegistration.eventid.startdate
-                              ).toLocaleDateString()
-                            : "N/A",
-                          <EventIcon />
-                        )}
-                      </Grid>
-                      <Grid item xs={6}>
-                        {renderField(
-                          "Description",
-                          eventRegistration.eventid?.description,
-                          null,
-                          true
-                        )}
-                      </Grid>
-                      <Grid item xs={6}>
-                        {renderField(
-                          "Coordinator",
-                          eventRegistration.eventid?.coordinator,
-                          null,
-                          true
-                        )}
-                      </Grid>
-                      <Grid item xs={6}>
-                        {renderField(
-                          "Type",
-                          eventRegistration.eventid?.type,
-                          null,
-                          true
-                        )}
-                      </Grid>
-                      <Grid item xs={6}>
-                        {renderField(
-                          "Level",
-                          eventRegistration.eventid?.level,
-                          null,
-                          true
-                        )}
-                      </Grid>
-                      <Grid item xs={6}>
-                        {renderField(
-                          "Collaboration",
-                          eventRegistration.eventid?.collab,
-                          null,
-                          true
-                        )}
-                      </Grid>
-                      <Grid item xs={6}>
-                        {renderField(
-                          "Duration",
-                          eventRegistration.eventid?.duration,
-                          null,
-                          true
-                        )}
-                      </Grid>
-                    </Grid>
-                  </AccordionDetails>
-                </Accordion>
-              ))}
-            </ProfileCard>
-          </Grid>
-        )}
-
-        {/* Rubric Marks Section */}
-        {rubricData.length > 0 && (
-          <Grid item xs={12}>
-            <ProfileCard
-              title="Rubric Marks Details"
-              icon={<BadgeIcon sx={{ color: "white" }} />}
-            >
-              {rubricData.map((rubric, idx) => (
-                <Accordion
-                  key={rubric._id || idx}
-                  defaultExpanded
-                  sx={{ mb: 1, borderRadius: 2, border: "1px solid #ddd" }}
-                >
-                  <AccordionSummary
-                    expandIcon={<ExpandMoreIcon />}
-                    sx={{ px: 2, minHeight: 48 }}
-                  >
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        fontWeight: 700,
-                        fontSize: "1.2rem",
-                        letterSpacing: "0.03em",
-                      }}
-                    >
-                      {`${rubric.coursecode || "Course Code"} - ${
-                        rubric.course || "Course"
-                      } (${rubric.semester} ${rubric.year})`}
-                    </Typography>
-                  </AccordionSummary>
-                  <AccordionDetails sx={{ px: 3, pb: 2 }}>
-                    {/* Internal Marks */}
-                    <Typography
-                      variant="subtitle1"
-                      gutterBottom
-                      sx={{ fontWeight: 700, fontSize: "1.1rem" }}
-                    >
-                      Internal Marks
-                    </Typography>
-                    {rubric.internalmarks && rubric.internalmarks.length > 0 ? (
-                      rubric.internalmarks.map((im, i) => (
-                        <Typography key={i} sx={{ mb: 0.5, fontSize: "1rem" }}>
-                          {im.internalexamname}: {im.internalobtainmark} /{" "}
-                          {im.internalfull}
-                        </Typography>
-                      ))
-                    ) : (
-                      <Typography sx={{ fontStyle: "italic" }}>
-                        No Internal Marks
-                      </Typography>
-                    )}
-
-                    {/* Attendance Marks */}
-                    <Typography
-                      variant="subtitle1"
-                      mt={3}
-                      gutterBottom
-                      sx={{ fontWeight: 700, fontSize: "1.1rem" }}
-                    >
-                      Attendance Marks
-                    </Typography>
-                    {rubric.attendancemarks &&
-                    rubric.attendancemarks.length > 0 ? (
-                      rubric.attendancemarks.map((am, i) => (
-                        <Typography key={i} sx={{ mb: 0.5, fontSize: "1rem" }}>
-                          {am.attendancename}: {am.attendanceobtainmark} /{" "}
-                          {am.attendancefull}
-                        </Typography>
-                      ))
-                    ) : (
-                      <Typography sx={{ fontStyle: "italic" }}>
-                        No Attendance Marks
-                      </Typography>
-                    )}
-
-                    {/* Internship Marks */}
-                    <Typography
-                      variant="subtitle1"
-                      mt={3}
-                      gutterBottom
-                      sx={{ fontWeight: 700, fontSize: "1.1rem" }}
-                    >
-                      Internship Marks
-                    </Typography>
-                    {rubric.internshipmarks &&
-                    rubric.internshipmarks.length > 0 ? (
-                      rubric.internshipmarks.map((imk, i) => (
-                        <Typography key={i} sx={{ mb: 0.5, fontSize: "1rem" }}>
-                          {imk.internshipname}: {imk.internshipobtainmark} /{" "}
-                          {imk.internshipfull}
-                        </Typography>
-                      ))
-                    ) : (
-                      <Typography sx={{ fontStyle: "italic" }}>
-                        No Internship Marks
-                      </Typography>
-                    )}
-
-                    {/* Extracurricular Marks */}
-                    <Typography
-                      variant="subtitle1"
-                      mt={3}
-                      gutterBottom
-                      sx={{ fontWeight: 700, fontSize: "1.1rem" }}
-                    >
-                      Extracurricular Marks
-                    </Typography>
-                    {rubric.extracurriculummarks &&
-                    rubric.extracurriculummarks.length > 0 ? (
-                      rubric.extracurriculummarks.map((em, i) => (
-                        <Typography key={i} sx={{ mb: 0.5, fontSize: "1rem" }}>
-                          {em.extracurriculumname}:{" "}
-                          {em.extracurriculumobtainmark} /{" "}
-                          {em.extracurriculumfull}
-                        </Typography>
-                      ))
-                    ) : (
-                      <Typography sx={{ fontStyle: "italic" }}>
-                        No Extracurricular Marks
-                      </Typography>
-                    )}
-
-                    {/* External Marks */}
-                    <Typography
-                      variant="subtitle1"
-                      mt={3}
-                      sx={{ fontWeight: 700, fontSize: "1.1rem" }}
-                    >
-                      External Marks: {rubric.externalmarks || "N/A"} /{" "}
-                      {rubric.externalfull || "N/A"}
-                    </Typography>
-                  </AccordionDetails>
-                </Accordion>
-              ))}
-            </ProfileCard>
-          </Grid>
-        )}
-      </Grid>
-    </Box>
-  );
-};
-
-export default StudentProfile;
+export default function StudentProfile({ id, part, onPart, onBack }) {
+  const [revision, setRevision] = useState(0), { data: d, error, loading } = useLoad(`${ROOT}/students/${id}`, {}, revision), [exporting, setExporting] = useState(false), [doc, setDoc] = useState(''), at = PARTS.some(([p]) => p === part) ? part : 'overview', pick = useCallback(p => onPart(p === 'overview' ? '' : p), [onPart]);
+  if (!d) return <>{loading ? <Loading /> : <Failed error={error} retry={() => setRevision(n => n + 1)} />}<Box><Button onClick={onBack}>Back to search</Button></Box></>;
+  const s = d.student, n = { ...counts(d), details: d.profile.length }, empty = EMPTY[at] && !n[at];
+  return <>
+    <Box sx={{ borderRadius: '24px', color: '#fff', background: HERO, p: { xs: 2, md: 3 }, boxShadow: '0 18px 40px rgba(49,46,129,.28)' }}><Stack direction={{ xs: 'column', md: 'row' }} gap={2.5} alignItems={{ md: 'center' }}><Photo s={s} size={116} sx={{ border: '4px solid rgba(255,255,255,.35)' }} />
+      <Box sx={{ flex: 1, minWidth: 0 }}><Stack direction="row" gap={1.25} alignItems="center" flexWrap="wrap"><Heading size={27} sx={{ color: '#fff' }}>{s.name}</Heading><Box sx={{ bgcolor: '#fff', borderRadius: '16px' }}><StatePill state={s.state} /></Box></Stack><Typography sx={{ opacity: 0.95, fontSize: 15.5, mt: 0.5 }}>{[s.program, s.programcode !== s.program && s.programcode, s.semester && semesterName(s.semester), s.section && `Section ${s.section}`, s.academicyear].filter(Boolean).join(' · ')}</Typography>
+        <Stack direction="row" gap={1} flexWrap="wrap" sx={{ mt: 1.5 }}>{[['Reg no', s.regno], ['Roll no', s.rollno], ['Email', s.email], ['Phone', s.phone], ['Regulation', s.regulation]].filter(([, v]) => v).map(([l, v]) => <Box key={l} sx={{ px: 1.5, py: 0.6, borderRadius: '12px', bgcolor: 'rgba(255,255,255,.14)', fontSize: 13.5, overflowWrap: 'anywhere' }}>{l}: <b>{v}</b></Box>)}</Stack></Box>
+      <Button startIcon={<DownloadOutlined />} onClick={() => setExporting(true)} sx={{ bgcolor: '#fff', color: '#312e81', borderRadius: '14px', px: 2.5, py: 1.1, fontWeight: 800, '&:hover': { bgcolor: '#eef2ff' } }}>Export</Button></Stack></Box>
+    {d.failed.length > 0 && <Alert severity="warning" sx={{ borderRadius: '14px' }} action={<Button onClick={() => setRevision(x => x + 1)}>Try again</Button>}>Could not load: {d.failed.join(', ')}. The other sections are complete.</Alert>}
+    <Stack direction="row" gap={1} flexWrap="wrap" role="group" aria-label="Sections" sx={{ ...surface, p: 1.25 }}>{PARTS.map(([p, l]) => { const [I, color] = LOOK[p], on = at === p; return <Button key={p} aria-pressed={on} startIcon={<I />} onClick={() => pick(p)} sx={{ borderRadius: '12px', px: 1.75, fontWeight: 700, color: on ? '#fff' : INK, bgcolor: on ? color : 'transparent', '&:hover': { bgcolor: on ? color : alpha(color, 0.1) } }}>{l}{!['overview', 'details'].includes(p) && ` (${fmt(n[p])})`}</Button>; })}</Stack>
+    {empty && at !== 'marks' ? <Empty icon={LOOK[at][0]} color={LOOK[at][1]} title={EMPTY[at][0]} text={EMPTY[at][1]} /> : at === 'overview' ? <Overview d={d} onPart={pick} /> : at === 'details' ? <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' }, gap: 2 }}>{d.profile.map(g => <Card key={g.title} title={g.title}><Facts list={g.facts} min={170} /></Card>)}</Box> : at === 'leads' ? <Leads list={d.leads} /> : at === 'applications' ? <Applications list={d.applications} /> : at === 'documents' ? <Documents list={d.documents} /> : at === 'marks' ? <Marks marks={d.marks} /> : at === 'publications' ? <Publications list={d.publications} /> : at === 'activities' ? <Activities list={d.activities} /> : <Mentoring m={d.mentoring} />}
+    {exporting && <ExportPopup d={d} onClose={() => setExporting(false)} onPrint={html => { setExporting(false); setDoc(html); }} />}<PrintPreview doc={doc} onClose={() => setDoc('')} />
+  </>;
+}

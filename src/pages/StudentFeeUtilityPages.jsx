@@ -4,6 +4,8 @@ import { DataGrid, GridToolbar } from "@mui/x-data-grid";
 import { Print } from "@mui/icons-material";
 import MenuPageShell from "./MenuPageShell";
 import ep1 from "../api/ep1";
+import { useReceiptSettings } from "./FeeReceiptBlocks";
+import { cell, columnsOf, isNumber } from "./feeReceiptLayout";
 import global1 from "./global1";
 
 const money = (value) => Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
@@ -59,6 +61,7 @@ export function StudentDetailedLedgerPage() {
 }
 
 export function StudentCounterFee2ReceiptPage() {
+  const settings = useReceiptSettings(), cols = columnsOf(settings, "counter", [["feegroup", "Fee Group"], ["feeitem", "Fee Item"], ["paidamount", "Paid"]]);
   const [rows, setRows] = useState([]);
   const [institution, setInstitution] = useState(null);
   useEffect(() => {
@@ -70,12 +73,13 @@ export function StudentCounterFee2ReceiptPage() {
   const receipt = (row) => (
     <Box id={`receipt-${row.transactionid}`} sx={{ p: 2 }}>
       <Box textAlign="center">{institution?.logo && <img src={institution.logo} alt="logo" style={{ height: 56 }} />}<Typography variant="h6" fontWeight={900}>{institution?.insname || global1.insname}</Typography><Typography>{institution?.address}</Typography><Typography fontWeight={900}>Counter Fee Receipt</Typography></Box>
-      <Typography><b>Transaction:</b> {row.transactionid}</Typography><Typography><b>Date:</b> {shortDate(row.paiddate)}</Typography><Typography><b>Student:</b> {row.student} ({row.regno})</Typography>
-      <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 12 }}><thead><tr>{["Fee Group", "Fee Item", "Paid"].map((h) => <th key={h} style={{ border: "1px solid #999", padding: 6 }}>{h}</th>)}</tr></thead><tbody>{(row.items || []).map((item, i) => <tr key={i}><td style={{ border: "1px solid #999", padding: 6 }}>{item.feegroup}</td><td style={{ border: "1px solid #999", padding: 6 }}>{item.feeitem}</td><td style={{ border: "1px solid #999", padding: 6, textAlign: "right" }}>{money(item.paidamount)}</td></tr>)}</tbody></table>
+      <Typography><b>{row.receiptno ? "Receipt No:" : "Transaction:"}</b> {row.receiptno || row.transactionid}</Typography><Typography><b>Date:</b> {shortDate(row.paiddate)}</Typography><Typography><b>Student:</b> {row.student} ({row.regno})</Typography>
+      <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 12 }}><thead><tr>{cols.map((c) => <th key={c.key} style={{ border: "1px solid #999", padding: 6, textAlign: isNumber(c) ? "right" : "left" }}>{c.label}</th>)}</tr></thead><tbody>{(row.items || []).map((item, i) => <tr key={i}>{cols.map((c) => <td key={c.key} style={{ border: "1px solid #999", padding: 6, textAlign: isNumber(c) ? "right" : "left" }}>{cell(c, item, i)}</td>)}</tr>)}</tbody></table>
+      {settings?.terms?.text && <div style={{ marginTop: 18, fontSize: 11, whiteSpace: "pre-wrap" }}><b>{settings.terms.title}</b>{"\n"}{settings.terms.text}</div>}
     </Box>
   );
   const columns = [
-    { field: "transactionid", headerName: "Transaction", minWidth: 220, flex: 1 },
+    { field: "transactionid", headerName: "Receipt No", minWidth: 220, flex: 1, valueGetter: (p) => p.row.receiptno || p.row.transactionid },
     { field: "paiddate", headerName: "Paid Date", width: 130, valueGetter: (p) => shortDate(p.row.paiddate) },
     { field: "paymode", headerName: "Mode", width: 120 },
     { field: "totalpaid", headerName: "Paid", width: 120 },

@@ -1,6 +1,6 @@
 /* localized dynamic presentation */
 import Localized, {UiText} from '../localization/Localized';
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import {
   Box,
   Button,
@@ -20,6 +20,10 @@ import {
 } from "@mui/material";
 import PrintIcon from "@mui/icons-material/Print";
 import { amountInWords } from "./feesReceiptUtils";
+import { ReceiptItems, ReceiptTerms, useReceiptSettings } from "./FeeReceiptBlocks";
+import { columnsOf } from "./feeReceiptLayout";
+
+const ORIGINAL = [["sl", "#"], ["feegroup", "Fee Group"], ["feeitem", "Fee Item"], ["amount", "Amount"], ["previousbalance", "Previous Balance"], ["paidamount", "Paid"], ["newbalance", "Balance"]];
 
 const fmt = (value) => Number(value || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dateText = (value) => value ? new Date(value).toLocaleDateString("en-IN") : "";
@@ -29,9 +33,10 @@ export default function CounterFee4ReceiptView({ receipt, institution, note }) {
   const [showAddress, setShowAddress] = useState(true);
   const [showSemester, setShowSemester] = useState(true);
 
-  const items = useMemo(() => (receipt?.items || []).map((item, index) => ({ ...item, id: `${item.ledgerid || index}-${index}`, sl: index + 1 })), [receipt]);
+  const settings = useReceiptSettings();
 
   if (!receipt) return null;
+  const cols = columnsOf(settings, "counter", ORIGINAL, showFeeGroup ? [] : ["feegroup"]);
 
   const paymentRows = [{
     id: receipt.transactionid,
@@ -56,6 +61,7 @@ export default function CounterFee4ReceiptView({ receipt, institution, note }) {
       </Stack>
       <Paper
         id="counter-fee-4-receipt"
+        className="campus-receipt"
         sx={{
           p: 2.5,
           maxWidth: 900,
@@ -102,7 +108,7 @@ export default function CounterFee4ReceiptView({ receipt, institution, note }) {
             {showAddress && <Typography><b><UiText text="Address:"/></b> {receipt.address || "NA"}</Typography>}
           </Grid>
           <Grid item xs={12} sm={6}>
-            <Typography><b><UiText text="Receipt No:"/></b> {receipt.transactionid}</Typography>
+            <Typography><b><UiText text="Receipt No:"/></b> {receipt.receiptno || receipt.transactionid}</Typography>
             <Typography><b><UiText text="Receipt Date:"/></b> {dateText(receiptDate)}</Typography>
             <Typography><b><UiText text="Programme:"/></b> {receipt.program || "NA"} <UiText text={receipt.programcode ? `(${receipt.programcode})` : ""}/></Typography>
             <Typography><b><UiText text="Section:"/></b> {receipt.section || "NA"}</Typography>
@@ -117,35 +123,7 @@ export default function CounterFee4ReceiptView({ receipt, institution, note }) {
             "& th": { backgroundColor: "#eef3f8", color: "#111", fontWeight: 900, border: "1px solid #c8d1de", fontSize: 12 },
             "& td": { color: "#111", border: "1px solid #d7dee8", fontSize: 12, wordBreak: "break-word" }
           }}>
-            <TableHead>
-              <TableRow>
-                <TableCell sx={{ width: "6%" }}>#</TableCell>
-                {showFeeGroup && <TableCell sx={{ width: "18%" }}><UiText text="Fee Group"/></TableCell>}
-                <TableCell><UiText text="Fee Item"/></TableCell>
-                <TableCell align="right" sx={{ width: "14%" }}><UiText text="Amount"/></TableCell>
-                <TableCell align="right" sx={{ width: "16%" }}><UiText text="Previous Balance"/></TableCell>
-                <TableCell align="right" sx={{ width: "14%" }}><UiText text="Paid"/></TableCell>
-                <TableCell align="right" sx={{ width: "14%" }}><UiText text="Balance"/></TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {items.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell>{item.sl}</TableCell>
-                  {showFeeGroup && <TableCell>{item.feegroup || "NA"}</TableCell>}
-                  <TableCell>{item.feeitem || "NA"}</TableCell>
-                  <TableCell align="right">{fmt(item.amount)}</TableCell>
-                  <TableCell align="right">{fmt(item.previousbalance)}</TableCell>
-                  <TableCell align="right">{fmt(item.paidamount)}</TableCell>
-                  <TableCell align="right">{fmt(item.newbalance)}</TableCell>
-                </TableRow>
-              ))}
-              <TableRow>
-                <TableCell colSpan={showFeeGroup ? 5 : 4} align="right" sx={{ fontWeight: 900 }}><UiText text="Total Paid"/></TableCell>
-                <TableCell align="right" sx={{ fontWeight: 900 }}>{fmt(receipt.totalpaid)}</TableCell>
-                <TableCell />
-              </TableRow>
-            </TableBody>
+            <ReceiptItems cols={cols} items={receipt.items || []} paid="paidamount" total={receipt.totalpaid} />
           </Table>
         </TableContainer>
 
@@ -199,6 +177,7 @@ export default function CounterFee4ReceiptView({ receipt, institution, note }) {
           <Grid item xs={4}><Typography sx={{ borderTop: "1px solid #111", pt: 0.5, textAlign: "center" }}><UiText text="Checked By"/></Typography></Grid>
           <Grid item xs={4}><Typography sx={{ borderTop: "1px solid #111", pt: 0.5, textAlign: "center" }}><UiText text="Authorized Signatory"/></Typography></Grid>
         </Grid>
+        <ReceiptTerms settings={settings} />
       </Paper>
     </Box>
   );

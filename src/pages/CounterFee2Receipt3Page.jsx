@@ -28,6 +28,7 @@ import ep1 from "../api/ep1";
 import global1 from "./global1";
 
 const filterFields = [
+  { field: "receiptno", label: "Receipt No" },
   { field: "transactionid", label: "Transaction ID" },
   { field: "academicyear", label: "Academic Year" },
   { field: "student", label: "Student" },
@@ -152,6 +153,7 @@ export default function CounterFee2Receipt3Page() {
   };
 
   const columns = [
+    { field: "receiptno", headerName: "Receipt No", width: 180 },
     { field: "transactionid", headerName: "Transaction ID", width: 230 },
     { field: "paiddate", headerName: "Paid Date", width: 130, valueGetter: (params) => dateValue(params.row.paiddate) },
     { field: "student", headerName: "Student", width: 220 },

@@ -23,6 +23,7 @@ import VerifiedIcon from "@mui/icons-material/Verified";
 import MenuPageShell from "./MenuPageShell";
 import ep1 from "../api/ep1";
 import global1 from "./global1";
+import { ADDRESS_PARTS } from './admissionSmartRules';
 
 const defaultSection = "Applicant Details";
 const educationPanelMap = {
@@ -110,6 +111,10 @@ const groupFields = (fields = [], application = {}) => {
   addSection("Page 1", defaultSection, fixedFields.map(([label, field]) => ({ label, value: application?.[field], key: field })));
 
   fields.forEach((field) => {
+    if (field.type === "addresspanel2") {
+      Object.keys(ADDRESS_PARTS).forEach((part) => addSection(field.page, ADDRESS_PARTS[part].title, ["address", "country", "state", "district", "pin"].map((k) => ({ label: { address: "Address", country: "Country", state: "State", district: "District", pin: "PIN code" }[k], value: application[ADDRESS_PARTS[part][k]], key: `${field._id}-${part}-${k}` }))));
+      return;
+    }
     if (field.type === "addresspanel") {
       addSection(field.page, field.section || field.label || "Address Details", [
         { label: "Country", value: application.country_form, key: `${field._id}-country` },

@@ -126,13 +126,14 @@ export default function NepLmsLiveQuizPage() {useUiLocale();
       const res = await ep1.get("/api/v2/workloadassignment", { params: { colid: global1.colid, status: "Active", facultyemail: global1.user } });
       const assigned = (res.data?.data || []).filter((row) => String(row.facultyemail || "").toLowerCase() === String(global1.user || "").toLowerCase());
       setCourses(assigned);
-      const firstYear = uniqueSorted(assigned.map((row) => row.academicyear))[0] || "";
-      const firstSemester = uniqueSorted(assigned.filter((row) => !firstYear || row.academicyear === firstYear).map((row) => row.semester))[0] || "";
-      const firstCourse = assigned.find((row) => (!firstYear || row.academicyear === firstYear) && (!firstSemester || row.semester === firstSemester))?.coursecode || "";
+      const asked = assigned.find((row) => row._id === new URLSearchParams(window.location.search).get("course"));
+      const firstYear = asked?.academicyear || uniqueSorted(assigned.map((row) => row.academicyear))[0] || "";
+      const firstSemester = asked?.semester || uniqueSorted(assigned.filter((row) => !firstYear || row.academicyear === firstYear).map((row) => row.semester))[0] || "";
+      const firstCourse = asked?.coursecode || assigned.find((row) => (!firstYear || row.academicyear === firstYear) && (!firstSemester || row.semester === firstSemester))?.coursecode || "";
       setAcademicYear(firstYear);
       setSemester(firstSemester);
       setCoursecode(firstCourse);
-      const course = assigned.find((row) => row.coursecode === firstCourse);
+      const course = asked || assigned.find((row) => row.coursecode === firstCourse);
       if (course) {
         loadQuizzes(course);
         loadSyllabus(course);

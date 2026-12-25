@@ -84,7 +84,7 @@ function LevelEditor({ record, initialProgram, assigning, onClose, onSaved }) {
   </Dialog>;
 }
 
-function CampusQueueSetup() {
+export function CampusQueueSetup() {
   const [view, setView] = useState('hierarchy'), [program, setProgram] = useState(null), [rows, setRows] = useState([]), [editor, setEditor] = useState(null);
   const [busy, setBusy] = useState(true), [revision, setRevision] = useState(0), [notice, setNotice] = useState(null);
   const code = program?.programcode;

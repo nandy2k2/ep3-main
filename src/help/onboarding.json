@@ -1,0 +1,225 @@
+{
+ "title": "Onboarding help",
+ "description": "Adding employees, students, courses with their assessment, and the subjects teachers teach, one at a time or from Excel. All data is limited to the signed-in institution.",
+ "sections": [
+  {
+   "id": "onboarding-start",
+   "title": "1. Start here",
+   "blocks": [
+    {
+     "type": "steps",
+     "items": [
+      "Fill the lists first: institutions, departments, designations and roles for employees; programs, regulations and semesters for students; the regulation course map for teacher subjects.",
+      "Add the employees, the students and the courses, then give subjects to the teachers.",
+      "Grant the pages to other roles in Menu access. Users with role All or Sysadmin can already open them."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "onboarding-employees",
+   "title": "2. Employee onboarding",
+   "blocks": [
+    {
+     "type": "link",
+     "path": "/onboarding/employees",
+     "text": "Open Employee onboarding"
+    },
+    {
+     "type": "steps",
+     "items": [
+      "The cards show all employees, those added in the last 30 days, and the largest roles. Click a card or a department to filter the list.",
+      "Click Add employee. Choose the institution, role, department and designation, then enter the name, email and mobile. Phone and address are optional.",
+      "If a value is not in a list, click Add to list under the field, add it, and close the popup. The list reloads.",
+      "Type an initial password of at least 8 characters, or click Generate password, and give it to the employee.",
+      "Click Save employee. If the email is already registered, a popup shows it and nothing is saved.",
+      "The login email cannot be changed later. Use Edit for the other details."
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Upload from Excel"
+    },
+    {
+     "type": "steps",
+     "items": [
+      "Click Bulk upload, then Download template. It has sample rows and a sheet for each list.",
+      "Replace the sample rows and choose the file. Every row is checked; duplicate emails open a popup and are left out.",
+      "Leave the password empty to create a different one for each employee, or enter one for all.",
+      "Click Upload, then Download result. Generated passwords are shown only once."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "onboarding-students",
+   "title": "3. Student upload",
+   "blocks": [
+    {
+     "type": "link",
+     "path": "/onboarding/students",
+     "text": "Open Student upload"
+    },
+    {
+     "type": "paragraph",
+     "text": "This uses the same Excel format and import rules as Student data upload format 1."
+    },
+    {
+     "type": "steps",
+     "items": [
+      "Click Bulk upload and download the template. Keep one sheet with Name and Regno columns. Photos can be placed inside the photo column.",
+      "Choose the .xlsx file and check the rows.",
+      "Choose the academic year first, then the program, semester and section, and enter an initial password for new students.",
+      "Choose whether a Regno that already exists is skipped or updated. Updating keeps the student's login email and password.",
+      "Click Upload and download the result with the login emails.",
+      "Use Add student for one student. Click a year or program card to filter the list."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "onboarding-courses",
+   "title": "4. Combined course assessment",
+   "blocks": [
+    {
+     "type": "link",
+     "path": "/onboarding/course-assessment",
+     "text": "Open Combined course assessment"
+    },
+    {
+     "type": "paragraph",
+     "text": "The records are shared with the Regulation course map, Assessment components and the original Combined Course Assessment page."
+    },
+    {
+     "type": "steps",
+     "items": [
+      "Choose the academic year. The cards show all courses, theory, practical and those without an assessment. Click a card or a program to filter.",
+      "Click Add course. Choose the regulation, program, semester, type and subject, then enter the course, its code and Theory or Practical. The program code fills in by itself.",
+      "Open Delivery, fees and prerequisites for elective, fee and prerequisite details.",
+      "Add each assessment component with its group, types, marks, pass marks and weightage (0 to 1). If credits are empty, the course credit is used.",
+      "Click Save all. The course and its components are saved together.",
+      "Click a course to see its assessment, and to edit or delete it. Once saved, the year, regulation, program, semester, type, subject and code are fixed."
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Upload from Excel"
+    },
+    {
+     "type": "steps",
+     "items": [
+      "Click Bulk upload and download the template. Use one row for each component and repeat the course columns.",
+      "Replace the sample rows, choose the file and check the rows. A course or component that already exists is updated.",
+      "Click Upload and download the result."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "onboarding-teachers",
+   "title": "5. Teacher Subject",
+   "blocks": [
+    {
+     "type": "link",
+     "path": "/onboarding/teacher-subjects",
+     "text": "Open Teacher Subject"
+    },
+    {
+     "type": "paragraph",
+     "text": "The records are shared with Workload assignment, so a change on either page shows on both."
+    },
+    {
+     "type": "steps",
+     "items": [
+      "Choose the academic year. The cards show teachers with subjects, subjects given, courses without a teacher and teachers above their permitted hours.",
+      "Click Give subjects. Choose the program, one or more courses, the teacher and the hours per week. Modules can be chosen when there is one course.",
+      "Course type (Theory or Practical) fills in from the chosen course and cannot be typed. Use the Course type filter to see only theory or only practical subjects. To change it, edit the course in Combined course assessment.",
+      "If the hours pass the limit of the teacher's designation, a warning appears. Click Save anyway only if it is right.",
+      "Click Courses without a teacher to see what is left and give each one a teacher.",
+      "Click a teacher to see their subjects. Tick rows to move them to another program or remove them.",
+      "Bulk upload has a template with your real courses and teachers on separate sheets."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "onboarding-troubleshooting",
+   "title": "6. Troubleshooting",
+   "blocks": [
+    {
+     "type": "table",
+     "rows": [
+      [
+       "What you see",
+       "What to do"
+      ],
+      [
+       "This email is already registered",
+       "Use a different email. If the message says another account, the email may belong to another institution."
+      ],
+      [
+       "Not in the list",
+       "Add the institution, role, department or designation in its master, or copy the spelling from the template's list sheets."
+      ],
+      [
+       "This is a sample email or sample row",
+       "Replace the template's sample rows with real data."
+      ],
+      [
+       "Generated passwords were not downloaded",
+       "They cannot be shown again. Set a new password in User management."
+      ],
+      [
+       "Student upload is greyed out",
+       "Choose the class details and enter a password of at least 8 characters."
+      ],
+      [
+       "Add the institution name first",
+       "Enter it in Institution details. The student login email is made from it."
+      ],
+      [
+       "No academic years on Teacher Subject",
+       "Add courses in the Regulation course map."
+      ],
+      [
+       "Course is mapped more than once",
+       "Fill Type, Subject and Semester in the Excel row."
+      ],
+      [
+       "Teacher is not found",
+       "The person needs an active staff account. Add them in Employee onboarding."
+      ],
+      [
+       "Cannot delete an employee",
+       "Remove their subjects in Teacher Subject first. You cannot delete your own account."
+      ],
+      [
+       "This course is already mapped",
+       "Search for the course code and edit that course instead."
+      ],
+      [
+       "Marks are already entered",
+       "That component cannot be removed or renamed, and its marks cannot go below the present maximum."
+      ],
+      [
+       "A course cannot be deleted",
+       "Remove it from its teachers in Teacher Subject first. A course with marks cannot be deleted."
+      ],
+      [
+       "Same component",
+       "Change the component name, group or type so that each component of the course is different."
+      ],
+      [
+       "Course type is different in the regulation course map",
+       "Leave Course Type empty in the Teacher Subject file, or correct it to match the course."
+      ],
+      [
+       "Page not allowed",
+       "Ask for the page in Menu access."
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

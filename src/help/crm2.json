@@ -64,7 +64,11 @@
             "Open a lead to see its details (overview, programs and applications, activity, documents, payments). Edit lead opens the lead editor in my-leads mode.",
             "Quick search finds your leads by name, email or phone across all academic years.",
             "Add lead creates a lead assigned to you.",
-            "Lead document approval card: how many of your leads' documents are pending, overdue, sent back or approved. Click it for the list: document, program, status, current step, who it is with, due date and sent-back remarks. Filter by status or search; click a lead name to open the lead. It is read only; approvers act in Document approvals."
+            "Lead document approval card: how many of your leads' documents are pending, overdue, sent back or approved. Click it for the list: document, program, status, current step, who it is with, due date and sent-back remarks. Filter by status or search; click a lead name to open the lead. It is read only; approvers act in Document approvals.",
+            "Select queue counter card: your campus queue levels, the counter booked for today, and visitors waiting. Click it, choose the Day, then Select counter or Change counter on a level and pick a counter in the popup (filter by building or floor). Past days can only be viewed. Open my tokens goes to Queue counsellor, where you claim visitors.",
+            "Select queue counter shows no level: an admin must assign you as counsellor to an active level in Campus Queue Management.",
+            "No counter to choose: an admin must add an active counter for that level in Queue counter master.",
+            "Counter cannot be changed: complete the token you are serving first."
           ]
         },
         {
@@ -89,6 +93,65 @@
             [
               "Sent back",
               "An approver returned the document; the remarks say why. The lead re-uploads it, or you upload it in Edit lead."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crm2-walkin-leads",
+      "title": "1b. Walk-in leads",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Open CRM 2 Admin Dashboard 2 and click the Walk-in leads card (/crm2-admin-dashboard-2?view=walkins). The card shows all walk-in leads, who came today, who is waiting now, who to follow up and who is admitted. It does not depend on the academic year.",
+            "Click a figure to filter: All walk-ins, To assign, Came today, To follow up (follow-up date is today or earlier), Admitted or Inactive. Click a program or source in the charts to filter by it.",
+            "Search by name, mobile or email and press Enter. Filters adds program, source, pipeline stage, counsellor and dates. Switch between cards and a list. Excel downloads every lead that matches.",
+            "Click a name to open the lead: details, applications, activity, documents, payments and Edit lead.",
+            "Add walk-in lead: name, mobile, email and program are required. Choose a counsellor, or turn on Find the counsellor automatically (needs country, state and city). If the visitor is already a lead, click Mark this lead as a walk-in.",
+            "Assign counsellor: use the icon on a lead, or tick several leads and use the bar at the top. Match automatically uses the program and place mapping and never replaces an existing counsellor.",
+            "Change sets the pipeline stage, source, type, telecaller or Active on the ticked leads.",
+            "Add follow-up records a call or message in the lead's activity. A next follow-up date also creates a follow-up task.",
+            "Generate token puts the visitor in today's campus queue.",
+            "Upload Excel: download the template, fill it and choose the file. Rows with errors are listed and skipped; Download errors gives them in Excel. Up to 1,000 rows.",
+            "Delete removes leads for good. Admitted leads, leads with an application and visitors in today's queue are kept. To only hide a lead, use Change and set Active to No."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Problem",
+              "What to do"
+            ],
+            [
+              "This visitor is already a lead",
+              "Their email or mobile exists. Use Mark this lead as a walk-in."
+            ],
+            [
+              "The email and mobile number belong to different leads",
+              "Check both with the visitor; one of them is on another lead."
+            ],
+            [
+              "No counsellor matches",
+              "Add the program and place in the counsellor mapping, or assign a counsellor yourself."
+            ],
+            [
+              "Program is not in Program master",
+              "Check the programcode and academicyear in the Excel file."
+            ],
+            [
+              "Token cannot be generated",
+              "The program needs an active step 1 with a counsellor (Queue levels and counsellors), and you need access to Campus queue."
+            ],
+            [
+              "Some of the selected leads are no longer walk-in leads",
+              "Someone changed or deleted them. Refresh and select again."
+            ],
+            [
+              "Not available on the server yet",
+              "Restart or deploy the backend."
             ]
           ]
         }
@@ -124,7 +187,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Applications: Open form opens the Smart admission form, a tab-by-tab view that checks each step against the form's validation criteria on Next and Save. The program is locked; Save keeps the draft. After submission the application and provisional fees can be paid."
+          "text": "Applications: Open form opens the Smart admission form, a tab-by-tab view that checks each step against the form's validation criteria on Next. The program is locked; Save as draft on any step keeps what is filled in without checking it. After submission the application and provisional fees can be paid."
         },
         {
           "type": "paragraph",
@@ -209,6 +272,7 @@
             "When details are changed, an Unsaved changes bar appears with Discard and Save changes. Opening Applications or Security saves first.",
             "Change the photo with the camera button on the header or in Identity. Upload documents by choosing the Document type and dropping a file (up to 25 MB). Uploads are saved straight away.",
             "Payments > Program fees: choose one of the programs interested. The fee structure for that program, year and category loads from Fee configuration as a table (semester, fee, due date, amount, status) with a total. Fees whose due date has passed are Due and ticked; untick any you don't want to pay now, then press Pay securely and Continue to payment. Fees not yet due show Due later. Payment history below lists paid receipts and payments requested by the admissions team; press Refresh after paying.",
+            "Credit: money already paid, such as a provisional fee, is shown above the Pay button. Use my credit takes it off the amount to pay. If it covers everything, the payment finishes at once. Payment history shows how much came from credit.",
             "When an online fee payment succeeds it is recorded in the Student ledger (one row per fee item, against the applicant's name, email, phone, program, program code and academic year) and shown to staff in the lead's Fee payments tab (lead edit screen and lead details view).",
             "Security lets the lead change their own password: current password, new password (at least 8 characters, with a strength meter) and confirm. Other devices are signed out."
           ]
@@ -470,7 +534,7 @@
         {
           "type": "steps",
           "items": [
-            "The first screen shows totals (active forms, fields, forms with validation criteria, program-years assigned, forms not assigned) and one card per form: fields, pages, required fields, how many mandatory and additional validation rules it has, and how many programs and academic years it is assigned to. Search by form name, ID, level or year.",
+            "Four cards appear first: Application forms, Lead forms and Email templates (section 10b), and Campus visit form. Application forms shows active and inactive forms, fields, documents, criteria and program-years. Campus visit form opens the campus visit dashboard (section 11). Click Application forms for one card per form: fields, pages, required fields, how many mandatory and additional validation rules it has, and how many programs and academic years it is assigned to. Search by form name, ID, level or year.",
             "Click a form. Two boxes appear: Form & validation (fields, pages, required, rules) and Assigned programs (programs, academic years, program-years). New form opens an empty builder.",
             "Form & validation opens the builder. At the top enter the form title, form ID (new forms only; it cannot be changed later), level and description, and keep Active on.",
             "Fields tab: drag a field type (Short text, Number, Date, Dropdown, Long text) or a ready-made block (Address, Class 10, Class 12, UG degree, PG degree) from the left onto a section, or click it to add it to the last section. Drag the handle on a field to reorder it or move it to another section.",
@@ -480,7 +544,8 @@
             "Preview tab shows the form page by page as applicants see it. Press Save form. Save stays disabled while a field needs attention (no label, a dropdown with no options, a repeated field name).",
             "Assigned programs: tick one or more academic years, choose programs (searchable, Select all). The summary shows how many program-years will be added, how many already use the form, and how many are skipped because the program is not offered that year. Press Assign form.",
             "Currently assigned lists program-years by academic year. Click chips to select them and Remove, or use the x on a chip.",
-            "Applicant link: under the two boxes, the Smart admission form link and QR code for this form. Copy link, Open, or click the QR code to download it. Share it on the website, posters or WhatsApp."
+            "Applicant link: under the two boxes, the Smart admission form link and QR code for this form. Copy link, Open, or click the QR code to download it. Share it on the website, posters or WhatsApp.",
+            "Documents tab: applicants are asked only for the documents listed here. Photo is always asked for and cannot be removed; you can mark it Required. The photo an applicant uploads becomes the photo of the linked CRM 2 lead, and of the student user when the applicant is admitted."
           ]
         },
         {
@@ -515,8 +580,302 @@
       ]
     },
     {
+      "id": "crm2-lead-forms",
+      "title": "10b. Lead forms and automatic emails",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Create public enquiry forms with a link and QR code, and send an automatic email to everyone who submits one. Open CRM 2 Admin Dashboard 2 > Form setup, then the Lead forms or Email templates card. These are the same forms as the CRM 2 Lead form menu page."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Email templates > New template. Start from Welcome with login or Thank you only, and change the subject and message. Click a chip under the message to insert the lead name, phone, form title, institution name, username, password or login link.",
+            "Turn on Include username and password to add a login box, and Include login link to add a Log in button to the lead portal (/lead-login).",
+            "Under Send from choose the email sender for this template. The list shows the active entries of Email Configuration (/emailconfiguration) and Email settings (/email-settings). Leave it empty for Automatic, which uses your institution's default entry in Email Configuration. After adding a new entry, click the refresh icon to see it.",
+            "Use Preview to see the email with sample details. Send test to me sends it from the chosen sender, only to your own login email. Then Save template.",
+            "Click Lead forms > New lead form. Enter the title, choose the source and UTM source, and select the fields. Name, email and phone are always required.",
+            "Under Automatic email choose a template, or click New template to write one there. Leave it empty if no email should go out. Save form.",
+            "Each form card shows its QR code, leads, emails sent and the linked template. Use Copy link, Open or QR code to share it.",
+            "Email log on a card shows the emails of that form, and the button above the cards shows all of them. Send again retries an email that was not sent."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Screen item",
+              "What it means"
+            ],
+            [
+              "Leads",
+              "Leads added by any lead form with the same source and UTM source."
+            ],
+            [
+              "Password in the email",
+              "Created automatically for a new lead. Someone who already has a password sees Use your existing password; it is never changed by filling in the form again."
+            ],
+            [
+              "Not sent",
+              "The email could not go out. The reason is in the Email log."
+            ],
+            [
+              "Same person submits twice",
+              "No second lead is created. The email goes to the address already saved on the lead, at most once in 10 minutes per form."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Troubleshooting. No email arrives: check that the form has a template, the template is active and has a working sender; then read the reason in the Email log and ask the lead to check spam. No working sender on a template: the chosen entry was switched off, deleted or has no SMTP server or password. Correct it, or choose another sender; the system never switches to another sender by itself. The login link opens the wrong site: it uses the address you were on when you last saved the form, so open the live site and save the form again. A template cannot be deleted: choose another template on the forms that use it first. A form title is refused: another lead form already has that title."
+        }
+      ]
+    },
+    {
+      "id": "crm2-campus-visit",
+      "title": "11. Campus visit form and campus queue",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "One dashboard for campus visitors. It uses the same data and page permissions as the CRM 2 Campus Queue menu."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open CRM 2 Admin Dashboard 2, click Form setup, then Campus visit form. The top row shows today's tokens issued, waiting, being served and completed. Choose another Day to see earlier figures. Figures refresh every 30 seconds.",
+            "Campus visit forms: one card per form with its QR code, Copy link, Open and QR code download. Create or edit a form in a popup (title, source, UTM source, fields, Active). A visitor who submits it becomes a walk-in lead and joins the first active step of the chosen program.",
+            "Campus queue: a board of the day with Waiting, Serving and Completed tokens. Search by token, visitor or counter, filter by program, download Excel, or use Generate token for a lead at reception.",
+            "Queue levels and counsellors: each program shows its steps in order with the counsellor of each step. Add step, click the pencil to edit a step, or click the counsellor box to assign, change or remove the counsellor.",
+            "Queue counter master: counters are grouped by program and step. Click a counter to edit it, or Add counter on a step. Steps without a counter have their own filter.",
+            "Queue counter admin: choose a day to see who sits at which counter, and which steps have no booking yet. Download Excel for the bookings.",
+            "Campus queue display: choose a program and Generate display link. A live preview shows what the TV will show; open or copy the link, or scan its QR code. The link works for 30 days.",
+            "An amber note on a card shows what still needs setting up, such as steps without a counsellor or a counter. Click a figure at the top of a screen to filter by it. Queue counsellor and Select queue counter are not on this dashboard: open them from the CRM 2 Campus Queue menu. Walk-in leads have their own card on the first screen of CRM 2 Admin Dashboard 2. Counsellors also have Select queue counter on CRM 2 Counselor Dashboard 2."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "If something does not work:"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Campus visit card or dashboard shows an error: restart or deploy the backend so that /api/v2/crm2-campus-queue/dashboard is available.",
+            "A card is greyed out with No access: allow that page for the role in Menu access (for example /crm2-queue-counter-master).",
+            "Visitor sees Campus queue is not configured for this program: add an active level for the program in Queue levels and counsellors.",
+            "Generate token is refused: the program needs an active Level 1 with a counsellor assigned.",
+            "Claim token is refused: the counsellor has not booked a counter for that day. Book it on CRM 2 Counselor Dashboard 2 (Select queue counter card) or from the menu: CRM 2 Campus Queue > Select queue counter.",
+            "Queue counsellor (menu) shows no levels: assign the user as counsellor to an active step in Queue levels and counsellors."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crm2-ai-agents",
+      "title": "11b. AI agents (voice chatbot and follow-up agents)",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Open CRM 2 Admin Dashboard 2 and click the AI agents card (/crm2-admin-dashboard-2?view=agents). Inside are three cards: Voice AI agents, Follow-up agents and AI keys. The older Voice AI agents page is separate and unchanged."
+        },
+        {
+          "type": "paragraph",
+          "text": "AI keys"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open AI keys > Add an API key. Choose Claude, OpenAI or Gemini, give the key a name and paste it. Keys are stored encrypted and are never shown again.",
+            "You can also add a key while editing an agent, with Add key.",
+            "In an agent, Load models for this key lists the models the key can use, and Test sends one short question to check the key and model."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Voice AI agents"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click New voice agent. Enter the name, greeting, instructions and suggested questions, then choose the provider, key and model.",
+            "Choose the language, the colour and the most questions in a day. The link is public, so the daily number protects your AI bill.",
+            "Save and add documents: upload PDF, Word, text or Excel files, type text, or fill in the questions template. The agent answers only from its documents and instructions.",
+            "Copy the link or download the QR code from the card. Visitors see only the chat (/ai-chat/...), where they type, or tap the microphone and talk.",
+            "Conversations shows what visitors asked. The switch on the card turns the link on or off."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Follow-up agents"
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Type",
+              "Who gets an email"
+            ],
+            [
+              "Incomplete profile",
+              "Leads whose profile misses details. You can choose which details to check."
+            ],
+            [
+              "Incomplete application forms",
+              "Applicants whose application is still a draft, on the forms you choose."
+            ],
+            [
+              "Profile documents",
+              "Leads without the chosen documents, or with a document sent back in document approval."
+            ],
+            [
+              "Application fee payment",
+              "Applicants who submitted the form but have not paid the application fee, on the forms you choose."
+            ],
+            [
+              "Fee payment",
+              "Program fees past their due date, for programs the lead has applied for or is admitted to."
+            ]
+          ]
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click New agent and choose the type. Choose the academic year and, where shown, the application forms.",
+            "Choose the AI provider, key and model. The AI words your message for each person. Turn this off to send your message exactly as written.",
+            "Write up to 5 messages with subject, text and the days to wait. Chips insert the name, program, amount and other details. The pending items and a login button are added automatically.",
+            "Under Send from choose an entry of Email Configuration or Email settings, or leave it on Automatic.",
+            "Choose the time and the most emails in a day. Use Preview and Send test to me, then Save agent. A new agent is off.",
+            "Click Who is due to see who would get an email. This sends nothing. Then turn the agent on with its switch.",
+            "Each day the agent checks again and writes only to people whose work is still pending. Log shows every message, and Stop for this person ends reminders to that address from all agents."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "If this happens",
+              "What to do"
+            ],
+            [
+              "API key missing, or the provider refused the request",
+              "Open AI keys and correct the key, then use Test in the agent. The system never switches to another provider or key by itself."
+            ],
+            [
+              "The chatbot says it cannot answer right now",
+              "The card shows the last problem, such as a wrong key, model or no credit with the provider."
+            ],
+            [
+              "The chatbot says it does not have the information",
+              "Add a document or a question and answer about it."
+            ],
+            [
+              "A document has no readable text",
+              "It is a scanned PDF. Convert it to text first, or type the text."
+            ],
+            [
+              "The microphone button is missing",
+              "The browser cannot listen. Use Chrome, Edge or Safari on an https address, or type."
+            ],
+            [
+              "An agent is on but sent nothing",
+              "Check Who is due, the time of the agent and the message on its card. Nothing is sent after 10 PM."
+            ],
+            [
+              "Sent as written, without AI in the log",
+              "The AI failed, so your own message was sent. Check the key and model."
+            ],
+            [
+              "Fee payment finds nobody",
+              "The lead needs a fee category, and the program needs fees with a due date that has passed."
+            ],
+            [
+              "The login button opens the wrong website",
+              "Open the live site and save the agent there once."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crm2-settings",
+      "title": "11c. Settings (counselor mapping, leads from email, application logins and masters)",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Open CRM 2 Admin Dashboard 2 and click the Settings card (/crm2-admin-dashboard-2?view=settings). It uses the same records as the pages in the CRM 2 menu, so a change shows in both places."
+        },
+        {
+          "type": "paragraph",
+          "text": "Applications and lead login"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "When someone registers on any application form, a lead is created with the same name, email, mobile and password. They can log in at /lead-login with that email and password, and their application is under Applications.",
+            "The program they chose is added to the lead's programs. If they change the program while the form is still a draft, the earlier program is removed.",
+            "The counselor comes from Counselor program mapping. A lead that already has a counselor keeps that person.",
+            "If a lead already has both the same email and the same mobile, the application is linked to that lead. Only blank details are filled in, and the lead keeps its own password.",
+            "If only the email or only the mobile matches, the application is saved but not linked, because it may be another person. Open Applications and lead login, compare the two under Please check, and click Same person if they are.",
+            "For applications made before this was added, click Link all ready."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Counselor program mapping"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Each program of the year has a card with its counselors. Click Without a counselor to see the gaps, then Add counselor on the card.",
+            "Country, state and city are optional. Use them when a counselor should get only the leads from that place. The closest place wins, then a mapping without a place.",
+            "If two counselors fit equally, the one with fewer leads of that program gets the next lead.",
+            "Deleting a mapping does not change leads that are already assigned."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Leads from email"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Mailboxes > Connect a mailbox: enter the email address, IMAP server and app password, then click Check connection.",
+            "Agents > New agent: choose the mailbox and the words to look for in the subject or message. You can also set the program and counselor for its leads.",
+            "Click Run now, or turn on the switch so the agent runs by itself every 1, 3, 6, 12 or 24 hours. It only reads the mailbox.",
+            "Emails to review: approve, reject, correct or delete the emails found. A lead is created only when you approve. An email without a mobile number needs Add mobile first.",
+            "Run results shows each run with the emails read, matched and new, and the reason when a run fails."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Masters"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Every CRM 2 master has a card: sources, stages, categories, agents, publishers, offices, addresses, program application forms, seat capacity, payment rates and more.",
+            "Add, edit, turn off or delete records, or click Upload Excel and download the template with sample rows.",
+            "A record used by leads can't be deleted. Set it to Inactive. A new name also changes on the leads that use it."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "If something does not work"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "No lead was created for an application: look in Applications and lead login. It shows the reason, such as a missing name or a mobile that belongs to another lead.",
+            "A lead has no counselor: the program has no mapping, or its mappings are for other places only and the lead's state or city is different.",
+            "The applicant cannot log in to the lead portal: their lead existed before and has its own password. Use Forgot password, or set a new one in the lead.",
+            "An email agent says the mailbox did not accept the username or password: create an app password with the email provider and save it in Mailboxes.",
+            "An agent finds no emails: check its words and dates. It reads only the inbox."
+          ]
+        }
+      ]
+    },
+    {
       "id": "crm2-troubleshooting",
-      "title": "11. If something is not shown",
+      "title": "12. If something is not shown",
       "blocks": [
         {
           "type": "table",

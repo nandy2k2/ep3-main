@@ -1,6 +1,13 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useLayoutEffect } from 'react';
 import ExamCoordinatorDashboard from './pages/ExamCoordinatorDashboard';
 import ExamCoordinatorDashboard2 from './pages/ExamCoordinatorDashboard2';
+import AcademicCoordinatorDashboard2 from './pages/AcademicCoordinatorDashboard2';
+import PayrollDashboard2 from './pages/PayrollDashboard2';
+import RecruitmentDashboard from './pages/RecruitmentDashboard';
+import RecruitMyInterviews from './pages/RecruitMyInterviews';
+import { JobOpenings, JobApply, JobOffer, RecruitScore } from './pages/RecruitPublic';
+import MySalaryTax from './pages/MySalaryTax';
+import FacultyDashboard3 from './pages/FacultyDashboard3';
 import UserManagementDashboard from './pages/UserManagementDashboard';
 import PharmacyMarksStructuresPage from './pages/PharmacyMarksStructuresPage';
 import Crm2LeadDocApproval from './pages/Crm2LeadDocApproval';
@@ -31,6 +38,8 @@ import StudentInternalMarksView3Page from './pages/StudentInternalMarksView3Page
 import SkillDevelopmentPaymentLinkPage from './pages/SkillDevelopmentPaymentLinkPage';
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import { loadColourScheme } from './utils/colourScheme';
+import { applySkin, areaOf, watchPrintWindows, watchStyles } from './utils/colourSkin';
+import { __unsafe_useEmotionCache as useEmotionCache } from '@emotion/react';
 import {
   EventChecklistDetailsPage,
   EventChecklistReportPage,
@@ -920,6 +929,10 @@ import FeeAccountingPage from "./pages/FeeAccountingPages";
 import ElectivePlanningPage from "./pages/ElectivePlanningPages";
 import EnrollmentProfilePage from "./pages/EnrollmentProfilePages";
 import OperationalHelpPage from "./pages/OperationalHelpPage";
+import OnboardingEmployeesPage from "./pages/OnboardingEmployeesPage";
+import OnboardingStudentsPage from "./pages/OnboardingStudentsPage";
+import OnboardingTeacherSubjectsPage from "./pages/OnboardingTeacherSubjectsPage";
+import OnboardingCourseAssessmentPage from "./pages/OnboardingCourseAssessmentPage";
 import {CostCenterMasterPage} from "./pages/FinanceNewPages";
 import {CostCenterLedgerPage,CostCenterProfitLossPage,ProfitLossNewPage,BalanceSheetNewPage} from "./pages/FinanceCostCenterReports";
 import BulkUploadPage from "./pages/BulkUploadPage";
@@ -1093,6 +1106,12 @@ import NewBudgetAnalysis2Page from "./pages/NewBudgetAnalysis2Page";
 import PartialFeePaidReportPage from "./pages/PartialFeePaidReportPage";
 import ChangeInstitutionPage from "./pages/ChangeInstitutionPage";
 import IndirectTaxPages from "./pages/IndirectTaxPages";
+import FinLedgerPage from "./pages/FinLedgerPage";
+import FinLedgerDashboard from "./pages/FinLedgerDashboard";
+import { ExamAyurvedaDashboardPage, ExamAyurvedaMarksEntryPage, ExamAyurvedaMarksheetPage, ExamAyurvedaResultsPage } from "./pages/AyurvedaExam";
+import { PreExamAyurvedaConfirmPage, PreExamAyurvedaCreatePage, PreExamAyurvedaFormEntryPage, PreExamAyurvedaFormPrintPage, PreExamAyurvedaSchedulePage, PreExamAyurvedaSeatPage, PreExamAyurvedaHallTicketPage, PreExamAyurvedaInvitePage, PreExamAyurvedaInviteTheoryPage, PreExamAyurvedaApprovePage, PreExamAyurvedaCourseFilesPage, PreExamAyurvedaOrderPage, PreExamAyurvedaSubmitPaperPage, PreExamAyurvedaSubmitPaperNursingPage, PreExamAyurvedaSubmitPaperBcaPage, PreExamAyurvedaSelectionPage, PreExamAyurvedaBarcodePage, PreExamAyurvedaInternalMarksPage, PreExamAyurvedaElectiveMarksPage, PreExamAyurvedaPracticalMarksPage } from "./pages/PreExamAyurveda";
+import { AyurvedaPostExamAttendancePage, AyurvedaPostExamAttendanceReportPage, AyurvedaPostExamAnswerSheetsPage, AyurvedaPostExamAnswerViewPage, AyurvedaPostExamOmrPage, AyurvedaPostExamSolutionsPage, AyurvedaPostExamOrderPage, AyurvedaPostExamRecheckPage, AyurvedaPostExamUfmPage, AyurvedaEnterMarksPage, AyurvedaEnterMarksNursingPage, AyurvedaEnterMarksBcaPage, AyurvedaFinalizeMarksPage, AyurvedaRecheckMarksPage, AyurvedaGraceRulesPage, AyurvedaApplyGracePage, AyurvedaMarksheetPage, AyurvedaMarksDashboardPage } from './pages/PostExamAyurveda';
+import { AyurvedaPracticalAllocationPage, AyurvedaPracticalMarksPage } from './pages/AyurvedaPractical';
 import JournalManagementPages from "./pages/JournalManagementPages";
 import BPharmAssessmentPage from './pages/BPharmAssessmentPage';
 import BPharmProcessingPage from './pages/BPharmProcessingPage';
@@ -1150,6 +1169,7 @@ import ManagementDashboardPage from "./pages/ManagementDashboardPage";
 import ManagementOverviewDashboard from "./pages/ManagementOverviewDashboard";
 import ManualLibraryFinePage from "./pages/ManualLibraryFinePage";
 import DummyPurchaseNewDataPage from "./pages/DummyPurchaseNewDataPage";
+import AyurvedaExamDummyDataPage from "./pages/AyurvedaExamDummyDataPage";
 import InstitutionOverviewDashboardPage from "./pages/InstitutionOverviewDashboardPage";
 import { InstitutionCrudPage, InstitutionReportPage, RegistrarDashboardPage, StatuteApprovalPage, StatuteWorkflowPage, ViceChancellorDashboardPage } from "./pages/InstitutionManagementPages";
 import InstitutionMasterDetailPage from "./pages/InstitutionMasterDetailPages";
@@ -1277,6 +1297,8 @@ import InstitutionCoordinatorDashboard from './pages/InstitutionCoordinatorDashb
 import InstitutionUserMapping from './pages/InstitutionUserMapping';
 import InternalMarksEntryPage, { InternalMarksEntryAdminPage } from "./pages/InternalMarksEntryPage";
 import InternalMarksEntryDatesPage from "./pages/InternalMarksEntryDatesPage";
+import InternalMarksDates2Page from "./pages/InternalMarksDates2Page";
+import ExamrollPaidReport2Page from "./pages/ExamrollPaidReport2Page";
 import { InternalMarksApprovalPage, InternalMarksApprovalWorkflowPage } from "./pages/InternalMarksApprovalPages";
 import MyMarksPage from "./pages/MyMarksPage";
 import NepLmsAssessmentMarksViewPage from "./pages/NepLmsAssessmentMarksViewPage";
@@ -1634,6 +1656,7 @@ import RecruitmentConfirmationWizard from './pages/RecruitmentConfirmationWizard
 import VisitingFacultyPage from './pages/VisitingFacultyPages';
 import TemporaryAccessPage from './pages/TemporaryAccessPage';
 import GlobalNotificationHost from './pages/GlobalNotificationHost';
+import Crm2AiChatPage from './pages/Crm2AiChatPage';
 import LanguageHost from './localization/LanguageHost';
 import GoogleTranslationConfigurationPage from './pages/GoogleTranslationConfigurationPage';
 import TransferNotificationPage from './pages/UserNotifications';
@@ -1727,6 +1750,14 @@ import OfferLetterPage from "./pages/OfferLetterPage";
 import { AccessPasswordPage, OfferLetterTemplates2Page, GenerateOfferLetter2Page } from './pages/OfferLetter2Pages';
 import ProgramManagementPage from "./pages/ProgramManagementPage";
 import UniversitySetupPage from "./pages/UniversitySetupPages";
+import PracticalBatchAssignmentPage from "./pages/PracticalBatchAssignmentPage";
+import UniversityRecordsPage from "./pages/UniversityRecordsPage";
+import BosApprovalPage from "./pages/BosApprovalPage";
+import UniversityReportsPage from "./pages/UniversityReportsPage";
+import ProgramMasterNewPage from "./pages/ProgramMasterNewPage";
+import TransportDashboard from "./pages/TransportDashboard";
+import TransportSeatPage from "./pages/TransportSeatPage";
+import { BookingPage, ApprovalsPage as BookingApprovalsPage, WorkflowPage as BookingWorkflowPage } from "./pages/BookingPages";
 import Undertaking1Page from "./pages/Undertaking1Page";
 import PayrollWizardPage from "./pages/PayrollWizardPage";
 import SchoolClassManagementPage from "./pages/SchoolClassManagementPage";
@@ -2613,6 +2644,7 @@ import Crm2AdmissionOfficeDashboard from './pages/Crm2AdmissionOfficeDashboard';
 import Crm2LeadViewPage from './pages/Crm2LeadView';
 import Crm2LeadEdit2Page from './pages/Crm2LeadEdit2';
 import PublicCrm2LeadPayPage from './pages/PublicCrm2LeadPayPage';
+import PublicCounterFeePayPage from './pages/PublicCounterFeePayPage';
 import FeeApprovalPage from './pages/FeeApprovalPage';
 import FeeApprovalRolesPage from './pages/FeeApprovalRolesPage';
 import FeeApplicationPage from './pages/FeeApplicationPage';
@@ -2679,7 +2711,11 @@ import CounterFee4ReceiptPage from './pages/CounterFee4ReceiptPage';
 import CounterFeeEditPage from './pages/CounterFeeEditPage';
 import CounterFeeCancellationPage from './pages/CounterFeeCancellationPage';
 import {StudentProgramwiseExamForm2aPage} from './pages/ConductExamFormPages';
+import StudentProgramwiseExamForm2bPage from './pages/StudentProgramwiseExamForm2bPage';
+import StudentProgramwiseExamForm2cPage from './pages/StudentProgramwiseExamForm2cPage';
+import StudentProgramwiseExamForm2dPage from './pages/StudentProgramwiseExamForm2dPage';
 import FeesReceiptNotePage from './pages/FeesReceiptNotePage';
+import FeeReceiptSettingsPage from './pages/FeeReceiptSettingsPage';
 import StudentOnlineFeePayment2Page from './pages/StudentOnlineFeePayment2Page';
 import StudentOnlineFees3Page from './pages/StudentOnlineFees3Page';
 import LateFinePolicyPage from './pages/LateFinePolicyPage';
@@ -2751,6 +2787,7 @@ import {
   AiHelpdeskHelpPage,
   AdmissionHelpPage,
   ExaminationHelpPage,
+  FinanceBudgetCostHelpPage,
   FeesHelpPage,
   LibraryNewHelpPage,
   MenuManagementHelpPage,
@@ -3005,14 +3042,21 @@ function HomeRouteClass() {
 function AdminNavbarGate() {
   const location = useLocation();
   const embedded = new URLSearchParams(location.search).get("embedded") === "1";
-  return embedded || ["/question-paper-indent-invitation", "/skill-development-payment-link", '/lead-login', '/crm2-campus-queue-screen', '/crm2-lead-pay', '/verify-mca-marksheet'].includes(location.pathname) ? null : <AdminNavbar />;
+  return embedded || ["/question-paper-indent-invitation", "/skill-development-payment-link", '/lead-login', '/crm2-campus-queue-screen', '/crm2-lead-pay', '/counter-fee-pay', '/verify-mca-marksheet'].includes(location.pathname) || location.pathname.startsWith('/ai-chat/') ? null : <AdminNavbar />;
+}
+
+// Settings > Colour scheme: application forms and the lead login have their own colours, so the page decides which apply.
+function ColourArea() {
+  const { pathname, search } = useLocation(), area = areaOf(pathname), colid = area === 'app' ? '' : new URLSearchParams(search).get('colid') || '';
+  useLayoutEffect(() => { applySkin(null, pathname); }, [pathname]);
+  useEffect(() => { loadColourScheme(); }, [area, colid]);
+  return null;
 }
 
 function App() {
+  watchStyles(useEmotionCache());
+  useEffect(() => { watchPrintWindows(); }, []);
   useEffect(() => observeStudentLabelChanges(), []);
-  useEffect(() => {
-    loadColourScheme();
-  }, []);
 
   const HomePage = () => {
     const host = window.location.hostname.toLowerCase();
@@ -3025,6 +3069,7 @@ function App() {
          <GlobalNotificationHost />
          <LanguageHost />
          <HomeRouteClass />
+         <ColourArea />
          <AdminNavbarGate />
       <UserAccessGuard><Routes>
         <Route path="/skill-development-payment-link" element={<SkillDevelopmentPaymentLinkPage />} />
@@ -3392,6 +3437,56 @@ function App() {
                                         <Route path="/partial-fee-paid-report" element={<PartialFeePaidReportPage />} />
                                         <Route path="/change-institution" element={<ChangeInstitutionPage />} />
                                         <Route path="/gst/:view" element={<IndirectTaxPages />} />
+                                        <Route path="/exam-ayurveda/dashboard" element={<ExamAyurvedaDashboardPage />} />
+                                        <Route path="/exam-ayurveda/marks-entry" element={<ExamAyurvedaMarksEntryPage />} />
+                                        <Route path="/exam-ayurveda/results" element={<ExamAyurvedaResultsPage />} />
+                                        <Route path="/exam-ayurveda/marksheet" element={<ExamAyurvedaMarksheetPage />} />
+                                        <Route path="/pre-exam-ayurveda/create-exam" element={<PreExamAyurvedaCreatePage />} />
+                                        <Route path="/pre-exam-ayurveda/schedule" element={<PreExamAyurvedaSchedulePage />} />
+                                        <Route path="/pre-exam-ayurveda/exam-form" element={<PreExamAyurvedaFormEntryPage />} />
+                                        <Route path="/pre-exam-ayurveda/form-print" element={<PreExamAyurvedaFormPrintPage />} />
+                                        <Route path="/pre-exam-ayurveda/confirm" element={<PreExamAyurvedaConfirmPage />} />
+                                        <Route path="/pre-exam-ayurveda/seat-numbers" element={<PreExamAyurvedaSeatPage />} />
+                                        <Route path="/pre-exam-ayurveda/hall-ticket" element={<PreExamAyurvedaHallTicketPage />} />
+                                        <Route path="/pre-exam-ayurveda/invite-examiner" element={<PreExamAyurvedaInvitePage />} />
+                                        <Route path="/pre-exam-ayurveda/invite-theory-examiner" element={<PreExamAyurvedaInviteTheoryPage />} />
+                                        <Route path="/pre-exam-ayurveda/approve-examiner" element={<PreExamAyurvedaApprovePage />} />
+                                        <Route path="/pre-exam-ayurveda/course-files" element={<PreExamAyurvedaCourseFilesPage />} />
+                                        <Route path="/pre-exam-ayurveda/setter-order" element={<PreExamAyurvedaOrderPage />} />
+                                        <Route path="/pre-exam-ayurveda/submit-paper" element={<PreExamAyurvedaSubmitPaperPage />} />
+                                        <Route path="/pre-exam-ayurveda/submit-paper-nursing" element={<PreExamAyurvedaSubmitPaperNursingPage />} />
+                                        <Route path="/pre-exam-ayurveda/submit-paper-bca" element={<PreExamAyurvedaSubmitPaperBcaPage />} />
+                                        <Route path="/pre-exam-ayurveda/paper-selection" element={<PreExamAyurvedaSelectionPage />} />
+                                        <Route path="/pre-exam-ayurveda/barcodes" element={<PreExamAyurvedaBarcodePage />} />
+                                        <Route path="/pre-exam-ayurveda/internal-marks" element={<PreExamAyurvedaInternalMarksPage />} />
+                                        <Route path="/pre-exam-ayurveda/elective-marks" element={<PreExamAyurvedaElectiveMarksPage />} />
+                                        <Route path="/pre-exam-ayurveda/practical-marks" element={<PreExamAyurvedaPracticalMarksPage />} />
+                                        <Route path="/post-exam-ayurveda/attendance" element={<AyurvedaPostExamAttendancePage />} />
+                                        <Route path="/post-exam-ayurveda/attendance-report" element={<AyurvedaPostExamAttendanceReportPage />} />
+                                        <Route path="/post-exam-ayurveda/answer-sheets" element={<AyurvedaPostExamAnswerSheetsPage />} />
+                                        <Route path="/post-exam-ayurveda/answer-sheet-view" element={<AyurvedaPostExamAnswerViewPage />} />
+                                        <Route path="/post-exam-ayurveda/omr" element={<AyurvedaPostExamOmrPage />} />
+                                        <Route path="/post-exam-ayurveda/solutions" element={<AyurvedaPostExamSolutionsPage />} />
+                                        <Route path="/post-exam-ayurveda/assessment-order" element={<AyurvedaPostExamOrderPage />} />
+                                        <Route path="/post-exam-ayurveda/recheck-allocation" element={<AyurvedaPostExamRecheckPage />} />
+                                        <Route path="/post-exam-ayurveda/ufm" element={<AyurvedaPostExamUfmPage />} />
+                                        <Route path="/ayurveda-marks/enter-marks" element={<AyurvedaEnterMarksPage />} />
+                                        <Route path="/ayurveda-marks/enter-marks-nursing" element={<AyurvedaEnterMarksNursingPage />} />
+                                        <Route path="/ayurveda-marks/enter-marks-bca" element={<AyurvedaEnterMarksBcaPage />} />
+                                        <Route path="/ayurveda-marks/finalize" element={<AyurvedaFinalizeMarksPage />} />
+                                        <Route path="/ayurveda-marks/recheck-marks" element={<AyurvedaRecheckMarksPage />} />
+                                        <Route path="/ayurveda-marks/grace-rules" element={<AyurvedaGraceRulesPage />} />
+                                        <Route path="/ayurveda-marks/apply-grace" element={<AyurvedaApplyGracePage />} />
+                                        <Route path="/ayurveda-practical/allocation" element={<AyurvedaPracticalAllocationPage />} />
+                                        <Route path="/ayurveda-practical/marks-entry" element={<AyurvedaPracticalMarksPage />} />
+                                        <Route path="/ayurveda-marks/marksheet" element={<AyurvedaMarksheetPage />} />
+                                        <Route path="/ayurveda-marks/dashboard" element={<AyurvedaMarksDashboardPage />} />
+                                        <Route path="/fa-statements/dashboard" element={<FinLedgerDashboard module="fa" />} />
+                                        <Route path="/budget-control/dashboard" element={<FinLedgerDashboard module="budget" />} />
+                                        <Route path="/cost-accounting/dashboard" element={<FinLedgerDashboard module="cost" />} />
+                                        <Route path="/fa-statements/:view" element={<FinLedgerPage module="fa" />} />
+                                        <Route path="/budget-control/:view" element={<FinLedgerPage module="budget" />} />
+                                        <Route path="/cost-accounting/:view" element={<FinLedgerPage module="cost" />} />
                                         <Route path="/journal-management/:view" element={<JournalManagementPages />} />
                                         <Route path="/b-pharm-assessment/setup" element={<BPharmAssessmentPage />} />
                                         <Route path="/b-pharm-assessment/marks-entry" element={<BPharmMarksEntryPage />} />
@@ -4360,6 +4455,7 @@ function App() {
         <Route path="/internal-marks-entry-elective-admin" element={<InternalMarksEntryPage elective admin />} />
         <Route path="/internal-marks-entry-admin" element={<InternalMarksEntryAdminPage />} />
         <Route path="/internal-marks-entry-dates" element={<InternalMarksEntryDatesPage />} />
+        <Route path="/internal-marks-entry-dates-2" element={<InternalMarksDates2Page />} />
         <Route path="/assessment-question-paper" element={<InternalQuestionwisePage />} />
         <Route path="/internal-marks-entry-questionwise" element={<InternalQuestionwisePage mode="entry" />} />
         <Route path="/aggregate-internal-marks" element={<InternalQuestionwisePage mode="aggregate" />} />
@@ -4680,6 +4776,7 @@ function App() {
         <Route path="/crm2-lead-view" element={<Crm2LeadViewPage />} />
         <Route path="/crm2-lead-edit-2" element={<Crm2LeadEdit2Page />} />
         <Route path="/crm2-lead-pay" element={<PublicCrm2LeadPayPage />} />
+        <Route path="/counter-fee-pay" element={<PublicCounterFeePayPage />} />
         <Route path="/crm2-publisher-payment" element={<PartnerPaymentReportPage key="publisher-payment" kind="publisher" />} />
         <Route path="/crm2-publisher-leads" element={<PartnerPaymentReportPage key="publisher-leads" kind="publisher" mine />} />
         <Route path="/crm2-counselor-program-mapping" element={<Crm2ProgramPage mode="mapping" />} />
@@ -4787,8 +4884,18 @@ function App() {
         <Route path="/help-electives" element={<OperationalHelpPage key="electives-help" mode="electives" />} />
         <Route path="/help-purchase-new" element={<OperationalHelpPage key="purchase-new-help" mode="purchaseNew" />} />
         <Route path="/help-pharmacy-marks" element={<OperationalHelpPage key="pharmacy-marks-help" mode="pharmacyMarks" />} />
+        <Route path="/help-onboarding" element={<OperationalHelpPage key="onboarding-help" mode="onboarding" />} />
+        <Route path="/help-faculty-dashboard" element={<OperationalHelpPage key="faculty-dashboard-help" mode="facultyDashboard" />} />
+        <Route path="/help-transport" element={<OperationalHelpPage key="transport-help" mode="transport" />} />
+        <Route path="/help-booking" element={<OperationalHelpPage key="booking-help" mode="booking" />} />
+        <Route path="/help-academic-coordinator" element={<OperationalHelpPage key="academic-coordinator-help" mode="academicCoordinator" />} />
+        <Route path="/onboarding/employees" element={<OnboardingEmployeesPage />} />
+        <Route path="/onboarding/students" element={<OnboardingStudentsPage />} />
+        <Route path="/onboarding/teacher-subjects" element={<OnboardingTeacherSubjectsPage />} />
+        <Route path="/onboarding/course-assessment" element={<OnboardingCourseAssessmentPage />} />
         <Route path="/help-crm2" element={<OperationalHelpPage key="crm2-help" mode="crm2" />} />
         <Route path="/helpexamination" element={<ExaminationHelpPage />} />
+        <Route path="/help-finance-budget-cost" element={<FinanceBudgetCostHelpPage />} />
         <Route path="/helpprofile" element={<ProfileHelpPage />} />
         <Route path="/helpusermanagement" element={<UserManagementHelpPage />} />
         <Route path="/user-management-demo" element={<UserManagementDemoPage />} />
@@ -4844,6 +4951,8 @@ function App() {
         <Route path="/exam-coordinator-dashboard/:assignmentid" element={<ExamCoordinatorDashboard />} />
         <Route path="/exam-coordinator-dashboard/:assignmentid/:examcode" element={<ExamCoordinatorDashboard />} />
         <Route path="/exam-coordinator-dashboard/:assignmentid/:examcode/marks" element={<ExamCoordinatorDashboard marks />} />
+        <Route path="/academic-coordinator-dashboard-2" element={<AcademicCoordinatorDashboard2 />} />
+        <Route path="/faculty-dashboard-3" element={<FacultyDashboard3 />} />
         <Route path="/exam-coordinator-dashboard-2" element={<ExamCoordinatorDashboard2 />} />
         <Route path="/exam-coordinator-dashboard-2/:programcode" element={<ExamCoordinatorDashboard2 />} />
         <Route path="/exam-coordinator-dashboard-2/:programcode/:assignmentid" element={<ExamCoordinatorDashboard2 />} />
@@ -4924,6 +5033,7 @@ function App() {
         <Route path="/counterfee4a" element={<CounterFee4aPaymentPage />} />
         <Route path="/counterfee5" element={<CounterFee5PaymentPage />} />
         <Route path="/feesreceiptnote" element={<FeesReceiptNotePage />} />
+        <Route path="/fee-receipt-settings" element={<FeeReceiptSettingsPage />} />
         <Route path="/counterfee2receipt" element={<CounterFee2ReceiptPage />} />
         <Route path="/counterfee2receipt3" element={<CounterFee2Receipt3Page />} />
         <Route path="/counterfeereceipt" element={<CounterFee4ReceiptPage />} />
@@ -5069,6 +5179,35 @@ function App() {
         <Route path="/provisional-admission-letter" element={withMenu("Provisional Admission Letter", <ProvisionalAdmissionLetterPage />)} />
         <Route path="/offer-letter" element={<OfferLetterPage />} />
         <Route path="/programmanagement" element={<ProgramManagementPage />} />
+        <Route path="/practical-batch-assignment" element={<PracticalBatchAssignmentPage />} />
+        <Route path="/university-trust-details" element={<UniversityRecordsPage key="trust" kind="trust" />} />
+        <Route path="/university-campus-details" element={<UniversityRecordsPage key="campus" kind="campus" />} />
+        <Route path="/university-social-media" element={<UniversityRecordsPage key="social" kind="social" />} />
+        <Route path="/university-academic-directors" element={<UniversityRecordsPage key="director" kind="director" />} />
+        <Route path="/university-nad-details" element={<UniversityRecordsPage key="nad" kind="nad" />} />
+        <Route path="/university-external-institutes" element={<UniversityRecordsPage key="institute" kind="institute" />} />
+        <Route path="/university-teaching-departments" element={<UniversityRecordsPage key="teaching" kind="teaching" />} />
+        <Route path="/university-program-admission-year" element={<UniversityRecordsPage key="admissionyear" kind="admissionyear" />} />
+        <Route path="/university-program-admission-type" element={<UniversityRecordsPage key="admissiontype" kind="admissiontype" />} />
+        <Route path="/university-calendar-event-types" element={<UniversityRecordsPage key="eventtype" kind="eventtype" />} />
+        <Route path="/university-bos-members" element={<UniversityRecordsPage key="bos" kind="bos" />} />
+        <Route path="/university-bos-approval" element={<BosApprovalPage />} />
+        <Route path="/university-program-list-report" element={<UniversityReportsPage key="programs" name="programs" />} />
+        <Route path="/university-institute-program-report" element={<UniversityReportsPage key="institutes" name="institutes" />} />
+        <Route path="/university-bos-member-report" element={<UniversityReportsPage key="bos" name="bos" />} />
+        <Route path="/university-officer-report" element={<UniversityReportsPage key="officers" name="officers" />} />
+        <Route path="/university-intake-matrix-report" element={<UniversityReportsPage key="intake" name="intake" />} />
+        <Route path="/university-academic-director-report" element={<UniversityReportsPage key="directors" name="directors" />} />
+        <Route path="/program-master-new" element={<ProgramMasterNewPage />} />
+        <Route path="/transport-new-dashboard" element={<TransportDashboard />} />
+        <Route path="/employee-transport" element={<TransportSeatPage key="employee" />} />
+        <Route path="/student-transport" element={<TransportSeatPage key="student" />} />
+        <Route path="/transport-new-vehicle-requisition" element={<BookingPage key="v" kind="vehicle" />} />
+        <Route path="/transport-new-requisition-approvals" element={<BookingApprovalsPage key="v" kind="vehicle" />} />
+        <Route path="/transport-new-requisition-workflow" element={<BookingWorkflowPage key="v" kind="vehicle" />} />
+        <Route path="/estate-room-booking" element={<BookingPage key="r" kind="room" />} />
+        <Route path="/estate-room-booking-approvals" element={<BookingApprovalsPage key="r" kind="room" />} />
+        <Route path="/estate-room-booking-workflow" element={<BookingWorkflowPage key="r" kind="room" />} />
         <Route path="/university-institute-program" element={<UniversitySetupPage kind="programs" />} />
         <Route path="/university-officer-list" element={<UniversitySetupPage kind="officers" />} />
         <Route path="/university-mis-coordinators" element={<UniversitySetupPage kind="mis" />} />
@@ -5089,6 +5228,11 @@ function App() {
         <Route path="/crm2-lead-form" element={<Crm2LeadFormPage />} />
         <Route path="/crm2-campus-visit-form" element={<Crm2LeadFormPage campus />} />
         <Route path="/crm2-campus-walkin-leads" element={<Crm2Page campusWalkin />} />
+        <Route path="/ai-chat/:publicid" element={<Crm2AiChatPage />} />
+        <Route path="/job-openings/:colid" element={<JobOpenings />} />
+        <Route path="/job-apply/:publicid" element={<JobApply />} />
+        <Route path="/job-offer/:token" element={<JobOffer />} />
+        <Route path="/recruitment-score/:token" element={<RecruitScore />} />
         <Route path="/crm2-public-lead-form/:key" element={<PublicCrm2LeadForm />} />
         <Route path="/crm2-performance-report" element={<Crm2LeadFormPage report />} />
         <Route path="/crm2-transfer-lead-approvals" element={<TransferNotificationPage page="requests" />} />
@@ -5239,6 +5383,7 @@ function App() {
         <Route path="/conduct-exam-supervisor-sheet-2a" element={<SupervisorSheet2Page variant="2a" />} />
         <Route path="/conduct-exam-supervisor-sheet-practical" element={<SupervisorSheet2Page variant="practical" />} />
         <Route path="/conduct-exam-examroll-paid-report" element={<ExamrollPaidReportPage />} />
+        <Route path="/conduct-exam-examroll-paid-report-2" element={<ExamrollPaidReport2Page />} />
         <Route path="/conduct-exam-supervisor-sheet-2b" element={<SupervisorSheet2Page variant="2b" />} />
         <Route path="/conduct-exam-supervisor-sheet-3" element={<SupervisorSheet2Page variant="3" />} />
         <Route path="/conduct-exam-daba-report-new" element={<DabaReportPage />} />
@@ -5260,6 +5405,9 @@ function App() {
         <Route path="/student-programwise-exam-form" element={<StudentProgramwiseExamFormPage />} />
         <Route path="/student-programwise-exam-form-2" element={<StudentProgramwiseExamForm2Page />} />
         <Route path="/student-programwise-exam-form-2a" element={<StudentProgramwiseExamForm2aPage />} />
+        <Route path="/student-programwise-exam-form-2b" element={<StudentProgramwiseExamForm2bPage />} />
+        <Route path="/student-programwise-exam-form-2c" element={<StudentProgramwiseExamForm2cPage />} />
+        <Route path="/student-programwise-exam-form-2d" element={<StudentProgramwiseExamForm2dPage />} />
         <Route path="/student-programwise-mastercode" element={<StudentProgramwiseMastercodePage />} />
         <Route path="/change-academic-year" element={<ChangeAcademicYearPage />} />
         <Route path="/student-atkt-form" element={<StudentAtktFormPage />} />
@@ -5665,6 +5813,7 @@ function App() {
         <Route path="/management-overview-dashboard" element={<ManagementOverviewDashboard />} />
         <Route path="/fees-library-fine" element={<ManualLibraryFinePage />} />
         <Route path="/settings-dummy-purchase-new-data" element={<DummyPurchaseNewDataPage />} />
+        <Route path="/settings-ayurveda-exam-dummy-data" element={<AyurvedaExamDummyDataPage />} />
         <Route path="/crm-admin-dashboard" element={<CrmAdminDashboardPage />} />
         <Route path="/institution-overview" element={<InstitutionOverviewDashboardPage />} />
         <Route path="/vice-chancellor-dashboard" element={<ViceChancellorDashboardPage />} />
@@ -5707,6 +5856,10 @@ function App() {
         <Route path="/hr-leave-dashboard" element={<HrLeaveInstitutionDashboardPage />} />
         <Route path="/salary-dashboard" element={<SalaryDashboardPage />} />
         <Route path="/salary-payable-dashboard" element={<SalaryPayableDashboardPage />} />
+        <Route path="/payroll-dashboard-2" element={<PayrollDashboard2 />} />
+        <Route path="/recruitment-dashboard" element={<RecruitmentDashboard />} />
+        <Route path="/recruitment-my-interviews" element={<RecruitMyInterviews />} />
+        <Route path="/my-salary-tax" element={<MySalaryTax />} />
         <Route path="/academic-audit-dashboard" element={<AcademicAuditDashboardPage />} />
         <Route path="/institution-achievements" element={<InstitutionCrudPage kind="achievements" />} />
         <Route path="/institution-accreditation-status" element={<InstitutionCrudPage kind="accreditation" />} />

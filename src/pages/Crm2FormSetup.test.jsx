@@ -17,6 +17,7 @@ const detail = { form: { formid: 'ug_form', title: 'UG admission form', isactive
 beforeEach(() => {
   jest.clearAllMocks();
   ep1.get.mockImplementation(async url => {
+    if (url.endsWith('/crm2-campus-queue/dashboard')) return { data: { day: '2026-12-22', today: '2026-12-22', access: {}, mine: {}, queue: null } };
     if (url.endsWith('/forms')) return { data: forms };
     if (url.endsWith('/forms/ug_form')) return { data: detail };
     if (url.endsWith('/programs')) return { data: { years: ['2026-27', '2025-26'], programs: [{ programcode: 'BBA', program: 'BBA', years: ['2026-27'] }, { programcode: 'BCA', program: 'BCA', years: ['2026-27'] }] } };
@@ -41,7 +42,10 @@ test('dashboard card shows form totals and the flow lists form cards', async () 
   expect(within(card).getByText('unassigned').previousSibling).toHaveTextContent('1');
   fireEvent.click(card); expect(onOpen).toHaveBeenCalled();
   render(<MemoryRouter initialEntries={['/crm2-admin-dashboard-2?view=forms']}><FormSetupFlow rootCrumb={['Lead funnel', () => {}]} /></MemoryRouter>);
-  expect(await screen.findByText('UG admission form')).toBeInTheDocument();
+  const applications = await screen.findByRole('button', { name: 'Application forms' }); expect(screen.getByRole('button', { name: 'Campus visit form' })).toBeInTheDocument();
+  expect(within(applications).getByText('UG admission form')).toBeInTheDocument(); expect(screen.queryByRole('button', { name: 'New form' })).not.toBeInTheDocument();
+  fireEvent.click(applications);
+  expect(await screen.findByRole('button', { name: 'Open form UG admission form' })).toBeInTheDocument();
   expect(screen.getByText('2 mandatory rules · 1 additional rule')).toBeInTheDocument();
   expect(screen.getByText('Not assigned to any program')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Open form UG admission form' }));
@@ -60,6 +64,7 @@ test('builder: add a field by clicking a type, edit it, add a rule and save ever
   fireEvent.click(screen.getByRole('checkbox', { name: /Required/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Add Address block' }));
   expect(screen.getByRole('button', { name: 'Add Address block' })).toHaveAttribute('aria-disabled', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Add Address block 2' })); fireEvent.click(screen.getByRole('checkbox', { name: /Required/ }));
   fireEvent.click(screen.getByRole('tab', { name: /Validation criteria/ }));
   expect(screen.getByLabelText('Mandatory criteria rule 1')).toHaveValue('Class 12 at least 50%');
   fireEvent.click(within(screen.getByRole('group', { name: 'Additional criteria' })).getByRole('button', { name: 'Add rule' }));
@@ -68,7 +73,7 @@ test('builder: add a field by clicking a type, edit it, add a rule and save ever
   await waitFor(() => expect(onSaved).toHaveBeenCalledWith('UG admission form saved · 3 active fields', 'ug_form'));
   const [, body] = ep1.post.mock.calls[0];
   expect(body.form.formid).toBe('ug_form');
-  expect(body.fields.map(f => [f.fieldname || f.label, f.type, f.isrequired])).toEqual([['full_name', 'text', 'Yes'], ['category', 'dropdown', 'No'], ['class_12_marks', 'number', 'Yes'], ['Address', 'addresspanel', 'No']]);
+  expect(body.fields.map(f => [f.fieldname || f.label, f.type, f.isrequired])).toEqual([['full_name', 'text', 'Yes'], ['category', 'dropdown', 'No'], ['class_12_marks', 'number', 'Yes'], ['Address', 'addresspanel', 'No'], ['Address 2', 'addresspanel2', 'Yes']]);
   expect(body.criteria).toEqual({ mandatorycriteria: 'Class 12 at least 50%', validationcriteria: 'Name matches the ID proof' });
 });
 
@@ -91,4 +96,26 @@ test('assign previews new program-years, then assigns', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Assign form' }));
   await waitFor(() => expect(onChanged).toHaveBeenCalledWith('UG admission form assigned to 1 program-year'));
   expect(ep1.post).toHaveBeenLastCalledWith('/api/v2/crm2-form-setup/forms/ug_form/assign', { academicyears: ['2026-27'], programcodes: ['BBA', 'BCA'] }, expect.anything());
+});
+
+test('Documents tab edits the Form documents list, blocks problems and saves it with the form', async () => {
+  const rows = [{ _id: 'x1', documentname: 'Marksheet', required: 'Yes', allowedfiletypes: 'pdf', maxfilesize: '5 MB', status: 'Active' }, { _id: 'x2', documentname: 'ID Card', required: 'No', allowedfiletypes: 'pdf,jpg,jpeg', status: 'Active' }];
+  ep1.get.mockImplementation(async () => ({ data: { ...detail, documents: rows } })); ep1.post.mockResolvedValue({ data: { message: 'saved', formid: 'ug_form' } });
+  const onSaved = jest.fn();
+  render(<FormBuilder formid="ug_form" onClose={jest.fn()} onSaved={onSaved} />);
+  fireEvent.click(await screen.findByRole('tab', { name: 'Documents (3)' }));
+  const saveButton = screen.getByRole('button', { name: 'Save form' });
+  fireEvent.click(screen.getByRole('button', { name: 'Add document' }));
+  expect(screen.getByText('Enter the document name')).toBeInTheDocument(); expect(saveButton).toBeDisabled();
+  expect(screen.getByLabelText('Document 1 name')).toHaveValue('Photo'); expect(screen.getByLabelText('Document 1 name')).toBeDisabled(); expect(screen.queryByRole('button', { name: 'Remove Photo' })).toBeNull(); expect(screen.queryByLabelText('Photo shown')).toBeNull();
+  fireEvent.change(screen.getByLabelText('Document 4 name'), { target: { value: 'marksheet' } });
+  expect(screen.getAllByText('This document is listed twice')).toHaveLength(2);
+  fireEvent.change(screen.getByLabelText('Document 4 name'), { target: { value: 'Migration' } }); expect(saveButton).toBeEnabled();
+  fireEvent.change(screen.getByLabelText('Migration max size'), { target: { value: '20' } }); expect(saveButton).toBeDisabled();
+  fireEvent.change(screen.getByLabelText('Migration max size'), { target: { value: '2' } });
+  fireEvent.click(screen.getByLabelText('Photo required')); fireEvent.click(screen.getByRole('button', { name: 'Move Migration up' })); fireEvent.click(screen.getByRole('button', { name: 'Remove ID Card' }));
+  fireEvent.click(saveButton); await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  const body = ep1.post.mock.calls[0][1];
+  expect(body.documents.map(d => [d._id, d.documentname, d.required, d.allowedfiletypes, d.maxfilesize])).toEqual([['', 'Photo', 'Yes', 'jpg,jpeg,png', ''], ['x1', 'Marksheet', 'Yes', 'pdf', '5'], ['', 'Migration', 'No', 'pdf,jpg,jpeg,png', '2']]);
+  expect(body.removeddocuments).toEqual(['x2']);
 });

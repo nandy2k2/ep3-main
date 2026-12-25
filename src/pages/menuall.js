@@ -31,6 +31,15 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import Budget2Icon from '@mui/icons-material/SavingsOutlined';
 import IndirectTaxIcon from '@mui/icons-material/RequestQuoteOutlined';
 import AdditionalReportsIcon from '@mui/icons-material/QueryStatsOutlined';
+import FinancialStatementsIcon from '@mui/icons-material/AccountBalanceOutlined';
+import BudgetControlIcon from '@mui/icons-material/PieChartOutline';
+import CostAccountingIcon from '@mui/icons-material/DonutSmallOutlined';
+import ExamAyurvedaIcon from '@mui/icons-material/SpaOutlined';
+import PreExamAyurvedaIcon from '@mui/icons-material/LocalFloristOutlined';
+import PostExamAyurvedaIcon from '@mui/icons-material/HistoryEduOutlined';
+import OnboardingIcon from '@mui/icons-material/Diversity3Outlined';
+import AyurvedaPracticalIcon from '@mui/icons-material/BiotechOutlined';
+import AyurvedaMarksIcon from '@mui/icons-material/WorkspacePremiumOutlined';
 import BusinessIcon from '@mui/icons-material/Business';
 import EventIcon from '@mui/icons-material/Event';
 import LocalOfferIcon from '@mui/icons-material/LocalOffer';
@@ -164,19 +173,39 @@ export function menuitemsall() {
       <Accordion>
         <AccordionSummary expandIcon={<ArrowDropDownIcon />}><DomainAddIcon sx={{marginRight:1,flexShrink:0}}/><Typography>University setup</Typography></AccordionSummary>
         <AccordionDetails>
+          <ListItem button component={RouterLink} to="/university-trust-details"><ListItemText primary="Trust details" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-campus-details"><ListItemText primary="Campus details" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-social-media"><ListItemText primary="Social media" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-academic-directors"><ListItemText primary="Academic directors" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-nad-details"><ListItemText primary="NAD details" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-external-institutes"><ListItemText primary="External institutes" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-teaching-departments"><ListItemText primary="Teaching departments" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-program-admission-year"><ListItemText primary="Program admission year" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-program-admission-type"><ListItemText primary="Program admission types" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-calendar-event-types"><ListItemText primary="Calendar event types" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-bos-members"><ListItemText primary="BoS members" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-bos-approval"><ListItemText primary="Approve BoS" /></ListItem>
           <ListItem button component={RouterLink} to="/academic-master-institutions"><ListItemText primary="Institution master" /></ListItem>
           <ListItem button component={RouterLink} to="/academic-master-faculties"><ListItemText primary="Faculty master" /></ListItem>
           <ListItem button component={RouterLink} to="/academic-designations"><ListItemText primary="Designation master" /></ListItem>
           <ListItem button component={RouterLink} to="/academic-master-departments"><ListItemText primary="Department master" /></ListItem>
           <ListItem button component={RouterLink} to="/programmanagement"><ListItemText primary="Program master" /></ListItem>
+          <ListItem button component={RouterLink} to="/program-master-new"><ListItemText primary="Program master new" /></ListItem>
           <ListItem button component={RouterLink} to="/semester-master"><ListItemText primary="Semester master" /></ListItem>
           <ListItem button component={RouterLink} to="/fee-configuration-new-semesters"><ListItemText primary="Program semester" /></ListItem>
           <ListItem button component={RouterLink} to="/university-institute-program"><ListItemText primary="Institute Program" /></ListItem>
+          <ListItem button component={RouterLink} to="/practical-batch-assignment"><ListItemText primary="Practical batch assignment" /></ListItem>
           <ListItem button component={RouterLink} to="/crm2-seat-capacity"><ListItemText primary="Programwise seat capacity" /></ListItem>
           <ListItem button component={RouterLink} to="/university-officer-list"><ListItemText primary="University officer list" /></ListItem>
           <ListItem button component={RouterLink} to="/university-mis-coordinators"><ListItemText primary="MIS coordinator list" /></ListItem>
           <ListItem button component={RouterLink} to="/university-vision"><ListItemText primary="Vision" /></ListItem>
           <ListItem button component={RouterLink} to="/university-mission"><ListItemText primary="Mission" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-program-list-report"><ListItemText primary="Program list report" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-institute-program-report"><ListItemText primary="Institute program list report" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-bos-member-report"><ListItemText primary="BoS member list report" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-officer-report"><ListItemText primary="Officer list report" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-intake-matrix-report"><ListItemText primary="Intake matrix report" /></ListItem>
+          <ListItem button component={RouterLink} to="/university-academic-director-report"><ListItemText primary="Academic director report" /></ListItem>
         </AccordionDetails>
       </Accordion>
       <Accordion>
@@ -232,9 +261,15 @@ export function menuitemsall() {
             ["/helpmenu", "Menu management help"],
             ["/helpfees", "Fees help"],
             ["/help-fee-accounting", "Fee accounting help"],
+            ["/help-finance-budget-cost", "Accounts, budget and cost help"],
             ["/help-electives", "Electives help"],
             ["/help-purchase-new", "Purchase New user manual"],
             ["/help-pharmacy-marks", "Pharmacy marks processing help"],
+            ["/help-onboarding", "Onboarding help"],
+            ["/help-academic-coordinator", "Academic coordinator help"],
+            ["/help-faculty-dashboard", "Faculty dashboard help"],
+            ["/help-transport", "Transport help"],
+            ["/help-booking", "Vehicle and room booking help"],
             ["/help-crm2", "CRM 2 help"],
             ["/helpexamination", "Examination help"],
             ["/helpprofile", "Profile help"],
@@ -365,6 +400,8 @@ export function menuitemsall() {
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Fees dashboard" />}
           </ListItem>
           <ListItem button component={RouterLink} to="/exam-coordinator-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Exam coordinator dashboard" />}</ListItem>
+          <ListItem button component={RouterLink} to="/faculty-dashboard-3"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Faculty dashboard 3" />}</ListItem>
+          <ListItem button component={RouterLink} to="/academic-coordinator-dashboard-2"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Academic coordinator dashboard 2" />}</ListItem>
           <ListItem button component={RouterLink} to="/exam-coordinator-dashboard-2"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Exam coordinator dashboard 2" />}</ListItem>
           <ListItem button component={RouterLink} to="/institution-coordinator-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Institution coordinator dashboard" />}</ListItem>
           <ListItem button component={RouterLink} to="/exam-dashboard">
@@ -413,6 +450,10 @@ export function menuitemsall() {
             ["/hr-leave-dashboard", "HR leave dashboard"],
             ["/salary-dashboard", "Salary dashboard"],
             ["/salary-payable-dashboard", "Salary payable dashboard"],
+            ["/payroll-dashboard-2", "Payroll Dashboard 2"],
+            ["/my-salary-tax", "My salary and tax"],
+            ["/recruitment-dashboard", "Recruitment dashboard"],
+            ["/recruitment-my-interviews", "My interview panels"],
             ["/academic-audit-dashboard", "Academic audit dashboard"],
             ["/institution-dummy-data", "Dummy dashboard data"]
           ].map(([to, label]) => (
@@ -2999,6 +3040,15 @@ export function menuitemsall() {
         </AccordionDetails>
       </Accordion>
       <Accordion>
+        <AccordionSummary><OnboardingIcon sx={{mr:1}}/>{open&&<Typography sx={{fontSize:14}}>Onboarding</Typography>}</AccordionSummary>
+        <AccordionDetails>{[
+          ['/onboarding/employees','Employee onboarding'],
+          ['/onboarding/students','Student upload'],
+          ['/onboarding/course-assessment','Combined course assessment'],
+          ['/onboarding/teacher-subjects','Teacher Subject']
+        ].map(([path,title])=><ListItem key={path} button component={RouterLink} to={path}><ListItemIcon><OnboardingIcon/></ListItemIcon>{open&&<ListItemText primary={title} primaryTypographyProps={{fontSize:14,whiteSpace:'normal'}}/>}</ListItem>)}</AccordionDetails>
+      </Accordion>
+      <Accordion>
         <AccordionSummary aria-controls="panel3-content" id="panel3-header">
           <BusinessIcon sx={{ marginRight: 1 }} />
           {open && <Typography sx={{ fontSize: 14 }}>User management</Typography>}
@@ -4151,6 +4201,10 @@ export function menuitemsall() {
             <ListItemIcon><PersonIcon /></ListItemIcon>
             {open && <ListItemText primary="Faculty internal marks entry dates" />}
           </ListItem>
+          <ListItem button component={RouterLink} to="/internal-marks-entry-dates-2">
+            <ListItemIcon><PersonIcon /></ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Internal marks entry dates 2" />}
+          </ListItem>
           <ListItem button component={RouterLink} to="/internal-marks-entry-dates">
             <ListItemIcon>
               <PersonIcon />
@@ -4483,6 +4537,7 @@ export function menuitemsall() {
             {open && <ListItemText primary="Supervisor exam sheet 2a" />}
           </ListItem>
           <ListItem button component={RouterLink} to="/conduct-exam-examroll-paid-report"><ListItemIcon><SettingsIcon /></ListItemIcon>{open && <ListItemText primary="Examroll paid report" />}</ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-examroll-paid-report-2"><ListItemIcon><SettingsIcon /></ListItemIcon>{open && <ListItemText primary="Examroll paid report 2" />}</ListItem>
           <ListItem button component={RouterLink} to="/conduct-exam-supervisor-sheet-2b">
             <ListItemIcon><SettingsIcon /></ListItemIcon>
             {open && <ListItemText primary="Supervisor sheet 2b" />}
@@ -6151,6 +6206,13 @@ export function menuitemsall() {
               <PersonIcon />
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Fees receipt note" />}
+          </ListItem>
+
+          <ListItem button component={RouterLink} to="/fee-receipt-settings">
+            <ListItemIcon>
+              <PersonIcon />
+            </ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Fees receipt settings" />}
           </ListItem>
 
           <ListItem button component={RouterLink} to="/studentonlinepaymentreport">
@@ -7838,6 +7900,150 @@ export function menuitemsall() {
         ].map(([path,title])=><ListItem key={path} button component={RouterLink} to={path}><ListItemIcon><IndirectTaxIcon/></ListItemIcon>{open&&<ListItemText primary={title} primaryTypographyProps={{fontSize:14,whiteSpace:'normal'}}/>}</ListItem>)}</AccordionDetails>
       </Accordion>
       <Accordion>
+        <AccordionSummary><FinancialStatementsIcon sx={{mr:1}}/>{open&&<Typography sx={{fontSize:14}}>Financial Accounting &amp; Statements</Typography>}</AccordionSummary>
+        <AccordionDetails>{[
+          ['/fa-statements/dashboard','Financial accounting dashboard'],
+          ['/fa-statements/accounts','Chart of accounts'],
+          ['/fa-statements/parties','Party master'],
+          ['/fa-statements/vouchers','Voucher entry'],
+          ['/fa-statements/balance-sheet','Balance Sheet'],
+          ['/fa-statements/income-expenditure','Income & Expenditure Account'],
+          ['/fa-statements/trial-balance','Trial Balance (Opening, Debit, Credit and Closing)'],
+          ['/fa-statements/receipts-payments','Receipts & Payments Account'],
+          ['/fa-statements/cash-flow','Cash Flow Statement (Direct and Indirect Method)'],
+          ['/fa-statements/general-ledger','General Ledger Report'],
+          ['/fa-statements/party-ledger','Party-wise Ledger Report'],
+          ['/fa-statements/day-book','Day Book'],
+          ['/fa-statements/month-book','Month Book'],
+          ['/fa-statements/journal-register','Journal Register'],
+          ['/fa-statements/reverse-journal-register','Reverse Journal Register'],
+          ['/fa-statements/payment-register','Payment Register'],
+          ['/fa-statements/receipt-register','Receipt Register'],
+          ['/fa-statements/contra-adjustment-register','Contra and Adjustment Voucher Register'],
+          ['/fa-statements/bank-book','Bank Book'],
+          ['/fa-statements/cash-book','Cash Book'],
+          ['/fa-statements/schedule-statements','Schedule-wise Financial Statements'],
+          ['/fa-statements/comparative-statements','Comparative Financial Statements (Current vs Previous Year)'],
+          ['/fa-statements/periodic-statements','Monthly, Quarterly and Annual Financial Statements'],
+          ['/fa-statements/ratios-kpi','Financial Ratios and KPI Reports'],
+          ['/fa-statements/audit-trail','Audit Trail / User Activity Log'],
+          ['/fa-statements/voucher-modifications','Voucher Modification and Deletion Report']
+        ].map(([path,title])=><ListItem key={path} button component={RouterLink} to={path}><ListItemIcon><FinancialStatementsIcon/></ListItemIcon>{open&&<ListItemText primary={title} primaryTypographyProps={{fontSize:14,whiteSpace:'normal'}}/>}</ListItem>)}</AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary><BudgetControlIcon sx={{mr:1}}/>{open&&<Typography sx={{fontSize:14}}>Budgeting &amp; Budgetary Control</Typography>}</AccordionSummary>
+        <AccordionDetails>{[
+          ['/budget-control/dashboard','Budget control dashboard'],
+          ['/budget-control/budgets','Annual budget entry and approval'],
+          ['/budget-control/revisions','Budget revisions and approval'],
+          ['/budget-control/commitments','PO commitments'],
+          ['/budget-control/annual-budget','Annual Budget (Department / Cost Centre-wise)'],
+          ['/budget-control/revised-budget','Revised Budget Report'],
+          ['/budget-control/budget-vs-actual','Budget vs Actual Income & Expenditure'],
+          ['/budget-control/utilisation','Budget Utilisation Report'],
+          ['/budget-control/available-budget','Budget Balance / Available Budget Report'],
+          ['/budget-control/committed-expenditure','Committed Expenditure Report (PO-wise)'],
+          ['/budget-control/uncommitted-budget','Uncommitted Budget Report'],
+          ['/budget-control/variance-analysis','Budget Variance Analysis'],
+          ['/budget-control/capital-revenue','Capital and Revenue Budget Reports'],
+          ['/budget-control/department-utilisation','Department-wise Budget Utilisation'],
+          ['/budget-control/project-utilisation','Project-wise Budget Utilisation'],
+          ['/budget-control/performance','Monthly and Quarterly Budget Performance'],
+          ['/budget-control/approval-history','Budget Approval and Revision History']
+        ].map(([path,title])=><ListItem key={path} button component={RouterLink} to={path}><ListItemIcon><BudgetControlIcon/></ListItemIcon>{open&&<ListItemText primary={title} primaryTypographyProps={{fontSize:14,whiteSpace:'normal'}}/>}</ListItem>)}</AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary><CostAccountingIcon sx={{mr:1}}/>{open&&<Typography sx={{fontSize:14}}>Cost Accounting &amp; Cost Centres</Typography>}</AccordionSummary>
+        <AccordionDetails>{[
+          ['/cost-accounting/dashboard','Cost accounting dashboard'],
+          ['/cost-accounting/costcentres','Cost centre master'],
+          ['/cost-accounting/allocations','Allocation and apportionment rules'],
+          ['/cost-accounting/strengths','Student strength'],
+          ['/cost-accounting/costcentre-ie','Cost Centre-wise Income & Expenditure'],
+          ['/cost-accounting/department-cost','Department-wise Cost Reports'],
+          ['/cost-accounting/course-cost','Course-wise Cost Analysis'],
+          ['/cost-accounting/programme-surplus','Programme-wise Profitability / Surplus Analysis'],
+          ['/cost-accounting/category-expenditure','Cost Category-wise Expenditure'],
+          ['/cost-accounting/direct-indirect','Direct and Indirect Cost Reports'],
+          ['/cost-accounting/fixed-variable','Fixed and Variable Cost Analysis'],
+          ['/cost-accounting/employee-cost','Employee Cost / Salary Cost by Department'],
+          ['/cost-accounting/allocation-apportionment','Cost Allocation and Apportionment Reports'],
+          ['/cost-accounting/campus-activity','Campus-wise and Activity-wise Cost Reports'],
+          ['/cost-accounting/cost-per-student','Cost per Student Analysis'],
+          ['/cost-accounting/revenue-per-student','Revenue per Student Analysis'],
+          ['/cost-accounting/unit-contribution','Unit-wise Profitability / Contribution Report']
+        ].map(([path,title])=><ListItem key={path} button component={RouterLink} to={path}><ListItemIcon><CostAccountingIcon/></ListItemIcon>{open&&<ListItemText primary={title} primaryTypographyProps={{fontSize:14,whiteSpace:'normal'}}/>}</ListItem>)}</AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary><ExamAyurvedaIcon sx={{mr:1}}/>{open&&<Typography sx={{fontSize:14}}>Exam Ayurveda</Typography>}</AccordionSummary>
+        <AccordionDetails>{[
+          ['/exam-ayurveda/dashboard','Exams and examiners'],
+          ['/exam-ayurveda/marks-entry','My marks entry'],
+          ['/exam-ayurveda/results','Compare and final marks'],
+          ['/exam-ayurveda/marksheet','Student marksheets']
+        ].map(([path,title])=><ListItem key={path} button component={RouterLink} to={path}><ListItemIcon><ExamAyurvedaIcon/></ListItemIcon>{open&&<ListItemText primary={title} primaryTypographyProps={{fontSize:14,whiteSpace:'normal'}}/>}</ListItem>)}</AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary><PreExamAyurvedaIcon sx={{mr:1}}/>{open&&<Typography sx={{fontSize:14}}>Pre Exam Ayurveda</Typography>}</AccordionSummary>
+        <AccordionDetails>{[
+          ['/pre-exam-ayurveda/create-exam','Create exam'],
+          ['/pre-exam-ayurveda/schedule','Exam schedule'],
+          ['/pre-exam-ayurveda/exam-form','Exam form entry'],
+          ['/pre-exam-ayurveda/form-print','Exam form print'],
+          ['/pre-exam-ayurveda/confirm','Confirm students for exam'],
+          ['/pre-exam-ayurveda/seat-numbers','Seat numbers'],
+          ['/pre-exam-ayurveda/hall-ticket','Print hall tickets'],
+          ['/pre-exam-ayurveda/invite-examiner','Invite practical examiner'],
+          ['/pre-exam-ayurveda/invite-theory-examiner','Invite theory examiner'],
+          ['/pre-exam-ayurveda/approve-examiner','Approve examiners'],
+          ['/pre-exam-ayurveda/course-files','Syllabus and paper format'],
+          ['/pre-exam-ayurveda/setter-order','Paper setter order'],
+          ['/pre-exam-ayurveda/submit-paper','Submit paper'],
+          ['/pre-exam-ayurveda/submit-paper-nursing','Submit paper - Nursing format'],
+          ['/pre-exam-ayurveda/submit-paper-bca','Submit paper - BCA format'],
+          ['/pre-exam-ayurveda/paper-selection','Paper selection'],
+          ['/pre-exam-ayurveda/barcodes','Answer book barcodes'],
+          ['/pre-exam-ayurveda/internal-marks','Internal marks entry'],
+          ['/pre-exam-ayurveda/elective-marks','Elective marks entry'],
+          ['/pre-exam-ayurveda/practical-marks','Practical marks entry']
+        ].map(([path,title])=><ListItem key={path} button component={RouterLink} to={path}><ListItemIcon><PreExamAyurvedaIcon/></ListItemIcon>{open&&<ListItemText primary={title} primaryTypographyProps={{fontSize:14,whiteSpace:'normal'}}/>}</ListItem>)}</AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary><PostExamAyurvedaIcon sx={{mr:1}}/>{open&&<Typography sx={{fontSize:14}}>Ayurveda Post Exam</Typography>}</AccordionSummary>
+        <AccordionDetails>{[
+          ['/post-exam-ayurveda/attendance','Attendance'],
+          ['/post-exam-ayurveda/attendance-report','Attendance report'],
+          ['/post-exam-ayurveda/answer-sheets','Answer sheet upload'],
+          ['/post-exam-ayurveda/answer-sheet-view','Answer sheet view'],
+          ['/post-exam-ayurveda/omr','OMR upload'],
+          ['/post-exam-ayurveda/solutions','Upload solution'],
+          ['/post-exam-ayurveda/assessment-order','Assessment order'],
+          ['/post-exam-ayurveda/recheck-allocation','Rechecking allocation'],
+          ['/post-exam-ayurveda/ufm','Suspicious list (UFM cases)']
+        ].map(([path,title])=><ListItem key={path} button component={RouterLink} to={path}><ListItemIcon><PostExamAyurvedaIcon/></ListItemIcon>{open&&<ListItemText primary={title} primaryTypographyProps={{fontSize:14,whiteSpace:'normal'}}/>}</ListItem>)}</AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary><AyurvedaPracticalIcon sx={{mr:1}}/>{open&&<Typography sx={{fontSize:14}}>Ayurveda Practical</Typography>}</AccordionSummary>
+        <AccordionDetails>{[
+          ['/ayurveda-practical/allocation','Practical allocation'],
+          ['/ayurveda-practical/marks-entry','Practical marks entry']
+        ].map(([path,title])=><ListItem key={path} button component={RouterLink} to={path}><ListItemIcon><AyurvedaPracticalIcon/></ListItemIcon>{open&&<ListItemText primary={title} primaryTypographyProps={{fontSize:14,whiteSpace:'normal'}}/>}</ListItem>)}</AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary><AyurvedaMarksIcon sx={{mr:1}}/>{open&&<Typography sx={{fontSize:14}}>Ayurveda Marks</Typography>}</AccordionSummary>
+        <AccordionDetails>{[
+          ['/ayurveda-marks/enter-marks','Enter marks'],
+          ['/ayurveda-marks/enter-marks-nursing','Enter marks - Nursing format'],
+          ['/ayurveda-marks/enter-marks-bca','Enter marks - BCA format'],
+          ['/ayurveda-marks/finalize','Finalize marks'],
+          ['/ayurveda-marks/recheck-marks','Rechecking marks'],
+          ['/ayurveda-marks/grace-rules','Grace marks rule'],
+          ['/ayurveda-marks/apply-grace','Apply grace marks'],
+          ['/ayurveda-marks/marksheet','Marksheet'],
+          ['/ayurveda-marks/dashboard','Marks dashboard']
+        ].map(([path,title])=><ListItem key={path} button component={RouterLink} to={path}><ListItemIcon><AyurvedaMarksIcon/></ListItemIcon>{open&&<ListItemText primary={title} primaryTypographyProps={{fontSize:14,whiteSpace:'normal'}}/>}</ListItem>)}</AccordionDetails>
+      </Accordion>
+      <Accordion>
         <AccordionSummary><AdditionalReportsIcon sx={{mr:1}}/>{open&&<Typography sx={{fontSize:14}}>Additional Reports</Typography>}</AccordionSummary>
         <AccordionDetails>{[
           ['/additional-reports/accounts','Chart of Accounts Master'],
@@ -8259,6 +8465,9 @@ export function menuitemsall() {
             ["/estate-meeting-room-features", "Meeting room features"],
             ["/estate-meeting-rooms", "Meeting rooms"],
             ["/estate-meeting-room-planner", "Meeting room planner"],
+            ["/estate-room-booking", "Classroom and meeting room booking"],
+            ["/estate-room-booking-approvals", "Room booking approvals"],
+            ["/estate-room-booking-workflow", "Room booking workflow"],
             ["/roomconfiguration", "Room configuration"],
             ["/room-timewise-owners", "Room timewise owners"],
             ["/roomcalendar", "Room calendar"],
@@ -10315,6 +10524,8 @@ export function menuitemsall() {
         </AccordionSummary>
         <AccordionDetails>
           {[
+            ["/transport-new-dashboard", "Transport dashboard"],
+            ["/employee-transport", "Employee transport"],
             ["/transport-new-vehicle-types", "Vehicle type"],
             ["/transport-new-vehicles", "Vehicles"],
             ["/transport-new-waypoints", "Waypoints"],
@@ -10324,7 +10535,10 @@ export function menuitemsall() {
             ["/transport-new-seat-approval", "Seat approval"],
             ["/transport-new-seat-assignment", "Seat assignment"],
             ["/transport-new-bus-pass-templates", "Bus pass templates"],
-            ["/transport-new-bus-pass", "Generate bus pass"]
+            ["/transport-new-bus-pass", "Generate bus pass"],
+            ["/transport-new-vehicle-requisition", "Vehicle requisition booking"],
+            ["/transport-new-requisition-approvals", "Vehicle requisition approvals"],
+            ["/transport-new-requisition-workflow", "Vehicle requisition workflow"]
           ].map(([to, primary]) => (
             <ListItem button component={RouterLink} to={to} key={to}>
               <ListItemIcon>
@@ -11248,6 +11462,7 @@ export function menuitemsall() {
           <ListItem button component={RouterLink} to="/settings-db-backup"><ListItemIcon><DbBackupIcon /></ListItemIcon>{open && <ListItemText primary="DB backup" />}</ListItem>
           <ListItem button component={RouterLink} to="/settings-access-password"><ListItemIcon><BusinessIcon /></ListItemIcon>{open && <ListItemText primary="Access password" />}</ListItem>
           <ListItem button component={RouterLink} to="/settings-dummy-purchase-new-data"><ListItemIcon><FactCheckOutlinedIcon /></ListItemIcon>{open && <ListItemText primary="Dummy purchase new data" />}</ListItem>
+          <ListItem button component={RouterLink} to="/settings-ayurveda-exam-dummy-data"><ListItemIcon><FactCheckOutlinedIcon /></ListItemIcon>{open && <ListItemText primary="Ayurveda exam dummy data generator" />}</ListItem>
 
 
 

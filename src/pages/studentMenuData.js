@@ -45,6 +45,7 @@ export const studentDefaultMenuGroups = [
     { path: "/dashboardhostelpagestud", title: "Hostel dashboard" },
     { path: "/studenthostelbedapply", title: "Apply for hostel bed" }
   ] },
+  { group: "Transport", items: [{ path: "/student-transport", title: "Find transport" }] },
   { group: "Fees payment", items: [
     { path: "/studentonlinefeepayment", title: "Pay fees online" },
     { path: "/studentonlinefeepayment2", title: "Pay fees online 2" },
@@ -77,6 +78,9 @@ export const studentDefaultMenuGroups = [
     { path: "/student-programwise-exam-form", title: "Programwise form" },
     { path: "/student-programwise-exam-form-2", title: "Programwise form 1a" },
     { path: "/student-programwise-exam-form-2a", title: "Programwise form 2" },
+    { path: "/student-programwise-exam-form-2b", title: "Programwise form 2a" },
+    { path: "/student-programwise-exam-form-2c", title: "Programwise form 2b" },
+    { path: "/student-programwise-exam-form-2d", title: "Programwise form 2c" },
     { path: "/student-atkt-form", title: "ATKT form" },
     { path: "/preapproved-regular-form", title: "Preapproved regular form" },
     { path: "/preapproved-atkt-form", title: "Preapproved ATKT form" },

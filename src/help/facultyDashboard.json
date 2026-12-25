@@ -1,0 +1,213 @@
+{
+  "title": "Faculty dashboard help",
+  "description": "Faculty dashboard 3 brings your classes, attendance, courses, online examinations and teaching tools together. You see only the courses assigned to you.",
+  "sections": [
+    {
+      "id": "faculty-dashboard-classes",
+      "title": "1. My classes and attendance",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/faculty-dashboard-3",
+          "text": "Open Faculty dashboard 3"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Dashboard > Faculty dashboard 3. My classes opens first as a calendar, with two tabs: Attendance not taken and Attendance taken.",
+            "Red is missed, purple is today, blue is upcoming and green is taken. Click Missed, Today or Upcoming above the calendar to show only those classes; click it again to show all.",
+            "Click a class in the calendar, or click a day and then a class at the side. Choose how to take attendance: Sectionwise OTP attendance, OTP attendance, Sectionwise attendance, Class group attendance 2 or Photo attendance.",
+            "OTP: click Show codes. Each code stays for a few seconds, and students enter every code on their own login. The codes work for one minute, during the class time only. Then click Mark the rest to save the absent students.",
+            "Sectionwise and Class group: every student starts as Present. Mark who is absent and click Save attendance.",
+            "Photo: add up to 10 class photos, click Find students, check every student, then save. The photos and profile photos are sent to Gemini."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "To change saved attendance, open the class under Attendance taken. A reason is needed, and it is kept with the record."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Add class adds one class to your timetable. Add beside a day uses that date. Upload classes adds many from Excel; the template has sample rows to replace.",
+            "The pencil and bin icons in the class popup edit or delete the class. A class with attendance cannot be deleted or moved.",
+            "Repeat every week until, in the Add class popup, adds the same class for each week. Weeks that clash are listed first, and you can add the others."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "faculty-dashboard-courses",
+      "title": "2. My courses",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Click My courses, then a semester, then a course.",
+            "Click a card to see its records: assignments, online assessments, live quiz, course material, pre reading material, lesson plan, sequential learning and classes. Syllabus and course outcomes are view only, because your coordinator adds them.",
+            "Use the Add buttons for one record and Bulk upload for many. Edit and Delete are on each record.",
+            "Submitted work, under an assignment, opens the work of your students. Enter marks and feedback, or use AI marks. You can also check plagiarism and AI content.",
+            "Results, under a quiz or written test, shows the marks. For a written test, click Mark beside a student to read the answers and enter marks, or let AI suggest them. Progress shows who completed a learning step.",
+            "Create PPT is in the Course material card, and under Create with AI at the top."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "faculty-dashboard-live",
+      "title": "3. Live quiz and pre reading",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Live quiz: open the course, click Live quiz, then Add live quiz. Enter the title and time, or click Start now for 10, 15, 30 or 60 minutes. Add the questions and mark the correct options. Each question can have a section, picture, video or file.",
+            "Create with AI makes a new live quiz from the syllabus, or adds questions to one that nobody has taken yet. Bulk upload takes one row for each question.",
+            "Open live board shows the time left, who has joined, the ranking and how each question went. End now closes the quiz for everyone. After it ends, the button is called Scores and you can change a score with a reason.",
+            "Pre reading material: click the card, then Add pre reading. Choose the content type: course material, assignment, text, flash cards, infographics, video link or a published mind map. Students see the items in the order you set."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "faculty-dashboard-ai",
+      "title": "4. Create with AI",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Click Create with AI at the top, or inside a course, and choose what to make: assignment, quiz, course material, presentation (PPT), lesson plan or learning step.",
+            "Choose the course, title and modules. If you choose no module, the whole syllabus is used.",
+            "Choose the AI provider and click Create. Open the result and check it before students use it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "faculty-dashboard-attendance",
+      "title": "5. Attendance percentage and students at risk",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Four cards are above the calendar, and inside each course: Overall attendance, Shortage of attendance, Absent in a row and Students at risk. Click a card to see the students; click it again to close.",
+            "Shortage means below the minimum percentage in at least one course. Absent in a row means the student missed the last classes one after another. At risk means either of these. Click Rules to change the limits (75% and 3 classes to start with).",
+            "Click a student to see the attendance of each course and the latest classes.",
+            "To send messages, tick the students (or select all) and click Email or WhatsApp. Choose the student or the parent, check the text and preview, then send.",
+            "Students messaged in the last 20 hours are skipped unless you choose to send again. Message log shows what was sent and why any message failed."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "faculty-dashboard-exam",
+      "title": "6. Online examination",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "My online examination: click New exam, choose the course, the opening and closing time and the minutes for each student, then add MCQ or written questions. Create with AI and Bulk upload also add questions. Save as draft, or Publish so students can take it.",
+            "Once a student has started, the questions and the start time are locked. Copy makes a new draft of the exam.",
+            "My online exam responses: click a student to read the answers, enter marks and feedback, and save. Suggest marks uses AI; check the marks before you save.",
+            "My online exam report: average, scores and marks still to give. Choose one exam to see how each question went. Print or download it.",
+            "My online exam marks transfer and My transfer marks 2: choose the examination and course, where the marks go, and the online exam. Select the students and click Send marks. Marks already there are replaced only after you confirm."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "faculty-dashboard-questions",
+      "title": "7. Sections and questions of an online examination",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Online exam: open Online examination > My online examination and click Questions on the exam.",
+            "Quiz, written test or live quiz: open the course, click Online assessments or Live quiz, and click Questions.",
+            "New exam or test: enter its name and time, then click Save and open questions. It stays a draft, or inactive, until you click Publish or Make active.",
+            "Add section: enter its name and, for an online exam, choose MCQ or written answers and write instructions for students. The arrows change the order; the three dots edit or delete a section.",
+            "Add question: choose the section, type the question, mark the correct option and enter the marks. Symbols, Equation, Table, Drawing and Picture, file or link are under the question. Save and add another keeps the popup open.",
+            "Upload from Excel: download the template, replace the sample rows and choose the file. The Section column decides where each question goes, and a section that is not there yet is added. Every row is checked first.",
+            "Create with AI: choose the section, number, difficulty, language, modules, topics, course outcomes and Bloom levels. Nothing is saved until you check the questions, untick the ones you do not want and click Add.",
+            "Tick questions to move them to another section or delete them together. Preview shows the paper as students see it. Excel downloads all questions."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Equation, Table and Drawing, modules and topics are for online exams. A quiz and a live quiz take only MCQ questions, and a written test only written answers."
+        },
+        {
+          "type": "paragraph",
+          "text": "Troubleshooting: if the questions can only be viewed, students have already started. If the last question cannot be deleted, take the exam back to draft or make the quiz inactive first. \"This question is already in\" a section means the same text is there twice; change it or add a picture. \"Someone else has just changed this\" means another person saved first; click refresh and try again."
+        }
+      ]
+    },
+    {
+      "id": "faculty-dashboard-tools",
+      "title": "8. Teaching tools",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "AI coding platform: write or open code, choose the language and AI provider, then click Check and run with AI. AI shows problems, the output it expects and corrected code. The code is not really run.",
+            "Mind maps: click New mind map. Click an idea and then Add branch to grow the map, drag from one idea to another to link them, and click Tidy up to arrange it. Switch on Published for students.",
+            "Class groups: create a group and tick its students, or use Divide automatically.",
+            "Class groupwise timetable and Sectionwise timetable: a week plan. Click a class to take attendance, or Add class to add one, also for every week."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "faculty-dashboard-troubleshooting",
+      "title": "9. Troubleshooting",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "No courses are assigned to you: ask for the course in Workload assignment or Teacher Subject. It must be active in the regulation course map with the same academic year, program code and semester.",
+            "A class is missing: its academic year, program code, semester, course code and subject must match your workload, and it must have your email or no teacher.",
+            "OTP attendance is available only during the class: codes work from the start to the end of the class. Use Sectionwise attendance at other times.",
+            "No students found: the student's academic year, program code, semester, subject (Major) and section must match the class.",
+            "No class group to choose: create your groups in Teaching tools > Class groups.",
+            "You already have, This room is used, or This section has another class: the times overlap. Change the time, room or section.",
+            "Photo attendance does not work: it needs an active AWS configuration and Gemini key, and students need a profile photo.",
+            "AI says a key or configuration is missing: ask your administrator to add an active key for the provider you chose (Claude, OpenAI or Gemini) in AI configuration, or an Ollama configuration. For online exams you can also choose the model, and Mark with AI marks all waiting responses one after another.",
+            "AI needs the syllabus: ask your coordinator to add the syllabus of the course.",
+            "Live quiz questions cannot be changed: students have already answered. Make the quiz inactive and add a new one. No students on the live board: the quiz must be Active and within its time, and the students must match the program, semester and subject of the course.",
+            "No mind map to choose in pre reading: publish one for this course in Teaching tools > Mind maps.",
+            "You do not have access to this transfer: ask your administrator to allow My online exam marks transfer or My transfer marks 2 in Menu access.",
+            "No examination in marks transfer: the course must be in Conduct exam courses for that academic year.",
+            "Marks cannot be sent for a student: the reason is under the name, for example written answers are not marked yet or the marks are above the maximum.",
+            "Email cannot be sent: add an active entry in Email configuration. WhatsApp cannot be sent: it needs an active Ping configuration, a Ping template and credits. A student without an email or phone number is left out.",
+            "Attendance shows 0% or no students: no attendance is taken yet for these courses."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "faculty-dashboard-marks-bookings",
+      "title": "Marks entry and bookings",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/faculty-dashboard-3?section=marks",
+          "text": "Open Marks entry"
+        },
+        {
+          "type": "link",
+          "path": "/faculty-dashboard-3?section=bookings",
+          "text": "Open Bookings"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Marks entry shows the courses and components given to you in Pharmacy marks processing > Marks entry assignment. Click a card to enter the marks, or use Bulk upload with the template.",
+            "Marks can be changed only while the entry window is open. Upcoming and closed cards can only be viewed.",
+            "Bookings has Vehicle, Classroom and Meeting room. Choose the time, see what is free, look at the calendar and send the request for approval.",
+            "My requests shows the approval level, the approver and the result. You can cancel a booking until its time is over.",
+            "If a card is empty: no marks entry is assigned to you, or no vehicles or rooms are added yet. If you cannot send a request, the transport or estate office has not set an approver."
+          ]
+        }
+      ]
+    }
+  ]
+}

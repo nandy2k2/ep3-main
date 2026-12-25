@@ -65,7 +65,8 @@
             "In Components, set Full marks, Scaled full marks (what the total is scaled to) and how the full marks are split between E, M, I and V. The split must add up to the full marks.",
             "For each component add sub-components with their Full marks, Scaled to value and number of Questions.",
             "Switch on Round off final marks if the final marks should be rounded.",
-            "In Assign to courses choose Academic year, Regulation, Programs (searchable, many allowed; program codes fill in automatically), Semesters and Courses, then save."
+            "In Assign to courses choose Academic year, Regulation, Programs (searchable, many allowed; program codes fill in automatically), Semesters and Courses, then save.",
+            "To add many structures together, click Bulk upload on Marks structures or General marks structures. Download the template: it has a sample structure and a How to fill sheet. Use one row for each sub-component and repeat the structure name on its rows. Upload the file, check the rows and click Upload. A structure with any wrong row is left out completely. After that, open each structure to assign it to courses."
           ]
         },
         {
@@ -123,7 +124,7 @@
             "Choose the Exam (searchable). The list comes from Create exam for the selected academic year; the exam code fills in.",
             "Save. The same sub-component of a course for the same exam cannot be given to two people at once.",
             "Choose Regular or Remedial after the courses. Remedial lists only components that have a remedial set, and only their remedial sub-components (with the max marks shown).",
-            "General marks entry assignment works the same way but only offers courses whose structure is a general structure; courses mapped to a pharmacy structure are greyed out, and the other way round."
+            "Every course can be selected on both assignment pages. If a course has no marks structure yet, choose one under Marks structure; it is saved for the course when you click Assign. Courses with different structures are assigned separately."
           ]
         }
       ]
@@ -139,7 +140,8 @@
             "Click a card to open the marks sheet directly. Students are loaded from examroll for the matching academic year, exam code, program code and course code.",
             "Questions are columns. Enter marks; the row total is calculated. Save stores both question-wise and total marks.",
             "Cards outside the date window are locked.",
-            "Remedial assignments show a red Remedial badge on the card and in the sheet header. Remedial marks are entered for the remedial sub-components only."
+            "Remedial assignments show a red Remedial badge on the card and in the sheet header. Remedial marks are entered for the remedial sub-components only.",
+            "To enter many marks together, click Bulk upload above the sheet. Download the template: it already has your students, a column for each question and the marks entered so far. Fill it, upload it, check the rows and click Save marks. Rows with errors are listed with their Excel row number and are not saved. A blank cell keeps the present mark unless you turn on Blank cells clear marks already entered."
           ]
         }
       ]
@@ -240,12 +242,24 @@
               "The component is capped at its Remedial max marks. Clear the max marks to count the actual remedial marks."
             ],
             [
-              "Course greyed out in General marks entry assignment",
-              "That course is mapped to a pharmacy structure. Use Marks entry assignment, or remove the course from that structure and map it to a general structure."
+              "No marks structure to choose for a course in Marks entry assignment",
+              "Create one in Marks structures or General marks structures. To give a structure to a course you also need access to the page of that structure in Menu access."
             ],
             [
               "General pages missing from the menu",
               "Grant /general-marks-structures and /general-marks-entry-assignment in Menu access."
+            ],
+            [
+              "Bulk upload button is missing in the marks sheet",
+              "It shows only while the entry window is open and the sheet has students."
+            ],
+            [
+              "Uploaded marks file is refused or rows show errors",
+              "Use the template of the same card, because a file made for another marks entry is refused. Keep the enrollment numbers and headings unchanged. Use numbers only, up to 2 decimals, and keep the total within the full marks of the sub-component."
+            ],
+            [
+              "Structure upload shows errors",
+              "The name must be new; the upload does not change structures that exist. Component marks must add up to the full marks, and scaled marks must add up to the component marks. Pharmacy components are E, M, I and V. Upload general structures on the General page. Replace the sample rows with your own."
             ]
           ]
         }

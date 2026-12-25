@@ -3,12 +3,13 @@
 /* localized dynamic props */
 import Localized, {UiText} from '../localization/Localized';
 import React, { useEffect, useState } from 'react';
-import { Alert, Autocomplete, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress, MenuItem, Paper, Snackbar, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
+import { Alert, Autocomplete, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress, MenuItem, Paper, Snackbar, Stack, TextField, Typography } from '@mui/material';
 import { Add, ContentCopy, Edit, Fullscreen, Refresh, Save } from '@mui/icons-material';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import { useSearchParams } from 'react-router-dom';
 import MenuPageShell from './MenuPageShell';
 import { ProgramChoice } from './Crm2ProgramPages';
+import { BOARD_BACKGROUND, QueueBoard } from './Crm2QueueBoard';
 import ep1 from '../api/ep1';
 import global1 from './global1';
 
@@ -61,7 +62,7 @@ function CounterEditor({ record, levels, onClose, onSaved }) {
     <DialogActions><Button disabled={busy} onClick={onClose}><UiText text="Cancel"/></Button><Button type="submit" startIcon={<Save />} disabled={busy || !level || !number.trim()}><UiText text="Save"/></Button></DialogActions>
   </Box></Dialog>;
 }
-function CounterMaster() {
+export function CounterMaster() {
   const [data, setData] = useState({ levels: [], counters: [] }), [record, setRecord] = useState(null), [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState(null), [revision, setRevision] = useState(0);
   useEffect(() => {
@@ -81,7 +82,7 @@ function CounterMaster() {
     <Toast notice={notice} clear={() => setNotice(null)} />
   </Stack>;
 }
-function MyQueue({ booking }) {
+export function MyQueue({ booking }) {
   const [building, setBuilding] = useState(null), [floor, setFloor] = useState(null);
   const [levels, setLevels] = useState([]), [level, setLevel] = useState(null), [day, setDay] = useState(today);
   const [data, setData] = useState([]), [counter, setCounter] = useState(null), [current, setCurrent] = useState(null);
@@ -142,7 +143,7 @@ function MyQueue({ booking }) {
     <Toast notice={notice} clear={() => setNotice(null)} />
   </Stack>;
 }
-function IssueToken() {
+export function IssueToken() {
   const [program, setProgram] = useState(null), [lead, setLead] = useState(null), [token, setToken] = useState(null), [busy, setBusy] = useState(false), [notice, setNotice] = useState(null);
   const issue = async () => {
     setBusy(true); setToken(null);
@@ -159,7 +160,7 @@ function IssueToken() {
     <Toast notice={notice} clear={() => setNotice(null)} />
   </Stack>;
 }
-function DisplayLink() {
+export function DisplayLink() {
   const [program, setProgram] = useState(null), [url, setUrl] = useState(''), [busy, setBusy] = useState(false), [notice, setNotice] = useState(null);
   const create = async () => {
     setBusy(true);
@@ -197,25 +198,23 @@ export function CampusQueueScreen() {
     };
     load(); return () => { controller.abort(); clearTimeout(timer); };
   }, [colid, programcode, permission]);
-  return <Stack spacing={2} sx={{ minHeight: '100vh', bgcolor: 'background.default', p: { xs: 1, md: 4 } }}>
-    <Stack direction="row" spacing={1} justifyContent="space-between" alignItems="center"><Typography variant="h4" sx={{ overflowWrap: 'anywhere' }}>{data?.program || 'Campus queue'}</Typography><Button startIcon={<Fullscreen />} onClick={() => document.documentElement.requestFullscreen?.().catch(() => {})}><UiText text="Full screen"/></Button></Stack>
+  return <Stack spacing={4} sx={{ minHeight: '100vh', background: BOARD_BACKGROUND, p: { xs: 2, md: 5 } }}>
+    <Stack direction="row" spacing={2} justifyContent="space-between" alignItems="center"><Typography component="h1" sx={{ fontSize: { xs: '26px !important', md: '44px !important' }, fontWeight: 900, color: '#fff', overflowWrap: 'anywhere' }}>{data?.program || 'Campus queue'}</Typography><Button startIcon={<Fullscreen />} sx={{ color: '#fff', flexShrink: 0, border: '1px solid rgba(255,255,255,.3)', borderRadius: '12px' }} onClick={() => document.documentElement.requestFullscreen?.().catch(() => {})}><UiText text="Full screen"/></Button></Stack>
     {error && <Alert severity="error"><UiText text={error}/></Alert>}
     {!data && !error && <LinearProgress />}
-    {data && <Paper variant="outlined" sx={{ overflowX: 'auto' }}><Table aria-label="Campus queue"><TableHead><TableRow>{['Token number','Level','Counter number','Status'].map(label => <TableCell key={label} sx={{ fontSize: 20, fontWeight: 700 }}>{label}</TableCell>)}</TableRow></TableHead><TableBody>
-      {data.data.map(row => <TableRow key={row.number}><TableCell sx={{ fontSize: 28, fontWeight: 700 }}>{row.number}</TableCell><TableCell sx={{ fontSize: 20 }}>{row.level} · {row.title}</TableCell><TableCell sx={{ fontSize: 20 }}>{row.counter || '-'}</TableCell><TableCell sx={{ fontSize: 20 }}>{row.status}</TableCell></TableRow>)}
-      {!data.data.length && <TableRow><TableCell colSpan={4}><UiText text="No tokens in the queue."/></TableCell></TableRow>}
-    </TableBody></Table></Paper>}
+    {data && <QueueBoard rows={data.data} />}
   </Stack>;
 }
 const adminColumns = [field('program', 'Program', 205), field('programcode', 'Program code'), { ...field('level', 'Level', 90), type: 'number' }, field('title', 'Level title', 190), field('counter', 'Counter'), field('user', 'Counsellor', 190), field('email', 'Email', 230)];
-function CounterAdmin() {
-  const [day, setDay] = useState(today), [report, setReport] = useState(null), [busy, setBusy] = useState(false), [notice, setNotice] = useState(null);
+export function CounterAdmin({ initialDay = '' }) {
+  const [day, setDay] = useState(initialDay || today), [report, setReport] = useState(null), [busy, setBusy] = useState(false), [notice, setNotice] = useState(null);
   const load = async () => {
     setBusy(true);
     try { setReport(await get('/counter-admin', { day })); }
     catch (err) { setNotice({ text: errorOf(err), severity: 'error' }); }
     finally { setBusy(false); }
   };
+  useEffect(() => { if (initialDay) load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return <Stack spacing={2}>
     <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1} alignItems="center">
       <TextField type="date" label={<UiText text="Booking date"/>}  value={day} onChange={event => setDay(event.target.value)} InputLabelProps={dateLabel} />

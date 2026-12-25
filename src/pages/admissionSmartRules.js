@@ -6,6 +6,14 @@ export const EDUCATION_PANELS = {
   educationpanelug: { level: 'UG', result: 'result_status_UG', inst: 'University_UG', type: 'marks_type_UG', marks: 'marks_UG', cgpa: 'cgpa_UG', title: 'UG degree', instLabel: 'University' },
   educationpanelpg: { level: 'PG', result: 'result_status_PG', inst: 'University_PG', type: 'marks_type_PG', marks: 'marks_PG', cgpa: 'cgpa_PG', title: 'PG degree', instLabel: 'University' }
 };
+// Address block 2: two addresses with the same inputs, saved in their own columns.
+const addressKeys = p => ({ address: `${p}_address`, country: `${p}_country`, state: `${p}_state`, district: `${p}_district`, pin: `${p}_pin` });
+export const SAME_ADDRESS = 'correspondence_same';
+export const ADDRESS_PARTS = { permanent: { title: 'Permanent address', ...addressKeys('permanent') }, correspondence: { title: 'Correspondence address', ...addressKeys('correspondence') } };
+const ADDRESS_INPUTS = ['address', 'country', 'state', 'district', 'pin'];
+export const ADDRESS_COLUMNS = Object.values(ADDRESS_PARTS).flatMap(c => ADDRESS_INPUTS.map(k => c[k]));
+export const copyPermanent = form => (form[SAME_ADDRESS] === 'Yes' ? { ...form, ...Object.fromEntries(ADDRESS_INPUTS.map(k => [ADDRESS_PARTS.correspondence[k], form[ADDRESS_PARTS.permanent[k]] ?? ''])) } : form);
+export const addressText = (form, part) => ADDRESS_INPUTS.map(k => form[ADDRESS_PARTS[part][k]]).filter(Boolean).join(', ');
 export const RESULT_STATUSES = ['Declared', 'Awaited'];
 export const MARKS_TYPES = ['Percentage', 'CGPA', 'Grade'];
 export const GRADES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'D', 'E1', 'E2'];
@@ -13,8 +21,8 @@ export const GRADES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'D', 'E1', 'E2'];
 const blank = v => v === undefined || v === null || String(v).trim() === '';
 const digits = v => String(v || '').replace(/[\s-]/g, '');
 export const isEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || '').trim());
-export const isPhone = v => /^(\+?\d{1,3})?\d{10}$/.test(digits(v));
 const isPin = v => /^\d{6}$/.test(digits(v));
+export const isPhone = v => /^(\+?\d{1,3})?\d{10}$/.test(digits(v));
 const validDate = v => !Number.isNaN(new Date(v).getTime());
 const today = () => { const d = new Date(); d.setHours(23, 59, 59, 999); return d; };
 
@@ -48,27 +56,35 @@ export function validateCore(form, { crm = false, needPassword = false } = {}) {
   return e;
 }
 
+// Applicants must be at least this old today (the server checks the same on submit).
+export const MIN_AGE = 16;
+export const latestBirthDate = (now = new Date()) => `${now.getFullYear() - MIN_AGE}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 export function validatePersonal(form) {
   const e = {};
-  if (!blank(form.pin) && !isPin(form.pin)) e.pin = 'Enter a 6-digit PIN code';
-  if (!blank(form.dateofbirth)) {
-    if (!validDate(form.dateofbirth)) e.dateofbirth = 'Enter a valid date';
-    else if (new Date(form.dateofbirth) > today()) e.dateofbirth = 'Date of birth cannot be in the future';
-    else if (Number(form.age) > 0 && Number(form.age) < 10) e.dateofbirth = 'Please check the date of birth';
-  }
-  for (const list of ['tenthsubjectmarks', 'twelvesubjectmarks']) {
-    (form[list] || []).forEach((row, i) => {
-      if (blank(row.subject) && blank(row.marks)) return;
-      if (blank(row.subject)) e[`${list}.${i}.subject`] = 'Enter the subject';
-      if (blank(row.marks)) e[`${list}.${i}.marks`] = 'Enter the marks';
-      else if (Number.isNaN(Number(row.marks)) || Number(row.marks) < 0 || Number(row.marks) > 100) e[`${list}.${i}.marks`] = 'Marks must be 0–100';
-    });
+  if (blank(form.dateofbirth)) e.dateofbirth = 'Enter your date of birth';
+  else if (!validDate(form.dateofbirth)) e.dateofbirth = 'Enter a valid date';
+  else if (new Date(form.dateofbirth) > today()) e.dateofbirth = 'Date of birth cannot be in the future';
+  else if (String(form.dateofbirth).slice(0, 10) > latestBirthDate()) e.dateofbirth = `You must be at least ${MIN_AGE} years old to apply`;
+  return e;
+}
+
+// An optional address may be left blank, but one that is started must be complete.
+function validateAddresses(form, required) {
+  const e = {}, ask = { address: 'Enter the address', country: 'Choose the country', state: 'Choose the state', district: 'Choose the district', pin: 'Enter the PIN code' };
+  for (const [part, c] of Object.entries(ADDRESS_PARTS)) {
+    if (part === 'correspondence' && form[SAME_ADDRESS] === 'Yes') continue;
+    if (!required && ADDRESS_INPUTS.every(k => blank(form[c[k]]))) continue;
+    for (const k of ADDRESS_INPUTS) if (blank(form[c[k]])) e[c[k]] = ask[k];
+    const india = blank(form[c.country]) || /^india$/i.test(String(form[c.country]).trim());
+    if (!e[c.pin] && !(india ? isPin(form[c.pin]) : /^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$/.test(String(form[c.pin]).trim()))) e[c.pin] = india ? 'Enter a 6-digit PIN code' : 'Enter a valid postal code';
+    if (String(form[c.address] || '').length > 500) e[c.address] = 'Keep this under 500 characters';
   }
   return e;
 }
 
 export function validatePanel(field, form) {
   const e = {}, required = field.isrequired === 'Yes';
+  if (field.type === 'addresspanel2') return validateAddresses(form, required);
   if (field.type === 'addresspanel') {
     const any = ['country_form', 'state_form', 'district_form'].some(k => !blank(form[k]));
     if (required || any) {
@@ -117,7 +133,7 @@ export function validateField(field, value) {
 export function validateSections(sections, form) {
   const e = {};
   for (const s of sections) for (const f of s.fields) {
-    if (f.type === 'addresspanel' || EDUCATION_PANELS[f.type]) Object.assign(e, validatePanel(f, form));
+    if (f.type === 'addresspanel' || f.type === 'addresspanel2' || EDUCATION_PANELS[f.type]) Object.assign(e, validatePanel(f, form));
     else { const m = validateField(f, form.extraFields?.[f.fieldname]); if (m) e[`x:${f.fieldname}`] = m; }
   }
   return e;
@@ -138,9 +154,9 @@ export const groupPages = (fields = []) => {
 // Labels of the inputs on a step, sent to the AI check so it judges only this step.
 export function stepLabels(step) {
   if (step.kind === 'core') return ['Academic year', 'Program', 'Name', 'Email', 'Phone'];
-  if (step.kind === 'personal') return ['Gender', 'Category', 'EWS', 'PH', 'Minority', 'Date of birth', 'Age', 'Address', 'Pin', 'Tenth subjects and marks', 'Twelve subjects and marks'];
+  if (step.kind === 'personal') return ['Gender', 'Category', 'EWS', 'PH', 'Minority', 'Date of birth', 'Age'];
   if (step.kind === 'documents') return ['Documents'];
-  if (step.kind === 'page') return step.sections.flatMap(s => s.fields.flatMap(f => (EDUCATION_PANELS[f.type] ? [`${EDUCATION_PANELS[f.type].title} result status`, `${EDUCATION_PANELS[f.type].title} marks`, f.label] : f.type === 'addresspanel' ? ['Country', 'State', 'District', f.label] : [f.label])));
+  if (step.kind === 'page') return step.sections.flatMap(s => s.fields.flatMap(f => (EDUCATION_PANELS[f.type] ? [`${EDUCATION_PANELS[f.type].title} result status`, `${EDUCATION_PANELS[f.type].title} marks`, f.label] : f.type === 'addresspanel2' ? ['Permanent address', 'Correspondence address', f.label] : f.type === 'addresspanel' ? ['Country', 'State', 'District', f.label] : [f.label])));
   return [];
 }
 
@@ -153,3 +169,25 @@ export const calculateAge = (dob, on) => {
   if (m < 0 || (m === 0 && a.getDate() < b.getDate())) age -= 1;
   return age >= 0 ? age : '';
 };
+
+// ---------- documents ----------
+// Only the documents set for the form (Form setup > Documents, or the Form documents page) are asked for, plus Photo,
+// which every form has. STANDARD_DOCUMENTS are just suggestions in the editor.
+export const STANDARD_DOCUMENTS = ['Photo', 'Marksheet', 'ID Card', 'Admit Card', 'Address Proof', '10th Marksheet', '12th Marksheet', 'Aadhar card', 'Leaving or Transfer certificate', 'Castecertificate', 'Migration certificate'];
+export const MAX_FILE_MB = 10;
+export const isPhoto = name => /^(passport[\s-]*(size[\s-]*)?)?photo(graph)?$/i.test(String(name || '').trim());
+export const fileTypes = v => [...new Set(String(v || '').split(/[,;\s]+/).map(t => t.replace(/^\./, '').toLowerCase()).filter(Boolean))];
+export const megabytes = v => { const m = /^(\d+(?:\.\d+)?)\s*(kb|mb)?$/i.exec(String(v || '').trim()), n = m ? Number(m[1]) / (/kb/i.test(m[2] || '') ? 1024 : 1) : 0; return n > 0 ? Math.min(n, MAX_FILE_MB) : MAX_FILE_MB; };
+const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+const toDocument = d => ({ name: d.documentname, hint: d.description || '', required: d.required === 'Yes' && d.status !== 'Inactive', types: isPhoto(d.documentname) ? ['jpg', 'jpeg', 'png'] : fileTypes(d.allowedfiletypes), mb: megabytes(d.maxfilesize) });
+export const documentList = rows => {
+  const active = (rows || []).filter(d => d.documentname && (d.status !== 'Inactive' || isPhoto(d.documentname))).sort((a, b) => (a.displayorder || 0) - (b.displayorder || 0)).map(toDocument);
+  return active.some(d => isPhoto(d.name)) ? active : [toDocument({ documentname: 'Photo', description: 'Recent passport size photo' }), ...active];
+};
+export const documentsFor = (form, name) => (form.documents || []).filter(d => sameName(d.documenttype, name));
+export const fileProblem = (doc, file) => {
+  const ext = (/\.([a-z0-9]+)$/i.exec(file.name || '') || [])[1]?.toLowerCase();
+  if (doc.types.length && !doc.types.includes(ext)) return `${doc.name}: upload a ${doc.types.join(', ').toUpperCase()} file.`;
+  return file.size > doc.mb * 1024 * 1024 ? `${doc.name}: the file must be ${Number(doc.mb.toFixed(2))} MB or smaller.` : '';
+};
+export const validateDocuments = (list, form) => Object.fromEntries(list.filter(d => d.required && !documentsFor(form, d.name).length).map(d => [`doc:${d.name}`, 'Upload this document to continue']));

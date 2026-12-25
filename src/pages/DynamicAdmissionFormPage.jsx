@@ -313,6 +313,21 @@ export default function DynamicAdmissionFormPage() {
     });
   };
 
+  // Permanent and correspondence address with a "same as permanent" checkbox (Smart admission form).
+  const applyAddressBlock2Template = () => {
+    setEditingFieldId("");
+    setFieldForm({
+      label: "Address block 2",
+      fieldname: "address_panel_2",
+      page: fieldForm.page || "Page 1",
+      section: "Address Details",
+      type: "addresspanel2",
+      options: "",
+      isrequired: "Yes",
+      order: fieldForm.order || 0
+    });
+  };
+
   const applyEducationPanelTemplate = (level) => {
     const normalized = String(level || "").toLowerCase();
     setEditingFieldId("");
@@ -754,6 +769,7 @@ export default function DynamicAdmissionFormPage() {
             <Typography variant="h6">Add Custom Field</Typography>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
               <Button variant="outlined" onClick={useAddressPanelTemplate}>Add Address Panel</Button>
+              <Button variant="outlined" onClick={applyAddressBlock2Template}>Add Address Block 2</Button>
               <Button variant="outlined" onClick={() => applyEducationPanelTemplate("10th")}>Add 10th Panel</Button>
               <Button variant="outlined" onClick={() => applyEducationPanelTemplate("12th")}>Add 12th Panel</Button>
               <Button variant="outlined" onClick={() => applyEducationPanelTemplate("UG")}>Add UG Panel</Button>
@@ -773,7 +789,7 @@ export default function DynamicAdmissionFormPage() {
             <Grid item xs={12} md={2}><TextField fullWidth label="Section" value={fieldForm.section} onChange={(e) => setFieldForm({ ...fieldForm, section: e.target.value })} /></Grid>
             <Grid item xs={12} md={2}>
               <TextField select fullWidth label="Type" value={fieldForm.type} onChange={(e) => setFieldForm({ ...fieldForm, type: e.target.value })}>
-                {["text", "number", "date", "dropdown", "textarea", "addresspanel", "educationpanel10th", "educationpanel12th", "educationpanelug", "educationpanelpg"].map((type) => <MenuItem key={type} value={type}>{type}</MenuItem>)}
+                {["text", "number", "date", "dropdown", "textarea", "addresspanel", "addresspanel2", "educationpanel10th", "educationpanel12th", "educationpanelug", "educationpanelpg"].map((type) => <MenuItem key={type} value={type}>{type}</MenuItem>)}
               </TextField>
             </Grid>
             <Grid item xs={12} md={3}><TextField fullWidth label="Options comma separated" value={fieldForm.options} onChange={(e) => setFieldForm({ ...fieldForm, options: e.target.value })} /></Grid>

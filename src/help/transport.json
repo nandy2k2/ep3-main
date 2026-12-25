@@ -1,0 +1,217 @@
+{
+  "title": "Transport help",
+  "description": "Set up vehicles, routes and seats, approve requests, book vehicles, plan maintenance and read the reports.",
+  "sections": [
+    {
+      "id": "transport-start",
+      "title": "1. First setup",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/transport-new-dashboard",
+          "text": "Open Transport dashboard"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Transport new > Transport dashboard. Every card opens over the dashboard. Click Back to dashboard to return.",
+            "Open Vehicles and add each vehicle with its type (Bus, LMV, Traveller and so on), AC or Non AC, seats, seat layout and cost per seat.",
+            "Open Routes and trips. Add a route with its stops in order, then click Add trip, choose the vehicle and enter the time at every stop.",
+            "In Menu access, allow Transport dashboard for the transport office and Employee transport for the staff who may ask for a seat. In Student menu management, allow Find transport."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The cost per seat is the transport fee. If it is 0, a seat is given without a fee."
+        }
+      ]
+    },
+    {
+      "id": "transport-seats",
+      "title": "2. Give seats to students and employees",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/transport-new-dashboard?view=students",
+          "text": "Open Student seats"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Student seats or Employee transport and click a vehicle. The map shows free, taken and waiting seats.",
+            "Click a free seat, search the person, check the pick up and drop point and click Give seat and add fee.",
+            "Click a taken seat to see who has it, change the seat or release it. When you release a seat you can also remove the unpaid fee.",
+            "Seats given on the older pages have no number. Click the name below the map, then a free seat."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The fee is added once and is due the same day. A student fee goes to the student ledger. An employee fee goes to the employee ledger in Payroll Dashboard 2 as a recovery; it is not taken from the salary by itself."
+        }
+      ]
+    },
+    {
+      "id": "transport-requests",
+      "title": "3. Approve seat requests",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/transport-new-dashboard?view=requests",
+          "text": "Open Seat requests"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Seat requests and click Review. Check the seat on the map; you can choose another seat or another trip.",
+            "Click Approve and add fee, or enter a reason and click Reject.",
+            "To approve many, tick the cards and click Approve and add fees.",
+            "Decided shows the earlier decisions."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transport-ask",
+      "title": "4. Ask for a seat (students and employees)",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/student-transport",
+          "text": "Open Find transport"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Students: open Transport > Find transport. Employees: open Transport new > Employee transport.",
+            "Choose the pick up and drop point and click Find vehicles. Each vehicle shows its times, fee and free seats.",
+            "Click Choose seat, click a free seat and send the request. The seat is kept until the office decides.",
+            "If no seat is free, click I need a seat here. The office sees it in Demand analysis."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transport-care",
+      "title": "5. Maintenance, reminders and costs",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/transport-new-dashboard?view=maintenance",
+          "text": "Open Maintenance and costs"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Add plan and choose the vehicle, work and due date or kilometres. Enter Repeat every to make it repeat.",
+            "Reminders lists the work that is due and the insurance, tax, fitness, permit and pollution papers that end within 30 days.",
+            "Click Mark as done to enter the real cost, service centre and invoice. A repeating plan gets its next date.",
+            "Running costs are fuel, driver, toll and similar costs. Choose a route if the cost is only for that route.",
+            "Click Email reminder to send the list to a staff member. Nothing is emailed by itself."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transport-booking",
+      "title": "6. Vehicle booking",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/transport-new-dashboard?view=book",
+          "text": "Open Book a vehicle"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Booking workflow and add the approvers of each level.",
+            "Open Book a vehicle, choose the time and a free vehicle, and send the request. A time that is taken cannot be booked.",
+            "Approvers use Booking approvals. All bookings lists every request, and the office can cancel one with a reason."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transport-events",
+      "title": "7. Vehicles for events",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/transport-new-dashboard?view=events",
+          "text": "Open Event vehicles"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Events and their transport needs come from Events new.",
+            "Click an event, then Give a vehicle. Tick the needs it covers, enter the time and choose a free vehicle.",
+            "The vehicle is blocked for others at that time, and the allocation also shows in Events new.",
+            "Release frees the vehicle and puts the needs back to waiting."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "A daily trip at the same time is only a warning. Arrange another vehicle for that trip."
+        }
+      ]
+    },
+    {
+      "id": "transport-reports",
+      "title": "8. Reports",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/transport-new-dashboard?view=report-monthly",
+          "text": "Open Monthly summary"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Reports: Monthly summary, Total revenue, Route revenue and cost, Vehicle revenue and maintenance, Empty seats, Vehicle utilization, Scenario analysis, Demand analysis, Event vehicles and Vehicle bookings.",
+            "Choose the dates, use the filters and export to Excel, print or save as PDF.",
+            "In the monthly, route and vehicle reports, click a bar or row to see the fees and costs behind it.",
+            "Scenario analysis shows where a smaller vehicle is enough and which trips can be joined. Extra seats to keep sets how many spare seats you want.",
+            "Demand analysis shows the routes with fewer seats than people, and the vehicles that could help."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "A cost without a route is shared equally by the routes of its vehicle. Savings in Scenario analysis are estimates."
+        }
+      ]
+    },
+    {
+      "id": "transport-upload",
+      "title": "9. Bulk upload",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Click Bulk upload in Vehicles, Routes and trips, Maintenance and costs, Student seats, Employee transport or Event vehicles.",
+            "Download the template. It has sample rows and lists of allowed values. Replace the sample rows.",
+            "Choose the file. Every row is checked, and rows with errors are left out.",
+            "For routes, use one row for each stop in the order of travel."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transport-problems",
+      "title": "10. Common problems",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "You do not have access: ask for the page in Menu access, or Find transport in Student menu management.",
+            "A vehicle is missing in the search: check that the trip and vehicle are active and that the trip runs from the pick up point to the drop point in that order.",
+            "This seat was just taken: someone else chose it first. Refresh and choose another seat.",
+            "The fee is 0: enter the cost per seat in Vehicles before you give the seat. Fees already added do not change.",
+            "The student has no regno: add it in the user record, because the ledger needs it.",
+            "The unpaid fee cannot be removed: something is already paid, or an online payment is open. Use the refund steps in Fees dashboard admin.",
+            "Seats cannot be reduced: people have the seats with higher numbers. Move them first.",
+            "A vehicle cannot be deleted: it has trips, seats, costs or bookings. Set it to Inactive."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -21,7 +21,7 @@ function useWork(){
  const run=async fn=>{setBusy(true);setMessage("");try{await fn();}catch(e){setMessage(e.response?.data?.message||e.message);}finally{setBusy(false);}};
  return {busy,message,setMessage,run};
 }
-function LinkQr({form}){
+export function LinkQr({form}){
  const url=new URL('/crm2-public-lead-form/'+form.key,window.location.origin);
  url.searchParams.set("colid",form.colid);url.searchParams.set("source",form.source);url.searchParams.set("utmsource",form.utmsource);
  const href=url.href,[qr,setQr]=useState("");

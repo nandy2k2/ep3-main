@@ -1290,6 +1290,18 @@ function DefaultStudentListItems({ open }) {
 <ListItemIcon><PersonIcon /></ListItemIcon>
 {open && <ListItemText primaryTypographyProps={{fontSize:'14px'}} primary="Programwise form 2" />}
 </ListItem>
+          <ListItem button component={RouterLink} to="/student-programwise-exam-form-2b">
+<ListItemIcon><PersonIcon /></ListItemIcon>
+{open && <ListItemText primaryTypographyProps={{fontSize:'14px'}} primary="Programwise form 2a" />}
+</ListItem>
+          <ListItem button component={RouterLink} to="/student-programwise-exam-form-2c">
+<ListItemIcon><PersonIcon /></ListItemIcon>
+{open && <ListItemText primaryTypographyProps={{fontSize:'14px'}} primary="Programwise form 2b" />}
+</ListItem>
+          <ListItem button component={RouterLink} to="/student-programwise-exam-form-2d">
+<ListItemIcon><PersonIcon /></ListItemIcon>
+{open && <ListItemText primaryTypographyProps={{fontSize:'14px'}} primary="Programwise form 2c" />}
+</ListItem>
 
           <ListItem button component={RouterLink} to="/student-programwise-mastercode">
 <ListItemIcon><PersonIcon /></ListItemIcon>

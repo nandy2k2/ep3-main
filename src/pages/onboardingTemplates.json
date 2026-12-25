@@ -1,0 +1,3958 @@
+{
+  "employees": {
+    "headers": {
+      "Institution": "institution",
+      "Role": "role",
+      "Department": "department",
+      "Name": "name",
+      "Designation": "designation",
+      "Address": "address",
+      "City": "city",
+      "Pin": "pin",
+      "State": "state",
+      "Country": "country",
+      "Mobile": "mobile",
+      "Phone": "phone",
+      "Email": "email"
+    },
+    "required": [
+      "Institution",
+      "Role",
+      "Department",
+      "Name",
+      "Designation",
+      "Mobile",
+      "Email"
+    ],
+    "samples": [
+      {
+        "Institution": "City College",
+        "Role": "Faculty",
+        "Department": "Physics",
+        "Name": "Asha Rao",
+        "Designation": "Professor",
+        "Address": "12 Lake Road",
+        "City": "Pune",
+        "Pin": "411001",
+        "State": "Maharashtra",
+        "Country": "India",
+        "Mobile": "9876543210",
+        "Phone": "020 25501234",
+        "Email": "asha.rao@example.com"
+      },
+      {
+        "Institution": "City College",
+        "Role": "HOD",
+        "Department": "Chemistry",
+        "Name": "Imran Shaikh",
+        "Designation": "Associate Professor",
+        "Address": "4 Hill View",
+        "City": "Mumbai",
+        "Pin": "400001",
+        "State": "Maharashtra",
+        "Country": "India",
+        "Mobile": "9820012345",
+        "Phone": "",
+        "Email": "imran.shaikh@example.com"
+      },
+      {
+        "Institution": "City College",
+        "Role": "Admin",
+        "Department": "Office",
+        "Name": "Meera Nair",
+        "Designation": "Office Assistant",
+        "Address": "",
+        "City": "Nashik",
+        "Pin": "422001",
+        "State": "Maharashtra",
+        "Country": "India",
+        "Mobile": "9822098765",
+        "Phone": "",
+        "Email": "meera.nair@example.com"
+      }
+    ]
+  },
+  "students": {
+    "headers": {
+      "Name of the Student as per Qualifying Marksheet": "name",
+      "Regno": "regno",
+      "Fees Category": "feecategory",
+      "Gender": "gender",
+      "Category [Open / SEBC/ SC/ ST/ PH/EX.Ser.": "category",
+      "Birth Date [DD/MM/YYYY]": "dob",
+      "Permanent Address": "permanentaddress",
+      "Present Address": "presentaddress",
+      "Contact Number": "contact",
+      "Photo 3x3 cm Size Colour": "photo",
+      "ABC ID": "abcid",
+      "Aadhar Crad": "aadhar"
+    },
+    "samples": [
+      {
+        "name": "Ravi Kumar",
+        "regno": "SAMPLE-001",
+        "feecategory": "General",
+        "gender": "Male",
+        "category": "Open",
+        "dob": "15/06/2006",
+        "permanentaddress": "12 Lake Road, Pune",
+        "presentaddress": "12 Lake Road, Pune",
+        "contact": "9876543210",
+        "photo": "",
+        "abcid": "123456789012",
+        "aadhar": "234567890123"
+      },
+      {
+        "name": "Sana Sheikh",
+        "regno": "SAMPLE-002",
+        "feecategory": "Scholarship",
+        "gender": "Female",
+        "category": "SEBC",
+        "dob": "03/11/2005",
+        "permanentaddress": "4 Hill View, Nashik",
+        "presentaddress": "Girls hostel, Pune",
+        "contact": "9820012345",
+        "photo": "",
+        "abcid": "",
+        "aadhar": ""
+      }
+    ]
+  },
+  "teachers": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Type": "type",
+      "Subject": "subject",
+      "Course Code": "coursecode",
+      "Course Type": "coursetype",
+      "Modules": "modules",
+      "Teacher Email": "facultyemail",
+      "Hours Per Week": "hoursperweek",
+      "Status": "status"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Course Code",
+      "Teacher Email",
+      "Hours Per Week"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Type": "Major",
+        "Subject": "Physics",
+        "Course Code": "PHY101",
+        "Course Type": "Theory",
+        "Modules": "Module 1, Module 2",
+        "Teacher Email": "asha.rao@example.com",
+        "Hours Per Week": 4,
+        "Status": "Active"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Type": "Major",
+        "Subject": "Chemistry",
+        "Course Code": "CHE101",
+        "Course Type": "Practical",
+        "Modules": "",
+        "Teacher Email": "imran.shaikh@example.com",
+        "Hours Per Week": 3,
+        "Status": "Active"
+      }
+    ]
+  },
+  "courses": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Type": "type",
+      "Subject": "subject",
+      "Course": "course",
+      "Course Code": "coursecode",
+      "Course Type": "coursetype",
+      "Credit": "credit",
+      "Amount": "amount",
+      "Delivery": "deliverytype",
+      "Pay Type": "paytype",
+      "Elective Type": "electivetype",
+      "Prerequisite Course": "prerequisitecourse",
+      "Prerequisite Code": "prerequisitecoursecode",
+      "Course Master Code": "coursemastercode",
+      "Institution": "institution",
+      "Faculty": "faculty",
+      "Department": "department",
+      "Assessment Group": "assessmentgroup",
+      "Assessment Component": "assessmentcomponent",
+      "Component Type": "componenttype",
+      "Score Type": "scoretype",
+      "Group Type": "grouptype",
+      "Marks": "marks",
+      "Pass Marks": "passmarks",
+      "Weightage": "weightage",
+      "Component Credits": "credits"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Semester",
+      "Type",
+      "Subject",
+      "Course",
+      "Course Code",
+      "Course Type"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Type": "Major",
+        "Subject": "Physics",
+        "Course": "Optics",
+        "Course Code": "SAMPLE-101",
+        "Course Type": "Theory",
+        "Credit": 4,
+        "Amount": 0,
+        "Delivery": "Compulsory",
+        "Pay Type": "Unpaid",
+        "Elective Type": "",
+        "Prerequisite Course": "",
+        "Prerequisite Code": "",
+        "Course Master Code": "",
+        "Institution": "",
+        "Faculty": "",
+        "Department": "",
+        "Assessment Group": "Internal",
+        "Assessment Component": "Mid semester test",
+        "Component Type": "Theory",
+        "Score Type": "Internal",
+        "Group Type": "Best",
+        "Marks": 30,
+        "Pass Marks": 12,
+        "Weightage": 1,
+        "Component Credits": 4
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Type": "Major",
+        "Subject": "Physics",
+        "Course": "Optics",
+        "Course Code": "SAMPLE-101",
+        "Course Type": "Theory",
+        "Credit": 4,
+        "Amount": 0,
+        "Delivery": "Compulsory",
+        "Pay Type": "Unpaid",
+        "Elective Type": "",
+        "Prerequisite Course": "",
+        "Prerequisite Code": "",
+        "Course Master Code": "",
+        "Institution": "",
+        "Faculty": "",
+        "Department": "",
+        "Assessment Group": "Internal",
+        "Assessment Component": "Assignment",
+        "Component Type": "Theory",
+        "Score Type": "Internal",
+        "Group Type": "Average",
+        "Marks": 10,
+        "Pass Marks": 4,
+        "Weightage": 1,
+        "Component Credits": 4
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Type": "Major",
+        "Subject": "Physics",
+        "Course": "Optics",
+        "Course Code": "SAMPLE-101",
+        "Course Type": "Theory",
+        "Credit": 4,
+        "Amount": 0,
+        "Delivery": "Compulsory",
+        "Pay Type": "Unpaid",
+        "Elective Type": "",
+        "Prerequisite Course": "",
+        "Prerequisite Code": "",
+        "Course Master Code": "",
+        "Institution": "",
+        "Faculty": "",
+        "Department": "",
+        "Assessment Group": "External",
+        "Assessment Component": "End semester exam",
+        "Component Type": "Theory",
+        "Score Type": "External",
+        "Group Type": "Average",
+        "Marks": 60,
+        "Pass Marks": 24,
+        "Weightage": 1,
+        "Component Credits": 4
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Type": "Major",
+        "Subject": "Physics",
+        "Course": "Optics lab",
+        "Course Code": "SAMPLE-102",
+        "Course Type": "Practical",
+        "Credit": 2,
+        "Amount": 0,
+        "Delivery": "Compulsory",
+        "Pay Type": "Unpaid",
+        "Elective Type": "",
+        "Prerequisite Course": "",
+        "Prerequisite Code": "",
+        "Course Master Code": "",
+        "Institution": "",
+        "Faculty": "",
+        "Department": "",
+        "Assessment Group": "Internal",
+        "Assessment Component": "Lab record",
+        "Component Type": "Practical",
+        "Score Type": "Internal",
+        "Group Type": "Average",
+        "Marks": 20,
+        "Pass Marks": 8,
+        "Weightage": 1,
+        "Component Credits": 2
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Type": "Major",
+        "Subject": "Physics",
+        "Course": "Optics lab",
+        "Course Code": "SAMPLE-102",
+        "Course Type": "Practical",
+        "Credit": 2,
+        "Amount": 0,
+        "Delivery": "Compulsory",
+        "Pay Type": "Unpaid",
+        "Elective Type": "",
+        "Prerequisite Course": "",
+        "Prerequisite Code": "",
+        "Course Master Code": "",
+        "Institution": "",
+        "Faculty": "",
+        "Department": "",
+        "Assessment Group": "External",
+        "Assessment Component": "Viva",
+        "Component Type": "Viva",
+        "Score Type": "External",
+        "Group Type": "Average",
+        "Marks": 30,
+        "Pass Marks": 12,
+        "Weightage": 1,
+        "Component Credits": 2
+      }
+    ]
+  },
+  "ac-syllabus": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Course Code": "coursecode",
+      "Unit": "unit",
+      "Module": "module",
+      "Topics": "syllabus",
+      "Coverage %": "coveragepercentage",
+      "Reference Book": "referencebook"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Course Code",
+      "Module",
+      "Topics"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Unit": "Unit 1",
+        "Module": "Foundations",
+        "Topics": "Sample: units, vectors and measurement",
+        "Coverage %": 25,
+        "Reference Book": "Physics Vol. 1"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Unit": "Unit 2",
+        "Module": "Laws of motion",
+        "Topics": "Sample: Newton’s laws and friction",
+        "Coverage %": 25,
+        "Reference Book": ""
+      }
+    ]
+  },
+  "ac-co": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Course Code": "coursecode",
+      "CO Number": "conumber",
+      "Course Outcome": "co",
+      "Bloom Levels": "bloomlevels",
+      "Modules": "modules",
+      "Topics": "topics"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Course Code",
+      "CO Number",
+      "Course Outcome",
+      "Bloom Levels"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "CO Number": "CO1",
+        "Course Outcome": "Sample: explain the laws of motion",
+        "Bloom Levels": "Understand",
+        "Modules": "Foundations",
+        "Topics": ""
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "CO Number": "CO2",
+        "Course Outcome": "Sample: solve problems on friction",
+        "Bloom Levels": "Apply, Analyze",
+        "Modules": "Laws of motion",
+        "Topics": ""
+      }
+    ]
+  },
+  "ac-assignment": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Course Code": "coursecode",
+      "Title": "title",
+      "Due Date": "duedate",
+      "Full Marks": "fullmarks",
+      "Module": "module",
+      "Topic": "topic",
+      "Description": "description",
+      "Link": "url",
+      "Teacher Email": "facultyemail",
+      "Course Group": "coursegroup"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Course Code",
+      "Title",
+      "Due Date",
+      "Full Marks"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Title": "Sample assignment 1",
+        "Due Date": "2027-02-15",
+        "Full Marks": 20,
+        "Module": "Foundations",
+        "Topic": "Vectors",
+        "Description": "Solve problems 1 to 10",
+        "Link": "",
+        "Teacher Email": "",
+        "Course Group": ""
+      }
+    ]
+  },
+  "ac-material": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Course Code": "coursecode",
+      "Title": "title",
+      "Module": "module",
+      "Topic": "topic",
+      "Description": "description",
+      "Link": "url",
+      "Order": "order",
+      "Status": "status",
+      "Teacher Email": "facultyemail",
+      "Course Group": "coursegroup"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Course Code",
+      "Title"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Title": "Sample lecture notes",
+        "Module": "Foundations",
+        "Topic": "Vectors",
+        "Description": "",
+        "Link": "https://example.com/notes.pdf",
+        "Order": 1,
+        "Status": "Published",
+        "Teacher Email": "",
+        "Course Group": ""
+      }
+    ]
+  },
+  "ac-lesson": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Course Code": "coursecode",
+      "Title": "title",
+      "Module": "module",
+      "Topic": "topic",
+      "Description": "description",
+      "Link": "url",
+      "Order": "order",
+      "Status": "status",
+      "Teacher Email": "facultyemail",
+      "Course Group": "coursegroup"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Course Code",
+      "Title",
+      "Module"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Title": "Sample lesson: vectors",
+        "Module": "Foundations",
+        "Topic": "Vectors",
+        "Description": "Objectives, activities and recap",
+        "Link": "",
+        "Order": 1,
+        "Status": "Published",
+        "Teacher Email": "",
+        "Course Group": ""
+      }
+    ]
+  },
+  "ac-lecture": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Course Code": "coursecode",
+      "Lecture No": "lectureno",
+      "Module": "module",
+      "Topic": "topic",
+      "Planned From": "planneddatefrom",
+      "Planned To": "planneddateto",
+      "Actual From": "actualdatefrom",
+      "Actual To": "actualdateto"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Course Code",
+      "Lecture No",
+      "Module",
+      "Topic",
+      "Planned From"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Lecture No": 1,
+        "Module": "Foundations",
+        "Topic": "Sample: units",
+        "Planned From": "2027-01-05",
+        "Planned To": "2027-01-05",
+        "Actual From": "",
+        "Actual To": ""
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Lecture No": 2,
+        "Module": "Foundations",
+        "Topic": "Sample: vectors",
+        "Planned From": "2027-01-07",
+        "Planned To": "2027-01-07",
+        "Actual From": "",
+        "Actual To": ""
+      }
+    ]
+  },
+  "ac-sequence": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Course Code": "coursecode",
+      "Lesson Plan": "lesson",
+      "Step No": "sequence",
+      "Title": "title",
+      "Content Type": "contenttype",
+      "Description": "description",
+      "File Link": "filelink",
+      "Video Link": "videolink",
+      "Quiz Title": "quiztitle",
+      "Mindmap Title": "mindmaptitle",
+      "Topics": "topics"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Course Code",
+      "Lesson Plan",
+      "Step No",
+      "Title",
+      "Content Type"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Lesson Plan": "Vectors",
+        "Step No": 1,
+        "Title": "Sample: read the notes",
+        "Content Type": "Text",
+        "Description": "Read section 1.1",
+        "File Link": "",
+        "Video Link": "",
+        "Quiz Title": "",
+        "Mindmap Title": "",
+        "Topics": "Vectors"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Lesson Plan": "Vectors",
+        "Step No": 2,
+        "Title": "Sample: watch the video",
+        "Content Type": "Video Link",
+        "Description": "",
+        "File Link": "",
+        "Video Link": "https://example.com/video",
+        "Quiz Title": "",
+        "Mindmap Title": "",
+        "Topics": "Vectors"
+      }
+    ]
+  },
+  "ac-quiz": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Course Code": "coursecode",
+      "Quiz Title": "title",
+      "Start": "startdatetime",
+      "End": "enddatetime",
+      "Question": "question",
+      "Option A": "optiona",
+      "Option B": "optionb",
+      "Option C": "optionc",
+      "Option D": "optiond",
+      "Correct": "correct",
+      "Marks": "score",
+      "Module": "module",
+      "Topic": "topic",
+      "Teacher Email": "facultyemail",
+      "Course Group": "coursegroup"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Course Code",
+      "Quiz Title",
+      "Start",
+      "End",
+      "Question",
+      "Option A",
+      "Option B",
+      "Correct",
+      "Marks"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Quiz Title": "Sample quiz 1",
+        "Start": "2027-02-10 10:00",
+        "End": "2027-02-10 10:30",
+        "Marks": 1,
+        "Module": "Foundations",
+        "Topic": "",
+        "Teacher Email": "",
+        "Course Group": "",
+        "Question": "What is the SI unit of force?",
+        "Option A": "Newton",
+        "Option B": "Joule",
+        "Option C": "Watt",
+        "Option D": "Pascal",
+        "Correct": "A"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Quiz Title": "Sample quiz 1",
+        "Start": "2027-02-10 10:00",
+        "End": "2027-02-10 10:30",
+        "Marks": 1,
+        "Module": "Foundations",
+        "Topic": "",
+        "Teacher Email": "",
+        "Course Group": "",
+        "Question": "Which of these are vectors?",
+        "Option A": "Speed",
+        "Option B": "Velocity",
+        "Option C": "Force",
+        "Option D": "Mass",
+        "Correct": "B, C"
+      }
+    ]
+  },
+  "ac-outcomes": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Type": "kind",
+      "Number": "code",
+      "Outcome": "outcome"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Type",
+      "Number",
+      "Outcome"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Type": "PO",
+        "Number": "PO1",
+        "Outcome": "Sample: apply knowledge of science"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Type": "PSO",
+        "Number": "PSO1",
+        "Outcome": "Sample: work safely in a laboratory"
+      }
+    ]
+  },
+  "ac-live": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Course Code": "coursecode",
+      "Quiz Title": "title",
+      "Section": "section",
+      "Start": "startdatetime",
+      "End": "enddatetime",
+      "Question": "question",
+      "Option A": "optiona",
+      "Option B": "optionb",
+      "Option C": "optionc",
+      "Option D": "optiond",
+      "Correct": "correct",
+      "Marks": "score"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Course Code",
+      "Quiz Title",
+      "Start",
+      "End",
+      "Question",
+      "Option A",
+      "Option B",
+      "Correct",
+      "Marks"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Quiz Title": "Sample quiz 1",
+        "Section": "Section A",
+        "Start": "2027-02-10 10:00",
+        "End": "2027-02-10 10:30",
+        "Marks": 1,
+        "Question": "What is the SI unit of force?",
+        "Option A": "Newton",
+        "Option B": "Joule",
+        "Option C": "Watt",
+        "Option D": "Pascal",
+        "Correct": "A"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Quiz Title": "Sample quiz 1",
+        "Section": "Section A",
+        "Start": "2027-02-10 10:00",
+        "End": "2027-02-10 10:30",
+        "Marks": 1,
+        "Question": "Which of these are vectors?",
+        "Option A": "Speed",
+        "Option B": "Velocity",
+        "Option C": "Force",
+        "Option D": "Mass",
+        "Correct": "B, C"
+      }
+    ]
+  },
+  "ac-prereading": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Course Code": "coursecode",
+      "Order": "sequence",
+      "Title": "title",
+      "Content Type": "contenttype",
+      "Topics": "topics",
+      "Description": "description",
+      "File Link": "filelink",
+      "Video Link": "videolink",
+      "Mindmap Title": "mindmaptitle",
+      "Status": "status"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Course Code",
+      "Title",
+      "Content Type"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Order": 1,
+        "Title": "Sample: read before class",
+        "Content Type": "Text",
+        "Topics": "Vectors",
+        "Description": "Read section 1.1 and note three questions",
+        "File Link": "",
+        "Video Link": "",
+        "Mindmap Title": "",
+        "Status": "Active"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Order": 2,
+        "Title": "Sample: watch before class",
+        "Content Type": "Video Link",
+        "Topics": "Vectors",
+        "Description": "",
+        "File Link": "",
+        "Video Link": "https://example.com/video",
+        "Mindmap Title": "",
+        "Status": "Active"
+      }
+    ]
+  },
+  "fd-classes": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Course Code": "coursecode",
+      "Class Date": "classdate",
+      "Start Time": "classtime",
+      "Duration Minutes": "durationminutes",
+      "Topic": "topic",
+      "Module": "module",
+      "Class Type": "lecturetype",
+      "Section": "section",
+      "Class Group": "classgroup",
+      "Room": "roomno",
+      "Period": "period",
+      "Online Link": "onlineclasslink"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Course Code",
+      "Class Date",
+      "Start Time",
+      "Duration Minutes",
+      "Topic"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Class Date": "2027-01-05",
+        "Start Time": "10:00",
+        "Duration Minutes": 60,
+        "Topic": "Sample: introduction",
+        "Module": "Foundations",
+        "Class Type": "Theory",
+        "Section": "A",
+        "Class Group": "",
+        "Room": "101",
+        "Period": "1",
+        "Online Link": ""
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Class Date": "2027-01-06",
+        "Start Time": "11:00",
+        "Duration Minutes": 120,
+        "Topic": "Sample: lab session",
+        "Module": "Foundations",
+        "Class Type": "Practical",
+        "Section": "A",
+        "Class Group": "Batch 1",
+        "Room": "Lab 2",
+        "Period": "2",
+        "Online Link": ""
+      }
+    ]
+  },
+  "fd-exams": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Course Code": "coursecode",
+      "Exam Name": "examname",
+      "Exam Code": "examcode",
+      "Opens": "starttime",
+      "Closes": "endtime",
+      "Duration Minutes": "durationminutes",
+      "Instructions": "instructions",
+      "Section": "section",
+      "Question Type": "questiontype",
+      "Question": "questiontext",
+      "Marks": "marks",
+      "Option A": "optiona",
+      "Option B": "optionb",
+      "Option C": "optionc",
+      "Option D": "optiond",
+      "Correct": "correct",
+      "CO": "cos",
+      "Bloom Level": "bloomlevels"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Course Code",
+      "Exam Name",
+      "Opens",
+      "Closes",
+      "Duration Minutes",
+      "Question Type",
+      "Question",
+      "Marks"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Exam Name": "Sample: mid term",
+        "Exam Code": "",
+        "Opens": "2027-01-20 10:00",
+        "Closes": "2027-01-20 12:00",
+        "Duration Minutes": 60,
+        "Instructions": "Answer all questions",
+        "Section": "Section A",
+        "Question Type": "MCQ",
+        "Question": "What is the SI unit of force?",
+        "Marks": 1,
+        "Option A": "Newton",
+        "Option B": "Watt",
+        "Option C": "Joule",
+        "Option D": "Pascal",
+        "Correct": "A",
+        "CO": "CO1",
+        "Bloom Level": "Remember"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Exam Name": "Sample: mid term",
+        "Exam Code": "",
+        "Opens": "2027-01-20 10:00",
+        "Closes": "2027-01-20 12:00",
+        "Duration Minutes": 60,
+        "Instructions": "Answer all questions",
+        "Section": "Section B",
+        "Question Type": "Descriptive",
+        "Question": "Explain the second law of motion with an example.",
+        "Marks": 5,
+        "Option A": "",
+        "Option B": "",
+        "Option C": "",
+        "Option D": "",
+        "Correct": "",
+        "CO": "CO1",
+        "Bloom Level": "Understand"
+      }
+    ]
+  },
+  "fd-groups": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Course Code": "coursecode",
+      "Group Name": "groupname",
+      "Regno": "regno"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Course Code",
+      "Group Name",
+      "Regno"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Group Name": "Sample Batch 1",
+        "Regno": "REG001"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Group Name": "Sample Batch 1",
+        "Regno": "REG002"
+      }
+    ]
+  },
+  "fd-mindmaps": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Course Code": "coursecode",
+      "Title": "title",
+      "Description": "description",
+      "Published": "published",
+      "Idea": "idea",
+      "Belongs To": "parent",
+      "Kind": "kind"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Course Code",
+      "Title",
+      "Idea"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Title": "Sample: laws of motion",
+        "Description": "Overview",
+        "Published": "No",
+        "Idea": "Laws of motion",
+        "Belongs To": "",
+        "Kind": "Concept"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Title": "Sample: laws of motion",
+        "Description": "Overview",
+        "Published": "No",
+        "Idea": "First law",
+        "Belongs To": "Laws of motion",
+        "Kind": "Topic"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Title": "Sample: laws of motion",
+        "Description": "Overview",
+        "Published": "No",
+        "Idea": "Seat belt",
+        "Belongs To": "First law",
+        "Kind": "Example"
+      }
+    ]
+  },
+  "ac-programs": {
+    "headers": {
+      "Academic Year": "year",
+      "Program Code": "programcode",
+      "Program": "program",
+      "Level": "level",
+      "Type": "type",
+      "Program Group": "programgroup",
+      "Institution": "institution",
+      "Faculty": "faculty",
+      "Department": "department",
+      "Total Credits": "totalcredits",
+      "Duration In Years": "durationinyear",
+      "No Of Semesters": "noofsemesters",
+      "No Of Years": "noofyears",
+      "Max Allowed Years": "maxallowedyear",
+      "Session": "typeofsession",
+      "Semester Type": "semestertype",
+      "Intake Capacity": "intakecapacity",
+      "Amount": "amount",
+      "Order": "Order",
+      "Excluded": "excluded",
+      "Status": "status1",
+      "Program Incharge": "programincharge",
+      "Program Incharge Email": "programinchargeemail",
+      "Display Name": "displayname",
+      "Marksheet Name": "marksheetname",
+      "Enrollment Code": "enrollmentcode",
+      "Branch Code": "branchcode",
+      "Program Level Code": "programlevelcode",
+      "Gender": "gender",
+      "Course Type": "coursetype",
+      "Course Time": "coursetime",
+      "Shift": "shift",
+      "Introduction Year": "introductionyear",
+      "Last Revision Year": "lastrevisionyear",
+      "Discontinue Year": "discontinueyear",
+      "Comments": "comments"
+    },
+    "required": [
+      "Academic Year",
+      "Program Code",
+      "Program"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Program Code": "SBCOM",
+        "Program": "Sample B.Com",
+        "Level": "UG",
+        "Type": "Regular",
+        "Program Group": "",
+        "Institution": "",
+        "Faculty": "",
+        "Department": "Commerce",
+        "Total Credits": 120,
+        "Duration In Years": 3,
+        "No Of Semesters": 6,
+        "No Of Years": 3,
+        "Max Allowed Years": 6,
+        "Session": "Semester",
+        "Semester Type": "Semester",
+        "Intake Capacity": 60,
+        "Amount": "",
+        "Order": "",
+        "Excluded": "No",
+        "Status": "Active",
+        "Program Incharge": "",
+        "Program Incharge Email": "",
+        "Display Name": "",
+        "Marksheet Name": "",
+        "Enrollment Code": "",
+        "Branch Code": "",
+        "Program Level Code": "",
+        "Gender": "All",
+        "Course Type": "Regular",
+        "Course Time": "Full",
+        "Shift": "",
+        "Introduction Year": "2024",
+        "Last Revision Year": "2026",
+        "Discontinue Year": "",
+        "Comments": ""
+      },
+      {
+        "Academic Year": "2026-27",
+        "Program Code": "SBPT",
+        "Program": "Sample B.P.T.",
+        "Level": "UG",
+        "Type": "Regular",
+        "Program Group": "",
+        "Institution": "",
+        "Faculty": "",
+        "Department": "Physiotherapy",
+        "Total Credits": 200,
+        "Duration In Years": 4,
+        "No Of Semesters": 8,
+        "No Of Years": 4,
+        "Max Allowed Years": 8,
+        "Session": "Semester",
+        "Semester Type": "Semester",
+        "Intake Capacity": 60,
+        "Amount": "",
+        "Order": "",
+        "Excluded": "No",
+        "Status": "Active",
+        "Program Incharge": "",
+        "Program Incharge Email": "",
+        "Display Name": "",
+        "Marksheet Name": "",
+        "Enrollment Code": "",
+        "Branch Code": "",
+        "Program Level Code": "",
+        "Gender": "All",
+        "Course Type": "Regular",
+        "Course Time": "Full",
+        "Shift": "",
+        "Introduction Year": "2024",
+        "Last Revision Year": "2026",
+        "Discontinue Year": "",
+        "Comments": ""
+      }
+    ]
+  },
+  "ac-structures": {
+    "headers": {
+      "Structure Name": "name",
+      "Kind": "kind",
+      "Description": "description",
+      "Full Marks": "fullmarks",
+      "Scaled Full Marks": "scaledfullmarks",
+      "Round Off": "roundoff",
+      "Component": "component",
+      "Component Marks": "componentmarks",
+      "Remedial Max Marks": "remedialmaxmarks",
+      "Set": "set",
+      "Sub Component": "subcomponent",
+      "Sub Full Marks": "subfullmarks",
+      "Scaled Marks": "scaledmarks",
+      "Questions": "questions"
+    },
+    "required": [
+      "Structure Name",
+      "Full Marks",
+      "Component",
+      "Component Marks",
+      "Sub Component",
+      "Sub Full Marks"
+    ],
+    "samples": [
+      {
+        "Structure Name": "Sample theory 100",
+        "Kind": "General",
+        "Description": "Internal 30 and university exam 70",
+        "Full Marks": 100,
+        "Scaled Full Marks": 100,
+        "Round Off": "No",
+        "Component": "Internal assessment",
+        "Component Marks": 30,
+        "Remedial Max Marks": "",
+        "Set": "Regular",
+        "Sub Component": "Class test",
+        "Sub Full Marks": 50,
+        "Scaled Marks": 20,
+        "Questions": 5
+      },
+      {
+        "Structure Name": "Sample theory 100",
+        "Kind": "General",
+        "Description": "Internal 30 and university exam 70",
+        "Full Marks": 100,
+        "Scaled Full Marks": 100,
+        "Round Off": "No",
+        "Component": "Internal assessment",
+        "Component Marks": 30,
+        "Remedial Max Marks": "",
+        "Set": "Regular",
+        "Sub Component": "Assignment",
+        "Sub Full Marks": 10,
+        "Scaled Marks": 10,
+        "Questions": 1
+      },
+      {
+        "Structure Name": "Sample theory 100",
+        "Kind": "General",
+        "Description": "Internal 30 and university exam 70",
+        "Full Marks": 100,
+        "Scaled Full Marks": 100,
+        "Round Off": "No",
+        "Component": "University exam",
+        "Component Marks": 70,
+        "Remedial Max Marks": "",
+        "Set": "Regular",
+        "Sub Component": "Theory paper",
+        "Sub Full Marks": 70,
+        "Scaled Marks": 70,
+        "Questions": 10
+      }
+    ]
+  },
+  "ac-masters": {
+    "headers": {
+      "Name": "name",
+      "Description": "description",
+      "Status": "active"
+    },
+    "required": [
+      "Name"
+    ],
+    "samples": [
+      {
+        "Name": "SAMPLE1",
+        "Description": "Sample row, replace it",
+        "Status": "Active"
+      },
+      {
+        "Name": "SAMPLE2",
+        "Description": "Sample row, replace it",
+        "Status": "Active"
+      }
+    ]
+  },
+  "paper-questions": {
+    "headers": {
+      "Section": "section",
+      "Question Type": "questiontype",
+      "Question": "question",
+      "Marks": "marks",
+      "Option A": "optiona",
+      "Option B": "optionb",
+      "Option C": "optionc",
+      "Option D": "optiond",
+      "Option E": "optione",
+      "Option F": "optionf",
+      "Correct": "correct",
+      "Modules": "modules",
+      "Topics": "topics",
+      "CO": "cos",
+      "Bloom Level": "bloomlevels",
+      "Equation": "equation",
+      "Picture Link": "picturelink",
+      "File Link": "filelink",
+      "Link": "link"
+    },
+    "required": [
+      "Question",
+      "Marks"
+    ],
+    "samples": [
+      {
+        "Section": "Section A",
+        "Question Type": "MCQ",
+        "Question": "Sample: What is the SI unit of force?",
+        "Marks": 1,
+        "Option A": "Newton",
+        "Option B": "Watt",
+        "Option C": "Joule",
+        "Option D": "Pascal",
+        "Option E": "",
+        "Option F": "",
+        "Correct": "A",
+        "Modules": "Mechanics",
+        "Topics": "Laws of motion",
+        "CO": "CO1",
+        "Bloom Level": "Remember",
+        "Equation": "",
+        "Picture Link": "",
+        "File Link": "",
+        "Link": ""
+      },
+      {
+        "Section": "Section A",
+        "Question Type": "MCQ",
+        "Question": "Sample: Which quantity does this formula give?",
+        "Marks": 2,
+        "Option A": "Kinetic energy",
+        "Option B": "Momentum",
+        "Option C": "Work",
+        "Option D": "Power",
+        "Option E": "",
+        "Option F": "",
+        "Correct": "A",
+        "Modules": "Mechanics",
+        "Topics": "Energy",
+        "CO": "CO1",
+        "Bloom Level": "Understand",
+        "Equation": "½mv²",
+        "Picture Link": "",
+        "File Link": "",
+        "Link": ""
+      },
+      {
+        "Section": "Section B",
+        "Question Type": "Descriptive",
+        "Question": "Sample: Explain the second law of motion with an example.",
+        "Marks": 5,
+        "Option A": "",
+        "Option B": "",
+        "Option C": "",
+        "Option D": "",
+        "Option E": "",
+        "Option F": "",
+        "Correct": "",
+        "Modules": "Mechanics",
+        "Topics": "Laws of motion",
+        "CO": "CO1",
+        "Bloom Level": "Understand",
+        "Equation": "",
+        "Picture Link": "",
+        "File Link": "",
+        "Link": ""
+      }
+    ]
+  },
+  "paystructures": {
+    "headers": {
+      "Structure": "structure",
+      "Designation": "designation",
+      "Description": "description",
+      "Component": "component",
+      "Type": "type",
+      "Group": "group",
+      "Amount": "amount",
+      "Percent of Basic": "percent"
+    },
+    "required": [
+      "Structure",
+      "Component",
+      "Type"
+    ],
+    "samples": [
+      {
+        "Structure": "Sample Assistant Professor",
+        "Designation": "Assistant Professor",
+        "Description": "Monthly salary",
+        "Component": "Basic",
+        "Type": "Earning",
+        "Group": "Basic pay",
+        "Amount": 57700,
+        "Percent of Basic": ""
+      },
+      {
+        "Structure": "Sample Assistant Professor",
+        "Designation": "Assistant Professor",
+        "Description": "Monthly salary",
+        "Component": "DA",
+        "Type": "Earning",
+        "Group": "Allowances",
+        "Amount": "",
+        "Percent of Basic": 20
+      },
+      {
+        "Structure": "Sample Assistant Professor",
+        "Designation": "Assistant Professor",
+        "Description": "Monthly salary",
+        "Component": "HRA",
+        "Type": "Earning",
+        "Group": "Allowances",
+        "Amount": "",
+        "Percent of Basic": 24
+      },
+      {
+        "Structure": "Sample Assistant Professor",
+        "Designation": "Assistant Professor",
+        "Description": "Monthly salary",
+        "Component": "PF",
+        "Type": "Deduction",
+        "Group": "Statutory deductions",
+        "Amount": "",
+        "Percent of Basic": 12
+      },
+      {
+        "Structure": "Sample Assistant Professor",
+        "Designation": "Assistant Professor",
+        "Description": "Monthly salary",
+        "Component": "Professional tax",
+        "Type": "Deduction",
+        "Group": "Statutory deductions",
+        "Amount": 200,
+        "Percent of Basic": ""
+      }
+    ]
+  },
+  "payassign": {
+    "headers": {
+      "Email": "email",
+      "Structure": "structure",
+      "Effective date": "effectivedate",
+      "Basic": "basic"
+    },
+    "required": [
+      "Email",
+      "Structure",
+      "Effective date"
+    ],
+    "samples": [
+      {
+        "Email": "asha.rao@example.com",
+        "Structure": "Sample Assistant Professor",
+        "Effective date": "01/04/2026",
+        "Basic": 60000
+      },
+      {
+        "Email": "imran.shaikh@example.com",
+        "Structure": "Sample Assistant Professor",
+        "Effective date": "01/04/2026",
+        "Basic": ""
+      }
+    ]
+  },
+  "payvariable": {
+    "headers": {
+      "Email": "email",
+      "Item": "item",
+      "Type": "type",
+      "Group": "group",
+      "Amount": "amount",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Email",
+      "Item",
+      "Amount"
+    ],
+    "samples": [
+      {
+        "Email": "asha.rao@example.com",
+        "Item": "Overtime",
+        "Type": "Earning",
+        "Group": "Bonus and incentives",
+        "Amount": 2500,
+        "Remarks": "10 hours"
+      },
+      {
+        "Email": "imran.shaikh@example.com",
+        "Item": "TDS",
+        "Type": "Deduction",
+        "Group": "Statutory deductions",
+        "Amount": 3000,
+        "Remarks": ""
+      },
+      {
+        "Email": "imran.shaikh@example.com",
+        "Item": "Unpaid days",
+        "Type": "",
+        "Group": "",
+        "Amount": 1.5,
+        "Remarks": "Days, not rupees"
+      }
+    ]
+  },
+  "paybanks": {
+    "headers": {
+      "Email": "email",
+      "Name on account": "accountholdername",
+      "Bank": "bankname",
+      "Branch": "branchname",
+      "Account number": "accountnumber",
+      "IFSC": "ifsccode"
+    },
+    "required": [
+      "Email",
+      "Name on account",
+      "Bank",
+      "Account number",
+      "IFSC"
+    ],
+    "samples": [
+      {
+        "Email": "asha.rao@example.com",
+        "Name on account": "Sample Asha Rao",
+        "Bank": "HDFC Bank",
+        "Branch": "Pune Camp",
+        "Account number": "00000000001234",
+        "IFSC": "HDFC0000000"
+      },
+      {
+        "Email": "imran.shaikh@example.com",
+        "Name on account": "Sample Imran Shaikh",
+        "Bank": "State Bank of India",
+        "Branch": "Mumbai Fort",
+        "Account number": "00000005678",
+        "IFSC": "SBIN0000000"
+      }
+    ]
+  },
+  "payledger": {
+    "headers": {
+      "Email": "email",
+      "Date": "date",
+      "Item": "item",
+      "Group": "group",
+      "Type": "type",
+      "Amount": "amount",
+      "Due date": "duedate",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Email",
+      "Date",
+      "Item",
+      "Type",
+      "Amount"
+    ],
+    "samples": [
+      {
+        "Email": "asha.rao@example.com",
+        "Date": "05/12/2026",
+        "Item": "Festival advance",
+        "Group": "Recoveries",
+        "Type": "Deduction",
+        "Amount": 5000,
+        "Due date": "31/12/2026",
+        "Remarks": "To be recovered"
+      },
+      {
+        "Email": "imran.shaikh@example.com",
+        "Date": "05/12/2026",
+        "Item": "Arrears",
+        "Group": "Arrears",
+        "Type": "Earning",
+        "Amount": 8000,
+        "Due date": "31/12/2026",
+        "Remarks": ""
+      }
+    ]
+  },
+  "practicalbatches": {
+    "headers": {
+      "Academic year": "academicyear",
+      "Program": "program",
+      "Program code": "programcode",
+      "Semester": "semester",
+      "Batch": "batch"
+    },
+    "required": [
+      "Academic year",
+      "Program code",
+      "Semester",
+      "Batch"
+    ],
+    "samples": [
+      {
+        "Academic year": "2026-27",
+        "Program": "Sample BSc Physics",
+        "Program code": "BSCPHY",
+        "Semester": "1",
+        "Batch": "B1"
+      },
+      {
+        "Academic year": "2026-27",
+        "Program": "Sample BSc Physics",
+        "Program code": "BSCPHY",
+        "Semester": "1",
+        "Batch": "B2"
+      },
+      {
+        "Academic year": "2026-27",
+        "Program": "Sample BSc Physics",
+        "Program code": "BSCPHY",
+        "Semester": "1",
+        "Batch": "B3"
+      },
+      {
+        "Academic year": "2026-27",
+        "Program": "Sample BSc Physics",
+        "Program code": "BSCPHY",
+        "Semester": "2",
+        "Batch": "B1"
+      }
+    ]
+  },
+  "paytaxpeople": {
+    "headers": {
+      "Email": "email",
+      "PAN": "pan",
+      "UAN": "uan",
+      "PF member ID": "pfnumber",
+      "ESI number": "esinumber",
+      "Date of birth": "dob",
+      "PF": "pf",
+      "PF wage": "pfbasis",
+      "Pension": "eps",
+      "Voluntary PF %": "vpf",
+      "ESI": "esi",
+      "Disability": "disability",
+      "Paid earlier: Earnings": "openinggross",
+      "Paid earlier: Basic and DA": "openingbasic",
+      "Paid earlier: HRA": "openinghra",
+      "Paid earlier: PF": "openingpf",
+      "Paid earlier: Professional tax": "openingpt",
+      "Paid earlier: TDS": "openingtds"
+    },
+    "required": [
+      "Email"
+    ],
+    "samples": [
+      {
+        "Email": "asha.rao@example.com",
+        "PAN": "ABCPR0000A",
+        "UAN": "100000000001",
+        "PF member ID": "",
+        "ESI number": "",
+        "Date of birth": "15/06/1985",
+        "PF": "Auto",
+        "PF wage": "",
+        "Pension": "Auto",
+        "Voluntary PF %": "0",
+        "ESI": "Auto",
+        "Disability": "No",
+        "Paid earlier: Earnings": "560000",
+        "Paid earlier: Basic and DA": "400000",
+        "Paid earlier: HRA": "160000",
+        "Paid earlier: PF": "14400",
+        "Paid earlier: Professional tax": "1600",
+        "Paid earlier: TDS": "12000"
+      },
+      {
+        "Email": "imran.shaikh@example.com",
+        "PAN": "ABCPS0000B",
+        "UAN": "100000000002",
+        "PF member ID": "",
+        "ESI number": "3100000000",
+        "Date of birth": "02/01/1992",
+        "PF": "Yes",
+        "PF wage": "Full",
+        "Pension": "Auto",
+        "Voluntary PF %": "5",
+        "ESI": "Auto",
+        "Disability": "No",
+        "Paid earlier: Earnings": "",
+        "Paid earlier: Basic and DA": "",
+        "Paid earlier: HRA": "",
+        "Paid earlier: PF": "",
+        "Paid earlier: Professional tax": "",
+        "Paid earlier: TDS": ""
+      }
+    ]
+  },
+  "co-exams": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Course Code": "coursecode",
+      "Teacher Email": "facultyemail",
+      "Exam Name": "examname",
+      "Exam Code": "examcode",
+      "Opens": "starttime",
+      "Closes": "endtime",
+      "Duration Minutes": "durationminutes",
+      "Instructions": "instructions",
+      "Section": "section",
+      "Question Type": "questiontype",
+      "Question": "questiontext",
+      "Marks": "marks",
+      "Option A": "optiona",
+      "Option B": "optionb",
+      "Option C": "optionc",
+      "Option D": "optiond",
+      "Correct": "correct",
+      "CO": "cos",
+      "Bloom Level": "bloomlevels"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Course Code",
+      "Exam Name",
+      "Opens",
+      "Closes",
+      "Duration Minutes",
+      "Question Type",
+      "Question",
+      "Marks"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Teacher Email": "teacher@example.com",
+        "Exam Name": "Sample: mid term",
+        "Exam Code": "",
+        "Opens": "2027-01-20 10:00",
+        "Closes": "2027-01-20 12:00",
+        "Duration Minutes": 60,
+        "Instructions": "Answer all questions",
+        "Section": "Section A",
+        "Question Type": "MCQ",
+        "Question": "What is the SI unit of force?",
+        "Marks": 1,
+        "Option A": "Newton",
+        "Option B": "Watt",
+        "Option C": "Joule",
+        "Option D": "Pascal",
+        "Correct": "A",
+        "CO": "CO1",
+        "Bloom Level": "Remember"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSC",
+        "Semester": "1",
+        "Course Code": "PHY101",
+        "Teacher Email": "teacher@example.com",
+        "Exam Name": "Sample: mid term",
+        "Exam Code": "",
+        "Opens": "2027-01-20 10:00",
+        "Closes": "2027-01-20 12:00",
+        "Duration Minutes": 60,
+        "Instructions": "Answer all questions",
+        "Section": "Section B",
+        "Question Type": "Descriptive",
+        "Question": "Explain the second law of motion with an example.",
+        "Marks": 5,
+        "Option A": "",
+        "Option B": "",
+        "Option C": "",
+        "Option D": "",
+        "Correct": "",
+        "CO": "CO1",
+        "Bloom Level": "Understand"
+      }
+    ]
+  },
+  "co-groups": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Exam Code": "examcode",
+      "Course Code": "coursecode",
+      "Group Name": "groupname",
+      "Teacher Email": "facultyemail",
+      "Status": "status",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Academic Year",
+      "Exam Code",
+      "Group Name"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Exam Code": "SAMPLE-E1",
+        "Course Code": "PHY101",
+        "Group Name": "G1",
+        "Teacher Email": "",
+        "Status": "Active",
+        "Remarks": ""
+      },
+      {
+        "Academic Year": "2026-27",
+        "Exam Code": "SAMPLE-E1",
+        "Course Code": "PHY101",
+        "Group Name": "G2",
+        "Teacher Email": "",
+        "Status": "Active",
+        "Remarks": "Lab batch"
+      }
+    ]
+  },
+  "co-release": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Exam Code": "examcode",
+      "Course Code": "coursecode",
+      "Show From": "startdate",
+      "Show Until": "enddate",
+      "Active": "active",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Academic Year",
+      "Exam Code"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Exam Code": "SAMPLE-E1",
+        "Course Code": "PHY101",
+        "Show From": "2027-02-01 10:00",
+        "Show Until": "2027-02-15 18:00",
+        "Active": "Yes",
+        "Remarks": ""
+      },
+      {
+        "Academic Year": "2026-27",
+        "Exam Code": "SAMPLE-E2",
+        "Course Code": "PHY101",
+        "Show From": "",
+        "Show Until": "",
+        "Active": "No",
+        "Remarks": "Marks under review"
+      }
+    ]
+  },
+  "co-mapping": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Exam Code": "examcode",
+      "Course Code": "coursecode",
+      "Question No": "question",
+      "Question": "text",
+      "CO": "cos",
+      "Bloom Level": "bloomlevels"
+    },
+    "required": [
+      "Academic Year",
+      "Exam Code",
+      "Question No"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Exam Code": "SAMPLE-E1",
+        "Course Code": "PHY101",
+        "Question No": 1,
+        "Question": "What is the SI unit of force?",
+        "CO": "CO1",
+        "Bloom Level": "Remember"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Exam Code": "SAMPLE-E1",
+        "Course Code": "PHY101",
+        "Question No": 2,
+        "Question": "Explain the second law of motion.",
+        "CO": "CO1, CO2",
+        "Bloom Level": "Understand"
+      }
+    ]
+  },
+  "co-marks": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Exam Code": "examcode",
+      "Course Code": "coursecode",
+      "Registration No": "regno",
+      "Student": "student",
+      "Question No": "question",
+      "Answer": "answer",
+      "Maximum Marks": "maxmarks",
+      "Marks": "marks",
+      "Feedback": "comments"
+    },
+    "required": [
+      "Academic Year",
+      "Exam Code",
+      "Registration No",
+      "Question No",
+      "Marks"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Exam Code": "SAMPLE-E1",
+        "Course Code": "PHY101",
+        "Registration No": "REG001",
+        "Student": "Sample Student",
+        "Question No": 1,
+        "Answer": "",
+        "Maximum Marks": 5,
+        "Marks": 4,
+        "Feedback": "Good explanation"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Exam Code": "SAMPLE-E1",
+        "Course Code": "PHY101",
+        "Registration No": "REG001",
+        "Student": "Sample Student",
+        "Question No": 2,
+        "Answer": "",
+        "Maximum Marks": 5,
+        "Marks": 3.5,
+        "Feedback": ""
+      }
+    ]
+  },
+  "co-transfer": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Examination Code": "examinationcode",
+      "Component": "component",
+      "Exam Code": "examcode",
+      "Course Code": "coursecode",
+      "Registration No": "regno",
+      "Replace": "replace"
+    },
+    "required": [
+      "Academic Year",
+      "Examination Code",
+      "Component",
+      "Exam Code"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Exam Code": "SAMPLE-E1",
+        "Course Code": "PHY101",
+        "Examination Code": "W2026",
+        "Component": "Viva",
+        "Registration No": "",
+        "Replace": "No"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Exam Code": "SAMPLE-E1",
+        "Course Code": "PHY101",
+        "Examination Code": "W2026",
+        "Component": "Viva",
+        "Registration No": "REG001",
+        "Replace": "Yes"
+      }
+    ]
+  },
+  "un-trust": {
+    "headers": {
+      "Trust Name": "name",
+      "Type": "trusttype",
+      "Registration Number": "registrationno",
+      "Registration Date": "registrationdate",
+      "Registered Under Act": "act",
+      "PAN": "pan",
+      "TAN": "tan",
+      "12A Registration": "reg12a",
+      "80G Registration": "reg80g",
+      "Chairperson": "chairperson",
+      "Chairperson Email": "chairpersonemail",
+      "Secretary": "secretary",
+      "Trustees": "trustees",
+      "Phone": "phone",
+      "Email": "email",
+      "Website": "website",
+      "Address": "address",
+      "City": "city",
+      "State": "state",
+      "PIN Code": "pin",
+      "Active": "active"
+    },
+    "required": [
+      "Trust Name",
+      "Registration Number",
+      "Address"
+    ],
+    "samples": [
+      {
+        "Trust Name": "Sample Education Trust",
+        "Type": "Trust",
+        "Registration Number": "E-1234",
+        "Registration Date": "15/06/1998",
+        "Registered Under Act": "Bombay Public Trusts Act",
+        "PAN": "AAATS1234A",
+        "TAN": "PNES12345B",
+        "12A Registration": "12A/98",
+        "80G Registration": "80G/98",
+        "Chairperson": "Sample Person",
+        "Chairperson Email": "chair@example.com",
+        "Secretary": "Sample Secretary",
+        "Trustees": "Name One, Name Two",
+        "Phone": "020 40000000",
+        "Email": "trust@example.com",
+        "Website": "https://example.com",
+        "Address": "1 College Road",
+        "City": "Pune",
+        "State": "Maharashtra",
+        "PIN Code": "411001",
+        "Active": "Yes"
+      },
+      {
+        "Trust Name": "Sample Welfare Society",
+        "Type": "Society",
+        "Registration Number": "S-77",
+        "Registration Date": "",
+        "Registered Under Act": "",
+        "PAN": "",
+        "TAN": "",
+        "12A Registration": "",
+        "80G Registration": "",
+        "Chairperson": "",
+        "Chairperson Email": "",
+        "Secretary": "",
+        "Trustees": "",
+        "Phone": "",
+        "Email": "",
+        "Website": "",
+        "Address": "2 Lake Road",
+        "City": "Nashik",
+        "State": "Maharashtra",
+        "PIN Code": "422001",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "un-campus": {
+    "headers": {
+      "Campus Name": "campus",
+      "Campus Code": "campuscode",
+      "Type": "campustype",
+      "Trust": "trust",
+      "Institution": "institution",
+      "Established In": "establishedyear",
+      "Land Area Acres": "areaacres",
+      "Builtup Area Sqft": "builtupsqft",
+      "Buildings": "buildings",
+      "Campus Head": "director",
+      "Campus Head Email": "directoremail",
+      "Phone": "phone",
+      "Email": "email",
+      "Website": "website",
+      "Address": "address",
+      "City": "city",
+      "State": "state",
+      "PIN Code": "pin",
+      "Country": "country",
+      "Latitude": "latitude",
+      "Longitude": "longitude",
+      "Active": "active"
+    },
+    "required": [
+      "Campus Name",
+      "Campus Code",
+      "Address",
+      "City",
+      "State"
+    ],
+    "samples": [
+      {
+        "Campus Name": "Sample Main Campus",
+        "Campus Code": "MC",
+        "Type": "Main campus",
+        "Trust": "Sample Education Trust",
+        "Institution": "",
+        "Established In": 1998,
+        "Land Area Acres": 25.5,
+        "Builtup Area Sqft": 350000,
+        "Buildings": 12,
+        "Campus Head": "Sample Head",
+        "Campus Head Email": "head@example.com",
+        "Phone": "020 40000001",
+        "Email": "campus@example.com",
+        "Website": "https://example.com",
+        "Address": "1 College Road",
+        "City": "Pune",
+        "State": "Maharashtra",
+        "PIN Code": "411001",
+        "Country": "India",
+        "Latitude": 18.52,
+        "Longitude": 73.85,
+        "Active": "Yes"
+      },
+      {
+        "Campus Name": "Sample City Campus",
+        "Campus Code": "CC",
+        "Type": "City campus",
+        "Trust": "",
+        "Institution": "",
+        "Established In": 2010,
+        "Land Area Acres": 3,
+        "Builtup Area Sqft": 60000,
+        "Buildings": 2,
+        "Campus Head": "",
+        "Campus Head Email": "",
+        "Phone": "",
+        "Email": "",
+        "Website": "",
+        "Address": "5 Station Road",
+        "City": "Mumbai",
+        "State": "Maharashtra",
+        "PIN Code": "400001",
+        "Country": "India",
+        "Latitude": "",
+        "Longitude": "",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "un-social": {
+    "headers": {
+      "Platform": "platform",
+      "Page Name": "handle",
+      "Link": "url",
+      "Institution": "institution",
+      "Followers": "followers",
+      "Followers As On": "ason",
+      "Managed By": "manager",
+      "Manager Email": "manageremail",
+      "Remarks": "remarks",
+      "Active": "active"
+    },
+    "required": [
+      "Platform",
+      "Page Name",
+      "Link"
+    ],
+    "samples": [
+      {
+        "Platform": "LinkedIn",
+        "Page Name": "Sample College",
+        "Link": "https://www.linkedin.com/school/sample-college",
+        "Institution": "",
+        "Followers": 12500,
+        "Followers As On": "01/12/2026",
+        "Managed By": "Sample Person",
+        "Manager Email": "media@example.com",
+        "Remarks": "",
+        "Active": "Yes"
+      },
+      {
+        "Platform": "Instagram",
+        "Page Name": "Sample College",
+        "Link": "https://www.instagram.com/samplecollege",
+        "Institution": "",
+        "Followers": 8400,
+        "Followers As On": "01/12/2026",
+        "Managed By": "",
+        "Manager Email": "",
+        "Remarks": "",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "un-director": {
+    "headers": {
+      "Name": "name",
+      "Email": "email",
+      "Phone": "phone",
+      "Designation": "designation",
+      "Qualification": "qualification",
+      "Specialization": "specialization",
+      "Experience Years": "experience",
+      "Institution": "institution",
+      "Campus": "campus",
+      "Faculty": "faculty",
+      "Department": "department",
+      "Responsibilities": "responsibilities",
+      "From Date": "fromdate",
+      "To Date": "todate",
+      "Office": "office",
+      "Active": "active"
+    },
+    "required": [
+      "Name",
+      "Email",
+      "Institution",
+      "From Date"
+    ],
+    "samples": [
+      {
+        "Name": "Sample Director",
+        "Email": "director@example.com",
+        "Phone": "9000000000",
+        "Designation": "Academic director",
+        "Qualification": "PhD",
+        "Specialization": "Physics",
+        "Experience Years": 18,
+        "Institution": "College of Science",
+        "Campus": "Main campus",
+        "Faculty": "Science",
+        "Department": "",
+        "Responsibilities": "Academic planning and quality",
+        "From Date": "01/06/2026",
+        "To Date": "31/05/2029",
+        "Office": "Room 12",
+        "Active": "Yes"
+      },
+      {
+        "Name": "Sample Director Two",
+        "Email": "director2@example.com",
+        "Phone": "",
+        "Designation": "Academic director",
+        "Qualification": "",
+        "Specialization": "",
+        "Experience Years": "",
+        "Institution": "College of Law",
+        "Campus": "",
+        "Faculty": "",
+        "Department": "",
+        "Responsibilities": "",
+        "From Date": "01/07/2026",
+        "To Date": "",
+        "Office": "",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "un-programs": {
+    "headers": {
+      "Program Code": "programcode",
+      "Program": "program",
+      "Level": "level",
+      "Type": "type",
+      "Program Group": "programgroup",
+      "Institution": "institution",
+      "Faculty": "faculty",
+      "Department": "department",
+      "Total Credits": "totalcredits",
+      "Duration In Years": "durationinyear",
+      "No Of Semesters": "noofsemesters",
+      "No Of Years": "noofyears",
+      "Max Allowed Years": "maxallowedyear",
+      "Session": "typeofsession",
+      "Semester Type": "semestertype",
+      "Intake Capacity": "intakecapacity",
+      "Amount": "amount",
+      "Order": "Order",
+      "Excluded": "excluded",
+      "Status": "status1",
+      "Program Incharge": "programincharge",
+      "Program Incharge Email": "programinchargeemail",
+      "Display Name": "displayname",
+      "Marksheet Name": "marksheetname",
+      "Enrollment Code": "enrollmentcode",
+      "Branch Code": "branchcode",
+      "Program Level Code": "programlevelcode",
+      "Gender": "gender",
+      "Course Type": "coursetype",
+      "Course Time": "coursetime",
+      "Shift": "shift",
+      "Introduction Year": "introductionyear",
+      "Last Revision Year": "lastrevisionyear",
+      "Discontinue Year": "discontinueyear",
+      "Comments": "comments"
+    },
+    "required": [
+      "Program Code",
+      "Program"
+    ],
+    "samples": [
+      {
+        "Program Code": "SBCOM",
+        "Program": "Sample B.Com",
+        "Level": "UG",
+        "Type": "Regular",
+        "Program Group": "",
+        "Institution": "",
+        "Faculty": "",
+        "Department": "Commerce",
+        "Total Credits": 120,
+        "Duration In Years": 3,
+        "No Of Semesters": 6,
+        "No Of Years": 3,
+        "Max Allowed Years": 6,
+        "Session": "Semester",
+        "Semester Type": "Semester",
+        "Intake Capacity": 60,
+        "Amount": "",
+        "Order": "",
+        "Excluded": "No",
+        "Status": "Active",
+        "Program Incharge": "",
+        "Program Incharge Email": "",
+        "Display Name": "",
+        "Marksheet Name": "",
+        "Enrollment Code": "",
+        "Branch Code": "",
+        "Program Level Code": "",
+        "Gender": "All",
+        "Course Type": "Regular",
+        "Course Time": "Full",
+        "Shift": "",
+        "Introduction Year": "2024",
+        "Last Revision Year": "2026",
+        "Discontinue Year": "",
+        "Comments": ""
+      },
+      {
+        "Program Code": "SBPT",
+        "Program": "Sample B.P.T.",
+        "Level": "UG",
+        "Type": "Regular",
+        "Program Group": "",
+        "Institution": "",
+        "Faculty": "",
+        "Department": "Physiotherapy",
+        "Total Credits": 200,
+        "Duration In Years": 4,
+        "No Of Semesters": 8,
+        "No Of Years": 4,
+        "Max Allowed Years": 8,
+        "Session": "Semester",
+        "Semester Type": "Semester",
+        "Intake Capacity": 60,
+        "Amount": "",
+        "Order": "",
+        "Excluded": "No",
+        "Status": "Active",
+        "Program Incharge": "",
+        "Program Incharge Email": "",
+        "Display Name": "",
+        "Marksheet Name": "",
+        "Enrollment Code": "",
+        "Branch Code": "",
+        "Program Level Code": "",
+        "Gender": "All",
+        "Course Type": "Regular",
+        "Course Time": "Full",
+        "Shift": "",
+        "Introduction Year": "2024",
+        "Last Revision Year": "2026",
+        "Discontinue Year": "",
+        "Comments": ""
+      }
+    ]
+  },
+  "bk-vehicle": {
+    "headers": {
+      "Vehicle": "resource",
+      "From Date": "fromdate",
+      "From Time": "fromtime",
+      "To Date": "todate",
+      "To Time": "totime",
+      "Whole Day": "wholeday",
+      "Reason": "reason",
+      "Passengers": "participants",
+      "Starting Place": "pickup",
+      "Destination": "destination",
+      "Trip": "triptype",
+      "Special Requests": "specialrequests",
+      "Remarks": "remarks",
+      "Phone": "phone"
+    },
+    "required": [
+      "Vehicle",
+      "From Date",
+      "To Date",
+      "Reason",
+      "Passengers",
+      "Starting Place",
+      "Destination"
+    ],
+    "samples": [
+      {
+        "Vehicle": "Campus Bus 1",
+        "From Date": "15/01/2027",
+        "From Time": "09:00",
+        "To Date": "15/01/2027",
+        "To Time": "17:00",
+        "Whole Day": "No",
+        "Reason": "Sample: industrial visit",
+        "Passengers": 35,
+        "Starting Place": "Main campus",
+        "Destination": "Pune",
+        "Trip": "Round trip",
+        "Special Requests": "Space for luggage",
+        "Remarks": "",
+        "Phone": "9000000000"
+      },
+      {
+        "Vehicle": "Campus Car",
+        "From Date": "20/01/2027",
+        "From Time": "",
+        "To Date": "21/01/2027",
+        "To Time": "",
+        "Whole Day": "Yes",
+        "Reason": "Sample: guest travel",
+        "Passengers": 3,
+        "Starting Place": "Main campus",
+        "Destination": "Mumbai airport",
+        "Trip": "Round trip",
+        "Special Requests": "",
+        "Remarks": "",
+        "Phone": ""
+      }
+    ]
+  },
+  "bk-room": {
+    "headers": {
+      "Room": "resource",
+      "Type": "resourcetype",
+      "Building": "building",
+      "From Date": "fromdate",
+      "From Time": "fromtime",
+      "To Date": "todate",
+      "To Time": "totime",
+      "Whole Day": "wholeday",
+      "Reason": "reason",
+      "Participants": "participants",
+      "Special Requests": "specialrequests",
+      "Remarks": "remarks",
+      "Phone": "phone"
+    },
+    "required": [
+      "Room",
+      "From Date",
+      "To Date",
+      "Reason",
+      "Participants"
+    ],
+    "samples": [
+      {
+        "Room": "S-101",
+        "Type": "Classroom",
+        "Building": "Science Block",
+        "From Date": "15/01/2027",
+        "From Time": "10:00",
+        "To Date": "15/01/2027",
+        "To Time": "12:00",
+        "Whole Day": "No",
+        "Reason": "Sample: guest lecture",
+        "Participants": 50,
+        "Special Requests": "Projector",
+        "Remarks": "",
+        "Phone": "9000000000"
+      },
+      {
+        "Room": "Board room",
+        "Type": "Meeting room",
+        "Building": "",
+        "From Date": "20/01/2027",
+        "From Time": "",
+        "To Date": "20/01/2027",
+        "To Time": "",
+        "Whole Day": "Yes",
+        "Reason": "Sample: committee meeting",
+        "Participants": 12,
+        "Special Requests": "Video call",
+        "Remarks": "",
+        "Phone": ""
+      }
+    ]
+  },
+  "bk-vehicle-levels": {
+    "headers": {
+      "Level": "level",
+      "Approver Email": "approveremail",
+      "Active": "active"
+    },
+    "required": [
+      "Level",
+      "Approver Email"
+    ],
+    "samples": [
+      {
+        "Level": 1,
+        "Approver Email": "sample.head@example.com",
+        "Active": "Yes"
+      },
+      {
+        "Level": 2,
+        "Approver Email": "sample.registrar@example.com",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "bk-room-levels": {
+    "headers": {
+      "For": "applies",
+      "Level": "level",
+      "Approver Email": "approveremail",
+      "Active": "active"
+    },
+    "required": [
+      "Level",
+      "Approver Email"
+    ],
+    "samples": [
+      {
+        "For": "All",
+        "Level": 1,
+        "Approver Email": "sample.head@example.com",
+        "Active": "Yes"
+      },
+      {
+        "For": "Meeting room",
+        "Level": 1,
+        "Approver Email": "sample.registrar@example.com",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "ts-schemes": {
+    "headers": {
+      "Scheme Name": "name",
+      "L": "l",
+      "T": "t",
+      "P": "p",
+      "S": "s",
+      "C": "c",
+      "For Courses": "coursetype",
+      "Description": "description",
+      "Active": "active"
+    },
+    "required": [
+      "Scheme Name",
+      "C"
+    ],
+    "samples": [
+      {
+        "Scheme Name": "Sample theory 3-1-0",
+        "L": 3,
+        "T": 1,
+        "P": 0,
+        "S": 2,
+        "C": 4,
+        "For Courses": "Theory",
+        "Description": "Three lectures and one tutorial",
+        "Active": "Yes"
+      },
+      {
+        "Scheme Name": "Sample lab 0-0-4",
+        "L": 0,
+        "T": 0,
+        "P": 4,
+        "S": 0,
+        "C": 2,
+        "For Courses": "Practical",
+        "Description": "Four practical hours",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "ts-apply": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Course Code": "coursecode",
+      "Teaching Scheme": "scheme"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Semester",
+      "Course Code",
+      "Teaching Scheme"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSP",
+        "Semester": "1",
+        "Course Code": "PH101",
+        "Teaching Scheme": "Sample theory 3-1-0"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Program Code": "BSP",
+        "Semester": "1",
+        "Course Code": "PH103",
+        "Teaching Scheme": "Sample lab 0-0-4"
+      }
+    ]
+  },
+  "un-nad": {
+    "headers": {
+      "Institution": "institution",
+      "Depository": "depository",
+      "NAD Institution ID": "nadid",
+      "AISHE Code": "aishecode",
+      "Registration Status": "nadstatus",
+      "Registration Date": "registrationdate",
+      "Valid Till": "validtill",
+      "Registered For ABC": "abc",
+      "Portal Link": "portal",
+      "Nodal Officer": "nodalofficer",
+      "Email": "email",
+      "Phone": "phone",
+      "Designation": "designation",
+      "Awards Uploaded": "awards",
+      "Uploaded Up To Year": "awardsyear",
+      "Last Upload Date": "lastupload",
+      "Remarks": "remarks",
+      "Active": "active"
+    },
+    "required": [
+      "Institution",
+      "NAD Institution ID",
+      "Nodal Officer",
+      "Email"
+    ],
+    "samples": [
+      {
+        "Institution": "Sample College",
+        "Depository": "DigiLocker NAD",
+        "NAD Institution ID": "NAD-0001",
+        "AISHE Code": "C-10001",
+        "Registration Status": "Registered",
+        "Registration Date": "01/07/2024",
+        "Valid Till": "30/06/2027",
+        "Registered For ABC": "Yes",
+        "Portal Link": "https://www.example.com",
+        "Nodal Officer": "Sample Officer",
+        "Email": "nad@example.com",
+        "Phone": "9000000000",
+        "Designation": "Controller of Examinations",
+        "Awards Uploaded": 1250,
+        "Uploaded Up To Year": 2025,
+        "Last Upload Date": "15/09/2025",
+        "Remarks": "",
+        "Active": "Yes"
+      },
+      {
+        "Institution": "Sample Institute",
+        "Depository": "DigiLocker NAD",
+        "NAD Institution ID": "NAD-0002",
+        "AISHE Code": "",
+        "Registration Status": "Applied",
+        "Registration Date": "01/09/2026",
+        "Valid Till": "",
+        "Registered For ABC": "No",
+        "Portal Link": "",
+        "Nodal Officer": "Sample Officer Two",
+        "Email": "nad2@example.com",
+        "Phone": "",
+        "Designation": "",
+        "Awards Uploaded": "",
+        "Uploaded Up To Year": "",
+        "Last Upload Date": "",
+        "Remarks": "",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "un-institute": {
+    "headers": {
+      "Institute Name": "name",
+      "Institute Code": "code",
+      "Type": "institutetype",
+      "Works With Us As": "relation",
+      "Affiliated To": "university",
+      "Accreditation": "accreditation",
+      "MoU From": "moufrom",
+      "MoU To": "mouto",
+      "Contact Person": "contactperson",
+      "Designation": "designation",
+      "Phone": "phone",
+      "Email": "email",
+      "Website": "website",
+      "Address": "address",
+      "City": "city",
+      "State": "state",
+      "Pin": "pin",
+      "Country": "country",
+      "Remarks": "remarks",
+      "Active": "active"
+    },
+    "required": [
+      "Institute Name",
+      "Institute Code",
+      "City",
+      "State"
+    ],
+    "samples": [
+      {
+        "Institute Name": "Sample Partner College",
+        "Institute Code": "EXT-01",
+        "Type": "College",
+        "Works With Us As": "Academic partner",
+        "Affiliated To": "Sample University",
+        "Accreditation": "NAAC A",
+        "MoU From": "01/07/2026",
+        "MoU To": "30/06/2029",
+        "Contact Person": "Sample Person",
+        "Designation": "Principal",
+        "Phone": "9000000000",
+        "Email": "office@example.com",
+        "Website": "https://www.example.com",
+        "Address": "12 College Road",
+        "City": "Pune",
+        "State": "Maharashtra",
+        "Pin": "411001",
+        "Country": "India",
+        "Remarks": "",
+        "Active": "Yes"
+      },
+      {
+        "Institute Name": "Sample Hospital",
+        "Institute Code": "EXT-02",
+        "Type": "Hospital",
+        "Works With Us As": "Internship partner",
+        "Affiliated To": "",
+        "Accreditation": "",
+        "MoU From": "",
+        "MoU To": "",
+        "Contact Person": "",
+        "Designation": "",
+        "Phone": "",
+        "Email": "",
+        "Website": "",
+        "Address": "",
+        "City": "Mumbai",
+        "State": "Maharashtra",
+        "Pin": "",
+        "Country": "India",
+        "Remarks": "",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "un-teaching": {
+    "headers": {
+      "Department": "department",
+      "Department Code": "departmentcode",
+      "Type": "departmenttype",
+      "Institution": "institution",
+      "Faculty": "faculty",
+      "Head": "head",
+      "Email": "email",
+      "Phone": "phone",
+      "Remarks": "remarks",
+      "Active": "active"
+    },
+    "required": [
+      "Department",
+      "Type"
+    ],
+    "samples": [
+      {
+        "Department": "Sample Physics",
+        "Department Code": "PHY",
+        "Type": "Teaching",
+        "Institution": "College of Science",
+        "Faculty": "Science",
+        "Head": "Sample Head",
+        "Email": "head@example.com",
+        "Phone": "9000000000",
+        "Remarks": "",
+        "Active": "Yes"
+      },
+      {
+        "Department": "Sample Accounts",
+        "Department Code": "ACC",
+        "Type": "Non-teaching",
+        "Institution": "College of Science",
+        "Faculty": "",
+        "Head": "",
+        "Email": "",
+        "Phone": "",
+        "Remarks": "",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "un-admissionyear": {
+    "headers": {
+      "Admission Year": "academicyear",
+      "Program Code": "programcode",
+      "Program": "program",
+      "Admission": "status",
+      "Opens On": "opendate",
+      "Closes On": "closedate",
+      "Remarks": "remarks",
+      "Active": "active"
+    },
+    "required": [
+      "Admission Year",
+      "Program Code",
+      "Admission"
+    ],
+    "samples": [
+      {
+        "Admission Year": "2027-28",
+        "Program Code": "SAMPLE-BSC",
+        "Program": "Sample BSc Physics",
+        "Admission": "Open",
+        "Opens On": "01/04/2027",
+        "Closes On": "31/07/2027",
+        "Remarks": "",
+        "Active": "Yes"
+      },
+      {
+        "Admission Year": "2027-28",
+        "Program Code": "SAMPLE-BCOM",
+        "Program": "Sample BCom",
+        "Admission": "Closed",
+        "Opens On": "",
+        "Closes On": "",
+        "Remarks": "Not offered this year",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "un-admissiontype": {
+    "headers": {
+      "Program Code": "programcode",
+      "Program": "program",
+      "Admission Type": "admissiontype",
+      "Joins In Semester": "entrysemester",
+      "Seats": "seats",
+      "Eligibility": "eligibility",
+      "Remarks": "remarks",
+      "Active": "active"
+    },
+    "required": [
+      "Program Code",
+      "Admission Type",
+      "Joins In Semester"
+    ],
+    "samples": [
+      {
+        "Program Code": "SAMPLE-BTECH",
+        "Program": "Sample BTech",
+        "Admission Type": "Regular",
+        "Joins In Semester": 1,
+        "Seats": 60,
+        "Eligibility": "Class 12 with PCM",
+        "Remarks": "",
+        "Active": "Yes"
+      },
+      {
+        "Program Code": "SAMPLE-BTECH",
+        "Program": "Sample BTech",
+        "Admission Type": "Lateral",
+        "Joins In Semester": 3,
+        "Seats": 6,
+        "Eligibility": "Diploma",
+        "Remarks": "",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "un-eventtype": {
+    "headers": {
+      "Event Type": "name",
+      "Counts As": "countas",
+      "Colour": "color",
+      "Description": "description",
+      "Active": "active"
+    },
+    "required": [
+      "Event Type",
+      "Counts As"
+    ],
+    "samples": [
+      {
+        "Event Type": "Sample Festival holiday",
+        "Counts As": "Holiday",
+        "Colour": "Orange",
+        "Description": "College closed for a festival",
+        "Active": "Yes"
+      },
+      {
+        "Event Type": "Sample Examination",
+        "Counts As": "Working day",
+        "Colour": "Purple",
+        "Description": "Internal or university examination",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "un-bos": {
+    "headers": {
+      "Board": "board",
+      "Program Code": "programcode",
+      "Program": "program",
+      "Department": "department",
+      "Member": "name",
+      "Email": "email",
+      "Phone": "phone",
+      "Role": "role",
+      "Designation": "designation",
+      "Organisation": "organisation",
+      "From Date": "fromdate",
+      "To Date": "todate",
+      "Remarks": "remarks",
+      "Active": "active"
+    },
+    "required": [
+      "Board",
+      "Member",
+      "Email",
+      "Role",
+      "From Date"
+    ],
+    "samples": [
+      {
+        "Board": "Board of Studies in Physics",
+        "Program Code": "",
+        "Program": "",
+        "Department": "Physics",
+        "Member": "Sample Chairperson",
+        "Email": "chair@example.com",
+        "Phone": "9000000000",
+        "Role": "Chairperson",
+        "Designation": "Professor",
+        "Organisation": "College of Science",
+        "From Date": "01/07/2026",
+        "To Date": "30/06/2029",
+        "Remarks": "",
+        "Active": "Yes"
+      },
+      {
+        "Board": "Board of Studies in Physics",
+        "Program Code": "",
+        "Program": "",
+        "Department": "Physics",
+        "Member": "Sample Expert",
+        "Email": "expert@example.com",
+        "Phone": "",
+        "Role": "Industry expert",
+        "Designation": "Manager",
+        "Organisation": "Sample Industries",
+        "From Date": "01/07/2026",
+        "To Date": "30/06/2029",
+        "Remarks": "",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "ac-promotion": {
+    "headers": {
+      "Reg No": "regno",
+      "Promote To Semester": "semester",
+      "New Section": "section",
+      "New Academic Year": "academicyear",
+      "Include Cancelled": "includecancelled"
+    },
+    "required": [
+      "Reg No",
+      "Promote To Semester"
+    ],
+    "samples": [
+      {
+        "Reg No": "SAMPLE001",
+        "Promote To Semester": "2",
+        "New Section": "A",
+        "New Academic Year": "",
+        "Include Cancelled": "No"
+      },
+      {
+        "Reg No": "SAMPLE002",
+        "Promote To Semester": "3",
+        "New Section": "",
+        "New Academic Year": "2027-28",
+        "Include Cancelled": "No"
+      }
+    ]
+  },
+  "internalmarksdates": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Exam": "exam",
+      "Exam Code": "examcode",
+      "Program": "program",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Start Date": "startdate",
+      "End Date": "enddate"
+    },
+    "required": [
+      "Exam Code",
+      "Program Code",
+      "Semester",
+      "Start Date",
+      "End Date"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Exam": "Sample exam",
+        "Exam Code": "SEE-2026",
+        "Program": "B.Com",
+        "Program Code": "BCOM",
+        "Semester": "1",
+        "Start Date": "2026-10-01",
+        "End Date": "2026-10-10"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "R2026",
+        "Exam": "Sample exam",
+        "Exam Code": "SEE-2026",
+        "Program": "B.Com",
+        "Program Code": "BCOM",
+        "Semester": "3",
+        "Start Date": "2026-10-05",
+        "End Date": "2026-10-15"
+      }
+    ]
+  },
+  "credit-ledger": {
+    "headers": {
+      "Reg No": "regno",
+      "Student": "student",
+      "Academic Year": "academicyear",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Fee Category": "feecategory",
+      "Fee Item": "feeitem",
+      "Fee Group": "feegroup",
+      "Amount": "amount",
+      "Date Paid": "datepaid",
+      "Payment Mode": "paymode",
+      "Reference": "reference",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Reg No",
+      "Fee Category",
+      "Fee Item",
+      "Amount",
+      "Date Paid",
+      "Payment Mode"
+    ],
+    "samples": []
+  },
+  "misc-students": {
+    "headers": {
+      "Reg No": "regno",
+      "Academic Year": "academicyear",
+      "Fee Item": "feeitem",
+      "Fee Category": "feecategory",
+      "Amount": "amount",
+      "Date Paid": "datepaid",
+      "Payment Mode": "paymode",
+      "Reference": "reference",
+      "Cheque Date": "chequedate",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Reg No",
+      "Fee Item",
+      "Amount",
+      "Date Paid",
+      "Payment Mode"
+    ],
+    "samples": []
+  },
+  "misc-nonstudents": {
+    "headers": {
+      "Name": "name",
+      "Phone": "phone",
+      "Email": "email",
+      "Reg No": "regno",
+      "Address": "address",
+      "Academic Year": "academicyear",
+      "Program Code": "programcode",
+      "Fee Item": "feeitem",
+      "Fee Category": "feecategory",
+      "Amount": "amount",
+      "Date Paid": "datepaid",
+      "Payment Mode": "paymode",
+      "Reference": "reference",
+      "Cheque Date": "chequedate",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Name",
+      "Phone",
+      "Academic Year",
+      "Fee Item",
+      "Amount",
+      "Date Paid",
+      "Payment Mode"
+    ],
+    "samples": []
+  },
+  "fee-refunds": {
+    "headers": {
+      "Reg No": "regno",
+      "Academic Year": "academicyear",
+      "Semester": "semester",
+      "Fee Item": "feeitem",
+      "Amount": "amount",
+      "Reason": "reason"
+    },
+    "required": [
+      "Reg No",
+      "Fee Item",
+      "Amount",
+      "Reason"
+    ],
+    "samples": []
+  },
+  "pdc": {
+    "headers": {
+      "Reg No": "regno",
+      "Cheque No": "chequenumber",
+      "Bank": "bankname",
+      "Branch": "branch",
+      "Account Holder": "accountholder",
+      "Cheque Date": "chequedate",
+      "Submitted Date": "submitteddate",
+      "Academic Year": "academicyear",
+      "Semester": "semester",
+      "Fee Item": "feeitem",
+      "Amount": "amount",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Reg No",
+      "Cheque No",
+      "Bank",
+      "Cheque Date",
+      "Submitted Date",
+      "Fee Item",
+      "Amount"
+    ],
+    "samples": []
+  },
+  "admission-cancel": {
+    "headers": {
+      "Reg No": "regno",
+      "Academic Year": "academicyear",
+      "Semester": "semester",
+      "Fee Item": "feeitem",
+      "Refund Amount": "amount",
+      "Refund Date": "refunddate",
+      "Refund Mode": "paymode",
+      "Reference": "reference",
+      "Reason": "reason"
+    },
+    "required": [
+      "Reg No",
+      "Reason"
+    ],
+    "samples": []
+  },
+  "program-transfer": {
+    "headers": {
+      "Reg No": "regno",
+      "New Academic Year": "academicyear",
+      "New Program Code": "programcode",
+      "New Regulation": "regulation",
+      "New Semester": "semester",
+      "New Section": "section",
+      "Carry Forward": "carry",
+      "Reason": "reason"
+    },
+    "required": [
+      "Reg No",
+      "New Program Code",
+      "New Semester",
+      "Carry Forward",
+      "Reason"
+    ],
+    "samples": []
+  },
+  "tr-vehicles": {
+    "headers": {
+      "Vehicle Name": "vehiclename",
+      "Registration Number": "registrationnumber",
+      "Type": "type",
+      "AC": "vehicletype",
+      "Seats": "seatingcapacity",
+      "Cost Per Seat": "costperseat",
+      "Seat Layout": "seatlayout",
+      "Fuel": "fueltype",
+      "Make And Model": "makemodel",
+      "Driver Name": "drivername",
+      "Driver Phone": "driverphone",
+      "Odometer Km": "odometer",
+      "Insurance Till": "insurancevalidtilldate",
+      "Road Tax Till": "taxpaidtilldate",
+      "Fitness Till": "fitnesstill",
+      "Permit Till": "permittill",
+      "PUC Till": "puctill",
+      "Status": "status"
+    },
+    "required": [
+      "Vehicle Name",
+      "Registration Number",
+      "Type",
+      "AC",
+      "Seats",
+      "Cost Per Seat"
+    ],
+    "samples": [
+      {
+        "Vehicle Name": "Sample Campus Bus 1",
+        "Registration Number": "WB01A1234",
+        "Type": "Bus",
+        "AC": "Non AC",
+        "Seats": 50,
+        "Cost Per Seat": 12000,
+        "Seat Layout": "3+2",
+        "Fuel": "Diesel",
+        "Make And Model": "Tata Starbus",
+        "Driver Name": "Ramesh Das",
+        "Driver Phone": "9000000001",
+        "Odometer Km": 45200,
+        "Insurance Till": "31/03/2027",
+        "Road Tax Till": "31/03/2027",
+        "Fitness Till": "30/06/2027",
+        "Permit Till": "31/12/2027",
+        "PUC Till": "30/04/2027",
+        "Status": "Active"
+      },
+      {
+        "Vehicle Name": "Sample Traveller",
+        "Registration Number": "WB02B5678",
+        "Type": "Traveller",
+        "AC": "AC",
+        "Seats": 17,
+        "Cost Per Seat": 18000,
+        "Seat Layout": "2+1",
+        "Fuel": "Diesel",
+        "Make And Model": "Force Traveller",
+        "Driver Name": "Suresh Pal",
+        "Driver Phone": "9000000002",
+        "Odometer Km": 12800,
+        "Insurance Till": "31/03/2027",
+        "Road Tax Till": "31/03/2027",
+        "Fitness Till": "30/06/2027",
+        "Permit Till": "31/12/2027",
+        "PUC Till": "30/04/2027",
+        "Status": "Active"
+      }
+    ]
+  },
+  "tr-trips": {
+    "headers": {
+      "Route": "routename",
+      "Vehicle Number": "vehicle",
+      "Trip": "trip",
+      "Stop": "stop",
+      "Time": "time"
+    },
+    "required": [
+      "Route",
+      "Vehicle Number",
+      "Stop",
+      "Time"
+    ],
+    "samples": [
+      {
+        "Route": "Sample North route",
+        "Vehicle Number": "WB01A1234",
+        "Trip": 1,
+        "Stop": "Dum Dum",
+        "Time": "07:00"
+      },
+      {
+        "Route": "Sample North route",
+        "Vehicle Number": "WB01A1234",
+        "Trip": 1,
+        "Stop": "Shyambazar",
+        "Time": "07:25"
+      },
+      {
+        "Route": "Sample North route",
+        "Vehicle Number": "WB01A1234",
+        "Trip": 1,
+        "Stop": "Main campus",
+        "Time": "08:15"
+      }
+    ]
+  },
+  "tr-plans": {
+    "headers": {
+      "Vehicle Number": "vehicle",
+      "Work": "work",
+      "Due Date": "duedate",
+      "Repeat Days": "everydays",
+      "Due Km": "duekm",
+      "Repeat Km": "everykm",
+      "Remind Days Before": "remindbefore",
+      "Service Centre": "servicecentre",
+      "Estimated Cost": "estimate",
+      "Notes": "notes"
+    },
+    "required": [
+      "Vehicle Number",
+      "Work"
+    ],
+    "samples": [
+      {
+        "Vehicle Number": "WB01A1234",
+        "Work": "Sample General service",
+        "Due Date": "15/02/2027",
+        "Repeat Days": 90,
+        "Due Km": 50000,
+        "Repeat Km": 5000,
+        "Remind Days Before": 10,
+        "Service Centre": "City Motors",
+        "Estimated Cost": 8000,
+        "Notes": ""
+      },
+      {
+        "Vehicle Number": "WB02B5678",
+        "Work": "Sample Engine oil change",
+        "Due Date": "10/03/2027",
+        "Repeat Days": 180,
+        "Due Km": "",
+        "Repeat Km": "",
+        "Remind Days Before": 7,
+        "Service Centre": "City Motors",
+        "Estimated Cost": 3500,
+        "Notes": ""
+      }
+    ]
+  },
+  "tr-costs": {
+    "headers": {
+      "Vehicle Number": "vehicle",
+      "Kind": "kind",
+      "Date": "date",
+      "Work Or Cost": "item",
+      "Route": "route",
+      "Service Centre": "servicecentre",
+      "Service Phone": "servicephone",
+      "Service Address": "serviceaddress",
+      "Invoice No": "invoiceno",
+      "Odometer Km": "odometer",
+      "Parts": "parts",
+      "Labour": "labour",
+      "Tax": "tax",
+      "Other": "other",
+      "Amount": "amount",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Vehicle Number",
+      "Kind",
+      "Date",
+      "Work Or Cost"
+    ],
+    "samples": [
+      {
+        "Vehicle Number": "WB01A1234",
+        "Kind": "Maintenance",
+        "Date": "05/12/2026",
+        "Work Or Cost": "Sample General service",
+        "Route": "",
+        "Service Centre": "City Motors",
+        "Service Phone": "9000000003",
+        "Service Address": "12 Station Road",
+        "Invoice No": "CM-1021",
+        "Odometer Km": 46000,
+        "Parts": 4500,
+        "Labour": 1800,
+        "Tax": 540,
+        "Other": 0,
+        "Amount": 6840,
+        "Remarks": ""
+      },
+      {
+        "Vehicle Number": "WB01A1234",
+        "Kind": "Running",
+        "Date": "06/12/2026",
+        "Work Or Cost": "Sample Fuel",
+        "Route": "",
+        "Service Centre": "",
+        "Service Phone": "",
+        "Service Address": "",
+        "Invoice No": "",
+        "Odometer Km": 46100,
+        "Parts": "",
+        "Labour": "",
+        "Tax": "",
+        "Other": "",
+        "Amount": 5200,
+        "Remarks": "60 litres"
+      }
+    ]
+  },
+  "tr-seats": {
+    "headers": {
+      "Reg No Or Email": "person",
+      "Route": "routename",
+      "Vehicle Number": "vehicle",
+      "Trip Starts": "starts",
+      "Pick Up Point": "pickup",
+      "Drop Point": "drop",
+      "Seat No": "seatno"
+    },
+    "required": [
+      "Reg No Or Email",
+      "Route",
+      "Pick Up Point",
+      "Drop Point"
+    ],
+    "samples": [
+      {
+        "Reg No Or Email": "Sample-R101",
+        "Route": "North route",
+        "Vehicle Number": "WB01A1234",
+        "Trip Starts": "07:00",
+        "Pick Up Point": "Dum Dum",
+        "Drop Point": "Main campus",
+        "Seat No": 12
+      },
+      {
+        "Reg No Or Email": "sample.teacher@example.com",
+        "Route": "North route",
+        "Vehicle Number": "WB01A1234",
+        "Trip Starts": "07:00",
+        "Pick Up Point": "Shyambazar",
+        "Drop Point": "Main campus",
+        "Seat No": ""
+      }
+    ]
+  },
+  "tr-events": {
+    "headers": {
+      "Event Code": "event",
+      "Vehicle Number": "vehicle",
+      "From Date": "fromdate",
+      "From Time": "fromtime",
+      "To Date": "todate",
+      "To Time": "totime",
+      "Whole Day": "wholeday",
+      "People": "people",
+      "Starting Place": "from",
+      "Destination": "to",
+      "Driver Name": "drivername",
+      "Driver Phone": "driverphone",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Event Code",
+      "Vehicle Number",
+      "From Date",
+      "People",
+      "Starting Place",
+      "Destination"
+    ],
+    "samples": [
+      {
+        "Event Code": "Sample-FEST26",
+        "Vehicle Number": "WB02B5678",
+        "From Date": "15/01/2027",
+        "From Time": "09:00",
+        "To Date": "15/01/2027",
+        "To Time": "13:00",
+        "Whole Day": "No",
+        "People": 12,
+        "Starting Place": "Airport",
+        "Destination": "Main campus",
+        "Driver Name": "Suresh Pal",
+        "Driver Phone": "9000000002",
+        "Remarks": "Guests of honour"
+      }
+    ]
+  },
+  "cs-master": {
+    "headers": {
+      "Name": "name",
+      "Description": "description",
+      "Status": "status",
+      "Order": "order"
+    },
+    "required": [
+      "Name"
+    ],
+    "samples": [
+      {
+        "Name": "Website",
+        "Description": "Leads from the college website",
+        "Status": "Active",
+        "Order": 1
+      },
+      {
+        "Name": "Education fair",
+        "Description": "",
+        "Status": "Active",
+        "Order": 2
+      }
+    ]
+  },
+  "cs-mapping": {
+    "headers": {
+      "Program Code": "programcode",
+      "Counselor Email": "counselloremail",
+      "Country": "country",
+      "State": "state",
+      "City": "city",
+      "Location Note": "location"
+    },
+    "required": [
+      "Program Code",
+      "Counselor Email"
+    ],
+    "samples": [
+      {
+        "Program Code": "BCOM",
+        "Counselor Email": "counselor1@example.com",
+        "Country": "",
+        "State": "",
+        "City": "",
+        "Location Note": ""
+      },
+      {
+        "Program Code": "BBA",
+        "Counselor Email": "counselor2@example.com",
+        "Country": "India",
+        "State": "Maharashtra",
+        "City": "Pune",
+        "Location Note": "Pune office"
+      }
+    ]
+  },
+  "cs-address": {
+    "headers": {
+      "Country": "country",
+      "State": "state",
+      "City": "city"
+    },
+    "required": [
+      "Country",
+      "State",
+      "City"
+    ],
+    "samples": [
+      {
+        "Country": "India",
+        "State": "Maharashtra",
+        "City": "Pune"
+      },
+      {
+        "Country": "India",
+        "State": "West Bengal",
+        "City": "Kolkata"
+      }
+    ]
+  },
+  "cs-form": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Program Code": "programcode",
+      "Form ID": "formid"
+    },
+    "required": [
+      "Academic Year",
+      "Program Code",
+      "Form ID"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Program Code": "BCOM",
+        "Form ID": "FORM-1"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Program Code": "BBA",
+        "Form ID": "FORM-2"
+      }
+    ]
+  },
+  "cs-capacity": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Program Code": "programcode",
+      "Seats": "capacity"
+    },
+    "required": [
+      "Academic Year",
+      "Program Code",
+      "Seats"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Program Code": "BCOM",
+        "Seats": 120
+      },
+      {
+        "Academic Year": "2026-27",
+        "Program Code": "BBA",
+        "Seats": 60
+      }
+    ]
+  },
+  "cs-rate": {
+    "headers": {
+      "Partner Email": "partneremail",
+      "Academic Year": "academicyear",
+      "Program Code": "programcode",
+      "Amount": "amount"
+    },
+    "required": [
+      "Partner Email",
+      "Academic Year",
+      "Program Code",
+      "Amount"
+    ],
+    "samples": [
+      {
+        "Partner Email": "partner1@example.com",
+        "Academic Year": "2026-27",
+        "Program Code": "BCOM",
+        "Amount": 2500
+      },
+      {
+        "Partner Email": "partner2@example.com",
+        "Academic Year": "2026-27",
+        "Program Code": "BBA",
+        "Amount": 3000
+      }
+    ]
+  },
+  "cs-publisher": {
+    "headers": {
+      "Email": "email",
+      "Description": "description",
+      "Status": "status",
+      "Order": "order"
+    },
+    "required": [
+      "Email"
+    ],
+    "samples": [
+      {
+        "Email": "publisher1@example.com",
+        "Description": "News portal",
+        "Status": "Active",
+        "Order": 1
+      },
+      {
+        "Email": "publisher2@example.com",
+        "Description": "",
+        "Status": "Active",
+        "Order": 2
+      }
+    ]
+  },
+  "cs-office": {
+    "headers": {
+      "Name": "name",
+      "Country": "country",
+      "State": "state",
+      "City": "city",
+      "Address": "address",
+      "PIN Code": "pincode",
+      "Latitude": "latitude",
+      "Longitude": "longitude",
+      "Description": "description",
+      "Status": "status",
+      "Order": "order"
+    },
+    "required": [
+      "Name"
+    ],
+    "samples": [
+      {
+        "Name": "Pune office",
+        "Country": "India",
+        "State": "Maharashtra",
+        "City": "Pune",
+        "Address": "12 Lake Road",
+        "PIN Code": "411001",
+        "Latitude": 18.52,
+        "Longitude": 73.85,
+        "Description": "",
+        "Status": "Active",
+        "Order": 1
+      },
+      {
+        "Name": "Kolkata office",
+        "Country": "India",
+        "State": "West Bengal",
+        "City": "Kolkata",
+        "Address": "4 Park Street",
+        "PIN Code": "700016",
+        "Latitude": "",
+        "Longitude": "",
+        "Description": "",
+        "Status": "Active",
+        "Order": 2
+      }
+    ]
+  },
+  "cs-agent": {
+    "headers": {
+      "Name": "name",
+      "Email": "email",
+      "Phone": "phone",
+      "Password": "password",
+      "Counselor Email": "counselloremail",
+      "Source": "source",
+      "PAN": "pan",
+      "GST": "gst",
+      "Address": "address",
+      "State": "state",
+      "Country": "country",
+      "Description": "description",
+      "Status": "status",
+      "Order": "order"
+    },
+    "required": [
+      "Name",
+      "Email",
+      "Phone",
+      "Password"
+    ],
+    "samples": [
+      {
+        "Name": "Asha Education",
+        "Email": "agent1@example.com",
+        "Phone": "9876543210",
+        "Password": "Change-this-1",
+        "Counselor Email": "",
+        "Source": "",
+        "PAN": "",
+        "GST": "",
+        "Address": "12 Lake Road, Pune",
+        "State": "Maharashtra",
+        "Country": "India",
+        "Description": "",
+        "Status": "Active",
+        "Order": 1
+      },
+      {
+        "Name": "Bright Careers",
+        "Email": "agent2@example.com",
+        "Phone": "9876543211",
+        "Password": "Change-this-2",
+        "Counselor Email": "",
+        "Source": "",
+        "PAN": "",
+        "GST": "",
+        "Address": "",
+        "State": "",
+        "Country": "",
+        "Description": "",
+        "Status": "Active",
+        "Order": 2
+      }
+    ]
+  }
+}

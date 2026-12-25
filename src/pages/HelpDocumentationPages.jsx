@@ -377,7 +377,41 @@ const feesSections = [
       "Fee collection > Counter fee > Fees from ledger: add student filters (any student field), press Search students and pick a student. Academic year, program and semester fill in from the student; change them if needed. Choose the receipt date and press Load fees.",
       "If the student ledger has no entries for that academic year, program code and semester, the ledger is created first from the fee rows that match the student's fee category (or category), quota, gender and regulation. If entries exist, only their balance is shown.",
       "If the receipt date is after the last date to pay and something is still due, the late fine is added as a Late payment fine ledger row (updated if the date changes, removed if nothing else is due).",
-      "Tick the items to collect, adjust Receiving amounts or use Apply payment amount, choose the payment mode (Cash needs denominations confirmed), add remarks and press Collect. Payment, cheque handling and the receipt are the same as Counter Fee 4a."
+      "Tick the items to collect, adjust Receiving amounts or use Apply payment amount, choose the payment mode (Cash needs denominations confirmed), add remarks and press Collect. Payment, cheque handling and the receipt are the same as Counter Fee 4a.",
+      "QR code payment: choose QR code as the payment mode, pick the gateway (Cashfree, Easebuzz or ICICI) and how long the code is valid, then press Create QR code. The student scans it, sees the amount and pays by any method the gateway offers.",
+      "When the gateway confirms the payment, the ledger is updated and the receipt opens by itself. The student also sees the receipt on the phone and can download it. QR payments (in the Payment box) lists every code with its status.",
+      "Receipt: after any payment, use Download receipt for a PDF or Print. The Fee group, Semester and Address buttons show or hide those details.",
+      "Fees reports > Receipt search: type a name, reg no, receipt no, reference, cheque no, phone or email. Add search field narrows by program, fee item, payment mode, collector and more. Click a receipt to view, print or download it.",
+      "Credit ledger (Fees dashboard admin > Credit ledger, ?view=credit): keeps ad hoc and advance money of a student apart from the fees ledger. Collect ad hoc fee: pick the student, enter academic year, program, semester, fee category, fee item, amount and date, choose the payment mode or QR code, then collect. A receipt opens by itself.",
+      "Counter fee with credit (?view=ledger-credit): the same as Fees from ledger, but the student's credit is taken off first. Change Use for this payment to use less, then collect the rest. If the credit covers everything, press Use credit. One receipt is made for the money and one for the credit.",
+      "Credit report (?view=credit-report): search, choose a status, or press Add filter for any field such as program, fee item or payment mode. Export to Excel or print. Click a credit to see where it was used, confirm a cleared cheque or cancel it.",
+      "Upload from Excel on the Credit ledger screen adds credits received earlier. The template has sample rows. No receipts are made for uploaded rows.",
+      "Fees receipt settings opens inside the dashboard (?view=receipt-settings). The separate page has a Back to Fees dashboard admin button.",
+      "Counter fee with credit is inside Fee collection > Counter fee, not on the first screen.",
+      "Miscellaneous fees (Fee collection > Counter fee > Miscellaneous fees, ?view=misc). From students: find the student, add one or more fees with quantity and amount, choose the payment mode and collect. Each fee is saved as fully paid in the student ledger and one receipt is made.",
+      "Miscellaneous fees > From non students (?view=misc-nonstudents): type the name, mobile and other details. The person is added to the user master as a student with the payment. If the reg no is blank, one is made. Someone who is already in the user master is refused: collect from them under From students.",
+      "Miscellaneous fees report (?view=misc-report): search, dates, Add filter on any field, totals, charts, cards or list, Excel and print. Both collection screens also have Upload from Excel with a sample template.",
+      "Refund and cancellation > Fees refund (?view=refund). First add a Refund workflow with one or more approval levels (All, Sysadmin or Admin role only). Then Initiate fee refund: pick a student and enter how much to refund for each paid fee, with a reason.",
+      "Approve fee refund (?view=refund-approve): the approver of the current level can approve, lower an amount or reject. After the last level open Pay refund (?view=refund-pay), record the date, mode, reference or cheque, or the notes given for cash, and save. A refund receipt is made. No money is sent by the software.",
+      "A refund does not change the paid amount or balance of the fee. The refunded amount is recorded beside them in the student ledger. Fee refund report (?view=refund-report) lists every refund with filters, charts, Excel and print.",
+      "Refund and cancellation > Receipt cancellation (?view=cancel-receipts): find receipts with any filter, tick one or more, press Cancel receipts and write the reason. The paid amount goes down and the balance goes up in the student ledger. This cannot be undone.",
+      "PDC > Accept cheques (?view=pdc-new): pick a student. Unpaid ledger fees and the fee structure of the chosen semesters show with totals. Enter each cheque with its bank, date and amount, and choose the fees it pays (Fill automatically spreads the amount). One cheque can pay several fees. A PDC receipt is made and the ledger does not change.",
+      "PDC report (?view=pdc-report): open a cheque and press Mark as realised once the bank has cleared it. The student ledger is updated and a fees receipt is made. Use Bounced or Returned for the others, or Change while it is pending.",
+      "PDC alerts (?view=pdc-alerts): pending cheques dated today, tomorrow and the next two days, and those whose date has passed. A popup also reminds you once a day when you open the dashboard.",
+      "Refund and cancellation > Admission cancellation > Cancel an admission (?view=admission-new): find the student. Every fee they paid is loaded. Enter the refund for each fee, or use Full refund, 90%, 80%, 50% or No refund. What is not refunded is kept as administrative charges. Choose the refund mode and date, write the reason, review and confirm.",
+      "After an admission cancellation the student is inactive with the status Admission Cancelled. The student ledger does not change, and the software does not send money. It cannot be undone on this screen. A cancellation receipt can be printed or saved as PDF.",
+      "Admission cancellation report (?view=admission-report): the same figures as Cancelled students report, with any filter, dates, charts, fee item details, Excel and print. Cancellations made on the original page are included.",
+      "Program transfer > Transfer program (?view=transfer-new): find the student. The present fees are loaded. Choose the new academic year, program and semester, and the new fee structure is loaded. Enter how much of the paid money to carry forward, write the reason, review and confirm.",
+      "After a program transfer the carried amount is in the credit ledger, the rest is noted as administrative fees, the balance of the old fees is 0, and the student has the new program, program code, semester and academic year. If the switch is on, the new fees are added to the ledger. A transfer receipt is made. This cannot be undone.",
+      "To use the carried amount, open Fee collection > Counter fee > Counter fee with credit, or press Collect new fees with credit after the transfer.",
+      "Program transfer report (?view=transfer-report): every transfer with old and new program, total paid, carried forward, administrative fees and old balance removed, with filters, charts, Excel and print.",
+      "Admission cancellation and Program transfer both have Upload from Excel with a sample template. For cancellation use one row for each fee to refund, or one row without a fee item for no refund. For transfer use one row for each student.",
+      "Problem: A fee shows less under Can refund than was paid: part was refunded already, or a refund request is open for it.",
+      "Problem: A student cannot be transferred because of a refund, post-dated cheque, QR payment or cheque: finish or cancel that item first, then load the student again.",
+      "Problem: The new program is not in the list: add it in Program master for the chosen academic year. The present program of the student is not listed.",
+      "Problem: No new fees show in Program transfer: no fee is set up for that program and semester that fits the category, quota, gender and regulation of the student. Assign a fee structure, or transfer first and add the fees later.",
+      "Problem: The student ledger changed, load the student again: someone took a payment or changed a fee while the screen was open.",
+      "Problem: A receipt cannot be cancelled after a program transfer: the old fees are closed and their money is already carried forward or kept."
     ],
     screens: [
       "Header: academic year selector and totals (structures, programs with fees, program-semesters, programs without fees).",
@@ -387,7 +421,20 @@ const feesSections = [
       "Assign popup: academic year, programs, semesters, category chips, quota, preview counts, Replace option and the Currently assigned list (tick rows and Remove).",
       "Program card: semesters, structures and assignments, or an amber No fee structure assigned warning.",
       "Fees date setup card: program, semester, payment window, a timeline (green = pay without fine, red = fine ranges), fine chips and a status: Upcoming, Open, Fine applies or Closed.",
-      "Fees from ledger: student finder on the left; student header with category, quota and gender; academic year, program, semester and receipt date; banners for ledger created / existing ledger / no fees and the late fine; totals; fee table (fine row in amber); payment panel; receipt popup."
+      "Fees from ledger: student finder on the left; student header with category, quota and gender; academic year, program, semester and receipt date; banners for ledger created / existing ledger / no fees and the late fine; totals; fee table (fine row in amber); payment panel; receipt popup.",
+      "Fees reports block: two sections, Fees from ledger (14 reports) and Fees without ledger (Pending fees report).",
+      "Fees receipt settings (menu Fees > Fees receipt settings, /fee-receipt-settings, also a card on Fees dashboard admin and in Fees reports): four cards. Columns of the Counter fee receipt and of the Fees Receipt page (show, hide, rename, move, Original columns), Terms and conditions (printed at the end of every receipt), and Receipt number (format, digits, when it starts again, next number). A live preview shows the receipt.",
+      "Receipt number format: type your own letters and add parts such as {NO} running number, {FY} financial year, {YYYY} year, {MM} month or {PROGRAM} program code, for example RCPT/{FY}/{NO}. If the number starts again every year, the year must be in the format. Receipts already made keep their number.",
+      "Problem: the new receipt number is not printed. Only counter fee receipts made after the format was switched on have it; older ones show the transaction ID. Problem: a column is missing on a receipt. Open Fees receipt settings and switch it on, or choose Original columns.",
+      "Receipt search (Fees reports > Receipt search, /fees-dashboard-admin?view=reports-receipts): counter fee receipts of every year as cards or a list, with totals, payment modes, Excel and print. Cancelled receipts are marked in red and left out of the received total.",
+      "QR popup: amount, QR code, time left, live status, Copy payment link, Print and Cancel QR code. You can close it and keep working; the code stays valid.",
+      "Pending fees report (Fees reports > Fees without ledger): past due ledger balances of every year, plus the full amount of each fee in the fee structure for the student's current semester that is not in their ledger. Student cards, student wise total and student and item wise views; Export has all three layouts for Excel and for Print or PDF.",
+      "Pending fees report options: Fees to show (all, In ledger, Not in ledger), Fees not in ledger (due and upcoming, or past due only) and Also check the previous semester of this year.",
+      "Every report: filters at the top (More filters opens the rest), summary cards, charts, a searchable list, Excel and Print preview. Click a bar to see only that one; click the x on a chip to remove a filter.",
+      "Student ledger reports: Student ledger master (all entries, bulk delete, Excel upload), Student ledger CRUD (pick a student, then their entries), Student ledger adjustment (concession with a reason) and Student ledger analytics.",
+      "Collection reports: Fees pivot 2, Paid date ledger analytics, Fees paid report 2, Daily fee collection student wise and user wise, Programwise fees report.",
+      "Dues and configuration reports: Partial fee paid report, Pending fees 3, Fees model report, Fees item report.",
+      "Upload ledger entries: download the template, replace the two SAMPLE rows, choose the file. Rows with a problem are listed with their Excel row number and skipped."
     ],
     useCases: [
       "Keep one structure for General students and a lower one for SC/ST, assigned to the same programs and semesters.",
@@ -398,10 +445,18 @@ const feesSections = [
       "Every structure, assignment and fee row is limited to your institution.",
       "Each academic year + program + semester + category + quota uses only one structure; moving it needs Replace.",
       "A structure that is still assigned cannot be deleted; an inactive structure cannot be assigned.",
-      "Fee rows already used in a student ledger are never deleted; they stay when a structure is edited or unassigned."
+      "Fee rows already used in a student ledger are never deleted; they stay when a structure is edited or unassigned.",
+      "Changing ledger entries in Fees reports also needs the matching original page in Menu access (/studentledgermaster, /studentledgercrud or /studentledgeradjustment); without it the screens are view only.",
+      "Ledger entries with a payment cannot be deleted. Every add, edit, upload, concession and delete is kept in the Change log.",
+      "Paid plus concession can never be more than the amount; balance is worked out for you.",
+      "A credit can be used once only. When nothing is left it is marked Utilized. Cancelling the receipt of a payment made with credit gives the credit back.",
+      "A provisional admission fee paid online is also added to the credit ledger, besides its usual record. It can be used once the student or lead has the same email and phone.",
+      "Credit receipts and adjustments are not counted as new money in the collection reports, because the money was counted when it was received."
     ],
     troubleshooting: [
       "Page says you have no access: grant /fees-dashboard-admin in Menu access to your role (All and Sysadmin always have it).",
+      "Pending fees report shows a fee as Not in ledger although it was paid: the ledger entry must have the same academic year, semester, fee group and fee item as the fee structure, or be created from it. Correct the names in Student ledger master.",
+      "A student or fee is missing from the Pending fees report: click View details in the yellow message. It lists students without a fee structure, with a missing category or quota, or without a registration number. Ledger entries that are not past due are not shown.",
       "No academic years or programs: programs come from Program master for the chosen year. Add programs for that year.",
       "No semesters to pick: choose programs first; semesters come from Program semester for those programs. Set them up in Fee configuration new.",
       "Quota list empty: add quotas in Quota master.",
@@ -419,7 +474,35 @@ const feesSections = [
       "Fine looks too high: per day fines count every day after the last date to pay (not from the range's start). The fine is capped at the last range's end date; shorten that range to lower the cap.",
       "Existing ledger but an item is missing: when a ledger already exists nothing new is created. Apply the missing fee with Fee application.",
       "Collect button disabled for Cash: confirm the cash denominations first.",
-      "Cheque collected but balance unchanged: cheques stay pending until realised, as in Counter Fee 4a."
+      "No payment gateway is active: turn on an Easebuzz or ICICI configuration, or a Cashfree configuration with scope Client.",
+      "The phone cannot open the QR code: the app was open on localhost. Open the app on its live address and create a new code.",
+      "Student paid by QR but no receipt: open QR payments and click the payment, then Check now or Check if it was paid.",
+      "QR payment says Needs checking: the money was received, but the fee was paid another way meanwhile or the amount differs. Correct the ledger and press Try to make the receipt again, or refund it in the gateway portal and close it with a note.",
+      "ICICI says the status check has not confirmed: look up the payment in the ICICI portal before collecting again.",
+      "PDF receipt has no logo: the logo storage does not allow copying. Use Print and choose Save as PDF.",
+      "Receipt search does not find a receipt: choose All dates and remove filters. Payments made only on the online fee pages, and cheques not yet realised, have no counter receipt.",
+      "Cheque collected but balance unchanged: cheques stay pending until realised, as in Counter Fee 4a.",
+      "A fees report shows Nothing found: collection reports open on this month. Choose All dates or a longer period, or remove a filter.",
+      "Pending fees 3 shows nothing: choose academic year, program, semester and fee item. Only entries with a balance and a due date before today are listed.",
+      "Programwise fees report says no programs are assigned: add your email and programs in Programwise access.",
+      "A yellow note says only the first 15,000 rows are shown: totals and charts are complete, but add a filter to see or export the other rows.",
+      "No Add, Edit or Save button on a ledger screen: grant the original page named in the blue note in Menu access.",
+      "Ledger entry will not save: correct the red fields. If the student already has the same fee item for that year and semester, check it, then use Save anyway.",
+      "Entry was changed by someone else: close the popup, refresh and try again.",
+      "Fee item shows status Added after a concession: this is expected, it needs ledger approval again.",
+      "Daily collection differs from Fees paid report 2: daily reports count receipts and successful online payments (cancelled ones are taken out); Fees paid report 2 counts paid amounts on ledger entries.",
+      "Credit does not show for a student: it is On hold (cheque not cleared, or online payment not confirmed), already Utilized, or set aside for a QR code or online payment that is still open. Open it in the Credit report.",
+      "Provisional fee is missing from the credit ledger: only payments made after this feature was installed are added by themselves. Add earlier ones with Upload from Excel.",
+      "Cancel credit is not shown: the credit was used. Cancel the receipt where it was used first.",
+      "This needs a MongoDB replica set: credit payments change several records together, so the database must be a replica set (Atlas is).",
+      "Refund cannot be sent - No refund workflow fits: add a workflow for all programs or for this program under Refund workflow.",
+      "Approve is not shown on a refund: you are not an approver of the current level, or you asked for the refund yourself and the workflow does not allow that.",
+      "A fee shows 0 under Can refund: it was refunded already, another refund request is open for it, or it was not paid.",
+      "A receipt cannot be ticked for cancellation: it is already cancelled, or it added credit (cancel that credit in Credit ledger).",
+      "A receipt is not cancelled because of a refund: reject or withdraw the open refund first. A fee already refunded cannot be reversed.",
+      "Mark as realised is disabled: the cheque date is still in the future.",
+      "A fee cannot be chosen for a cheque: its balance is already covered by other pending cheques or it is paid. Choose another semester to add its fee structure.",
+      "A future-dated cheque is refused in Miscellaneous fees: record it under PDC."
     ],
     links: [["/fees-dashboard-admin", "Fees dashboard admin"], ["/fee-configuration-new-quotas", "Quota master"]]
   },
@@ -558,6 +641,8 @@ const examinationSections = [
     ],
     links: [["/exammodel2marks", "Exam model 2 marks"], ["/exammodel2vivamarks", "Exam model 2 marks with viva"], ["/exammodel2gradingtemplate", "Grading template"], ["/exammodel2gradingtemplatedetails", "Grading details"], ["/exammodel2processgradingtemplate", "Process grading template"], ["/exammodel2percentagecalculation", "Percentage calculation"], ["/exammodel2componentfailrule", "Component fail rule"], ["/exammodel2finalgradeprocessing", "Final grade processing"], ["/exammodel2marksheet", "Generate marksheet"]]
   },
+  {"title": "Examroll Paid Report 2", "summary": "See every student of an exam with one payment status, including students who are missing from the exam roll. Menu: Conduct Examination > Examroll paid report 2.", "workflow": ["Choose the academic year and click an exam card.", "The cards show how many students are in each status. Click a card, or a program and semester, to see only those students.", "Use Cards, List or By course. Click a student to see the exam form, the ledger entries, the exam roll and any barred courses.", "Download the list to Excel, or open the print preview and choose Save as PDF.", "To remind students, filter the list and click Email these, or select students in List and click Email selected."], "useCases": ["Find students of the class who are not on the exam roll.", "Find students on the exam roll who have not sent the exam form.", "Remind students whose exam fee is due."], "controls": ["Students come from the classes of the exam courses, the exam roll and the exam forms. For a supplementary exam, students who failed its courses are added.", "Paid, Partly paid and Not paid are read from the student ledger each time, not from the exam roll.", "No fee due means a zero fee, a scholarship or a full concession.", "Fee not in ledger means the form has a fee but the ledger has no active entry for it.", "The report changes no records. Emails are kept in the email log."], "troubleshooting": ["A student is missing: check the academic year, regulation, program code and semester in the student record, and that Exam courses has that class.", "Many students show Not on exam roll: add them to the exam roll for that exam.", "A student paid but shows Fee not in ledger or Not paid: open the student. An exam fee that was added by hand is shown as not linked to this exam.", "Students marked Excluded are not listed unless they are on the exam roll. A message shows how many.", "No sender to choose: add an active Email configuration."], "links": [["/conduct-exam-examroll-paid-report-2", "Examroll paid report 2"], ["/conduct-exam-examroll-paid-report", "Examroll paid report"]]},
+  {"title": "Internal Marks Entry Dates 2", "summary": "Decide when teachers can enter internal marks, for each exam, program and semester. Menu: Conduct Examination > Internal marks entry dates 2.", "workflow": ["Choose the academic year at the top. Each exam has a card with its classes, their status and the dates.", "Click Set dates. Choose the exam; the exam code and academic year fill in. Choose the regulation if it is not filled in.", "Tick the programs and semesters, or click Select all. Enter the start date, then the end date, or click 7, 10, 15 or 30 days. Save.", "Click an exam card to see its classes. Change or delete one, or select several and change their dates together.", "Timeline shows all the dates on a calendar line. List has sorting, selection, Excel and print.", "For many classes, click Bulk upload, download the template and enter one row for each exam, program and semester."], "useCases": ["Open internal marks for all semesters of an exam in one step.", "Extend the last date for several classes together.", "Find exams that have no dates yet with the Exams without dates card."], "controls": ["The records are the same as in Internal marks entry dates, so a change shows in both and works at once.", "A class can have one set of dates for each exam. Change the saved dates instead of adding them again.", "If another exam of the same class is open on the same days, you are asked to confirm.", "Both the start date and the end date are included.", "In a bulk upload, a class that already has dates gets the new ones. The check shows this before you upload."], "troubleshooting": ["A program is not listed: add its courses in Regulation course map for that academic year and regulation.", "Check dates in red: an older upload saved a date that cannot be read. Open it and choose the dates again.", "A teacher still cannot enter marks: the academic year, regulation, exam, program and semester must be the same as in marks entry."], "links": [["/internal-marks-entry-dates-2", "Internal marks entry dates 2"], ["/internal-marks-entry-dates", "Internal marks entry dates"]]},
   {
     title: "Conduct Examination",
     summary: "Plan exams end to end: exam master, course mapping, scheduling, rooms, seat allocation, invigilation, paper setting, moderation, evaluation, hall tickets, and payments.",
@@ -579,6 +664,75 @@ const examinationSections = [
       "Question papers should become non-editable after submission for moderation."
     ],
     links: [["/conduct-exams", "Exam master"], ["/conduct-exam-courses", "Exam course mapping"], ["/conduct-exam-course-scheduler", "Exam course scheduler"], ["/conduct-exam-roll", "Exam roll"], ["/conduct-exam-seat-master", "Seat master"], ["/conduct-exam-seat-allocation", "Seat allocation"], ["/conduct-exam-invigilation", "Invigilation details"], ["/conduct-exam-invigilator-allocation", "Invigilator allocation"], ["/conduct-exam-examiner-list", "Examiner list"], ["/conduct-exam-examiner-allotment", "Examiner allotment"], ["/conduct-exam-on-screen-marking", "On screen marking"], ["/conduct-exam-review-papers", "Review papers"]]
+  },
+  {
+    title: "Programwise Form 2a (student exam form)",
+    summary: "Students fill and submit their exam form once, choosing Regular or Supplementary first, then pay the exam fee. Same rules and saving as Programwise form 2, with a step-by-step layout.",
+    workflow: [
+      "Student menu > Examination > Programwise form 2a (route /student-programwise-exam-form-2b).",
+      "Step 1: choose the Academic year, then Regular or Supplementary. The Exam list shows only exams of that type that are open for form fill-up for your program; each exam shows its name with the exam code below it.",
+      "Press Load form. Step 2 shows your profile details and photo; print previews are available here.",
+      "Step 3: pick the form, fill every tab and upload the documents marked *.",
+      "Step 4: tick the courses. Course fees, exam fine and the payable fee are shown above the course list (a configured maximum fee caps the total; an exam scholarship makes it zero).",
+      "Step 5: Submit exam form. The form can be submitted only once; then use Pay fees to pay any balance. The exam fee ledger is at the bottom."
+    ],
+    screens: [
+      "Header: your name, Reg No, chosen exam type and a progress stepper (Choose exam, Load details, Fill form, Submit, Pay fees).",
+      "Exam card: Academic year, Regular / Supplementary switch, Exam (name and code), Load form.",
+      "Course card: fee summary boxes and the course grid with select-all."
+    ],
+    useCases: [
+      "A student with backlogs switches to Supplementary to see only supplementary exams and their failed courses.",
+      "Exam section compares the old Programwise form 2 and this redesigned page during rollout; both save to the same records."
+    ],
+    controls: [
+      "Exams come from Create exam (type Regular or Supplementary, Form active = Yes) and Exam course mapping for the student program and program code, within your institution.",
+      "Submit is disabled after the first submission; Pay fees is disabled once paid or when no fee is due.",
+      "Fill-up deadlines and paid locks from Programwise form 2 apply here too."
+    ],
+    troubleshooting: [
+      "Exam list is empty: no exam of the chosen type is marked Form active = Yes for this academic year and your program, or the exam has no course mapping. Try the other exam type or year, or ask the exam section.",
+      "Exam shows only a code: the exam name is blank in Create exam.",
+      "No form available: no active exam form is set up for this program and exam type in the exam form builder.",
+      "No courses listed: for Regular, no course mapping matches your semester; for Supplementary, no failed course was found.",
+      "Submit is disabled: the form was already submitted or paid, the fill-up date has passed, or no form or course is selected.",
+      "Page is not in the menu: grant Programwise form 2a in Student menu management."
+    ],
+    links: [["/conduct-exam-master", "Create exam"], ["/conduct-exam-courses", "Exam course mapping"], ["/studentmenumanagement", "Student menu management"]]
+  },
+  {
+    title: "Exam Forms of an Exam and Programwise Forms 2b and 2c",
+    summary: "Exam coordinators design the exam form of each exam with a drag and drop builder. Students then get that exact form in Programwise form 2b when they choose the exam.",
+    workflow: [
+      "Open Exam coordinator dashboard or Exam coordinator dashboard 2 (Dashboard menu), choose the program and the exam, then click Exam forms.",
+      "The popup shows only the forms of that exam, matched by the exam name and exam code. The Submissions tab shows what students have filled; click a student to read the answers.",
+      "Click New form, enter a name and start from Ready-made, Blank or Copy a form. The exam and exam code are saved with the form.",
+      "Click a form card to open the builder. Drag fields from the left into a section, or click them. Drag the dots on a field to reorder it or move it to another section. Click a field to change its question, type, options and Required on the right.",
+      "Drag Document into Documents to upload to ask for a file. Use Upload fields to add many questions from Excel; the template has sample rows. Preview shows the form as students see it. Click Save form.",
+      "Students open Student menu > Examination > Programwise form 2b (route /student-programwise-exam-form-2c), choose the year, type and exam, and click Load form. The form of that exam opens by itself. The other steps are the same as Programwise form 2a.",
+      "Programwise form 2c (route /student-programwise-exam-form-2d) is a copy of 2b. For remedial courses (type Supplementary) it takes the Supplementary fee in Conduct Examination > Exam fees that matches the exam code the student selected and the course code. Spaces, hyphens and capital letters in the codes do not matter. Semester and the exam where the student failed are not considered. If matching entries have different supplementary fees, the entry with the same course name, exam name and then the student's program is used. The course table and the Exam fee ledger also show the semester."
+    ],
+    screens: [
+      "Forms tab: form cards with sections, fields, documents and submissions, with Configure, Copy and Delete.",
+      "Builder: field types and ready questions on the left, the form in the middle, settings on the right.",
+      "Forms without an exam: older forms that can be linked to this exam."
+    ],
+    controls: [
+      "Two forms of one exam cannot have the same name. A section cannot repeat a question, and a dropdown needs at least two options.",
+      "After a student has submitted a form, it cannot be deleted, its fields cannot be removed and their type cannot change. Make it Inactive to stop using it.",
+      "If two forms of an exam are Active, students must choose one. Keep one Active.",
+      "Programwise form, 1a, 2 and 2a still choose forms by program and exam type."
+    ],
+    troubleshooting: [
+      "An older form is missing from the popup: it has no exam yet. Click View and link in the yellow message, then Link. If no message appears, its academic year, program or exam type is different; use New form > Copy a form.",
+      "Student sees No form has been set up yet: create or link a form for that exam, make it Active, and check that its card has no message about a renamed exam. Click Update if it has.",
+      "Save says someone else changed the form: close the form, open it again and repeat your change.",
+      "A field cannot be removed: students have already submitted this form. Copy it to make a changed version.",
+      "Student cannot open Programwise form 2b or 2c: grant it in Student menu management.",
+      "Programwise form 2c shows Not set beside a remedial fee: the message above the course table gives the reason. Exam fees has no entry for that course code, has it only under another exam code or academic year, the entry is Inactive, its Supplementary fee is 0 (the Regular fee is not used), or entries of the course have different supplementary fees. Correct the entry, then load the form again. A form already submitted keeps the fee of that time; the message says so and shows the fee Exam fees has now.",
+      "A remedial course itself is missing in 2c: like 2b, it lists only courses with status Fail in the marks of the exam's academic year, the student's program code and the exam's semester."
+    ],
+    links: [["/exam-coordinator-dashboard-2", "Exam coordinator dashboard 2"], ["/exam-coordinator-dashboard", "Exam coordinator dashboard"], ["/conduct-exam-master", "Create exam"], ["/studentmenumanagement", "Student menu management"]]
   },
   {
     title: "Exam Coordinator Dashboard 2",
@@ -648,6 +802,160 @@ const examinationSections = [
       "Logo or photo missing only in the PDF: the image storage must allow cross-site loading (CORS)."
     ],
     links: [["/mca-marksheet-print-2", "Generate MCA marksheet 2"], ["/verify-mca-marksheet", "Public verification page"]]
+  },
+  {
+    title: "Exam Ayurveda (BAMS examiner marks)",
+    summary: "A separate module for Ayurveda exams: create exams, assign each course to examiners 1, 2 and 3, let each examiner enter marks question-wise or as a total, then compare, apply a rule and download the final marks. It is not linked to fee collection.",
+    workflow: [
+      "Exam Ayurveda > Exams and examiners (/exam-ayurveda/dashboard): click New exam and enter the title, group (External, Internal or Repeater), month, year, start and end dates, form filling last date, fine per day and late fine per day.",
+      "Click an exam card, then Assign course: choose the academic year, program code, semester, course and course code, the marks-entry dates, pass percentage and examiners 1, 2 and 3 (3 is optional, for third evaluation). The popup shows how many students will load.",
+      "The question pattern defaults to the BAMS UG format: Q1 20 MCQs of 1 mark, Q2 8 short answers of 5 marks, Q3 4 long answers of 10 marks, total 100. Change it per course if needed.",
+      "Examiners open Exam Ayurveda > My marks entry (/exam-ayurveda/marks-entry). Only courses where they are an examiner appear. They click a course, choose Question-wise or Total marks, type marks for every student (Enter moves down), or download the Excel template, fill it and upload it. Save draft any time, then Submit marks.",
+      "Exam office opens Exam Ayurveda > Compare and final marks (/exam-ayurveda/results), clicks a course, checks each examiner's tab, chooses a rule (average of 1 and 2, best of 1 and 2, third evaluation when the gap is above a limit, average or best of all, or one examiner only) and rounding, then clicks Finalise.",
+      "On a course of Compare and final marks, Print or PDF gives the statement of marks in university format (university name, exam, program, subject, each examiner, final marks, result and signatures); Excel gives the same data plus one sheet per examiner.",
+      "After assigning a course, the Allotment letters popup opens: preview each examiner's letter, print it, download it as PDF or click Send by email (optional CC). A blue mail icon on the course card shows the letter was emailed. Reopen it any time with Allotment letters on the course card.",
+      "Exam Ayurveda > Student marksheets (/exam-ayurveda/marksheet): choose the exam, program and semester to see every student's marks in each course, total, percentage and result. Print or download all marksheets as one PDF, tick students to print only those, or print one from its row.",
+      "Program and course are chosen from searchable lists by name; the program code and course code fill in automatically. Type a new name and code only if it is not in the list."
+    ],
+    useCases: [
+      "Double valuation of BAMS theory papers with a third examiner for large differences.",
+      "Internal, external and repeater exams kept separately with their own dates and fines."
+    ],
+    controls: [
+      "Students come from users with role Student whose program code and semester match the course.",
+      "The same person cannot be two examiners for one course, and only staff users can be examiners.",
+      "The same course cannot be assigned twice in one exam, and the same exam title cannot repeat for the same group, month and year.",
+      "Marks must be 0 up to the question maximum (or the paper total), in whole or half marks. Submit is refused while any student is blank; tick Absent for absent students.",
+      "Marks can be saved only between the marks-entry dates. Once finalised, the course is locked until it is reopened with a reason."
+    ],
+    troubleshooting: [
+      "Examiner sees no course: their login email must be the one chosen as examiner 1, 2 or 3, and their role needs menu access to /exam-ayurveda/marks-entry.",
+      "No students in the sheet: check the course program code and semester exactly match the students' user records (role Student).",
+      "Save is refused with Marks entry is open from: today is outside the marks-entry dates; edit the course dates on Exams and examiners.",
+      "Upload skipped rows: Reg no must match a student of this course, and marks must not be above the maximum. Use the template so the headings match.",
+      "Finalise refused: examiner 1 and 2 must both submit (or the examiner used by the rule), and students flagged for third evaluation need examiner 3 marks.",
+      "Need a correction after submit: on Compare and final marks open the examiner tab and click Unlock for correction (reopen the course first if it is finalised).",
+      "Allotment letter not sent: the institution needs an active Email configuration with SMTP details, and the examiner's login email must be valid. The popup shows the exact error.",
+      "University name missing on prints: edit the exam and fill University / institution name.",
+      "Marksheet shows Pending or Incomplete: some courses of that program and semester are not finalised yet. Program or course not in the list: it comes from the regulation course map, program master or earlier courses; type the name and code instead."
+    ],
+    links: [["/exam-ayurveda/dashboard", "Exams and examiners"], ["/exam-ayurveda/marks-entry", "My marks entry"], ["/exam-ayurveda/results", "Compare and final marks"], ["/exam-ayurveda/marksheet", "Student marksheets"]]
+  },
+  {
+    title: "Pre Exam Ayurveda (exam, forms, seat numbers, question papers, barcodes and internal marks)",
+    summary: "A separate module that prepares an Ayurveda exam: create the exam, schedule the papers, build the exam roll from regular and remedial students, print exam forms with photos, approve candidates after checking attendance, give seat numbers, print hall tickets, appoint paper setters, collect and select question papers, print answer book barcodes, and enter internal, elective and practical marks. It is not linked to fee collection.",
+    workflow: [
+      "Pre Exam Ayurveda > Create exam (/pre-exam-ayurveda/create-exam): click New exam and choose the academic year, program (searchable; the program code fills in), semester, exam start and end dates, and the minimum attendance (75% by default).",
+      "Pre Exam Ayurveda > Exam schedule (/pre-exam-ayurveda/schedule): choose the academic year, then search for the exam. Click Add paper, pick the course (only courses of that program and semester are listed; the course code fills in), the type (Paper 1 to 4 or Practical), exam date, exam time, optional end time (printed on the hall ticket) and percentage.",
+      "For bulk entry on Exam schedule click Excel template, fill one row per paper (course code, type, exam date, exam time, percentage) and click Upload Excel. Rows already scheduled are skipped and every bad row is listed.",
+      "Pre Exam Ayurveda > Exam form entry (/pre-exam-ayurveda/exam-form): choose the academic year and exam. Regular lists all students of the program code and semester; Remedial lists students who failed a finalised course in Exam Ayurveda, with the failed courses. Tick students in either list and click Add to exam roll. Remove students from the roll with Remove.",
+      "Pre Exam Ayurveda > Exam form print (/pre-exam-ayurveda/form-print): choose the academic year and exam. Every candidate is shown with photo. Print forms (one A4 form per student with the institution name, logo, address, photo and papers), Download PDF, or Print photo list. Tick students to print only those.",
+      "Pre Exam Ayurveda > Confirm students for exam (/pre-exam-ayurveda/confirm): choose the academic year and exam. Each candidate shows the photo, attendance percentage and status. Tick students and click Approve; use Undo approval to move them back to Pending.",
+      "Pre Exam Ayurveda > Seat numbers (/pre-exam-ayurveda/seat-numbers): choose the academic year and exam. Students approved on Confirm students are listed. Click Generate seat numbers, check the prefix, start number and digits, and generate. Students approved later get the next numbers. Regenerate all changes every seat number.",
+      "Pre Exam Ayurveda > Print hall tickets (/pre-exam-ayurveda/hall-ticket): choose the academic year, then tick one exam, several exams or Select all exams. Generate hall tickets (PDF) saves all of them in one file, one A4 landscape page per student in the university format; Print sends them to the printer. Tick students or a whole exam to generate only those, and use the eye icon to preview one ticket. Hall ticket details (top right) holds the university name, address, email, website, faculty and instructions, plus the Speciality and Year/Semester line of each selected exam.",
+      "Pre Exam Ayurveda > Invite practical examiner (/pre-exam-ayurveda/invite-examiner): for practical courses only. Choose the exam, click New invite, then choose the course (code fills in), practical examiner, type External or Internal, from and to dates, status Send for approval, and Send notification Yes or No. On an approved invite use Send email or WhatsApp (through Ping: choose the configuration and template, check the number and values, then send). Cancel invite asks for a reason, takes the course away from the examiner at once and can email or WhatsApp the cancellation; Invite again sends a cancelled invite for approval again. Message log lists every email and WhatsApp, sent or failed, for the whole exam or one examiner, with the text sent and an Excel download.",
+      "Pre Exam Ayurveda > Invite theory examiner (/pre-exam-ayurveda/invite-theory-examiner): works like Invite practical examiner but is for theory courses only, to appoint paper setters. Each page shows only its own kind of course; invites from both need approval on Approve examiners.",
+      "Both invite pages: switch between Cards and Grid, search, filter by status, click a grid heading to sort, and use Export for Excel, PDF, CSV or Print. The export holds only the examiners shown on the screen, in the same order.",
+      "Pre Exam Ayurveda > Approve examiners (/pre-exam-ayurveda/approve-examiner): approve or reject each invite. If Send notification is Yes, the email goes out when the invite is approved.",
+      "Pre Exam Ayurveda > Syllabus and paper format (/pre-exam-ayurveda/course-files): choose the exam and, if needed, a course, and upload the syllabus and paper format as PDF or Word files up to 8 MB.",
+      "Pre Exam Ayurveda > Paper setter order (/pre-exam-ayurveda/setter-order): every approved paper setter with syllabus, paper format, exam date and paper status. Click Send notification to email the order with both files attached, or tick several and notify them together.",
+      "Pre Exam Ayurveda > Submit paper (/pre-exam-ayurveda/submit-paper): paper setters see only their own approved courses. Open a paper, write each question in its text box, and add symbols, equations, drawings or images from the buttons on the question. Save draft at any time, use Preview to see the paper format, then Submit paper.",
+      "Three question paper formats, each with its own page: Submit paper (/pre-exam-ayurveda/submit-paper) is the BAMS format, 100 marks; Submit paper - Nursing format (/pre-exam-ayurveda/submit-paper-nursing) is 75 marks in Section I and II with multiple choice, a long question with an OR, short notes and short answers (any three); Submit paper - BCA format (/pre-exam-ayurveda/submit-paper-bca) is 50 marks in Section I and II with multiple choice, short questions and two OR questions. All three have the same courses, so open the page of the format you need. A draft in another format shows Use this format, and is replaced only when you save.",
+      "Right answer of an MCQ: on any Submit paper page click the letter A, B, C or D beside the option; it turns green. Preview has Question paper and Answer key tabs. The right answers are never printed on the question paper. Paper selection shows how many answers are marked, and examiners see them with the MCQ answers button on Enter marks after the paper is accepted. Excel on the Submit paper page fills many questions, options and right answers at once; the template has all question numbers and a Sample sheet.",
+      "Pre Exam Ayurveda > Paper selection (/pre-exam-ayurveda/paper-selection): choose the exam and course, View each submitted paper, then Accept or Reject with a reason. Accepted papers move to the Accepted tab. A rejected paper goes back to the paper setter, who can change and submit it again.",
+      "Pre Exam Ayurveda > Answer book barcodes (/pre-exam-ayurveda/barcodes): choose the exam, course and paper, click Generate barcodes, then Print preview to see the A4 pages (16 labels a page, in the university format) and Print, or Download PDF. The left half of each label has the program, exam date, barcode and course and goes on the answer book; the right half has the seat number, exam month and course. Print at 100% scale (no Fit to page). Student names and barcode numbers are shown on the screen only, not on the labels. If a scanner does not read a barcode, print again at 100% on a printer with enough toner, and set the scanner to read Code 39. Barcodes made before this format have longer numbers, so they print wider but still work.",
+      "Pre Exam Ayurveda > Internal marks entry (/pre-exam-ayurveda/internal-marks) for compulsory theory courses, Elective marks entry (/pre-exam-ayurveda/elective-marks) for elective theory courses and Practical marks entry (/pre-exam-ayurveda/practical-marks) for practical courses: choose the exam and course, enter the maximum marks, choose Present or Absent for each student, enter marks, Save draft, then Submit marks. Excel template and Upload Excel fill many students at once.",
+      "Exam Ayurveda > Student marksheets adds the submitted internal, elective and practical marks to the external marks. Check the exam in Take internal marks from, or clear it to print external marks only."
+    ],
+    troubleshooting: [
+      "Exam not saved, overlaps another exam: an exam for the same academic year, program code and semester already covers some of those dates. Change the dates or edit that exam. Exam names must also be unique within an academic year.",
+      "Cannot change program or semester of an exam: it already has a schedule or students in the roll. Dates can still change as long as every scheduled paper stays inside them.",
+      "Schedule refused: the date is outside the exam dates, the same course and type is already scheduled, another paper of this exam is at the same date and time, or the percentages for one course would go above 100%.",
+      "No courses in the course list: the regulation course map has no courses for that program code and semester. Add them there first.",
+      "No regular students: student users must have the same program code and semester as the exam. No remedial students: only students with result Fail in a finalised Exam Ayurveda course of that program and semester are listed.",
+      "Add to exam roll refused: a student cannot be both regular and remedial, and a student already in the roll cannot be added again.",
+      "Photo or logo missing on the forms: upload the student photo in the student profile, and set the institution name, logo and address in Institution details.",
+      "Attendance shows No attendance: no class attendance is recorded for that reg no in this program and semester. Approving students below the minimum or with no attendance needs a reason, which is saved with the approval.",
+      "Cannot remove a student from the roll: they are already approved. Undo the approval on Confirm students first.",
+      "No students on Seat numbers: only students approved on Confirm students for exam are eligible. Seat number already used: change the prefix or the start number.",
+      "Student missing from hall tickets or barcodes: they have no seat number yet. Generate it on Seat numbers. Photo or logo missing in a downloaded PDF: use Print and choose Save as PDF. Time shows Onwards on the hall ticket: enter the End time of that paper on Exam schedule. Wrong university name, faculty or speciality: change it in Hall ticket details. Hall ticket details not saved because they were changed by someone else: reload the page and enter them again.",
+      "Examiner email not sent: add an active configuration in Email configuration, then use Send email on Invite theory examiner or Invite practical examiner. A failed email does not undo the approval. No email goes out before approval. The reason for a failed email is in Message log. Emails marked Earlier in the log were sent before the log existed, so only the date is known.",
+      "WhatsApp to an examiner not sent: it needs an active Ping WhatsApp configuration, an active WhatsApp template with provider Ping, WhatsApp credits and a valid number. Not confirmed means Ping gave no clear answer: check Ping before sending again. Sent means Ping accepted the message, not that it was read. Invite cannot be cancelled: a question paper of that examiner is already accepted, or the invite is a draft or rejected (delete it instead).",
+      "Cannot change an approved invite: only its To date can be changed. Paper setter not in the list: they need an active staff user with an email address.",
+      "Course or older invite missing on an invite page: practical courses are on Invite practical examiner and theory courses on Invite theory examiner, by the course type in the regulation course map. Export button is disabled: no examiner matches the search or status.",
+      "Submit paper shows no courses: the invite must be approved and must use the login email of the paper setter. Paper is read-only: today is outside the from and to dates, or the paper is already submitted or accepted. Ask the examination section to extend the To date or reject the paper.",
+      "Paper cannot be submitted: every question needs text or a figure, and each multiple choice question needs all four options.",
+      "Course missing on a marks entry page: check course type (Theory or Practical) and delivery type (Compulsory or Elective) in the regulation course map for the program code and semester.",
+      "Marks cannot be submitted: a student has no attendance or marks, or marks are above the maximum. To correct submitted marks click Reopen and give a reason.",
+      "Marksheet subject shows Pending: the internal, elective or practical marks of that course are not submitted. The pass percentage applies to the external and internal total. The Remedial list on Exam form entry still uses external results only."
+    ],
+    links: [["/pre-exam-ayurveda/create-exam", "Create exam"], ["/pre-exam-ayurveda/schedule", "Exam schedule"], ["/pre-exam-ayurveda/exam-form", "Exam form entry"], ["/pre-exam-ayurveda/form-print", "Exam form print"], ["/pre-exam-ayurveda/confirm", "Confirm students for exam"], ["/pre-exam-ayurveda/seat-numbers", "Seat numbers"], ["/pre-exam-ayurveda/hall-ticket", "Print hall tickets"], ["/pre-exam-ayurveda/invite-examiner", "Invite practical examiner"], ["/pre-exam-ayurveda/invite-theory-examiner", "Invite theory examiner"], ["/pre-exam-ayurveda/approve-examiner", "Approve examiners"], ["/pre-exam-ayurveda/course-files", "Syllabus and paper format"], ["/pre-exam-ayurveda/setter-order", "Paper setter order"], ["/pre-exam-ayurveda/submit-paper", "Submit paper"], ["/pre-exam-ayurveda/submit-paper-nursing", "Submit paper - Nursing format"], ["/pre-exam-ayurveda/submit-paper-bca", "Submit paper - BCA format"], ["/pre-exam-ayurveda/paper-selection", "Paper selection"], ["/pre-exam-ayurveda/barcodes", "Answer book barcodes"], ["/pre-exam-ayurveda/internal-marks", "Internal marks entry"], ["/pre-exam-ayurveda/elective-marks", "Elective marks entry"], ["/pre-exam-ayurveda/practical-marks", "Practical marks entry"]]
+  },
+  {
+    title: "Ayurveda Post Exam, Ayurveda Practical and Ayurveda Marks (attendance, answer sheets, OMR, practicals, marking, rechecking, grace marks and marksheet)",
+    summary: "Continues from Pre Exam Ayurveda after the papers are written: attendance, answer sheets, OMR reading with AI, allocation of answer books to examiners, marks entry beside the scanned answer sheet, finalising, rechecking, UFM cases and marksheets. It keeps its own marks, separate from Exam Ayurveda, and is not linked to fee collection.",
+    workflow: [
+      "Ayurveda Post Exam > Attendance (/post-exam-ayurveda/attendance): choose the academic year, exam (exam code fills in) and course (course code fills in). Approved students are listed. Mark Present or Absent, or use Mark the rest Present, then Save attendance. Attendance is one entry per student per course.",
+      "Ayurveda Post Exam > Attendance report (/post-exam-ayurveda/attendance-report): choose the exam and course, filter by Present or Absent, then Print preview to print, download PDF or export Excel.",
+      "Ayurveda Post Exam > Answer sheet upload (/post-exam-ayurveda/answer-sheets): students marked Present are listed. Click Upload on a student and choose one or more files, or Upload many and let the file names find the students (start each name with the seat, reg or roll number). PDF, JPG or PNG up to 40 MB each.",
+      "Ayurveda Post Exam > Answer sheet view (/post-exam-ayurveda/answer-sheet-view): open any uploaded answer sheet and move between students with Previous and Next.",
+      "Ayurveda Post Exam > OMR upload (/post-exam-ayurveda/omr): click Add key to save the correct answers and choose whether Exam Ayurveda external marks are updated too. Choose the AI provider (Gemini, Claude, OpenAI or Ollama) and model, then upload the OMR sheets. Clear sheets update the marks at once. Sheets under Needs review are used only after Check and Confirm.",
+      "Ayurveda Post Exam > Upload solution (/post-exam-ayurveda/solutions): upload model answers for a course. Examiners open them beside the marks grid.",
+      "Ayurveda Post Exam > Assessment order (/post-exam-ayurveda/assessment-order): choose the exam and click Allocate examiners on a course. Set the marks entry dates, pass percentage and question pattern, add examiner 1, 2 and 3, and tick the answer books of each. Books already allocated to another examiner with the same number are greyed out. Allotment letters can be printed or emailed.",
+      "Ayurveda Marks > Enter marks (/ayurveda-marks/enter-marks): examiners see only the answer books allocated to them. Click View to open the answer sheet beside the grid, enter marks question-wise or as a total, Save draft, then Submit. OMR marks appear in violet and are locked.",
+      "Enter marks also has a page for each format: Enter marks - Nursing format (/ayurveda-marks/enter-marks-nursing) and Enter marks - BCA format (/ayurveda-marks/enter-marks-bca). The exam office chooses the Question paper format in Assessment order; the format of the accepted paper is chosen already. In any three questions only the best three answers count, and the extra one is crossed out. For an OR question enter one mark, for the question the student answered. Finalize marks, Rechecking, Grace marks and Marksheet work the same for all formats.",
+      "Troubleshooting - a course is missing on an Enter marks page: it is allocated in another format. The blue message names the page to open. The exam office can change the format in Assessment order until marks are entered.",
+      "Troubleshooting - MCQ answers button is not shown on Enter marks: the paper must be accepted in Paper selection, be in the same format as the Assessment order, and have right answers marked by the paper setter.",
+      "Troubleshooting - OMR upload reads one section only: in the Nursing and BCA formats choose Q1 or Q5 for the answer key, and enter the other multiple choice section by hand.",
+      "Ayurveda Marks > Finalize marks (/ayurveda-marks/finalize): open a course, compare the examiners, choose the rule (average, best of two and others) and Finalise. The final marks can be printed or exported.",
+      "Ayurveda Post Exam > Rechecking allocation (/post-exam-ayurveda/recheck-allocation): after a course is finalised, tick answer books and assign them to an examiner who has not marked them, with dates and a reason.",
+      "Ayurveda Marks > Rechecking marks (/ayurveda-marks/recheck-marks): the assigned examiner enters and submits the marks. Submitted rechecking marks replace the original marks on the marksheet.",
+      "Ayurveda Post Exam > Suspicious list (UFM cases) (/post-exam-ayurveda/ufm): tick students, click Mark as UFM, write remarks and choose whether to keep them on hold. The marksheet of a student on hold is not released.",
+      "Ayurveda Practical > Practical allocation (/ayurveda-practical/allocation): choose the exam and click Allocate examiners on a practical course. Set the marks entry dates, pass percentage and maximum marks, add external examiners and, if needed, internal examiners, and tick the students of each. With both, choose the average of the two or external plus internal. Print or email the allotment letters, and unlock submitted marks from the course card.",
+      "Ayurveda Practical > Practical marks entry (/ayurveda-practical/marks-entry): examiners log in and see only the practicals and students allocated to them. Mark Present or Absent, enter marks or use Excel template and Upload Excel, Save draft, then Submit. When every examiner has submitted, the marks go to the marksheet.",
+      "Ayurveda Marks > Grace marks rule (/ayurveda-marks/grace-rules): choose the exam, click Add course rule, choose the course and enter the maximum grace marks. Set overall limit is the most grace marks one student can get in all courses together.",
+      "Ayurveda Marks > Apply grace marks (/ayurveda-marks/apply-grace): choose the exam and course. Original marks, suggested grace, final marks and the new result are shown for every student. Change the grace marks if needed and click Save grace marks. Saved grace counts in the final marks on the marksheet, where it is marked with a star.",
+      "Ayurveda Marks > Marksheet (/ayurveda-marks/marksheet): choose the exam. External marks, rechecking and submitted internal, elective and practical marks are combined. Release and print saves the release and opens the print preview for the students who are ready.",
+      "Ayurveda Marks > Marks dashboard (/ayurveda-marks/dashboard): choose the exam and course to see examiner 1, 2 and 3 marks, final marks, rechecking marks, marksheet marks and Pass or Fail for each student. Export Excel or print."
+    ],
+    troubleshooting: [
+      "No students in a course: approve them on Pre Exam Ayurveda > Confirm students for exam. Remedial students appear only in the courses they failed.",
+      "A student is missing on Answer sheet upload, OMR upload or Assessment order: mark the student Present on Attendance first.",
+      "Attendance cannot be changed from Present: delete the uploaded answer sheet and remove the student from the Assessment order first. After Finalise it is locked.",
+      "A file was not matched in Upload many: rename it so that it starts with the seat, reg or roll number, for example R101.pdf or R101_2.pdf.",
+      "Upload says the file is too large for database storage: add an active default AWS configuration, which allows files up to 40 MB.",
+      "AI provider shows not configured: add an active API key for it in AI configuration, or an active Ollama configuration. Ollama reads JPG and PNG only, with a model that can read images.",
+      "OMR says needs review: a bubble was hard to read, two options were marked, or the seat number on the sheet is different. Click Check, correct it and confirm.",
+      "OMR marks did not reach Exam Ayurveda: the course there must be open, have the same question pattern, and the examiner must not have submitted or be using total marks.",
+      "Marks cannot be saved: check the marks entry dates on Assessment order, or ask the exam office to unlock a submitted sheet on Finalize marks.",
+      "Finalise is refused: every student needs attendance, every examiner used by the rule must submit, and every present student needs an allocated answer book.",
+      "A course cannot be reopened: cancel its rechecking on Rechecking allocation first.",
+      "A marksheet is Incomplete or cannot be released: finalise every scheduled theory course and submit internal, elective and practical marks. On hold students are released only after the hold is removed on the UFM page.",
+      "Grace marks are not suggested: the student must have failed with complete marks, the course needs a grace rule, and the marks needed to pass must fit the course limit and the overall limit. Absent students cannot get grace.",
+      "A course shows Pending after grace was given: the marks changed later, for example by rechecking. Open Apply grace marks, check the student and save again.",
+      "A grace rule cannot be lowered or deleted: more grace is already applied. Reduce it on Apply grace marks first.",
+      "A practical course cannot be allocated: its marks are already entered on Pre Exam Ayurveda > Practical marks entry. Once allocated, that page only shows the marks.",
+      "Practical marks are not on the marksheet: every approved student needs an examiner of each type, and all examiners must submit. If one examiner marked a student present and the other absent, unlock one of them to correct it.",
+      "A practical examiner sees no course: check the login email on Practical allocation and grant Practical marks entry in Menu access.",
+      "A page is missing from the menu: ask the administrator to grant it in Menu access. Examiners need Enter marks and Rechecking marks."
+    ],
+    links: [["/post-exam-ayurveda/attendance", "Attendance"], ["/post-exam-ayurveda/attendance-report", "Attendance report"], ["/post-exam-ayurveda/answer-sheets", "Answer sheet upload"], ["/post-exam-ayurveda/answer-sheet-view", "Answer sheet view"], ["/post-exam-ayurveda/omr", "OMR upload"], ["/post-exam-ayurveda/solutions", "Upload solution"], ["/post-exam-ayurveda/assessment-order", "Assessment order"], ["/post-exam-ayurveda/recheck-allocation", "Rechecking allocation"], ["/post-exam-ayurveda/ufm", "Suspicious list (UFM cases)"], ["/ayurveda-marks/enter-marks", "Enter marks"], ["/ayurveda-marks/enter-marks-nursing", "Enter marks - Nursing format"], ["/ayurveda-marks/enter-marks-bca", "Enter marks - BCA format"], ["/ayurveda-marks/finalize", "Finalize marks"], ["/ayurveda-marks/recheck-marks", "Rechecking marks"], ["/ayurveda-practical/allocation", "Practical allocation"], ["/ayurveda-practical/marks-entry", "Practical marks entry"], ["/ayurveda-marks/grace-rules", "Grace marks rule"], ["/ayurveda-marks/apply-grace", "Apply grace marks"], ["/ayurveda-marks/marksheet", "Marksheet"], ["/ayurveda-marks/dashboard", "Marks dashboard"]]
+  },
+  {
+    title: "Ayurveda exam dummy data generator",
+    summary: "Fills every Ayurveda exam module with sample data for training, using your existing students and staff. It is in the Settings menu.",
+    workflow: [
+      "Settings > Ayurveda exam dummy data generator (/settings-ayurveda-exam-dummy-data): only users with role All or Sysadmin can use it. Check the 5 students, choose 3 different examiners whose logins you can use, then click Generate dummy data. The progress bar shows each of the 16 steps.",
+      "It creates a new program and 5 subjects with codes that start with DUMMY, a Completed exam that is finished up to the marksheet, and a Practice exam where marks are left open. Students and examiners come from existing users. No user is created or changed and no email is sent.",
+      "The final result shows the 5 marksheets with grace marks, one failed student and one on hold. Logins to try next lists who can enter marks, practical marks, rechecking marks, grace marks and marksheets, and on which page.",
+      "Delete dummy data: type the code shown to delete the dummy program, its subjects, both exams and everything entered for them. It cannot be undone. Delete it before generating again."
+    ],
+    troubleshooting: [
+      "Fewer than 5 students are found: 5 active users with role Student and a registration number are needed.",
+      "Generation stopped at a step: read the message, delete the dummy data and generate it again. If the page was closed while running, open it and click Continue.",
+      "An examiner shows No access: grant the page to the role in Menu access. Passwords are never shown, so use the password the person already has."
+    ],
+    links: [["/settings-ayurveda-exam-dummy-data", "Ayurveda exam dummy data generator"]]
   }
 ];
 
@@ -842,6 +1150,78 @@ const userManagementSections = [
 
 const academicSections = [
   {
+    title: "Trust, Campus, Social Media And Academic Directors",
+    summary: "Keep the details of the trust, campuses, social media pages and academic directors. Menu: University setup.",
+    workflow: ["Open University setup > Trust details, Campus details, Social media or Academic directors.", "Click Add, fill the fields marked * and click Save. Click the pencil on a card to change it.", "Use Bulk upload for many. Download the template and replace the sample rows.", "Click a figure at the top to filter. Use the list view to delete several together."],
+    useCases: ["Enter the trust first, then choose it in Campus details.", "Record each academic director with the from date and to date. When the term changes, enter the to date of the old director first.", "Update the follower count of each social media page with its date."],
+    controls: ["The same trust, registration number, campus, campus code or social media link cannot be added twice.", "Two active directors cannot have the same institution, campus, faculty and department in overlapping dates.", "'Someone else has changed this' means the record changed after you opened it: refresh and try again."],
+    links: [["/university-trust-details", "Trust details"], ["/university-campus-details", "Campus details"], ["/university-social-media", "Social media"], ["/university-academic-directors", "Academic directors"]]
+  },
+  {
+    title: "Program Admission Year And Types",
+    summary: "Open or close the admission of each program for a year, and set the ways a student can join it. Menu: University setup.",
+    workflow: ["Open University setup > Program admission year. Click Set many programs, choose the year, dates and programs, then Save.", "To stop one program, click Close admission on its card. In the list view you can tick several and change them together.", "Open University setup > Program admission types. Add a type such as Regular or Lateral for a program, with the semester the student joins in."],
+    useCases: ["Close a full program while the others stay open.", "Let diploma students join in semester 3 with the type Lateral."],
+    controls: ["A program without a setting in Program admission year stays open, as before.", "When admission is closed, not started or ended, nobody can start or submit an application for that program and year. Drafts can still be saved.", "Admit from CRM shows only the types added for the chosen program, and fixes the semester. A program without types shows Regular, Lateral and Transfer.", "'This program is not in Program master': add the program there first."],
+    links: [["/university-program-admission-year", "Program admission year"], ["/university-program-admission-type", "Program admission types"]]
+  },
+  {
+    title: "BoS Members And Approval",
+    summary: "Keep the members of each Board of Studies, and approve them. Menu: University setup > BoS members and Approve BoS.",
+    workflow: ["Open BoS members. Click Add BoS member, enter the board, member, role and dates, then Save. The member is in draft.", "Click Send for approval and tick the members.", "The approver opens Approve BoS, checks each board and clicks Approve all or Reject all, or ticks some members. A reason is needed to reject."],
+    useCases: ["Add external and industry experts who are not users of the software.", "Print the approved members of a board from Approve BoS."],
+    controls: ["You cannot approve members you sent yourself, unless your role is All or Sysadmin.", "A board can have only one chairperson at a time, and a member cannot be added twice for the same dates.", "Changing an approved member puts them back in draft. Members who are approved or waiting cannot be deleted; enter a to date instead.", "Only approved members appear in the BoS member list report."],
+    links: [["/university-bos-members", "BoS members"], ["/university-bos-approval", "Approve BoS"]]
+  },
+  {
+    title: "NAD, External Institutes, Teaching Departments And Event Types",
+    summary: "More university lists. Menu: University setup.",
+    workflow: ["NAD details: add the National Academic Depository registration of each institution with its nodal officer.", "External institutes: add the universities, colleges, hospitals and companies you work with.", "Teaching departments: click Mark departments, choose Teaching or Non-teaching and tick the departments of Department master.", "Calendar event types: add your own types, such as Examination or Festival, and choose if they count as a holiday."],
+    useCases: ["See NAD agreements or MoUs that are over with the figure at the top.", "Use your own event types in Academic calendar and its AI page."],
+    controls: ["Never enter a NAD password here.", "Holiday and Working day are built in and cannot be added again.", "Exam scheduling skips days whose type counts as a holiday.", "Renaming an event type also renames it in the calendar. A type in use cannot be deleted; make it inactive."],
+    links: [["/university-nad-details", "NAD details"], ["/university-external-institutes", "External institutes"], ["/university-teaching-departments", "Teaching departments"], ["/university-calendar-event-types", "Calendar event types"]]
+  },
+  {
+    title: "University Setup Reports",
+    summary: "Program list, institute program list, BoS members, officers, intake matrix and academic directors, with filters, Excel and print. Menu: University setup.",
+    workflow: ["Open the report in University setup. Reports with an academic year open on the latest year.", "Use the filters, or click a bar of the chart to see only that item.", "Download Excel or open the print preview. Both contain only the rows shown."],
+    useCases: ["Institute program list shows a card for each institution. An institution without programs is marked in red.", "Intake matrix compares the seats of each program year by year."],
+    controls: ["BoS members come from the BoS assignment and approval matrix in Course design.", "Intake comes from Programwise seat capacity. A dash means no capacity is entered for that year.", "Officers come from University officer list, and programs from Program master.", "A report is empty: add the data in the page named on the screen."],
+    links: [["/university-program-list-report", "Program list report"], ["/university-institute-program-report", "Institute program list report"], ["/university-bos-member-report", "BoS member list report"], ["/university-officer-report", "Officer list report"], ["/university-intake-matrix-report", "Intake matrix report"], ["/university-academic-director-report", "Academic director report"], ["/crm2-seat-capacity", "Programwise seat capacity"]]
+  },
+  {
+    title: "Program Master New",
+    summary: "Program master without the academic year. Every program here belongs to 2026-27. Menu: University setup > Program master new.",
+    workflow: ["Click Add program, enter the program code and name and the other details, then Save.", "Click a program to see all its details. Tick several to change one field for all of them.", "Bulk upload has a template without the academic year column."],
+    useCases: ["Use this page when all programs are kept in one academic year."],
+    controls: ["The records are the same as in Program master for 2026-27, so a change shows in both.", "The same program code cannot be added twice.", "Programs of other years are not shown here. Use Program master for them.", "A program with courses or students cannot be deleted; set it to Inactive."],
+    links: [["/program-master-new", "Program master new"], ["/programmanagement", "Program master"]]
+  },
+  {"title": "Colour Scheme", "summary": "Choose the colours of the software: top bar and menu, page banners, tables, application forms, lead login, fees receipts and printed documents. Menu: Settings > Colour scheme.", "workflow": ["For matching colours everywhere, click a ready scheme such as Royal blue or Emerald, or Make from two colours. Check the pictures, then click Use everywhere.", "To change one part, click its card. Pick a colour from the square, or type its code like #1d4ed8. The live preview changes at once.", "Click Save and apply. Everyone in your institution gets the new colours when they next open or refresh a page.", "To let a part keep its own colours again, open its card, switch it off and save.", "Starting colours at the top puts everything back as it was."], "useCases": ["Match the admission form and lead login to your college colours before you share the links.", "Print receipts and reports with your own heading colour.", "Make table headings easier to read."], "controls": ["Banners, tables, forms, lead login, receipts and printed documents are off at first, so nothing changes until you switch them on.", "Text that is hard to read on its background is refused. Choose a darker or lighter colour.", "Barcodes, OMR sheets, question papers, hall tickets, admit cards and identity cards keep their fixed format.", "Some PDF files that download directly, without a print window, keep their own colours.", "If you cannot save, ask your administrator to allow Colour scheme in Menu access.", "If printed colours are missing, switch on Background graphics in the print window."], "links": [["/colour-scheme", "Colour scheme"]]},
+  {
+    title: "Practical Batch Assignment",
+    summary: "Enter the practical batches of each program and semester for an academic year. Menu: University setup > Practical batch assignment.",
+    workflow: [
+      "Choose the academic year at the top. Each program of that year has a card with its semesters and batches.",
+      "Click Add batches. Choose the program (type to search); the program code fills in by itself. Choose the semester.",
+      "Type a batch and press Enter, or paste several with commas, for example B1, B2, B3. Then click Save batches.",
+      "Click a program card to see its batches by semester. Click a batch to rename it, or the cross to delete it.",
+      "For many programs, click Bulk upload, download the template and enter one row for each batch."
+    ],
+    useCases: [
+      "Divide a semester into B1, B2 and B3 for laboratory work.",
+      "Find programs that have no practical batch yet with the No batches card.",
+      "Download or print the batch list from the List view."
+    ],
+    controls: [
+      "The same batch cannot be added twice to one program and semester.",
+      "Troubleshooting: a program is missing. Add it in Program master with the same academic year and a program code.",
+      "Troubleshooting: a semester is missing. Add it in Semester master and keep it Active.",
+      "These are not the batches of Practical batch under examinations, which belong to one exam. This page does not place students in batches."
+    ],
+    links: [["/practical-batch-assignment", "Practical batch assignment"], ["/programmanagement", "Program master"], ["/semester-master", "Semester master"]]
+  },
+  {
     title: "Program, Regulation, Subjects, Courses",
     summary: "Build the academic spine: program master, regulation, subject groups, course map, credits, delivery type, course type, and specialization.",
     workflow: [
@@ -979,6 +1359,30 @@ const nepLmsSections = [
 ];
 
 const recruitmentHelpSections = [
+  {
+    title: "Recruitment Dashboard: Forms And Jobs",
+    summary: "A new module, separate from the older recruitment pages. Menu: Dashboard > Recruitment dashboard (/recruitment-dashboard).",
+    workflow: ["Click Form center > New form and start from General application, Teaching post (UGC) or a blank form.", "Drag questions into sections, click one to change it, and use 'Save the answer as' so the answer moves to the employee record later.", "Drag Document into the Documents area. Set the file types, the largest size and whether it is required.", "Open the Validation criteria tab and add rules, such as minimum age or marks. A rule either blocks the application or only flags it.", "Click Job center > New job. Enter the details, write the description yourself or click Write with AI, and choose the form. Use Upload Excel for many jobs.", "Turn on Follow UGC norms for teaching posts. It checks the minimum qualification and works out the academic score for shortlisting.", "Open the job, click Open for applications, then Share to copy the link or download the QR code."],
+    useCases: ["Cannot open a job: it needs a description, a linked active form and a last date that is not over.", "A form cannot be deleted while a job uses it, and questions that candidates have answered cannot be removed.", "Check the UGC limits on each job against the rules your institution follows now."]
+  },
+  {
+    title: "Recruitment Dashboard: AI Agent, Candidates And Stages",
+    summary: "Shortlist by AI or by hand, then move candidates through the stages of the job.",
+    workflow: ["Click AI keys and add a key for Claude, Gemini or OpenAI, or the address of your Ollama server.", "Open a job > AI agent. Choose the key and model, write the conditions, set the minimum score and when it runs, then Save agent. Run now starts it at once.", "Open Candidates to see everyone as cards or a list. Click one for the full application, documents, AI reasons and UGC score.", "Tick candidates and click Shortlist or Reject. Two or three can be compared side by side.", "Open Stages. Drag candidates to the next stage. Edit stages has ready sets, including UGC teaching post. Interview weights must add up to 100%."],
+    useCases: ["The AI agent never rejects anyone. If it shows an error, test the key in AI keys and check the model name.", "The agent runs only while the server is running, and only on applications it has not read.", "A candidate is missing on the stage board: only shortlisted and final candidates are shown there."]
+  },
+  {
+    title: "Recruitment Dashboard: Interviews And Scores",
+    summary: "Panels, schedule, emails and scores, up to the final score of each candidate.",
+    workflow: ["Click Interviews > Panels > New panel. Add staff or outside experts, and what they score.", "On the stage board click Schedule interviews. Choose the stage, panel, date and candidates. Times are given one after another.", "Candidates and panel members get an email. Send emails can be used again from the Interviews list.", "Staff open Dashboard > My interview panels (/recruitment-my-interviews) and enter their scores. Outside experts use the private link in their email.", "Click Finish on the interview when all scores are in. Results shows the final score and rank of every candidate."],
+    useCases: ["A time is refused: the panel member, the candidate or the place already has an interview then.", "A panel member sees nothing: the email in the panel must be their login email, and they need My interview panels in Menu access.", "Scores open on the day of the interview. A finished interview can be opened again by staff."]
+  },
+  {
+    title: "Recruitment Dashboard: Offer Letter And Joining",
+    summary: "Release the offer, take the reply, and turn the candidate into an employee.",
+    workflow: ["In Settings choose the email sender, the employee code format and who signs the letters.", "Click Offer letter templates to change the four ready templates or add your own.", "Tick the candidate on the stage board or in Results and click Select as final. Then open Offers and joining > Offer letter.", "Choose the template, joining date, reply date and salary structure. Preview the letter, then Release and email. The candidate accepts or declines from the link.", "After acceptance click Make employee. The employee code is filled in, details and documents move to the user, and the salary structure is applied.", "Click Joining date to email the date, time and place of joining."],
+    useCases: ["The password of a new employee is shown only once, so copy it before closing.", "No email went out: open Email log for the reason, and check Email configuration.", "No salary structure is listed: add one in Payroll Dashboard 2 > Salary structures.", "The email is already a user: enter another login email."]
+  },
   {
     title: "Job Posting And Dynamic Application Forms",
     summary: "Recruitment begins with job posts, assigned custom forms, role-specific document lists, validation criteria, and public share links.",
@@ -1528,14 +1932,15 @@ const admissionSections = [
   },
   {
     title: "Smart Admission Form (Tab-wise, Checked Step by Step)",
-    summary: "A tab-by-tab applicant form for any dynamic admission form. Every step is checked when the applicant presses Next or Save: field rules straight away, then this form's validation criteria for that step. Applicants log in to continue later and pay the application and provisional fees after submitting. CRM 2 Open form uses the same screen.",
+    summary: "A tab-by-tab applicant form for any dynamic admission form. Every step is checked when the applicant presses Next: field rules straight away, then this form's validation criteria for that step. Applicants log in to continue later and pay the application and provisional fees after submitting. CRM 2 Open form uses the same screen.",
     workflow: [
       "Open Dynamic Admission Form, choose the form and level, and go to Share Admission Form. The purple Smart admission form card at the top shows the link and its QR code: Copy, Print QR or Open. The same link and a downloadable QR appear in CRM 2 Admin Dashboard 2 > Form setup > the form.",
       "Applicant, step 1 Program & account: choose the academic year and a program card (search appears when there are many), enter full name, email and mobile, and choose a password (the username defaults to the email).",
       "Next checks the step: required fields, email, 10-digit mobile, passwords match. Then this step is checked against the form's validation criteria. If all is well the draft is saved and the next step opens; the application number appears in the header.",
-      "Step 2 About you: gender, date of birth (age is worked out), category, EWS/PH/minority, address and PIN, and Class 10/12 subject marks if used.",
+      "Step 2 About you: personal details only - gender, date of birth (required; the applicant must be at least 16 years old today; age is worked out), date of application, category and EWS/PH/minority. Address and marks are asked only if they are on the form's own pages.",
+      "Address block 2 (permanent and correspondence address): in Dynamic Admission Form click Add Address Block 2, or in CRM 2 Form setup drag Address block 2 onto the form. Each address has address, country, state, district and PIN; Same as permanent address copies the first into the second and keeps them the same. Turn on Required if applicants must fill it. Both addresses are saved with the application and appear on the review page, the applicant's profile and the application reports. Country, state and district lists come from Address configuration; if it is empty they are typed.",
       "One step per page of the form (for example Family, Education). Address and education blocks check result status, board and marks; Aadhaar, PAN, PIN, email and mobile fields are checked by format from their name.",
-      "Documents: upload each document type; it is saved instantly. Photo must be JPG or PNG; files up to 10 MB.",
+      "Documents: applicants see the document list set for this form, with instructions, file types and size limits. Documents marked * must be uploaded before Next and Submit work. Set the list in CRM 2 Admin Dashboard 2 > Form setup > the form > Form & validation > Documents tab, or on the Form documents page (both edit the same records). Only the documents on that list are asked for. Photo is always asked for, and the uploaded photo is linked to the applicant's CRM 2 lead and to the student user on admission.",
       "Review & submit: a summary of every step with Edit buttons, the admission criteria, and the declaration. Submit checks every step (and jumps to the first one that needs attention), runs the full criteria check, then submits.",
       "After submitting: the application number, Pay now cards for the application fee and provisional admission fee (when configured), and a printable acknowledgement.",
       "Coming back: open the same link and press Already started? Log in. Use email, mobile or username with the password; Forgot password emails it. A draft opens where it was left; a submitted application opens the payment screen.",
@@ -1543,10 +1948,11 @@ const admissionSections = [
     ],
     screens: [
       "Step rail (left): each step shows Complete, Needs attention or its hint, plus overall progress. Click a step to jump to it.",
-      "Smart checks on: the step is checked against the form's admission criteria on Next and Save.",
+      "Smart checks on: the step is checked against the form's admission criteria on Next.",
       "Must be fixed before you continue (red): a mandatory criterion failed for this step; Next stays on the step.",
       "Worth checking (amber): an additional criterion is not met; the applicant can continue.",
-      "Save: always saves the draft, then reports anything still to fix.",
+      "Save as draft: on every step. It saves what is filled in so far without checking it; name, email, mobile and a password on the first step are needed once. After submission staff see Save instead.",
+      "Lead login: registering also creates a CRM 2 lead with the same name, email, mobile and password. The applicant can log in at /lead-login and see the application there. Applications that could not be linked are listed in CRM 2 Admin Dashboard 2 > Settings > Applications and lead login.",
       "Admission criteria (review step): the form's mandatory and additional rules in plain words."
     ],
     useCases: [
@@ -1564,14 +1970,21 @@ const admissionSections = [
       "Criteria check skipped: the form has no validation criteria, or no AI configuration is active. Field checks still run.",
       "Next keeps showing a criteria problem: fix the answer named in the red box; the check runs again on the next Next.",
       "Cannot log in: use the email, mobile or username used when starting, with the same form link; use Forgot password to get it by email.",
-      "Email or mobile already used: an application already exists with it for this form. Log in instead of starting again.",
+      "Address block 2 shows as a plain text box: the applicant opened an older admission form link. Share the Smart admission form link. Next is blocked on an address: once one part is filled, the whole address and a 6-digit PIN (for India) are needed.",
+      "Date of birth refused: it is blank or the applicant is under 16 today. Next and Submit stay blocked until it is corrected; a draft started earlier without a date of birth needs it before it can be submitted.",
+      "Address, PIN or Class 10/12 subject marks not on About you: they were removed from that step. Add them to a page in Dynamic Admission Form if you need them, and check that the validation criteria do not depend on something the form no longer asks.",
+      "Email or mobile already used: the field turns red and Next, Save, Submit and the step list all stay on the first step. Log in to continue the earlier application (from the same form link it was started on), or enter a different email or mobile. The check covers all forms of the institution, and +91 or spaces in a mobile make no difference.",
       "No Pay now buttons: no active application or provisional fee is set for the program and year, or no active payment gateway.",
-      "Photo will not upload: use a JPG or PNG under 10 MB.",
+      "A document is missing from the applicant's Documents step: open the form's Documents tab and check that the document has Show on the form on, then press Save form. The applicant must reload the page.",
+      "Next or Submit asks for a document: it is marked Required for this form. Upload it, or turn Required off in the Documents tab. Drafts started earlier need it too.",
+      "A file is refused on upload: check the file types and largest size set for that document. No file can be over 10 MB, and Photo accepts only JPG or PNG.",
+      "Renamed document shows as not uploaded: earlier files stay under the old name and are listed as Uploaded earlier. Upload the file again under the new name, or restore the old name.",
       "Submitted application cannot be edited: applicants cannot change it after submitting; staff can update it from CRM 2.",
       "QR opens localhost: copy or print the link again from the deployed site."
     ],
     links: [
       ["/dynamic-admission-form", "Dynamic admission form (link and QR)"],
+      ["/admission-form-documents", "Form documents"],
       ["/admission-validation-criteria", "Validation criteria"],
       ["/crm2-admin-dashboard-2?view=forms", "Form setup (CRM 2)"]
     ]
@@ -1724,6 +2137,107 @@ export function FeesHelpPage() {
   );
 }
 
+
+const financeBudgetCostSections = [
+  {
+    title: "Dashboards: start here",
+    summary: "Each module opens on a dashboard: Financial accounting dashboard, Budget control dashboard and Cost accounting dashboard. They show the year at a glance and lead you into every screen.",
+    workflow: [
+      "Open the module dashboard from the menu group (it is the first item).",
+      "Choose the financial year in the header. The header pills, summary tiles, chart and alerts all follow that year.",
+      "Click a card (for example Financial statements or Budget vs actual) to see its figures and the screens inside it.",
+      "Click a screen to open it inside the dashboard; the breadcrumb at the top takes you back. Use a card's Add button to open the entry popup straight away.",
+      "Every add, edit, delete, approve and reverse happens in a popup with checks shown under each field."
+    ],
+    controls: ["Dashboards only read data for your institution and the chosen year.", "Each drilled screen still needs its own Menu access grant."],
+    troubleshooting: ["Dashboard shows zeros: pick the financial year that has vouchers or approved budgets.", "Card opens but a screen says no access: ask the administrator to grant that screen in Menu access.", "Warning banner about the trial balance, untagged costs or budgets awaiting approval: open the linked card and fix the items listed."],
+    links: [["/fa-statements/dashboard", "Financial accounting dashboard"], ["/budget-control/dashboard", "Budget control dashboard"], ["/cost-accounting/dashboard", "Cost accounting dashboard"]]
+  },
+  {
+    title: "Financial Accounting & Statements: setup and vouchers",
+    summary: "A self-contained accounting book for the institution: its own chart of accounts, party master and vouchers. It does not read the older Finance and Accounts or Budget modules.",
+    workflow: [
+      "Menu > Financial Accounting & Statements > Chart of accounts: add each account with code, name, nature (Asset, Liability, Capital Fund, Income, Expenditure), group, schedule, sub type (Cash, Bank, Fixed Asset, Current Asset, Current Liability, Loan, Salary, Depreciation or General), cash flow activity and opening balance (Dr or Cr). Use the Excel template to import many accounts.",
+      "Party master: add vendors, customers, students or employees whose ledger you need.",
+      "Voucher entry: choose Journal, Payment, Receipt, Contra or Adjustment, the date and narration, then add lines. Each line has an account and either a debit or a credit. Show cost and budget dimensions to tag department, cost centre, project, campus, activity, programme, course, cost category, direct or indirect, fixed or variable and unit.",
+      "Save is enabled only when debits equal credits. Voucher numbers are automatic per type and financial year (for example PAY/2026-27/0001) unless you type one.",
+      "To undo a voucher, use Reverse (a reversing journal is posted and both appear in the Reverse Journal Register) or Delete with a reason. Every create, change, reversal and deletion is kept in the Audit Trail and in the Voucher Modification and Deletion Report."
+    ],
+    controls: [
+      "Payment vouchers must credit cash or bank, receipt vouchers must debit cash or bank, and contra vouchers may use only cash and bank accounts.",
+      "A voucher cannot move to another financial year; delete and re-enter it instead. Reversed vouchers cannot be edited or deleted.",
+      "Accounts and cost centres in use cannot be deleted; mark them inactive.",
+      "All records belong to your institution only; access to each page is granted in Menu access."
+    ],
+    troubleshooting: [
+      "Red messages under fields: fix each one before saving. Codes use letters, numbers, - _ / or . with no spaces; GSTIN is 15 characters; phone is a 10-digit mobile; income and expenditure accounts have no opening balance. Duplicate codes, names, GSTINs, voucher numbers and cheque numbers on the same bank are blocked.", "Delete, reverse and reject need a reason of at least 5 characters, and a reversal date cannot be before the voucher date.",
+      "Balance Sheet shows a Difference: opening balances in the chart of accounts do not agree (total Dr openings must equal total Cr openings).",
+      "Cash flow note says opening plus net flow does not equal closing cash: an account used for cash or bank is missing the Cash or Bank sub type.",
+      "Account not in the chart of accounts: add it first, or check the code spelling."
+    ],
+    links: [["/fa-statements/accounts", "Chart of accounts"], ["/fa-statements/parties", "Party master"], ["/fa-statements/vouchers", "Voucher entry"]]
+  },
+  {
+    title: "Financial Accounting & Statements: reports",
+    summary: "Statutory statements, books, registers, comparisons, ratios and audit reports built from the vouchers above.",
+    workflow: [
+      "Open a report, choose the financial year (April to March) and optionally From and To dates, then press Load.",
+      "Balance Sheet, Income & Expenditure, Trial Balance (opening, debit, credit, closing), Receipts & Payments and Cash Flow (choose Direct or Indirect method).",
+      "General Ledger and Bank Book / Cash Book accept one account; Party-wise Ledger accepts one party; leave blank for all.",
+      "Day Book lists every voucher line; Month Book totals vouchers by month and type. Journal, Reverse Journal, Payment, Receipt, and Contra and Adjustment registers list vouchers by type.",
+      "Schedule-wise statements group balances by the schedule set on each account. Comparative statements show the chosen year against the previous year. Monthly, Quarterly and Annual statements show income, expenditure and surplus per period.",
+      "Financial Ratios and KPI Reports show current ratio, cash ratio, debt to capital fund, surplus margin, salary cost to income and growth.",
+      "Every report has summary cards, a chart, a searchable grid, Print preview and Excel export."
+    ],
+    controls: ["Income and expenditure accounts restart every financial year; earlier years surplus appears in the Balance Sheet as accumulated surplus."],
+    troubleshooting: ["A report is empty: no vouchers fall in the chosen year and dates, or a department / cost centre filter excludes them.", "Previous year column is zero in comparative statements: no vouchers exist for the previous financial year."],
+    links: [["/fa-statements/balance-sheet", "Balance Sheet"], ["/fa-statements/trial-balance", "Trial Balance"], ["/fa-statements/cash-flow", "Cash Flow Statement"], ["/fa-statements/audit-trail", "Audit Trail"]]
+  },
+  {
+    title: "Budgeting & Budgetary Control",
+    summary: "Annual budgets by department, cost centre, project and account, with maker-checker approval, revisions, PO commitments and control reports against actuals from the Financial Accounting vouchers.",
+    workflow: [
+      "Annual budget entry and approval: add a line with financial year, account, department, cost centre, project, Revenue or Capital, amount and optional monthly phasing (Even, or 12 percentages April to March adding to 100). Saved lines are Submitted.",
+      "Another user approves or rejects (with remarks). Only Approved budgets count in control reports; an approved line can no longer be edited or deleted.",
+      "Budget revisions and approval: choose an approved budget line, enter the change (+ or -) and the reason. When approved, the change is added to the revised budget.",
+      "PO commitments: record each purchase order against an account and department / cost centre / project, with the amount settled so far. Open commitments reduce the uncommitted budget.",
+      "Reports: Annual budget, Revised budget, Budget vs Actual, Utilisation, Available budget (revised minus actual), Committed expenditure (PO-wise), Uncommitted budget (revised minus actual minus open POs), Variance analysis (set a threshold %), Capital and Revenue, Department-wise and Project-wise utilisation, Monthly or Quarterly performance and Approval and revision history."
+    ],
+    controls: ["Maker-checker: the person who entered a budget or revision cannot approve or reject it.", "Actuals are matched on account plus each dimension set on the budget line (department, cost centre, project)."],
+    troubleshooting: [
+      "Overlap message on a budget: a blank department, cost centre or project means all, so a whole-account budget and a department budget for the same account and year would double count. Only one pending revision per budget, and a revision cannot take the budget below zero. A PO number cannot belong to two vendors and its date must be inside the year.",
+      "Actual is zero: vouchers were not tagged with the same department, cost centre or project as the budget line, or are dated outside the financial year.",
+      "Budget missing from reports: it is still Submitted or was Rejected.",
+      "Revision cannot be saved: only approved budget lines can be revised."
+    ],
+    links: [["/budget-control/budgets", "Annual budget entry"], ["/budget-control/revisions", "Budget revisions"], ["/budget-control/commitments", "PO commitments"], ["/budget-control/budget-vs-actual", "Budget vs Actual"]]
+  },
+  {
+    title: "Cost Accounting & Cost Centres",
+    summary: "Cost centre, department, course, programme, campus, activity and unit analysis of the income and expenditure recorded in Financial Accounting vouchers.",
+    workflow: [
+      "Cost centre master: code, name, department, campus, unit and activity. Voucher lines tagged with a cost centre inherit these when the line leaves them blank.",
+      "Allocation and apportionment rules: pick a source cost centre (optionally one cost category), a basis and targets such as CC01:60, CC02:40 adding to 100.",
+      "Student strength: students per programme (and course) for each financial year; used for per-student and programme reports.",
+      "Reports: Cost centre-wise income and expenditure, Department-wise cost, Course-wise cost, Programme-wise surplus, Cost category-wise expenditure, Direct and indirect cost, Fixed and variable cost, Employee / salary cost by department, Allocation and apportionment, Campus and activity-wise, Cost per student, Revenue per student and Unit-wise contribution."
+    ],
+    controls: ["Expenditure without a programme is apportioned to programmes in proportion to student strength.", "Employee cost uses accounts with sub type Salary. Unit contribution treats lines not marked Variable as fixed."],
+    troubleshooting: ["Programme shows no students: add Student strength for that financial year.", "Everything shows Not specified: tag voucher lines with cost centre, cost category, direct or indirect and fixed or variable.", "Overlap message: allocation rules for the same source and year overlap when either has a blank cost category, and circular rules (A to B and B to A) are blocked. Enter student strength either as a programme total or by course, not both."],
+    links: [["/cost-accounting/costcentres", "Cost centre master"], ["/cost-accounting/allocations", "Allocation rules"], ["/cost-accounting/strengths", "Student strength"], ["/cost-accounting/programme-surplus", "Programme surplus"]]
+  }
+];
+
+export function FinanceBudgetCostHelpPage() {
+  return (
+    <HelpDocPage
+      title="Accounts, Budget and Cost Help"
+      subtitle="Guide to the Financial Accounting & Statements, Budgeting & Budgetary Control and Cost Accounting & Cost Centres modules."
+      icon={<CurrencyRupeeIcon fontSize="large" />}
+      sections={financeBudgetCostSections}
+    />
+  );
+}
+
 export function ExaminationHelpPage() {
   return (
     <HelpDocPage
@@ -1733,6 +2247,9 @@ export function ExaminationHelpPage() {
       sections={examinationSections}
       studentLinks={[
         ["/studentexamregistration", "Student exam registration"],
+        ["/student-programwise-exam-form-2b", "Programwise form 2a"],
+        ["/student-programwise-exam-form-2c", "Programwise form 2b"],
+        ["/student-programwise-exam-form-2d", "Programwise form 2c"],
         ["/studentadmitcardnew", "Admit card new"],
         ["/studentneplmsquiz", "Student quiz"],
         ["/studentneplmslivequiz", "Student live quiz"],

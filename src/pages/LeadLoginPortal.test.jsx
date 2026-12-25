@@ -204,6 +204,26 @@ test('payments load program fees, total the due items and start a secure payment
   expect(screen.getAllByText('Due later').length).toBeGreaterThan(0);
 });
 
+test('credit lowers the amount to pay, can be switched off, and can pay everything', async () => {
+  sessionStorage.setItem('crm2LeadPortalToken', 'lead-token');
+  const withProgram = { ...lead, category: 'OBC', programsinterested: [{ academicyear: '2026-27', programcode: 'MBA', program: 'MBA' }] };
+  const structure = { academicyear: '2026-27', programcode: 'MBA', category: 'OBC', total: 2500, payable: 2500, paid: 0, upcoming: 0, credit: 2000, items: [
+    { feeid: 'f1', semester: '1', feeitem: 'Tuition fee', amount: 2000, status: 'Due' }, { feeid: 'f2', semester: '1', feeitem: 'Library fee', amount: 500, status: 'Due' }] };
+  ep1.request.mockImplementation(async config => {
+    if (config.url.endsWith('/fees')) return { data: { data: structure } };
+    if (config.url.endsWith('/fees/pay')) return { data: { data: { _id: 'p', amount: 0, creditamount: 2000, status: 'Paid', receiptno: 'RC9' } } };
+    if (config.url.endsWith('/payments')) return { data: { data: [] } };
+    return { data: { data: withProgram, fields } };
+  });
+  render(<MemoryRouter><LeadLoginPortal /></MemoryRouter>);
+  fireEvent.click(await screen.findByRole('tab', { name: 'Payments' }));
+  expect(await screen.findByRole('button', { name: 'Pay ₹500.00 securely' })).toBeInTheDocument();
+  fireEvent.click(screen.getByLabelText('Use my credit')); expect(screen.getByRole('button', { name: 'Pay ₹2,500.00 securely' })).toBeInTheDocument();
+  fireEvent.click(screen.getByLabelText('Use my credit')); fireEvent.click(screen.getByLabelText('Pay Library fee'));
+  fireEvent.click(screen.getByRole('button', { name: 'Pay with ₹2,000.00 credit' }));
+  expect(await screen.findByText('Paid from your credit')).toBeInTheDocument(); expect(screen.queryByRole('link', { name: 'Continue to payment' })).toBeNull();
+  expect(ep1.request).toHaveBeenCalledWith(expect.objectContaining({ data: { academicyear: '2026-27', programcode: 'MBA', feeids: ['f1'], usecredit: true } }));
+});
 test('payments ask for the category when fees depend on it', async () => {
   sessionStorage.setItem('crm2LeadPortalToken', 'lead-token');
   ep1.request.mockImplementation(async config => config.url.endsWith('/fees')

@@ -308,9 +308,10 @@ export default function NepLmsCourseWorkspacePage({ courseGroupMode = false }) {
       const assigned = (res.data?.data || []).filter(userMatches);
       setCourses(assigned);
       const years = uniqueSorted(assigned.map((row) => row.academicyear));
-      const firstYear = years[0] || "";
-      const firstSemester = uniqueSorted(assigned.filter((row) => !firstYear || row.academicyear === firstYear).map((row) => row.semester))[0] || "";
-      const firstCourse = assigned.find((row) => (!firstYear || row.academicyear === firstYear) && (!firstSemester || row.semester === firstSemester));
+      const asked = assigned.find((row) => row._id === new URLSearchParams(window.location.search).get("course"));
+      const firstYear = asked?.academicyear || years[0] || "";
+      const firstSemester = asked?.semester || uniqueSorted(assigned.filter((row) => !firstYear || row.academicyear === firstYear).map((row) => row.semester))[0] || "";
+      const firstCourse = asked || assigned.find((row) => (!firstYear || row.academicyear === firstYear) && (!firstSemester || row.semester === firstSemester));
       setAcademicYear(firstYear);
       setSemester(firstSemester);
       setCourseRowId(firstCourse?._id || "");

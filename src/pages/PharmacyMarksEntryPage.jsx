@@ -4,25 +4,16 @@ import {
   Alert, Box, Breadcrumbs, Button, Card, CardActionArea, Chip, LinearProgress, Link, Skeleton, Snackbar, Stack, Typography
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { EditNote, EventBusy, Groups, Lock, Save } from '@mui/icons-material';
+import { EditNote, EventBusy, Groups, Lock, Save, UploadFile } from '@mui/icons-material';
 import { useNavigate, useParams } from 'react-router-dom';
 import MenuPageShell from './MenuPageShell';
 import {
-  ComponentChip, EmptyState, Hero, ModeChip, PM_PAGES, Ring, SearchField, WindowChip, cardGrid, componentColor, componentLabel, errorText, plural, pmGet, pmSend, round2, useDeferredSearch
+  ComponentChip, EmptyState, Hero, ModeChip, PM_PAGES, Ring, SearchField, WindowChip, cardGrid, componentColor, componentLabel, errorText, plural, pmGet, pmSend, useDeferredSearch
 } from './PharmacyMarksShared';
+import { MarksUploadDialog, cellError, subTotal } from './PharmacyMarksUpload';
 
 const home = PM_PAGES.entry;
-// '' = blank; otherwise a number between 0 and max with at most 2 decimals.
-export const cellError = (v, max) => {
-  if (v === '' || v == null) return '';
-  const n = Number(v);
-  if (!Number.isFinite(n)) return 'Not a number';
-  if (n < 0) return 'Below 0';
-  if (n > max) return `Above ${max}`;
-  if (round2(n) !== n) return 'Max 2 decimals';
-  return '';
-};
-const subTotal = list => round2(list.reduce((t, v) => t + (v === '' || !Number.isFinite(Number(v)) ? 0 : Number(v)), 0));
+export { cellError };
 const asText = v => (v == null ? '' : String(v));
 
 const AssignmentCard = memo(function AssignmentCard({ a, onOpen }) {
@@ -84,8 +75,16 @@ export const EntrySheet = memo(function EntrySheet({ sheet, onSaved }) {
   const initial = useMemo(() => Object.fromEntries(students.map(st => [st.regno, Object.fromEntries(subs.map(s => [s._id, Array.from({ length: s.questions }, (_, i) => asText(marks[st.regno]?.[s._id]?.questions?.[i]))]))])), [students, subs, marks]);
   const latest = useRef({}), dirty = useRef(new Set());
   const [dirtyCount, setDirtyCount] = useState(0), [busy, setBusy] = useState(false), [error, setError] = useState(''), [savedAt, setSavedAt] = useState('');
+  const [uploading, setUploading] = useState(false), [version, setVersion] = useState(0);
   const [search, setSearch] = useState(''), deferred = useDeferredSearch(search);
   const onEdit = useCallback((regno, values) => { latest.current[regno] = values; if (!dirty.current.has(regno)) { dirty.current.add(regno); setDirtyCount(dirty.current.size); } }, []);
+  const current = useCallback(regno => latest.current[regno] || initial[regno], [initial]);
+  const closeUpload = useCallback(() => setUploading(false), []);
+  // Uploaded marks are already saved: show them, and keep unsaved typing for the other students.
+  const onUploaded = useCallback(rows => {
+    for (const r of rows) { latest.current[r.regno] = r.marks; dirty.current.delete(r.regno); }
+    setDirtyCount(dirty.current.size); setVersion(v => v + 1); setSavedAt(new Date().toLocaleTimeString()); setError(''); setUploading(false); onSaved?.();
+  }, [onSaved]);
   useEffect(() => {
     const warn = e => { if (dirty.current.size) { e.preventDefault(); e.returnValue = ''; } };
     window.addEventListener('beforeunload', warn); return () => window.removeEventListener('beforeunload', warn);
@@ -122,9 +121,11 @@ export const EntrySheet = memo(function EntrySheet({ sheet, onSaved }) {
         <SearchField value={search} onChange={setSearch} placeholder="Find a student" />
         <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>Enter or ↓ moves down · ↑ moves up · ← → move across. Leave a question blank if not answered.</Typography>
         {savedAt && !dirtyCount && <Chip color="success" size="small" label={`Saved ${savedAt}`} />}
+        {!readOnly && !!students.length && <Button variant="outlined" startIcon={<UploadFile />} disabled={busy} onClick={() => setUploading(true)} sx={{ borderRadius: '10px', color, borderColor: alpha(color, 0.5) }}>Bulk upload</Button>}
         {!readOnly && <Button variant="contained" startIcon={<Save />} disabled={busy || !dirtyCount} onClick={save} sx={{ borderRadius: '10px', bgcolor: color }}>{dirtyCount ? `Save ${plural(dirtyCount, 'student')}` : 'Saved'}</Button>}
       </Stack>
       {busy && <LinearProgress />}
+      {uploading && <MarksUploadDialog assignment={a} subs={subs} students={students} current={current} color={color} onClose={closeUpload} onUploaded={onUploaded} />}
       {!students.length ? <EmptyState icon={Groups} title="No students on the examroll" text="Students appear here when examroll has entries for this exam, program and course." /> : (
         <Box sx={{ overflow: 'auto', maxHeight: '68vh', border: '1px solid', borderColor: 'divider', borderRadius: '14px',
           '& table': { borderCollapse: 'separate', borderSpacing: 0, width: 'max-content', minWidth: '100%', fontSize: 14 },
@@ -158,7 +159,7 @@ export const EntrySheet = memo(function EntrySheet({ sheet, onSaved }) {
               </tr>
             </thead>
             <tbody onKeyDown={move}>
-              {shown.map((st, i) => <StudentRow key={st.regno} index={i} student={st} subs={subs} initial={latest.current[st.regno] || initial[st.regno]} readOnly={readOnly} onEdit={onEdit} />)}
+              {shown.map((st, i) => <StudentRow key={`${st.regno}|${version}`} index={i} student={st} subs={subs} initial={current(st.regno)} readOnly={readOnly} onEdit={onEdit} />)}
             </tbody>
           </table>
         </Box>

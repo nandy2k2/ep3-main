@@ -1,0 +1,135 @@
+{
+  "title": "Vehicle and room booking help",
+  "description": "Request a vehicle, classroom or meeting room, and approve the requests level by level. A time that is already taken cannot be booked.",
+  "sections": [
+    {
+      "id": "booking-start",
+      "title": "1. Set the approval workflow first",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/transport-new-requisition-workflow",
+          "text": "Open Vehicle requisition workflow"
+        },
+        {
+          "type": "link",
+          "path": "/estate-room-booking-workflow",
+          "text": "Open Room booking workflow"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Transport office: open Transport new > Vehicle requisition workflow. Estate office: open Estate management > Room booking workflow.",
+            "Click Add approver, choose the level, type two letters of the name and choose the approver.",
+            "Level 1 approves first. When one approver of a level approves, the request moves to the next level.",
+            "For rooms you can set separate approvers for classrooms or meeting rooms. If a room type has its own approvers, the ones for all rooms are not used for it.",
+            "Many approvers can be added with Bulk upload. Download the template and replace the sample rows."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "booking-vehicle",
+      "title": "2. Book a vehicle",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/transport-new-vehicle-requisition",
+          "text": "Open Vehicle requisition booking"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Transport new > Vehicle requisition booking, or Faculty dashboard 3 > Bookings > Vehicle.",
+            "Enter the from date, from time, to date and to time, or turn on Whole day. Free and busy vehicles are then marked.",
+            "Click Book on a free vehicle. Its calendar shows all other bookings.",
+            "Enter the reason, starting place, destination, number of passengers, special requests and remarks.",
+            "Click Send for approval. The vehicle is held for you while the request waits.",
+            "Follow the request in My requests. You can cancel it there until the time is over."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "booking-room",
+      "title": "3. Book a classroom or meeting room",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/estate-room-booking",
+          "text": "Open Classroom and meeting room booking"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Estate management > Classroom and meeting room booking, or Faculty dashboard 3 > Bookings > Classroom or Meeting room.",
+            "Enter the dates and times, or turn on Whole day. A booking over several days runs without a break from the start to the end.",
+            "Click Book on a free room. The calendar shows bookings, classes of the timetable and older meeting room bookings.",
+            "A clash is shown in red with the reason, and the request cannot be sent. Choose another time or room.",
+            "Enter the reason, number of participants, special requests and remarks, then click Send for approval."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "To book the same hours on several days, for example 10 to 12 on Monday and Tuesday, make one booking for each day or use Bulk upload."
+        }
+      ]
+    },
+    {
+      "id": "booking-approve",
+      "title": "4. Approve or reject",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/transport-new-requisition-approvals",
+          "text": "Open Vehicle requisition approvals"
+        },
+        {
+          "type": "link",
+          "path": "/estate-room-booking-approvals",
+          "text": "Open Room booking approvals"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Waiting for me shows the requests at your level. Click one to see its details and the calendar.",
+            "For a vehicle you can give another vehicle and choose the driver. A driver with another trip at the same time, or with an expired licence, is refused.",
+            "Click Approve, or enter the reason and click Reject. The requester gets an email after the last level or a rejection.",
+            "The time is checked again when you approve, so two people never get the same vehicle or room."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "booking-upload",
+      "title": "5. Bulk upload and reports",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Click Bulk upload on the booking page and download the template. The second sheet lists the vehicles or rooms.",
+            "Use one row for each booking. Every row is checked for clashes, also with the other rows of the file.",
+            "My requests and the approvals pages have Excel download and print."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "booking-problems",
+      "title": "6. Problems and answers",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "No approver is set yet: the office must add at least one active approver in the workflow page. Until then nobody can send a request.",
+            "This time is not free: the red message shows what is already there. Choose another time, another vehicle or another room. Requests waiting for approval also hold the time.",
+            "Approve says the room or vehicle is not free: something was added after the request, for example a class in the timetable. Give another vehicle, or reject the request.",
+            "A request does not appear in Waiting for me: it is at another level, or you are not an approver of its present level. See Waiting for others.",
+            "No email arrives: check that Email configuration has an active entry. The booking itself is still saved.",
+            "The page says you have no access: ask your administrator to allow it in Menu access."
+          ]
+        }
+      ]
+    }
+  ]
+}

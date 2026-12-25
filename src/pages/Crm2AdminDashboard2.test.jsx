@@ -174,6 +174,8 @@ test('counselor dashboard asks only for my leads everywhere and has no Form setu
   expect(screen.queryByRole('button', { name: 'Form setup' })).not.toBeInTheDocument();
   expect(ep1.get.mock.calls.some(c => c[0].includes('crm2-form-setup'))).toBe(false);
   expect(await screen.findByRole('button', { name: 'Lead document approval' })).toHaveTextContent('overdue');
+  fireEvent.click(screen.getByRole('button', { name: 'Select queue counter' })); expect(await screen.findByRole('button', { name: 'Refresh counters' })).toBeInTheDocument(); fireEvent.click(screen.getByRole('button', { name: 'Lead funnel' }));
+  await screen.findByRole('button', { name: 'Open Total leads from funnel' });
 
   fireEvent.change(screen.getByLabelText('Quick lead search'), { target: { value: 'ra' } });
   await waitFor(() => expect(ep1.get.mock.calls.some(c => c[0].endsWith('/dashboard2/search') && c[1].params.leadmode === 'my')).toBe(true), { timeout: 2000 });
@@ -200,4 +202,12 @@ test('counselor document card lists where each of their leads\' documents is in 
   expect(screen.getByText('1 of 2 · Registrar check')).toBeInTheDocument();
   expect(screen.getByText('Overdue')).toBeInTheDocument();
   expect(screen.queryByText('UG documents')).not.toBeInTheDocument();
+});
+
+test('counselor sees the counter card even when no academic year is available', async () => {
+  const get = ep1.get.getMockImplementation();
+  ep1.get.mockImplementation(async (url, cfg) => { const r = await get(url, cfg); return r?.data?.years ? { data: { ...r.data, years: [] } } : r; });
+  renderCounselor();
+  expect(await screen.findByText('No academic years yet')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Select queue counter' })).toBeInTheDocument();
 });

@@ -1,0 +1,292 @@
+{
+  "title": "Academic coordinator help",
+  "description": "Academic coordinator dashboard 2 shows what every program, semester and course still needs, and lets you add it. All data is limited to the signed-in institution.",
+  "sections": [
+    {
+      "id": "academic-coordinator-start",
+      "title": "1. Programs and semesters",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/academic-coordinator-dashboard-2",
+          "text": "Open Academic coordinator dashboard 2"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Dashboard > Academic coordinator dashboard 2 and choose the academic year.",
+            "Each program card compares the total program credits with the sum of its course credits, and shows how many courses have a teacher, syllabus, course outcomes (CO), CO-PO mapping, assessment and lesson plan.",
+            "Four cards show figures at a glance and open their section. Student search: every student you can see, with cancelled admissions and photos. Student promotion: students, cancelled admissions and the last promotion. Teaching scheme: schemes and courses that have one. Online examination: exams open now, submitted answers and answers to mark. The figures of the last three follow the program or semester you open.",
+            "Click a figure at the top, such as Courses without syllabus, to see only the programs with something missing.",
+            "Click a program for its semesters, a semester for its courses, and a course for its details. Use the path at the top or the browser Back button to return.",
+            "On a program, Total credits sets the credits in Program master, and Program outcomes adds PO, PSO and PEO."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The percentage on a card is the share of ten areas that are filled in: workload, syllabus, CO, CO-PO mapping, assessment components, assignments, online assessments, course material, lesson plan and sequential learning."
+        }
+      ]
+    },
+    {
+      "id": "academic-coordinator-course",
+      "title": "2. Inside a course",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Click one of the ten cards to see its records. Add, edit and delete open in popups.",
+            "Workload: assign a teacher and the hours a week. Assignments, material, lessons and online assessments are shown to the chosen teacher's students, so assign the teacher first.",
+            "CO-PO mapping: click a box to go through 1, 2, 3 and empty, then Save mapping.",
+            "Assessment components: edit the components of the course, or choose a marks structure from General marks structures or Pharmacy marks structures.",
+            "Online assessments: add a quiz or a descriptive assessment with its questions. A quiz needs a correct option for every question.",
+            "Lesson plan: add lesson plans, and the dated lecture plan. Sequential learning adds numbered steps (text, file, video, quiz, mind map or flash cards) to a lesson plan."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "academic-coordinator-questions",
+      "title": "3. Sections and questions of an online examination",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Open a course and click Online assessments. Every quiz, written test and online exam of the course is there. Click Questions on one of them.",
+            "For a new quiz or written test, click Add assessment, enter the title and time, and click Save and open questions. It stays inactive until you click Make active.",
+            "Add section: enter its name and, for an online exam, choose MCQ or written answers and write instructions for students. The arrows change the order; the three dots edit or delete a section.",
+            "Add question: choose the section, type the question, mark the correct option and enter the marks. Symbols, Equation, Table, Drawing and Picture, file or link are under the question. Save and add another keeps the popup open.",
+            "Upload from Excel: download the template, replace the sample rows and choose the file. The Section column decides where each question goes, and a section that is not there yet is added. Every row is checked first.",
+            "Create with AI: choose the section, number, difficulty, language, modules, topics, course outcomes and Bloom levels. Nothing is saved until you check the questions, untick the ones you do not want and click Add.",
+            "Tick questions to move them to another section or delete them together. Preview shows the paper as students see it. Excel downloads all questions."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Equation, Table and Drawing, modules and topics are for online exams. A quiz and a live quiz take only MCQ questions, and a written test only written answers."
+        },
+        {
+          "type": "paragraph",
+          "text": "Troubleshooting: if the questions can only be viewed, students have already started. If the last question cannot be deleted, take the exam back to draft or make the quiz inactive first. \"This question is already in\" a section means the same text is there twice; change it or add a picture. \"Someone else has just changed this\" means another person saved first; click refresh and try again."
+        },
+        {
+          "type": "paragraph",
+          "text": "Online exams made by a teacher can be opened, changed and published here too. The exam still belongs to that teacher. All exams together are in Online examination on the first screen."
+        }
+      ]
+    },
+    {
+      "id": "academic-coordinator-upload",
+      "title": "4. Upload from Excel",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Click Bulk upload at the top and choose what to upload, or use the upload button inside a course.",
+            "Download the template. It holds sample rows for the courses on the screen, and a sheet with the course codes.",
+            "Replace the sample rows and choose the file. Every row is checked, and rows with errors are left out.",
+            "For quizzes, use one row for each question and repeat the quiz title. Times are Indian time."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "academic-coordinator-attendance",
+      "title": "5. Attendance percentage and students at risk",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Four attendance cards are on every level: all programs, a program, a semester and a course. They are Overall attendance, Shortage of attendance, Absent in a row and Students at risk. Click a card to see the students; click it again to close.",
+            "Shortage means below the minimum percentage in at least one course. Absent in a row means the student missed the last classes one after another. At risk means either of these. Click Rules to change the limits (75% and 3 classes to start with).",
+            "Click a student to see the attendance of each course and the latest classes.",
+            "To send messages, tick the students (or select all) and click Email or WhatsApp. Choose the student or the parent, check the text and preview, then send.",
+            "Students messaged in the last 20 hours are skipped unless you choose to send again. Message log shows what was sent and why any message failed."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Troubleshooting: Email needs an active Email configuration. WhatsApp needs an active Ping configuration, a Ping template and credits. A student without an email or phone number is left out. The cards show 0% until attendance is taken."
+        }
+      ]
+    },
+    {
+      "id": "academic-coordinator-setup",
+      "title": "6. Setup: programs, marks structures, regulations and semesters",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Click Setup at the top of the dashboard and choose Program master, Marks structures, Regulations or Semesters. The same screens open from the Add course and Marks structure popups; what you typed there is kept.",
+            "Program master: one card for each program and academic year, with its total credits next to the credits of its courses. Use Add program, or the pencil, copy and delete buttons on a card.",
+            "To start a new year, tick the programs and click Copy to another year. Change together sets the institution, faculty, department, status or Leave out of lists for all ticked programs.",
+            "Marks structures: click New general or New pharmacy. Give each component its marks, then its parts. Marked out of is what the examiner uses, and Counts as is what the part adds to the component. The bar shows whether all marks add up.",
+            "For remedial exams, click Remedial inside a component. Copy from Regular fills it in, and Most marks a student can get sets the limit.",
+            "Click a structure to see its parts and courses, and click Add courses to use it for several courses at once.",
+            "Regulations and Semesters: add, edit, or make inactive. A name used by courses cannot be changed or deleted.",
+            "Every setup screen has Bulk upload with a sample template, and an Excel download."
+          ]
+        },
+        {
+          "type": "steps",
+          "items": [
+            "You can look, but not change this: ask your administrator to allow the page named in the message (Program master, General marks structures, Pharmacy marks structures, Regulation master or Semester master) in Menu access.",
+            "The program code or year cannot change: courses already use it. Copy the program instead.",
+            "A program cannot be deleted: it has courses or students. Set its status to Inactive.",
+            "The structure cannot be saved: the messages under the coloured bar say which component does not add up.",
+            "A part cannot be removed: marks are entered with it, or marks entry is given to a teacher.",
+            "Courses of other programs use this structure: users of Programwise access can copy it and change the copy."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "academic-coordinator-online-exams",
+      "title": "7. Online examination of all teachers",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Open Dashboard > Academic coordinator dashboard 2 and click Online examination. The cards are in four groups, and each card opens in its own popup. Choose the academic year first, then the program, semester, course or teacher."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Online examination: click New exam, choose the course and who the exam belongs to. Any exam can be edited, published, copied or deleted; it always stays with the person it belongs to. Click Questions for sections, single questions, Excel upload and Create with AI.",
+            "Course group exam: click Give exam to groups, choose the exam and tick the class groups. Then only those groups see the exam. An exam without a group is open to all students of the course.",
+            "Online exam responses: open a student to mark the answers, or click Mark with AI to mark all responses that are waiting. AI marks are saved straight away, so check them afterwards.",
+            "Online exam report shows scores and how each question went. Online examination report adds the figures up by exam, program, semester, course or teacher. Online examination details shows the students of an exam and their answers.",
+            "Online details CO Bloom shows the CO and Bloom level of each answer. Set CO and Bloom changes them for the questions of the chosen exam, by hand or with Suggest with AI. Marks do not change.",
+            "Bloom CO summary compares Bloom levels with course outcomes. CO attainment and Bloom attainment show how many students reached each one; click a card for the students, and Levels to change the pass percentage and the levels. Only marked responses are counted.",
+            "Exam publish admin: choose when students can see their marks. Tick several exams to release them together, or switch the marks off again.",
+            "Transfer marks 2: choose the examination and course, where the marks go and the online exam, tick the students and click Send marks."
+          ]
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Upload from Excel is on every screen: exams, course groups, marks, CO and Bloom levels, result release and marks transfer. Each has a template with sample rows, and every row is checked before it is saved.",
+            "For marks or CO and Bloom levels, choose the exam first. The template then comes with its students and written answers, or with its questions.",
+            "AI works with Claude, OpenAI, Gemini or Ollama. Choose the provider and the model, or type another model name. The key comes from AI configuration (OpenAI is the type ChatGPT) and the server from Ollama configuration."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "academic-coordinator-troubleshooting",
+      "title": "8. Troubleshooting",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "A program is missing: add it in Program master for the academic year, or add its courses for that year. Users with rows in Programwise access see only those programs.",
+            "Credits are short or over: check the credit of every course and the total credits. Includes elective choices means only the electives take the sum above the total.",
+            "A record made on another page is missing: its academic year and course code must match the course, and it must be active.",
+            "Only some % is left: the coverage of all modules of a course can be at most 100%.",
+            "This time overlaps: another assessment of the course runs at the same time. Click Save anyway if students can take both.",
+            "A record cannot be deleted: students have used it, or a mapping or learning step uses it. The message says what to clear first.",
+            "The marks structure cannot be changed: marks are already entered or assigned with it.",
+            "You do not have access: ask for Academic coordinator dashboard 2 in Menu access.",
+            "There is no active Claude, OpenAI or Gemini key: add one in AI configuration and make it active. Nothing is sent to another provider instead.",
+            "More than one exam has this code: write the course code in the Excel row too.",
+            "Transfer marks 2 says you do not have access: ask your administrator to allow Transfer marks 2 (/conduct-exam-transfer-marks-2) in Menu access.",
+            "An exam is missing in Online examination: check the academic year and the filters. Admission exams are not shown, and with Programwise access you see only your programs."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "academic-coordinator-scheme",
+      "title": "Teaching scheme (L T P S C)",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/academic-coordinator-dashboard-2",
+          "text": "Open Academic coordinator dashboard 2"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click the Teaching scheme card on the first screen, or Setup > Teaching scheme.",
+            "Click New scheme and enter the hours a week: L for lecture, T for tutorial, P for practical and S for self study. C is the credits; L + T + half of P is suggested and you can change it.",
+            "Open Apply to courses and choose the academic year and regulation. Then choose one or more programs, semesters and the course type.",
+            "Tick the courses, choose the scheme and click Apply. The credits of the courses change to C of the scheme. A message shows how many will change.",
+            "Remove scheme clears L, T, P and S and keeps the credits.",
+            "Bulk upload adds many schemes, or gives schemes to many courses when Apply to courses is open."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "If you change a scheme later, all its courses change too. A scheme in use cannot be deleted. A practical scheme cannot be given to a theory course."
+        }
+      ]
+    },
+    {
+      "id": "academic-coordinator-student-search",
+      "title": "Student search and profile",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/academic-coordinator-dashboard-2",
+          "text": "Open Academic coordinator dashboard 2"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click the Student search card, or Find student at the top.",
+            "Type a name, email, phone or reg no. Part of it is enough. Matching students of your institution appear with their photo. Excel downloads the list.",
+            "Click a student to open the profile. Overview shows the summary cards, average by semester, results, best courses, activities and a journey of what happened when.",
+            "Open a section for its details: Personal details, Leads, Applications, Documents, Marks, Publications, Activities and Mentoring. Click a lead, an application or a row of marks to see everything in it.",
+            "Marks has three buttons: Exam marks entry 2, Exam marks entry viva and Pharmacy marks. Choose an academic year or semester to narrow the list and the charts.",
+            "Click Export, choose the sections, then click Excel, or Print or PDF."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Leads are found by the same email or phone, and each card says which one matched. Brothers and sisters often share a parent's phone, so a lead or application that matched by phone but has another name is marked Another name, please check. Its documents and dates are left out of Documents and Journey. Applications are found by email, phone or reg no, or through a matching lead."
+        },
+        {
+          "type": "paragraph",
+          "text": "The average and the results count the latest exam of each course. Courses to clear are courses whose latest status is a fail. The page only shows data; change it on the page where it was entered."
+        },
+        {
+          "type": "paragraph",
+          "text": "If a student is not found, check that the user has the role Student. If you are listed in Programwise access, you find only students of your programs. If marks are missing, check the reg no on the student and in marks entry; they must be the same. Aadhaar and PAN show only the last 4 characters, and passwords are never shown. Chats between mentor and student are not shown."
+        }
+      ]
+    },
+    {
+      "id": "academic-coordinator-promotion",
+      "title": "Student promotion",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/academic-coordinator-dashboard-2",
+          "text": "Open Academic coordinator dashboard 2"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click the Student promotion card. If a program and semester are open, they are already chosen.",
+            "Step 1, Choose the class: choose the academic year, the present semester and one or more programs. Choose whether to exclude or include students with a cancelled admission. Exclude is chosen at first.",
+            "Step 2, Select students: everyone is ticked. Untick students who should stay. You can search, and filter by section, regulation, major, minor and IDC.",
+            "Step 3, Promote to: the next semester is suggested. Enter a new section or academic year only if it changes for all the selected students.",
+            "Step 4, Check and promote: check the numbers and click Promote. If cancelled students are included, or the semester is an earlier one, tick the box first.",
+            "Promotions made lists every promotion from this screen. Open one to see its students, or click Undo to move them back."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "A student counts as cancelled when the admission was cancelled in Admission cancellation, as in the Cancelled students report. Undo leaves a student as is if the semester, section or academic year was changed after the promotion."
+        },
+        {
+          "type": "paragraph",
+          "text": "Bulk upload promotes students from an Excel file with Reg No and Promote To Semester. New Section and New Academic Year are optional. A cancelled student is refused unless Include Cancelled is Yes."
+        },
+        {
+          "type": "paragraph",
+          "text": "If the Promote button is disabled, ask your administrator to allow Student promotion in Menu access. If a semester is missing in step 3, add it under Setup > Semesters. If the list has changed since you opened it, click the refresh icon in step 2."
+        }
+      ]
+    }
+  ]
+}

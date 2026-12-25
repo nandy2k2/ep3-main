@@ -10,7 +10,8 @@ let mockShell = 0;
 jest.mock('../api/ep1', () => ({ get: jest.fn(), post: jest.fn() }));
 jest.mock('./MenuPageShell', () => ({ children }) => { mockShell++; return <div>{children}</div>; });
 jest.mock('./global1', () => ({ colid: 30, token: 't', user: 'cashier@x', name: 'Cashier' }));
-jest.mock('./CounterFee4ReceiptView', () => ({ receipt }) => <div>Receipt {receipt.transactionid}</div>);
+jest.mock('./FeeReceiptPopup', () => ({ __esModule: true, default: ({ id }) => (id ? <div>Receipt {id}</div> : null) }));
+jest.mock('qrcode', () => ({ __esModule: true, default: { toDataURL: async () => 'data:image/png;base64,x' } }));
 
 const options = { years: ['2026-27'], programs: [{ _id: 'p1', year: '2026-27', program: 'Bachelor of Business Administration', programcode: 'BBA' }],
   feecategories: [], feeitems: [], quotas: ['Management'], categories: ['General', 'SC', 'ST', 'OBC'],
@@ -25,6 +26,7 @@ const prepared = { created: 2, existing: 0, nofees: false, fine: { amount: 1000,
     { _id: 'l2', feeitem: 'Exam fee', feegroup: 'Exam', amount: 2500, paid: 0, balance: 2500, duedate: '2026-07-31T00:00:00.000Z' },
     { _id: 'l3', feeitem: 'Late payment fine', feegroup: 'Late fee', amount: 1000, paid: 0, balance: 1000, isfine: true }] };
 
+const qr = { _id: 'q1', student: 'Asha Rao', regno: 'R001', amount: 6000, gateway: 'Cashfree', status: 'Waiting', url: 'https://x/counter-fee-pay?token=t', items: [{ ledgerid: 'l1', feeitem: 'Tuition fee', amount: 6000 }], expiresAt: '2099-01-01T00:00:00Z', createdAt: '2026-12-23T00:00:00Z' };
 beforeAll(() => { window.confirm = () => true; });
 beforeEach(() => {
   mockShell = 0; jest.clearAllMocks();
@@ -35,7 +37,8 @@ beforeEach(() => {
     if (url.endsWith('/programwise')) return { data: { data: [] } };
     if (url.endsWith('/dates')) return { data: { data: [setupRow] } };
     if (url.endsWith('/user-data/meta')) return { data: { filterFields: [{ field: 'name', label: 'Name' }] } };
-    if (url.endsWith('/counterfee2/receipt')) return { data: { data: { transactionid: 'CF2-30-X' } } };
+    if (url.endsWith('/qr/gateways')) return { data: { gateways: [{ key: 'cashfree', name: 'Cashfree', test: true }, { key: 'icici', name: 'ICICI', test: false }] } };
+    if (url.endsWith('/qr/list')) return { data: { rows: [{ ...qr, status: 'Review', problem: 'Less balance' }] } };
     return { data: {} };
   });
   ep1.post.mockImplementation(async url => {
@@ -127,4 +130,43 @@ test('typing remarks in Fees from ledger does not re-render the page shell or ca
   expect(screen.getByLabelText('Remarks')).toHaveValue('Paid at counter');
   expect(mockShell).toBe(shell);
   expect(ep1.get.mock.calls.length + ep1.post.mock.calls.length).toBe(calls);
+});
+
+const loadFees = async () => {
+  renderAt('/fees-dashboard-admin?view=ledger');
+  fireEvent.click(await screen.findByRole('button', { name: 'Search students' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Pick Asha Rao' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Load fees' }));
+  await screen.findByText(/Ledger created/);
+};
+test('QR code: created from the selected amounts, checked, then the receipt opens by itself', async () => {
+  const base = ep1.post.getMockImplementation();
+  ep1.post.mockImplementation(async (url, b) => (url.endsWith('/qr/create') ? { data: { data: qr } } : url.endsWith('/qr/q1/check') ? { data: { data: { ...qr, status: 'Posted', transactionid: 'CFQR-30-Z' } } } : base(url, b)));
+  await loadFees();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Select Exam fee' }));
+  fireEvent.change(screen.getByLabelText('Receiving for Tuition fee'), { target: { value: '5000' } });
+  fireEvent.change(screen.getByLabelText('Remarks'), { target: { value: 'Term 1' } });
+  fireEvent.click(screen.getByRole('button', { name: 'QR code' }));
+  expect(await screen.findByText(/no real money is received/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '1 hour' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Create QR code for ₹6,000' }));
+  expect(await screen.findByAltText('QR code to pay ₹6,000')).toBeInTheDocument();
+  expect(ep1.post).toHaveBeenCalledWith('/api/v2/fee-structure-dashboard/qr/create', { colid: 30, studentid: 's1', items: [{ id: 'l1', amount: 5000 }, { id: 'l3', amount: 1000 }], gateway: 'cashfree', minutes: 60, remarks: 'Term 1', origin: window.location.origin }, expect.anything());
+  expect(ep1.post.mock.calls.some(c => c[0].endsWith('/counterfee2/pay'))).toBe(false);
+  fireEvent.click(screen.getByRole('button', { name: 'Check now' }));
+  expect(await screen.findByText('Receipt CFQR-30-Z')).toBeInTheDocument();
+  await waitFor(() => expect(ep1.post.mock.calls.filter(c => c[0].endsWith('/collect/prepare'))).toHaveLength(2));
+});
+test('an unpaid QR for the same fee is reopened; QR payments lists the ones that need checking', async () => {
+  const base = ep1.post.getMockImplementation();
+  ep1.post.mockImplementation(async (url, b) => { if (url.endsWith('/qr/create')) throw Object.assign(new Error('x'), { response: { data: { message: 'already waiting', existing: qr } } }); return base(url, b); });
+  await loadFees();
+  fireEvent.click(screen.getByRole('button', { name: 'QR code' }));
+  fireEvent.click(await screen.findByRole('button', { name: /Create QR code for/ }));
+  expect(await screen.findByText('Scan to pay')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Keep waiting in background' }));
+  await waitFor(() => expect(screen.queryByText('Scan to pay')).not.toBeInTheDocument());
+  fireEvent.click(screen.getByRole('button', { name: 'QR payments' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Open QR payment of Asha Rao' }));
+  expect(await screen.findByRole('button', { name: 'Try to make the receipt again' })).toBeInTheDocument();
 });

@@ -1,4 +1,4 @@
-import { smartRule, stepLabels, validateCore, validateField, validatePanel, validatePersonal, validateSections } from './admissionSmartRules';
+import { latestBirthDate, smartRule, stepLabels, validateCore, validateField, validatePanel, validatePersonal, validateSections } from './admissionSmartRules';
 
 test('core step needs a program, a valid name, email, mobile and (for new applicants) a password', () => {
   expect(validateCore({ academicyear: '2026-27' }, { needPassword: true })).toEqual({ programcode: 'Choose the program you are applying for', name: 'Enter your full name', email: 'Enter your email', phone: 'Enter your mobile number', password: 'Choose a password of at least 6 characters' });
@@ -7,9 +7,12 @@ test('core step needs a program, a valid name, email, mobile and (for new applic
   expect(validateCore({ name: 'Asha Rao', email: 'asha@x.in', phone: '+91 98765 43210' }, { crm: true })).toEqual({});
 });
 
-test('personal step checks PIN, date of birth and subject marks rows', () => {
-  const e = validatePersonal({ pin: '1234', dateofbirth: '2999-01-01', tenthsubjectmarks: [{ subject: 'Maths', marks: '120' }, { subject: '', marks: '' }], twelvesubjectmarks: [{ subject: '', marks: '80' }] });
-  expect(e).toEqual({ pin: 'Enter a 6-digit PIN code', dateofbirth: 'Date of birth cannot be in the future', 'tenthsubjectmarks.0.marks': 'Marks must be 0–100', 'twelvesubjectmarks.0.subject': 'Enter the subject' });
+test('personal step: at least 16 years old today, and old address or subject answers never block it', () => {
+  const dob = dateofbirth => validatePersonal({ dateofbirth }).dateofbirth, shift = days => { const d = new Date(`${latestBirthDate()}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); };
+  expect(latestBirthDate(new Date(2026, 11, 22))).toBe('2010-12-22');
+  expect(dob('2999-01-01')).toBe('Date of birth cannot be in the future'); expect(dob(shift(1))).toBe('You must be at least 16 years old to apply');
+  expect(dob(shift(0))).toBeUndefined(); expect(dob('2000-01-01')).toBeUndefined();
+  expect(dob('')).toBe('Enter your date of birth'); expect(validatePersonal({ dateofbirth: '2000-01-01', pin: '1234', tenthsubjectmarks: [{ subject: 'Maths', marks: '120' }] })).toEqual({});
 });
 
 test('custom fields: required, type, options and formats guessed from the name', () => {

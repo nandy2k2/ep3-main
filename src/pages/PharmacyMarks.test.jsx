@@ -147,7 +147,7 @@ test('entry assignment: cascade, auto program and exam codes, component sub-comp
   expect(screen.getByLabelText('Program code')).toHaveValue('BP');
   await choose('Semester', '1');
   fireEvent.change(screen.getByRole('combobox', { name: /^Courses/ }), { target: { value: 'Pharm' } });
-  expect((await screen.findByRole('option', { name: /Unmapped/ })).getAttribute('aria-disabled')).toBe('true');
+  expect((await screen.findByRole('option', { name: /Unmapped/ })).getAttribute('aria-disabled')).toBe('false');
   fireEvent.click(screen.getByRole('option', { name: /Pharmaceutics/ }));
   await choose('Component', /^E · External/);
   fireEvent.click(screen.getByLabelText(/Paper · 2Q · 80/));
@@ -165,6 +165,24 @@ test('entry assignment: cascade, auto program and exam codes, component sub-comp
   await waitFor(() => expect(calls.some(c => c.method === 'post')).toBe(true));
   expect(calls.find(c => c.method === 'post').data).toEqual({ academicyear: '2026-27', regulation: 'R1', programcode: 'BP', semester: '1', coursecodes: ['BP101'], componentcode: 'E', subcomponentids: [id(1)], useremail: 'meera@test', startdate: '2026-03-01', enddate: '2026-03-10', examcode: 'ES26', mode: 'Regular', kind: 'pharmacy' });
 });
+
+test('a course without a marks structure can be chosen; its structure is picked on the same screen', async () => {
+  setupAssign();
+  reply('get', '/options/structures', [{ _id: 'S1', name: 'B Pharm theory', kind: 'pharmacy', fullmarks: 100 }]);
+  mount('/pharmacy-marks-entry-assignment', <AssignPage />, '/pharmacy-marks-entry-assignment');
+  await choose('Academic year', '2026-27'); await choose('Regulation', 'R1'); await pick('Program', 'B', /B Pharm/); await choose('Semester', '1');
+  await pick('Courses', 'Unm', /Unmapped/);
+  expect(await screen.findByText(/Unmapped has no marks structure yet/)).toBeInTheDocument();
+  expect(screen.queryByLabelText(/^Component/)).not.toBeInTheDocument();
+  await pick('Marks structure', 'B', /Pharmacy · 100 marks/);
+  await choose('Component', /^E · External/);
+  fireEvent.click(screen.getByLabelText(/Paper · 2Q · 80/));
+  const user = screen.getByRole('combobox', { name: /^User for marks entry/ }); act(() => user.focus());
+  fireEvent.change(user, { target: { value: 'Me' } }); fireEvent.click(await screen.findByRole('option', { name: /Meera Rao/ }, { timeout: 2000 }));
+  fireEvent.change(screen.getByLabelText(/^Start date/), { target: { value: '2026-03-01' } }); fireEvent.change(screen.getByLabelText(/^End date/), { target: { value: '2026-03-10' } });
+  await pick('Exam', 'End', /End semester/); fireEvent.click(screen.getByRole('button', { name: /^Assign/ }));
+  await waitFor(() => expect(calls.find(c => c.method === 'post')?.data).toMatchObject({ coursecodes: ['BP199'], structureid: 'S1', componentcode: 'E' }));
+}, 30000);
 
 test('typing in assignment search or the user picker does not re-render the shell or the grid', async () => {
   setupAssign();
@@ -328,7 +346,7 @@ test('general marks structure: free component names, add and remove components, 
   expect(body.components).toEqual([{ code: '', name: 'Practical', fullmarks: 100, subcomponents: [{ name: 'Experiment', fullmarks: 50, scaledmarks: 100, questions: 4 }], remedial: { maxmarks: null, copied: false, subcomponents: [] } }]);
 });
 
-test('remedial assignment lists only remedial sub-components; general page only allows courses with general structures', async () => {
+test('remedial assignment lists only remedial sub-components; courses of either kind can be chosen on both pages', async () => {
   setupAssign();
   const comps = structure.components.map(c => (c.code === 'E' ? { ...c, remedial: { maxmarks: 30, subcomponents: [{ _id: id(11), name: 'Paper retest', questions: 2, fullmarks: 80 }] } } : { ...c, remedial: { maxmarks: null, subcomponents: [] } }));
   reply('get', '/options/structure/S1', { _id: 'S1', name: 'B Pharm theory', components: comps });
@@ -367,7 +385,7 @@ test('remedial assignment lists only remedial sub-components; general page only 
   await pick('Program', 'B', /B Pharm/);
   await choose('Semester', '1');
   fireEvent.change(screen.getByRole('combobox', { name: /^Courses/ }), { target: { value: 'a' } });
-  expect((await screen.findByRole('option', { name: /Pharmaceutics/ })).getAttribute('aria-disabled')).toBe('true');
+  expect((await screen.findByRole('option', { name: /Pharmaceutics/ })).getAttribute('aria-disabled')).toBe('false');
   expect(screen.getByRole('option', { name: /Lab work/ }).getAttribute('aria-disabled')).toBe('false');
 }, 30000);
 

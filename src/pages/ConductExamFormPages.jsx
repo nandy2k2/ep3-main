@@ -2165,3 +2165,6 @@ export function ConductExamStudentFormPage({ atktMode = false } = {}) {
 export function ConductExamAtktFormPage() {
   return <ConductExamStudentFormPage atktMode />;
 }
+
+// Shared with Programwise form 2a (StudentProgramwiseExamForm2bPage) so both pages print and load exams the same way.
+export const programwiseFormHelpers = { openStudentExamFormPrint, openStudentExamFormRevisedPrint, loadInstitutionDetails, profileFields, profileValue, studentPhoto, rowMatchesStudentProgram, courseKey, formatDate, money };

@@ -202,6 +202,8 @@ const AdmitFromCrmPage = () => {
   const [crmFilterOptions, setCrmFilterOptions] = useState({});
   const [missingFields, setMissingFields] = useState(getMissingFields(baseFormData));
   const [loading, setLoading] = useState(false);
+  // Types of the program from University setup > Program admission types: [{ type, semester }]
+  const [programTypes, setProgramTypes] = useState([]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -228,10 +230,18 @@ const AdmitFromCrmPage = () => {
       setPrograms(response.data.data?.programs || []);
       setSubjectOptions(response.data.data?.subjectOptions || { Major: [], Minor: [] });
       setCrmFilterOptions(response.data.data?.crmFilterOptions || {});
+      const configured = formData.programcode ? response.data.data?.admissionTypes || [] : [];
+      setProgramTypes(configured);
+      if (configured.length) setFormData((current) => {
+        if (current.programcode !== formData.programcode) return current;
+        const chosen = configured.find((item) => item.type === current.admissiontype) || configured[0];
+        return { ...current, admissiontype: chosen.type, semester: chosen.semester };
+      });
     } catch (err) {
       setRegulations([]);
       setPrograms([]);
       setSubjectOptions({ Major: [], Minor: [] });
+      setProgramTypes([]);
       setCrmFilterOptions({});
     }
   };
@@ -262,9 +272,11 @@ const AdmitFromCrmPage = () => {
       };
     }
     if (name === "admissiontype") {
-      if (value === "Regular") nextData = { ...nextData, semester: "1" };
-      if (value === "Lateral") nextData = { ...nextData, semester: "3" };
-      if (value === "Transfer") nextData = { ...nextData, semester: nextData.semester || "1" };
+      const configured = programTypes.find((item) => item.type === value);
+      if (configured) nextData = { ...nextData, semester: configured.semester };
+      else if (value === "Regular") nextData = { ...nextData, semester: "1" };
+      else if (value === "Lateral") nextData = { ...nextData, semester: "3" };
+      else if (value === "Transfer") nextData = { ...nextData, semester: nextData.semester || "1" };
     }
     setFormData(nextData);
     setMissingFields(getMissingFields(nextData));
@@ -325,7 +337,7 @@ const AdmitFromCrmPage = () => {
         department: formData.department || response.data.data.userData.department || "",
         category: formData.category || response.data.data.userData.category || "",
         admissiontype: formData.admissiontype || response.data.data.userData.admissiontype || "Regular",
-        semester: formData.admissiontype === "Lateral" ? "3" : formData.admissiontype === "Transfer" ? (formData.semester || response.data.data.userData.semester || "1") : "1",
+        semester: programTypes.find((item) => item.type === formData.admissiontype)?.semester || (formData.admissiontype === "Lateral" ? "3" : formData.admissiontype === "Transfer" ? (formData.semester || response.data.data.userData.semester || "1") : "1"),
         gender: response.data.data.userData.gender || "Not specified",
         institution: global1.insname || "",
         password: passwordMode === "auto" ? generateUniquePassword() : (response.data.data.userData.password || baseFormData.password)
@@ -616,7 +628,7 @@ const AdmitFromCrmPage = () => {
                     return (
                       <Grid item xs={12} md={4} key={field.name}>
                         <TextField fullWidth required select label={field.label} name={field.name} value={formData.admissiontype || "Regular"} onChange={handleFormChange}>
-                          {admissionTypeOptions.map((type) => <MenuItem key={type} value={type}>{type}</MenuItem>)}
+                          {(programTypes.length ? programTypes.map((item) => item.type) : admissionTypeOptions).map((type) => <MenuItem key={type} value={type}>{type}</MenuItem>)}
                         </TextField>
                       </Grid>
                     );
@@ -635,7 +647,7 @@ const AdmitFromCrmPage = () => {
                   }
 
                   if (field.name === "semester") {
-                    const fixedSemester = formData.admissiontype === "Regular" || formData.admissiontype === "Lateral";
+                    const fixedSemester = programTypes.length > 0 || formData.admissiontype === "Regular" || formData.admissiontype === "Lateral";
                     return (
                       <Grid item xs={12} md={4} key={field.name}>
                         <TextField
