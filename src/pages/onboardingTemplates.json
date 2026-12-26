@@ -3954,5 +3954,226 @@
         "Order": 2
       }
     ]
+  },
+  "exam-conduct": {
+    "headers": {
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Regulation": "regulation",
+      "Course Code": "coursecode",
+      "Exam Code": "examcode",
+      "Exam Name": "examname",
+      "Fee": "fee",
+      "Appeal Fee": "appeal",
+      "Exam Start Date": "startdate",
+      "Exam End Date": "enddate",
+      "Form Last Date": "lastdate",
+      "Fine From": "finefrom",
+      "Fine To": "fineto",
+      "Fine Amount": "amount",
+      "Fine Type": "finetype",
+      "Fine Basis": "finebasis"
+    },
+    "required": [
+      "Program Code",
+      "Semester",
+      "Course Code"
+    ],
+    "samples": [
+      {
+        "Program Code": "BCOM",
+        "Semester": "1",
+        "Regulation": "2026",
+        "Course Code": "BC101",
+        "Exam Code": "BCOM-2627-SEM1-ODD-REG-EXT",
+        "Exam Name": "B.Com Semester 1 Odd External Examination 2026-27",
+        "Fee": 300,
+        "Appeal Fee": 200,
+        "Exam Start Date": "01/12/2026",
+        "Exam End Date": "20/12/2026",
+        "Form Last Date": "20/11/2026",
+        "Fine From": "11/11/2026",
+        "Fine To": "20/11/2026",
+        "Fine Amount": 50,
+        "Fine Type": "per day",
+        "Fine Basis": "flat"
+      },
+      {
+        "Program Code": "BCOM",
+        "Semester": "1",
+        "Regulation": "2026",
+        "Course Code": "BC102",
+        "Exam Code": "BCOM-2627-SEM1-ODD-REG-EXT",
+        "Exam Name": "B.Com Semester 1 Odd External Examination 2026-27",
+        "Fee": 350,
+        "Appeal Fee": 200,
+        "Exam Start Date": "01/12/2026",
+        "Exam End Date": "20/12/2026",
+        "Form Last Date": "20/11/2026",
+        "Fine From": "11/11/2026",
+        "Fine To": "20/11/2026",
+        "Fine Amount": 50,
+        "Fine Type": "per day",
+        "Fine Basis": "flat"
+      }
+    ]
+  },
+  "exam-rooms": {
+    "headers": {
+      "Campus": "campus",
+      "Building": "building",
+      "Floor": "floor",
+      "Room": "room",
+      "Rows": "rows",
+      "Seats In Row": "seatsinrow",
+      "Aisle After": "aisleafter",
+      "Door": "door",
+      "Block No": "blockno"
+    },
+    "required": [
+      "Campus",
+      "Building",
+      "Floor",
+      "Room",
+      "Rows",
+      "Seats In Row"
+    ],
+    "samples": [
+      {
+        "Campus": "Main campus",
+        "Building": "Block A",
+        "Floor": "Ground",
+        "Room": "101",
+        "Rows": 6,
+        "Seats In Row": 6,
+        "Aisle After": "2, 4",
+        "Door": "Right",
+        "Block No": "1"
+      },
+      {
+        "Campus": "Main campus",
+        "Building": "Block A",
+        "Floor": "First",
+        "Room": "201",
+        "Rows": 8,
+        "Seats In Row": 8,
+        "Aisle After": "4",
+        "Door": "Left",
+        "Block No": "2"
+      },
+      {
+        "Campus": "Main campus",
+        "Building": "Block B",
+        "Floor": "Ground",
+        "Room": "Hall 1",
+        "Rows": 12,
+        "Seats In Row": 10,
+        "Aisle After": "2, 5, 8",
+        "Door": "Right",
+        "Block No": ""
+      }
+    ]
+  },
+  "exam-room-attendance": {
+    "headers": {
+      "Reg No": "regno",
+      "Student": "student",
+      "Seat": "seat",
+      "Attendance": "attendance"
+    },
+    "required": [
+      "Reg No",
+      "Attendance"
+    ],
+    "samples": [
+      {
+        "Reg No": "BCA1001",
+        "Student": "Sample Student",
+        "Seat": "A1",
+        "Attendance": "Present"
+      },
+      {
+        "Reg No": "BCA1002",
+        "Student": "Sample Student Two",
+        "Seat": "A2",
+        "Attendance": "Absent"
+      }
+    ]
+  },
+  "exam-invigilators": {
+    "headers": {
+      "Email": "email",
+      "Most Duties": "maxduties",
+      "Not Available On": "off"
+    },
+    "required": [
+      "Email"
+    ],
+    "samples": [
+      {
+        "Email": "asha.rao@example.com",
+        "Most Duties": 6,
+        "Not Available On": "05/01/2027, 07/01/2027"
+      },
+      {
+        "Email": "kabir.sen@example.com",
+        "Most Duties": "",
+        "Not Available On": ""
+      }
+    ]
+  },
+  "exam-duties": {
+    "headers": {
+      "Exam Date": "date",
+      "Exam Time": "slot",
+      "Building": "building",
+      "Room": "room",
+      "Invigilator Email": "email"
+    },
+    "required": [
+      "Exam Date",
+      "Exam Time",
+      "Room",
+      "Invigilator Email"
+    ],
+    "samples": [
+      {
+        "Exam Date": "05/01/2027",
+        "Exam Time": "10:00 AM - 1:00 PM",
+        "Building": "Block A",
+        "Room": "101",
+        "Invigilator Email": "asha.rao@example.com"
+      },
+      {
+        "Exam Date": "05/01/2027",
+        "Exam Time": "10:00 AM - 1:00 PM",
+        "Building": "Block A",
+        "Room": "102",
+        "Invigilator Email": "kabir.sen@example.com"
+      }
+    ]
+  },
+  "ufm-approvers": {
+    "headers": {
+      "Level": "level",
+      "Level Name": "levelname",
+      "Approver Email": "approveremail"
+    },
+    "required": [
+      "Level",
+      "Approver Email"
+    ],
+    "samples": [
+      {
+        "Level": 1,
+        "Level Name": "Centre superintendent",
+        "Approver Email": "asha.rao@example.com"
+      },
+      {
+        "Level": 2,
+        "Level Name": "Controller of examinations",
+        "Approver Email": "kabir.sen@example.com"
+      }
+    ]
   }
 }

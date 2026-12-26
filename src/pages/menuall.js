@@ -400,6 +400,10 @@ export function menuitemsall() {
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Fees dashboard" />}
           </ListItem>
           <ListItem button component={RouterLink} to="/exam-coordinator-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Exam coordinator dashboard" />}</ListItem>
+          <ListItem button component={RouterLink} to="/exam-conduct-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Exam conduct dashboard" />}</ListItem>
+          <ListItem button component={RouterLink} to="/invigilator-dashboard-new"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Invigilator dashboard new" />}</ListItem>
+          <ListItem button component={RouterLink} to="/my-invigilation"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="My invigilation" />}</ListItem>
+          <ListItem button component={RouterLink} to="/ufm-approvals"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="UFM approvals" />}</ListItem>
           <ListItem button component={RouterLink} to="/faculty-dashboard-3"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Faculty dashboard 3" />}</ListItem>
           <ListItem button component={RouterLink} to="/academic-coordinator-dashboard-2"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Academic coordinator dashboard 2" />}</ListItem>
           <ListItem button component={RouterLink} to="/exam-coordinator-dashboard-2"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Exam coordinator dashboard 2" />}</ListItem>

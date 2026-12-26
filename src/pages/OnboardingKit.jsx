@@ -69,7 +69,8 @@ export async function saveTemplate(kind, name, samples, lists = {}) {
 export async function readUpload(kind, file) {
   if (!/\.(xlsx|xls|csv)$/i.test(file.name)) throw Error('Choose an Excel file (.xlsx, .xls or .csv)');
   if (file.size > 10 * 1024 * 1024) throw Error('The file is larger than 10 MB');
-  const XLSX = await import('xlsx'), book = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' }), rows = XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], { defval: '', blankrows: true });
+  const XLSX = await import('xlsx'), csv = /\.csv$/i.test(file.name), // CSV cells stay as typed: otherwise 10/01/2027 is read the American way, as 1 October
+    book = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array', raw: csv }), rows = XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], { defval: '', blankrows: true });
   const { headers, required } = templates[kind], map = { ...ALIAS[kind], ...Object.fromEntries(Object.entries(headers).map(([h, f]) => [plain(h), f])) }, seen = new Set();
   const out = rows.map((r, i) => { const o = { rowNumber: i + 2 }; for (const [h, v] of Object.entries(r)) { const f = map[plain(h)]; if (f) { seen.add(f); o[f] = String(v ?? '').trim(); } } return o; }).filter(o => Object.entries(o).some(([k, v]) => k !== 'rowNumber' && v));
   if (!out.length) throw Error('The first sheet has no rows');

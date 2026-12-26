@@ -488,7 +488,7 @@ function HallTicketPrint3({ ticket, qr, printId = "hall-ticket-print-3", bulk = 
   );
 }
 
-function HallTicketBulkPrint3({ tickets, termMode = "year" }) {
+export function HallTicketBulkPrint3({ tickets, termMode = "year" }) {
   if (!tickets.length) return null;
   return (
     <Box id="hall-ticket-print-3-bulk" sx={{ bgcolor: "#fff" }}>

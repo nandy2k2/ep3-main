@@ -12,11 +12,11 @@ import { ROOT, load, send } from './academicCoordinatorModel';
 
 export const INDIGO = '#4f46e5', GREEN = '#059669', AMBER = '#d97706', RED = '#dc2626', SLATE = '#64748b', t = v => String(v ?? '').trim();
 const k = v => t(v).toLowerCase(), has = (q, ...v) => !q || v.some(x => k(x).includes(q)), cards = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))', gap: 2 }, two = { display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr' }, gap: 2 };
-export function SetupShell({ title, note, icon: Icon, hero, actions, onClose, children }) {
+export function SetupShell({ title, note, icon: Icon, hero, actions, onClose, children, back = 'Back to dashboard' }) {
   return <Dialog open fullScreen onClose={onClose} PaperProps={{ 'aria-label': title }}><FieldTheme><Box sx={{ ...inputScope, minHeight: '100%', p: { xs: 1.5, md: 3 }, background: 'linear-gradient(180deg, #eef4ff, #f8fafc 320px)' }}><Box sx={{ maxWidth: 1500, mx: 'auto' }}>
     <Stack direction={{ xs: 'column', md: 'row' }} gap={2} alignItems={{ md: 'center' }} sx={{ p: { xs: 2, md: 3 }, mb: 2.25, borderRadius: '24px', color: '#fff', background: hero, boxShadow: '0 18px 40px rgba(30,41,99,.22)' }}>
       <Stack direction="row" gap={2} alignItems="center" sx={{ flex: 1, minWidth: 0 }}><Avatar variant="rounded" sx={{ width: 54, height: 54, borderRadius: '16px', bgcolor: 'rgba(255,255,255,.18)' }}><Icon sx={{ fontSize: 28 }} /></Avatar><Box sx={{ minWidth: 0 }}><Heading size={24} sx={{ color: '#fff' }}>{title}</Heading><Typography sx={{ opacity: 0.92, fontSize: 14.5 }}>{note}</Typography></Box></Stack>
-      <Stack direction="row" gap={1.25} flexWrap="wrap">{actions}<HeroButton startIcon={<ArrowBack />} onClick={onClose}>Back to dashboard</HeroButton></Stack>
+      <Stack direction="row" gap={1.25} flexWrap="wrap">{actions}<HeroButton startIcon={<ArrowBack />} onClick={onClose}>{back}</HeroButton></Stack>
     </Stack><Stack spacing={2.25}>{children}</Stack></Box></Box></FieldTheme></Dialog>;
 }
 export const LookOnly = ({ page }) => <Alert severity="info" icon={<LockOutlined />} sx={{ borderRadius: '14px' }}>You can look, but not change this. Ask your administrator to allow {page} in Menu access.</Alert>;

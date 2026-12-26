@@ -1756,6 +1756,9 @@ import BosApprovalPage from "./pages/BosApprovalPage";
 import UniversityReportsPage from "./pages/UniversityReportsPage";
 import ProgramMasterNewPage from "./pages/ProgramMasterNewPage";
 import TransportDashboard from "./pages/TransportDashboard";
+import ExamConductDashboard from "./pages/ExamConductDashboard";
+import InvigilatorDashboardNew from "./pages/InvigilatorDashboardNew";
+import MyInvigilationPage, { UfmApprovalsPage } from "./pages/MyInvigilationPage";
 import TransportSeatPage from "./pages/TransportSeatPage";
 import { BookingPage, ApprovalsPage as BookingApprovalsPage, WorkflowPage as BookingWorkflowPage } from "./pages/BookingPages";
 import Undertaking1Page from "./pages/Undertaking1Page";
@@ -5200,6 +5203,10 @@ function App() {
         <Route path="/university-academic-director-report" element={<UniversityReportsPage key="directors" name="directors" />} />
         <Route path="/program-master-new" element={<ProgramMasterNewPage />} />
         <Route path="/transport-new-dashboard" element={<TransportDashboard />} />
+        <Route path="/exam-conduct-dashboard" element={<ExamConductDashboard />} />
+        <Route path="/invigilator-dashboard-new" element={<InvigilatorDashboardNew />} />
+        <Route path="/my-invigilation" element={<MyInvigilationPage />} />
+        <Route path="/ufm-approvals" element={<UfmApprovalsPage />} />
         <Route path="/employee-transport" element={<TransportSeatPage key="employee" />} />
         <Route path="/student-transport" element={<TransportSeatPage key="student" />} />
         <Route path="/transport-new-vehicle-requisition" element={<BookingPage key="v" kind="vehicle" />} />

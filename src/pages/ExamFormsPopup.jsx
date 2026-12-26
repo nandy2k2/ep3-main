@@ -12,7 +12,7 @@ import ExamFormBuilder, { ACCENT } from './ExamFormBuilder';
 import { blank, fromForm, readyMade } from './examFormModel';
 
 const root = '/api/v2/exam-coordinator-dashboard/forms', OK = '#059669', WARN = '#d97706', GREY = '#64748b';
-const api = async (path, { params, data, signal } = {}) => (await ep1({ url: root + path, method: data ? 'post' : 'get', params, data, signal, headers: { Authorization: 'Bearer ' + global1.token } })).data;
+const apiAt = base => async (path, { params, data, signal } = {}) => (await ep1({ url: base + path, method: data ? 'post' : 'get', params, data, signal, headers: { Authorization: 'Bearer ' + global1.token } })).data;
 const fields = f => (f.tabs || []).reduce((n, t) => n + (t.fields || []).length, 0);
 const day = v => (v ? new Date(v).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
 const safeUrl = v => (/^https?:\/\//i.test(String(v || '')) ? v : undefined);
@@ -69,9 +69,9 @@ function SubmissionPopup({ row, labels, onClose }) {
 }
 
 const columns = [{ field: 'student', headerName: 'Student', flex: 1, minWidth: 180 }, { field: 'regno', headerName: 'Reg no', width: 140 }, { field: 'formname', headerName: 'Form', flex: 1, minWidth: 160 }, { field: 'semester', headerName: 'Semester', width: 95 }, { field: 'count', headerName: 'Courses', width: 90, type: 'number' }, { field: 'totalfee', headerName: 'Fee (₹)', width: 105, type: 'number' }, { field: 'status', headerName: 'Status', width: 120, renderCell: p => <Pill color={p.value === 'Submitted' ? OK : WARN} label={p.value} /> }, { field: 'date', headerName: 'Date', width: 125 }];
-function Submissions({ scope, revision }) {
+function Submissions({ api, scope, revision }) {
   const [state, setState] = useState({ rows: null, labels: {}, error: '' }), [filter, setFilter] = useState('all'), [query, setQuery] = useState(''), [open, setOpen] = useState(null), [again, setAgain] = useState(0);
-  useEffect(() => { const c = new AbortController(); setState(s => ({ ...s, error: '' })); api('/submissions', { params: scope, signal: c.signal }).then(r => { if (!c.signal.aborted) setState({ rows: r.rows.map(x => ({ ...x, count: (x.courses || []).length, date: day(x.createdAt) })), labels: r.labels, error: '' }); }).catch(e => { if (!c.signal.aborted) setState(s => ({ ...s, error: problem(e).message })); }); return () => c.abort(); }, [scope, revision, again]);
+  useEffect(() => { const c = new AbortController(); setState(s => ({ ...s, error: '' })); api('/submissions', { params: scope, signal: c.signal }).then(r => { if (!c.signal.aborted) setState({ rows: r.rows.map(x => ({ ...x, count: (x.courses || []).length, date: day(x.createdAt) })), labels: r.labels, error: '' }); }).catch(e => { if (!c.signal.aborted) setState(s => ({ ...s, error: problem(e).message })); }); return () => c.abort(); }, [api, scope, revision, again]);
   const rows = useMemo(() => (state.rows || []).filter(r => (filter === 'all' || r.status === filter) && (!query || [r.student, r.regno, r.formname, r.email].some(v => String(v || '').toLowerCase().includes(query)))), [state.rows, filter, query]);
   if (state.error) return <Failed error={state.error} retry={() => setAgain(v => v + 1)} />;
   if (!state.rows) return <Loading />;
@@ -85,14 +85,15 @@ function Submissions({ scope, revision }) {
   </Stack>;
 }
 
-export default function ExamFormsPopup({ assignmentid, examcode, onClose, onChanged }) {
-  const scope = useMemo(() => ({ assignmentid, examcode }), [assignmentid, examcode]);
+// base and target: another dashboard's address and its own way to name the exam. target must keep its identity between renders.
+export default function ExamFormsPopup({ assignmentid, examcode, base = root, target, onClose, onChanged }) {
+  const api = useMemo(() => apiAt(base), [base]), scope = useMemo(() => target || { assignmentid, examcode }, [target, assignmentid, examcode]);
   const [data, setData] = useState(null), [error, setError] = useState(''), [revision, setRevision] = useState(0), [tab, setTab] = useState('forms'), [query, setQuery] = useState(''), [filter, setFilter] = useState('all'), [popup, setPopup] = useState(null), [builder, setBuilder] = useState(null), [dirty, setDirty] = useState(false), [toast, setToast] = useState('');
-  useEffect(() => { const c = new AbortController(); setError(''); api('', { params: scope, signal: c.signal }).then(r => { if (!c.signal.aborted) setData(r); }).catch(e => { if (!c.signal.aborted) setError(problem(e).message); }); return () => c.abort(); }, [scope, revision]);
+  useEffect(() => { const c = new AbortController(); setError(''); api('', { params: scope, signal: c.signal }).then(r => { if (!c.signal.aborted) setData(r); }).catch(e => { if (!c.signal.aborted) setError(problem(e).message); }); return () => c.abort(); }, [api, scope, revision]);
   const refresh = useCallback(text => { if (text) setToast(text); setRevision(v => v + 1); onChanged?.(); }, [onChanged]);
   const openForm = useCallback(f => { setDirty(false); setBuilder({ id: f._id, updatedAt: f.updatedAt, used: f.submissions > 0, initial: fromForm(f) }); }, []);
   const copy = useCallback(f => setPopup({ kind: 'new', source: f }), []), remove = useCallback(f => setPopup({ kind: 'delete', form: f }), []);
-  const link = useCallback(async f => { const r = await api('/link', { data: { ...scope, id: f._id } }); refresh(r.message); }, [scope, refresh]);
+  const link = useCallback(async f => { const r = await api('/link', { data: { ...scope, id: f._id } }); refresh(r.message); }, [api, scope, refresh]);
   const relink = useCallback(f => link(f).catch(e => setError(problem(e).message)), [link]);
   const leave = next => { if (dirty) setPopup({ kind: 'leave', next }); else next(); };
   const close = () => leave(onClose), back = () => leave(() => { setBuilder(null); setDirty(false); });
@@ -103,7 +104,7 @@ export default function ExamFormsPopup({ assignmentid, examcode, onClose, onChan
     <Box sx={{ position: 'relative', overflow: 'hidden', px: { xs: 2, md: 3.5 }, py: builder ? 1.75 : 2.75, color: '#fff', background: 'linear-gradient(120deg,#2563eb,#4f46e5 50%,#9333ea)', '&:after': { content: '""', position: 'absolute', right: -60, top: -90, width: 260, height: 260, borderRadius: '50%', bgcolor: 'rgba(255,255,255,.08)' } }}>
       <Stack direction="row" alignItems="center" gap={2} sx={{ position: 'relative', zIndex: 1 }}>
         <Avatar variant="rounded" sx={{ width: builder ? 42 : 54, height: builder ? 42 : 54, borderRadius: '16px', bgcolor: 'rgba(255,255,255,.18)' }}><Assignment /></Avatar>
-        <Box sx={{ flex: 1, minWidth: 0 }}><Heading size={builder ? 18 : 23} sx={{ color: '#fff' }}>{builder ? 'Exam form builder' : 'Exam forms'}</Heading><Typography sx={{ opacity: 0.92, fontSize: '14px !important' }}>{data ? `${data.exam.exam} · ${data.exam.examcode} · ${data.assignment.program} (${data.assignment.programcode}) · ${data.assignment.academicyear}` : examcode}</Typography></Box>
+        <Box sx={{ flex: 1, minWidth: 0 }}><Heading size={builder ? 18 : 23} sx={{ color: '#fff' }}>{builder ? 'Exam form builder' : 'Exam forms'}</Heading><Typography sx={{ opacity: 0.92, fontSize: '14px !important' }}>{data ? `${[data.exam.exam, data.exam.examcode].filter(Boolean).join(' · ')} · ${data.assignment.program} (${data.assignment.programcode}) · ${data.assignment.academicyear}` : examcode}</Typography></Box>
         {data && !builder && <Button startIcon={<Add />} onClick={() => setPopup({ kind: 'new' })} sx={{ bgcolor: '#fff', color: ACCENT, borderRadius: '14px', px: 2.25, py: 1, fontWeight: 700, whiteSpace: 'nowrap', '&:hover': { bgcolor: '#eef2ff' } }}>New form</Button>}
         <IconButton aria-label="Close exam forms" onClick={close} sx={{ color: '#fff' }}><Close /></IconButton>
       </Stack>
@@ -112,17 +113,17 @@ export default function ExamFormsPopup({ assignmentid, examcode, onClose, onChan
       : <FieldTheme><Box sx={{ ...inputScope, flex: 1, overflow: 'auto', px: { xs: 2, md: 3.5 }, py: 2 }}><Stack spacing={2}>
         <Failed error={error} retry={() => setRevision(v => v + 1)} />{!data && !error && <Loading />}
         {data && <><Stack direction="row" alignItems="center" justifyContent="space-between"><Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ '& .MuiTab-root': { textTransform: 'none', fontWeight: 700 } }}><Tab value="forms" label={`Forms (${forms.length})`} /><Tab value="submissions" label={`Submissions (${forms.reduce((n, f) => n + f.submissions, 0)})`} /></Tabs><RefreshButton onClick={() => setRevision(v => v + 1)} /></Stack>
-          {tab === 'submissions' ? <Submissions scope={scope} revision={revision} /> : <>
-            {linkable.length > 0 && <Alert severity="warning" icon={<WarningAmber />} sx={{ borderRadius: '16px' }} action={<Button onClick={() => setPopup({ kind: 'link' })}>View and link</Button>}>{plural(linkable.length, 'older form')} of this program {linkable.length === 1 ? 'is' : 'are'} not linked to any exam.</Alert>}
+          {tab === 'submissions' ? <Submissions api={api} scope={scope} revision={revision} /> : <>
+            {linkable.length > 0 && <Alert severity="warning" icon={<WarningAmber />} sx={{ borderRadius: '16px' }} action={<Button onClick={() => setPopup({ kind: 'link' })}>View and link</Button>}>{plural(linkable.length, 'form')} of this program {linkable.length === 1 ? 'serves' : 'serve'} every exam that has no form of its own. Link one here only if it should be used for this exam alone.</Alert>}
             {active.length > 1 && <Alert severity="info" sx={{ borderRadius: '16px' }}>{active.length} forms are active, so students must choose one. Make the others Inactive to show a single form.</Alert>}
             {forms.length > 0 && <><Tiles value={filter} onChange={setFilter} items={[['all', 'Forms of this exam', forms.length, ACCENT], ['active', 'Active', active.length, OK], ['inactive', 'Inactive', forms.length - active.length, GREY]]} /><Box sx={{ display: 'flex' }}><SearchBox label="Search forms" onSearch={setQuery} /></Box></>}
-            {!forms.length ? <Empty icon={ArticleOutlined} color={ACCENT} title="No form for this exam yet" text="Create one, and students will see it in Programwise form 2b and 2c when they choose this exam." action={<Button variant="contained" startIcon={<Add />} onClick={() => setPopup({ kind: 'new' })} sx={primary(ACCENT)}>Create the first form</Button>} />
+            {!forms.length ? <Empty icon={ArticleOutlined} color={ACCENT} title={linkable.length ? 'This exam uses the form of the program' : 'No form for this exam yet'} text={linkable.length ? 'Use View and link to give that form to this exam, or create a separate one.' : 'Create one, and students will see it in Programwise form 2b and 2c when they choose this exam.'} action={<Button variant="contained" startIcon={<Add />} onClick={() => setPopup({ kind: 'new' })} sx={primary(ACCENT)}>Create the first form</Button>} />
               : shown.length ? <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(auto-fill,minmax(340px,1fr))' }, gap: 2 }}>{shown.map(f => <FormCard key={f._id} form={f} onOpen={openForm} onCopy={copy} onDelete={remove} onRelink={relink} />)}</Box> : <Typography color="text.secondary">No form matches.</Typography>}
           </>}</>}
       </Stack></Box></FieldTheme>}
     {popup?.kind === 'new' && <NewForm data={data} source={popup.source} onClose={() => setPopup(null)} onStart={initial => { setPopup(null); setBuilder({ initial }); setDirty(true); }} />}
     {popup?.kind === 'link' && <LinkForms forms={linkable} exam={data.exam} onClose={() => setPopup(null)} onLink={link} />}
-    {popup?.kind === 'delete' && <ConfirmDelete title={`Delete ${popup.form.formname}?`} text="No student has used this form. It will be removed from this exam." onClose={() => setPopup(null)} action={() => api('/delete', { data: { ...scope, id: popup.form._id } })} onDone={text => { setPopup(null); refresh(text); }} />}
+    {popup?.kind === 'delete' && <ConfirmDelete title={`Delete ${popup.form.formname}?`} text="No student has used this form. It will be removed." onClose={() => setPopup(null)} action={() => api('/delete', { data: { ...scope, id: popup.form._id } })} onDone={text => { setPopup(null); refresh(text); }} />}
     {popup?.kind === 'leave' && <Popup title="Leave without saving?" note="Your changes to this form are not saved" icon={WarningAmber} color={WARN} onClose={() => setPopup(null)} actions={<><Button onClick={() => setPopup(null)}>Keep editing</Button><Button variant="contained" sx={primary(WARN)} onClick={() => { const { next } = popup; setPopup(null); setDirty(false); next(); }}>Leave</Button></>}><Typography>Changes since the last save will be lost.</Typography></Popup>}
     <Snackbar open={Boolean(toast)} autoHideDuration={4500} onClose={() => setToast('')} message={toast} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} />
   </Dialog>;

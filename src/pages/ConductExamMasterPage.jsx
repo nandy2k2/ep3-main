@@ -17,7 +17,7 @@ const normalizeSemesters = (values = []) => {
   return items.includes("All") ? ["All"] : items;
 };
 const semesterText = (values = []) => normalizeSemesters(values).join(",");
-const blankForm = { academicyear: "2026-27", examname: "", examcode: "", program: "", programcode: "", faculty: "", institution: "", department: "", semester: ["All"], session: "Odd", type: "Regular", formactive: "No" };
+const blankForm = { academicyear: "2026-27", examname: "", examcode: "", program: "", programcode: "", faculty: "", institution: "", department: "", semester: ["All"], session: "Odd", type: "Regular", conducttype: "", formactive: "No" };
 
 export default function ConductExamMasterPage() {
   const [rows, setRows] = useState([]);
@@ -70,6 +70,7 @@ export default function ConductExamMasterPage() {
       semester: row.semester ? String(row.semester).split(",").map((item) => item.trim()).filter(Boolean) : ["All"],
       session: row.session || "Odd",
       type: row.type || "Regular",
+      conducttype: row.conducttype || "",
       formactive: row.formactive || "No"
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -117,6 +118,7 @@ export default function ConductExamMasterPage() {
         semester: row.semester || row.Semester || "All",
         session: row.session || row.Session || "",
         type: row.type || row.Type || "",
+        ...(row.conducttype || row["Conduct Type"] ? { conducttype: row.conducttype || row["Conduct Type"] } : {}),
         formactive: row.formactive || row["Form Active"] || row.FormActive || row.formActive || "No"
       }));
       const res = await ep1.post("/api/v2/conductexam/exams-bulk", { colid: global1.colid, user: global1.user, items });
@@ -139,6 +141,7 @@ export default function ConductExamMasterPage() {
     { field: "semester", headerName: "Semester", width: 140 },
     { field: "session", headerName: "Session", width: 120 },
     { field: "type", headerName: "Type of Exam", width: 160 },
+    { field: "conducttype", headerName: "Internal / External / Practical", width: 210 },
     { field: "formactive", headerName: "Form Active", width: 130 },
     {
       field: "actions",
@@ -192,6 +195,7 @@ export default function ConductExamMasterPage() {
           </Grid>
           <Grid item xs={12} md={1.6}><TextField select fullWidth label="Session" value={form.session} onChange={(e) => setForm({ ...form, session: e.target.value })}>{sessions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</TextField></Grid>
           <Grid item xs={12} md={2}><TextField select fullWidth label="Type of Exam" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>{examTypes.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</TextField></Grid>
+          <Grid item xs={12} md={2}><TextField select fullWidth label="Conduct Type" value={form.conducttype} onChange={(e) => setForm({ ...form, conducttype: e.target.value })}>{["", "Internal", "External", "Practical"].map((item) => <MenuItem key={item} value={item}>{item || "Not set"}</MenuItem>)}</TextField></Grid>
           <Grid item xs={12} md={1.5}><TextField select fullWidth label="Form Active" value={form.formactive} onChange={(e) => setForm({ ...form, formactive: e.target.value })}>{yesNoOptions.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</TextField></Grid>
           <Grid item xs={12} md={1}><Button fullWidth variant="contained" onClick={saveRow} sx={{ height: 56 }}>{editId ? "Update" : "Save"}</Button></Grid>
         </Grid>
