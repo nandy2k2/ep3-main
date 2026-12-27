@@ -56,6 +56,10 @@ export function recordErrors(fields, draft, lines) {
   if (has('opening') && Number(draft.opening || 0) > 0 && ['Income', 'Expenditure'].includes(draft.nature)) errors.opening = 'Income and expenditure accounts start at zero each year';
   const subNature = { Cash: 'Asset', Bank: 'Asset', 'Fixed Asset': 'Asset', Investment: 'Asset', 'Current Asset': 'Asset', 'Current Liability': 'Liability', Loan: 'Liability', Salary: 'Expenditure', Depreciation: 'Expenditure' };
   if (has('subtype') && subNature[draft.subtype] && draft.nature && subNature[draft.subtype] !== draft.nature) errors.subtype = `${draft.subtype} needs nature ${subNature[draft.subtype]}`;
+  const heads = { 'Sales / direct income': ['Income'], Purchases: ['Expenditure'], 'Direct expense': ['Expenditure'], Stock: ['Asset'], 'Stock adjustment': ['Income', 'Expenditure'] }[draft.trading];
+  if (has('trading') && heads && draft.nature && !heads.includes(draft.nature)) errors.trading = `${draft.trading} needs nature ${heads.join(' or ')}`;
+  if (has('withdrawal') && !errors.deposit && !errors.withdrawal && (Number(draft.deposit || 0) > 0) === (Number(draft.withdrawal || 0) > 0)) errors.deposit = 'Enter a deposit or a withdrawal, not both';
+  if (has('receivable')) { const seen = {}; for (const k of ['receivable', 'income', 'collection', 'concession']) { const v = String(draft[k] || '').toLowerCase(); if (v && seen[v]) errors[k] = 'Use a different account for each'; seen[v] = true; } }
   if (lines) lines.forEach((l, i) => {
     const d = Number(l.debit || 0), c = Number(l.credit || 0), used = l.account || d || c;
     if (!used && i >= 2) return;
@@ -134,9 +138,9 @@ const blankLine = () => ({ account: '', debit: '', credit: '', party: '', depart
 function FieldInput({ field, value, onChange, options, error, onBlur }) {
   const id = `fl-${field.key}`, label = field.label + (field.required ? ' *' : ''), err = { error: Boolean(error), helperText: error || ' ', onBlur, FormHelperTextProps: { sx: { mx: 0.5, minHeight: 18 } } };
   if (field.key === 'budget') return <TextField select fullWidth size="small" id={id} label={label} value={value || ''} onChange={e => onChange(e.target.value)} sx={inputSx} {...err}>{(options.budgets || []).map(b => <MenuItem key={b.id} value={b.id}>{b.label}</MenuItem>)}</TextField>;
-  if (field.key === 'account') return <CodeChoice id={id} label={label} value={value} options={options.accounts || []} onChange={onChange} freeSolo={false} {...err} />;
+  if (['account', 'receivable', 'income', 'collection', 'concession', 'refundaccount'].includes(field.key)) return <CodeChoice id={id} label={label} value={value} options={options.accounts || []} onChange={onChange} freeSolo={false} {...err} />;
   if (['costcentre', 'source'].includes(field.key)) return <CodeChoice id={id} label={label} value={value} options={options.costcentres || []} onChange={onChange} {...err} />;
-  if (['department', 'project', 'campus', 'program'].includes(field.key)) return <CodeChoice id={id} label={label} value={value} options={options[field.key] || []} onChange={onChange} {...err} />;
+  if (['department', 'project', 'campus', 'program', 'feecategory', 'feeitem', 'paymode'].includes(field.key)) return <CodeChoice id={id} label={label} value={value} options={options[field.key] || []} onChange={onChange} {...err} />;
   if (field.type === 'select') return <TextField select fullWidth size="small" id={id} label={label} value={value || ''} onChange={e => onChange(e.target.value)} sx={inputSx} {...err}>{field.options.map(o => <MenuItem key={o || 'blank'} value={o}>{o || 'Not set'}</MenuItem>)}</TextField>;
   return <TextField fullWidth size="small" id={id} label={label} value={value ?? ''} onChange={e => onChange(e.target.value)} type={field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : 'text'} InputLabelProps={{ shrink: true }} inputProps={field.type === 'number' ? { step: field.integer ? '1' : '0.01', min: field.signed ? undefined : 0 } : { maxLength: field.maxLength || 1000 }} sx={inputSx} {...err} />;
 }
@@ -211,9 +215,15 @@ export function ActionDialog({ action, busy, onClose, onConfirm, theme = default
   </Modal>;
 }
 
-export function templateWorkbook(fields, title) {
+// Sample rows of the templates of the Financial Accounting Dashboard. Replace them with your own rows.
+export const SAMPLES = {
+  feemaps: [{ feecategory: '', feeitem: '', receivable: 'FEEREC', income: 'FEEINC', collection: 'BANK01', concession: 'FEECON', refundaccount: '', costcentre: '', active: 'Yes' }, { feecategory: 'Hostel', feeitem: 'Hostel fee', receivable: 'FEEREC', income: 'HOSTINC', collection: 'BANK01', concession: 'FEECON', refundaccount: '', costcentre: '', active: 'Yes' }],
+  feemodes: [{ paymode: 'Cash', account: 'CASH' }, { paymode: 'UPI', account: 'BANK01' }],
+  bankstatement: [{ account: 'BANK01', date: '2026-04-02', description: 'UPI collection', reference: 'UPI123456', withdrawal: '', deposit: 25000 }, { account: 'BANK01', date: '2026-04-05', description: 'Cheque paid', reference: '000123', withdrawal: 8000, deposit: '' }]
+};
+export function templateWorkbook(fields, title, samples = []) {
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([fields.map(f => f.key)]), 'Data');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([fields.map(f => f.key), ...samples.map(r => fields.map(f => r[f.key] ?? ''))]), 'Data');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fields.map(f => ({ column: f.key, label: f.label, required: f.required ? 'Yes' : 'No', allowed: f.options ? f.options.filter(Boolean).join(' / ') : f.type, example: f.options?.[0] ?? (f.type === 'number' ? 1000 : f.type === 'date' ? '2026-04-01' : f.key === 'financialyear' ? '2026-27' : f.key === 'targets' ? 'CC01:60, CC02:40' : '') }))), 'Field guide');
   wb.Props = { Title: title };
   return wb;
@@ -248,7 +258,7 @@ export const Importer = memo(function Importer({ module, view, fields, title, on
   return <Stack spacing={1}>
     <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
       <Typography sx={{ fontWeight: 800, color: '#334155', mr: 1 }}>Bulk upload</Typography>
-      <Button startIcon={<Download />} sx={ghostSx(theme)} onClick={() => XLSX.writeFile(templateWorkbook(fields, title), `${view}-template.xlsx`)}>Download Excel template</Button>
+      <Button startIcon={<Download />} sx={ghostSx(theme)} onClick={() => XLSX.writeFile(templateWorkbook(fields, title, SAMPLES[view]), `${view}-template.xlsx`)}>Download Excel template</Button>
       <Button component="label" startIcon={<UploadFile />} sx={ghostSx(theme)} disabled={state?.progress !== undefined}>Import Excel<input hidden type="file" accept=".xlsx,.xls" onChange={upload} /></Button>
       {state?.progress !== undefined && <Typography sx={{ alignSelf: 'center' }}>{state.progress}% processed</Typography>}
     </Stack>

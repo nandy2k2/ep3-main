@@ -1,0 +1,54 @@
+import React from 'react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import ep1 from '../api/ep1';
+import { LibraryAdminDashboard, LibrarianDashboard } from './LibraryDashboard';
+import LibraryOpac from './LibraryOpac';
+import { FORMATS, pagesOf, perPage } from './libraryBarcodes';
+
+jest.mock('../api/ep1', () => ({ __esModule: true, default: Object.assign(jest.fn(), { get: jest.fn(), post: jest.fn() }) }));
+jest.mock('./global1', () => ({ __esModule: true, default: { token: 't', colid: 7 } }));
+jest.mock('./menuall', () => () => null);
+jest.mock('qrcode', () => ({ __esModule: true, default: { toDataURL: () => Promise.resolve('data:,') } }));
+jest.mock('./OnboardingKit', () => ({ ...jest.requireActual('./OnboardingKit'), Page: ({ title, actions, children }) => <div><h1>{title}</h1>{actions}{children}</div> }));
+const DAY = new Date(Date.now() + 198e5).toISOString().slice(0, 10), SOON = '2099-01-15', zero = { copies: 5, titles: 2, available: 4, issued: 1, late: 1 };
+const HOME = { admin: true, today: DAY, institution: {}, choices: [{ id: 'l1', name: 'Central', status: 'Active' }, { id: 'l2', name: 'Law', status: 'Active' }], libraries: [{ id: 'l1', name: 'Central', type: 'University', status: 'Active', books: 5, available: 4, issued: 1, users: 1 }], books: zero, users: 1, visits: { today: 2, month: 9 }, journals: { n: 1, late: 0, received: 3 }, maintenance: { open: 0, cost: 0 }, purchases: { n: 0, total: 0, due: 0 }, rare: 0, requests: 0, opac: null, rules: 1, week: [] };
+const ASHA = { id: 'p1', name: 'Asha', regno: 'R1', role: 'Student', program: 'BCom', programcode: 'BCOM', semester: '1', student: true, active: true }, LOAN = { id: 'i1', bookid: 'b9', accessionno: 'C-9', title: 'Old Book', library: 'Central', issued: '2026-01-01', due: '2026-01-05', latedays: 4, finetoday: 8, quote: 'q1', mine: true };
+const BOOK = { id: 'b1', accessionno: 'C-1', title: 'Malgudi Days', author: 'R. K. Narayan', library: 'Central', category: 'Fiction', status: 'Available', block: '', plan: { ok: true, used: 1, books: 3, days: 14, due: SOON, what: 'books' } };
+const GROUP = { key: 'g', title: 'Malgudi Days', author: 'R. K. Narayan', total: 1, available: 1, copies: [{ ...BOOK, libraryid: 'l1', libraryname: 'Central' }] }, SEARCH = { rows: [GROUP], total: 1, copies: 1, pages: 1 };
+let data;
+beforeEach(() => { data = { '/home': HOME, '/desk/find': { people: [ASHA] }, '/desk/person': { person: ASHA, loans: [LOAN], history: [], requests: [], unpaid: 0, limits: [{ category: 'All', books: 3, days: 14, used: 1 }], today: DAY }, '/desk/book': { books: [BOOK] }, '/books': SEARCH, '/books/options': { category: ['Fiction'], role: ['Student', 'Faculty'], statuses: ['Available'] }, '/books/labels': { rows: [BOOK, { ...BOOK, id: 'b2', accessionno: 'C-2' }].map(b => ({ ...b, code: b.accessionno })) }, '/fines': { fines: [], payments: [] }, '/fines/students': { rows: [ASHA] }, '/fines/student': { person: ASHA, rows: [], balance: 0 }, '/settings': { limits: [], fines: [], roles: ['Student'], categories: ['Fiction'] }, '/purchases': { rows: [], today: DAY }, '/journals': { rows: [], frequencies: ['Monthly'], today: DAY }, '/users': { rows: [], roles: ['Librarian'], departments: [] }, '/reports/people': { from: DAY, to: DAY, by: 'day', use: 'both', roles: [], table: [], people: 0, visits: 0, loans: 0, rows: [] } }; ep1.get.mockReset(); ep1.post.mockReset(); ep1.post.mockResolvedValue({ data: { message: 'Saved now', id: 'x', done: [], failed: [] } }); ep1.get.mockImplementation(async url => ({ data: data[url.split(/library-dashboard\/(?:admin|librarian)/)[1]] })); });
+const show = (q = '', Page = LibraryAdminDashboard) => render(<MemoryRouter initialEntries={[`/x${q}`]}><Page /></MemoryRouter>), sent = path => ep1.post.mock.calls.filter(c => c[0].endsWith(path)).map(c => c[1]), type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+test('the cards show figures and open a screen; the librarian uses the librarian address', async () => {
+  show(''); fireEvent.click(await screen.findByRole('button', { name: 'Libraries' })); expect(await screen.findByRole('button', { name: 'Add library' })).toBeInTheDocument();
+  data['/home'] = { ...HOME, admin: false, choices: [] }; show('', LibrarianDashboard); expect(await screen.findByText('No library is given to you yet')).toBeInTheDocument(); expect(ep1.get.mock.calls.some(c => c[0].endsWith('/librarian/home'))).toBe(true);
+});
+test('circulation: scan the person, scan the book and issue it', async () => {
+  show('?view=desk&library=l1'); const box = await screen.findByLabelText(/reg no/i); fireEvent.change(box, { target: { value: 'R1' } }); fireEvent.keyDown(box, { key: 'Enter' }); fireEvent.submit(box.closest('form') || box);
+  const pick = await screen.findAllByText('Asha'); expect(pick.length).toBeGreaterThan(0); const book = await screen.findByLabelText(/book barcode/i); fireEvent.change(book, { target: { value: 'C-1' } }); fireEvent.submit(book.closest('form') || book); fireEvent.click(await screen.findByRole('button', { name: 'Issue this book' })); await waitFor(() => expect(sent('/desk/issue')[0]).toEqual({ person: 'p1', bookid: 'b1', due: SOON }));
+});
+test('a blocked book cannot be issued, and a late return shows the fine first', async () => {
+  data['/desk/book'] = { books: [{ ...BOOK, block: 'The limit of 3 books is reached' }] }; show('?view=desk&person=p1'); const book = await screen.findByLabelText(/book barcode/i); fireEvent.change(book, { target: { value: 'C-1' } }); fireEvent.submit(book.closest('form') || book); expect(await screen.findByText('The limit of 3 books is reached')).toBeInTheDocument(); expect(screen.queryByRole('button', { name: 'Issue this book' })).toBeNull();
+  fireEvent.click(screen.getByRole('tab', { name: /Return/ })); fireEvent.click(await screen.findByRole('checkbox', { name: 'Select Old Book' })); fireEvent.click(screen.getByRole('button', { name: /Return and add fine/ })); await waitFor(() => expect(sent('/desk/return')[0]).toMatchObject({ items: [{ id: 'i1', quote: 'q1', condition: 'Good' }] }));
+});
+test('a fine by hand needs an amount and a reason', async () => {
+  show('?view=fines&library=l1'); fireEvent.click(await screen.findByRole('button', { name: 'Add fine' })); const pop = within(await screen.findByRole('dialog')), box = pop.getByLabelText(/reg no/i); fireEvent.change(box, { target: { value: 'R1' } }); fireEvent.submit(box.closest('form') || box); const add = pop.getByRole('button', { name: 'Add to ledger' }); await waitFor(() => expect(add).toBeEnabled()); fireEvent.click(add); expect(pop.getByText('Amount is required')).toBeInTheDocument(); expect(sent('/fines/add')).toHaveLength(0);
+  fireEvent.change(pop.getByLabelText(/^Amount/), { target: { value: '50' } }); fireEvent.change(pop.getByLabelText(/^Reason/), { target: { value: 'Torn page' } }); fireEvent.click(add); await waitFor(() => expect(sent('/fines/add')[0]).toMatchObject({ person: 'p1', amount: '50', reason: 'Torn page', libraryid: 'l1' })); expect(sent('/fines/add')[0].requestkey.length).toBeGreaterThan(11);
+});
+test('a book is checked before saving', async () => {
+  show('?view=books&library=l1'); expect(await screen.findByRole('button', { name: 'Malgudi Days' })).toBeInTheDocument(); fireEvent.click(screen.getByRole('button', { name: 'Add book' })); await screen.findByRole('dialog'); const save = within(screen.getByRole('dialog')).getByRole('button', { name: 'Add book' }); type(/^ISBN/, '12'); fireEvent.click(save); expect(screen.getByText('Title is required')).toBeInTheDocument(); expect(screen.getByText('An ISBN has 10 or 13 digits')).toBeInTheDocument();
+  type(/^ISBN/, ''); type(/^Title/, 'New book'); type(/^First accession no/, 'N1'); fireEvent.click(save); await waitFor(() => expect(sent('/books/save')[0]).toMatchObject({ title: 'New book', accessionno: 'N1', libraryid: 'l1', copies: '1', rare: 'No' }));
+});
+test('an invoice total is worked out and payment cannot be more', async () => {
+  show('?view=purchases&library=l1'); fireEvent.click(await screen.findByRole('button', { name: 'Add purchase' })); await screen.findByRole('dialog'); type(/^Supplier/, 'City'); type(/^Invoice no/, '9'); type(/^Invoice date/, DAY); type(/^Title/, 'A'); type(/^Quantity/, '2'); type(/^Price/, '100'); type(/^Paid amount/, '500'); const save = within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' }); fireEvent.click(save); expect(screen.getByText(/More than the total of/)).toBeInTheDocument(); expect(sent('/purchases/save')).toHaveLength(0); type(/^Paid amount/, ''); fireEvent.click(save); await waitFor(() => expect(sent('/purchases/save')[0]).toMatchObject({ supplier: 'City', items: [{ title: 'A', quantity: '2', price: '100' }] }));
+});
+test('every screen and report opens', async () => {
+  data['/visits'] = { day: DAY, today: DAY, rows: [] }; data['/rare'] = { today: DAY, rows: [], log: [] }; data['/maintenance'] = { today: DAY, types: ['Binding'], rows: [] }; data['/reports/books'] = { total: 0, rows: [] }; data['/reports/loans'] = { rows: [], from: DAY, to: DAY, today: DAY }; data['/journals/report'] = { rows: [] };
+  const seen = []; for (const [q, name] of [['libraries', 'Libraries'], ['users', 'Library users'], ['barcodes', 'Barcode labels'], ['visitors', 'Visitor register'], ['rare', 'Rare books'], ['journals', 'Journals'], ['maintenance', 'Library maintenance'], ['settings', 'Limits and fines'], ['reports', 'Library reports'], ['reports&report=people', 'Library users'], ['reports&report=books', 'Books'], ['reports&report=loans', 'Issue and return'], ['reports&report=journals', 'Journal issues']]) { const r = show(`?view=${q}`), found = within(await r.findByRole('dialog')).findAllByText(name); if ((await found).length) seen.push(q); r.unmount(); } expect(seen).toHaveLength(13);
+});
+test('label formats fill whole pages', () => { expect(FORMATS).toHaveLength(4); const f = FORMATS[0]; expect(pagesOf(f, perPage(f), 0)).toBe(1); expect(pagesOf(f, perPage(f), 1)).toBe(2); });
+test('the public page searches and shows where a copy is', async () => {
+  ep1.get.mockImplementation(async url => ({ data: url.endsWith('/search') ? { total: 1, rows: [{ id: 'g', title: 'Malgudi Days', author: 'R. K. Narayan', total: 1, available: 1, copies: [{ accessionno: 'C-1', library: 'Central', available: true, place: 'Rack 2' }] }] } : { title: 'Library search', institution: 'Test', copies: 1, available: 1, libraries: [], category: [], language: [] } }));
+  render(<MemoryRouter initialEntries={['/library-opac/abc']}><Routes><Route path="/library-opac/:key" element={<LibraryOpac />} /></Routes></MemoryRouter>); fireEvent.click(await screen.findByRole('button', { name: 'Malgudi Days' })); expect(await screen.findByText('C-1 · Rack 2')).toBeInTheDocument();
+});

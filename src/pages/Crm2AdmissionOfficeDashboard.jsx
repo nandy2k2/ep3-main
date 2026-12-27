@@ -6,7 +6,7 @@
 import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  Alert, Avatar, Box, Button, Card, CardActionArea, Checkbox, Chip, CircularProgress, Dialog, DialogContent, Divider, IconButton, InputAdornment, LinearProgress,
+  Alert, Avatar, Box, Button, Card, CardActionArea, Checkbox, Chip, CircularProgress, Dialog, DialogContent, Divider, FormControlLabel, IconButton, InputAdornment, LinearProgress,
   MenuItem, Snackbar, Stack, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
@@ -16,6 +16,7 @@ import {
 } from '@mui/icons-material';
 import ep1 from '../api/ep1';
 import global1 from './global1';
+import { AwardResults, NewAwardPicker } from './FeeAwardsDesk';
 import MenuPageShell from './MenuPageShell';
 import { FieldTheme, inputScope } from './crm2FieldTheme';
 
@@ -92,10 +93,10 @@ function StageDialog({ stage, rows, onClose, onOpenLead, onBulkDone }) {
 
 /* ---------- bulk admission ---------- */
 function BulkAdmitDialog({ ids, rows, onClose, onDone, onOpenLead }) {
-  const [form, setForm] = useState({ prefix: '', semester: '1', section: 'A' }), [busy, setBusy] = useState(false), [result, setResult] = useState(null), [error, setError] = useState('');
+  const [form, setForm] = useState({ prefix: '', semester: '1', section: 'A', awards: true }), [busy, setBusy] = useState(false), [result, setResult] = useState(null), [error, setError] = useState('');
   const run = async () => {
     setBusy(true); setError('');
-    try { const r = await ep1.post(`${root}/admit-bulk`, { ...scope(), ids, ...form }); setResult(r.data); onDone(); }
+    try { const r = await ep1.post(`${root}/admit-bulk`, { ...scope(), ids, ...form, awards: form.awards ? 'all' : [] }); setResult(r.data); onDone(); }
     catch (e) { setError(msg(e, 'Unable to admit')); } finally { setBusy(false); }
   };
   const name = id => rows.find(r => r._id === id)?.name || id;
@@ -110,6 +111,7 @@ function BulkAdmitDialog({ ids, rows, onClose, onDone, onOpenLead }) {
             <TextField size="small" label="Semester" value={form.semester} onChange={e => setForm(f => ({ ...f, semester: e.target.value }))} fullWidth />
             <TextField size="small" label="Section" value={form.section} onChange={e => setForm(f => ({ ...f, section: e.target.value }))} fullWidth />
           </Stack>
+          <FormControlLabel control={<Checkbox checked={form.awards} onChange={e => setForm(f => ({ ...f, awards: e.target.checked }))} />} label="Apply the scholarships and concessions each student fits" />
           {error && <Alert severity="error">{error}</Alert>}
           {busy && <LinearProgress />}
           <Stack direction="row" gap={1} justifyContent="flex-end"><Button onClick={onClose} disabled={busy}>Cancel</Button><Button variant="contained" color="success" onClick={run} disabled={busy} startIcon={<HowToReg />}>Admit {ids.length}</Button></Stack>
@@ -118,7 +120,7 @@ function BulkAdmitDialog({ ids, rows, onClose, onDone, onOpenLead }) {
         {result.results.map(r => <Stack key={r.id} direction="row" gap={1} alignItems="center" sx={{ p: 1.25, borderRadius: '12px', bgcolor: r.ok ? alpha('#059669', 0.06) : alpha('#dc2626', 0.06) }}>
           {r.ok ? <CheckCircle sx={{ color: '#059669' }} /> : <WarningAmber sx={{ color: '#dc2626' }} />}
           <Box sx={{ flex: 1, minWidth: 0 }}><Typography sx={{ fontWeight: 700 }} noWrap>{r.ok ? r.data.name : r.name || name(r.id)}</Typography>
-            <Typography variant="caption" color="text.secondary" component="div">{r.ok ? `${r.data.regno} · ${r.data.program} · password ${r.data.password}` : r.message}</Typography></Box>
+            <Typography variant="caption" color="text.secondary" component="div">{r.ok ? `${r.data.regno} · ${r.data.program} · password ${r.data.password}` : r.message}</Typography>{r.ok && r.data.awards?.map(a => <Typography key={a.kind + a.name} variant="caption" component="div" sx={{ color: a.ok ? '#047857' : '#b91c1c' }}>{a.ok ? `${a.name}: ${inr(a.amount)} applied` : `${a.name}: not applied. ${a.message}`}</Typography>)}</Box>
           {!r.ok && <Button size="small" onClick={() => onOpenLead(r.id)}>Resolve</Button>}
         </Stack>)}
         <Alert severity="info" sx={{ borderRadius: '12px' }}>Note the passwords now; they are shown only once. Students can change them after signing in.</Alert>
@@ -141,10 +143,18 @@ export function AdmitDialog({ detail, onClose, onAdmitted }) {
     const t = setTimeout(() => ep1.get(`${root}/regno/next`, { params: { ...scope(), programcode, academicyear, prefix: form.prefix }, signal: c.signal }).then(r => setPreview(r.data.regno)).catch(() => { if (!c.signal.aborted) setPreview(""); }), 350);
     return () => { clearTimeout(t); c.abort(); };
   }, [form.regnomode, form.prefix, programcode, academicyear]);
+  // Scholarships and concessions for new students that fit this lead. All are ticked until the officer unticks them.
+  const [awards, setAwards] = useState([]), [chosen, setChosen] = useState([]), [awardNote, setAwardNote] = useState('');
+  useEffect(() => {
+    setAwards([]); setChosen([]); setAwardNote(''); if (!programcode) return undefined;
+    const c = new AbortController();
+    const t = setTimeout(() => ep1.get(`${root}/lead/${lead._id}/awards`, { params: { ...scope(), programcode, academicyear, semester: form.semester }, signal: c.signal }).then(r => { const l = r.data.data || []; setAwards(l); setChosen(l.map(x => x._id)); }).catch(() => { if (!c.signal.aborted) setAwardNote('Scholarships and concessions could not be checked. You can admit the student and give them later from Fees dashboard admin.'); }), 350);
+    return () => { clearTimeout(t); c.abort(); };
+  }, [lead._id, programcode, academicyear, form.semester]);
   const emailTaken = error?.code === 'EMAIL_EXISTS';
   const submit = async () => {
     setBusy(true); setError(null);
-    try { const r = await ep1.post(`${root}/lead/${lead._id}/admit`, { ...scope(), ...form, academicyear, programcode }); setResult(r.data.data); onAdmitted(r.data.message); }
+    try { const r = await ep1.post(`${root}/lead/${lead._id}/admit`, { ...scope(), ...form, academicyear, programcode, awards: chosen }); setResult(r.data.data); onAdmitted(r.data.message); }
     catch (e) { setError({ message: msg(e, 'Unable to admit'), code: e?.response?.data?.code }); } finally { setBusy(false); }
   };
   if (result) return <Dialog open onClose={onClose} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: '22px', overflow: 'hidden' } }}>
@@ -159,6 +169,7 @@ export function AdmitDialog({ detail, onClose, onAdmitted }) {
       </Stack>)}
       {result.alternateemail && <Alert severity="info" sx={{ borderRadius: '12px' }}>The lead's email {result.alternateemail} was saved as the student's alternate email.</Alert>}
       <Typography variant="body2" color="text.secondary">{result.ledgerupdated} Student ledger row{result.ledgerupdated === 1 ? '' : 's'} now carry {result.regno}. {result.createdfields.length ? `${result.createdfields.length} lead fields with no matching student column were added to the student record.` : ''}</Typography>
+      <AwardResults list={result.awards} />
       <Alert severity="warning" sx={{ borderRadius: '12px' }}>Note the password now; it is shown only once.</Alert>
       <Button variant="contained" onClick={onClose} sx={{ alignSelf: 'flex-end' }}>Done</Button>
     </Stack>
@@ -194,6 +205,7 @@ export function AdmitDialog({ detail, onClose, onAdmitted }) {
           <TextField size="small" label="Admission year" value={form.admissionyear} onChange={e => set({ admissionyear: e.target.value })} placeholder={academicyear} fullWidth helperText="Empty = academic year" />
           <TextField size="small" label="Department" value={form.department} onChange={e => set({ department: e.target.value })} fullWidth helperText="Empty = from the program" />
         </Stack>
+        <NewAwardPicker rules={awards} value={chosen} onChange={setChosen} />{awardNote && <Alert severity="info" sx={{ borderRadius: '12px' }}>{awardNote}</Alert>}
         {error && <Alert severity={emailTaken ? 'warning' : 'error'} sx={{ borderRadius: '12px' }}>{error.message}</Alert>}
         {busy && <LinearProgress />}
         <Stack direction="row" gap={1} justifyContent="flex-end">

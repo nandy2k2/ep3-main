@@ -10,6 +10,7 @@ jest.mock('./ManageAllUsersPages', () => ({
   managementRequest: jest.fn(),
   RoleEditor: ({ onSave }) => <><button onClick={() => onSave({ name: 'Librarian', description: '' })}>Save role</button><button onClick={() => onSave({ name: ' sysadmin ', description: '' })}>Save built-in role</button></>
 }));
+jest.mock('../api/ep1', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }));
 jest.mock('./MenuAccessControlPage', () => ({ getActiveMenuPages: () => [
   { group: 'LMS', pages: [{ path: '/lms-a', title: 'LMS classes' }, { path: '/lms-b', title: 'LMS reports' }] },
   { group: 'Exams', pages: [{ path: '/exam-a', title: 'Exam timetable' }] }
@@ -38,7 +39,7 @@ beforeEach(() => {
     if (path.startsWith('/menu2?')) return [{ role: 'Faculty', path: '/lms-a', title: 'LMS classes', menugroup: 'LMS', access: 'Allow' }];
     if (path === '/menu2') return { message: 'Saved' };
     if (path.startsWith('/umd/users?')) return { rows: [{ _id: 'U1', name: 'Meera Rao' }, { _id: 'U2', name: 'Ravi Kumar' }], total: 2 };
-    if (path === '/umd/user-options') return { institutions: ['Main Campus'], departments: ['Chemistry'], designations: [], programs: [{ program: 'B Pharm', programcode: 'BP' }], academicyears: ['2026-27'], regulations: [], semesters: ['1'], sections: [] };
+    if (path === '/umd/user-options') return { institutions: ['Main Campus'], departments: ['Chemistry'], designations: [], programs: [{ program: 'B Pharm', programcode: 'BP' }], academicyears: ['2026-27'], regulations: [], semesters: ['1'], sections: [], masters: { categories: ['General', 'SC'], institutions: ['Main Campus'], programs: [{ program: 'B Pharm', programcode: 'BP', label: 'B Pharm' }, { program: 'B Arch', programcode: 'BA', label: 'B Arch' }], academicyears: ['2026-27'], regulations: ['R1'], semesters: ['1', '2'], sections: [{ programcode: 'BP', semester: '1', section: 'A' }, { programcode: 'BP', semester: '1', section: 'B' }, { programcode: 'BP', semester: '2', section: 'C' }] } };
     if (path === '/umd/users') return { user: { name: body.draft.name } };
     if (path === '/roles') return { message: 'Role saved' };
     if (path === '/umd/student-menu/options') return { years: ['2026-27', '2025-26'], programs: [{ academicyear: '2026-27', program: 'B Pharm', programcode: 'BP' }, { academicyear: '2025-26', program: 'B Arch', programcode: 'BA' }] };
@@ -117,8 +118,15 @@ test('student add form shows student fields', async () => {
   expect(screen.queryByLabelText(/Department/)).not.toBeInTheDocument();
   const institution = screen.getByRole('combobox', { name: /Institution/ });
   await waitFor(() => expect(institution).toHaveValue('Main Campus'));
-  fireEvent.change(institution, { target: { value: 'Typed College' } });
-  expect(institution).toHaveValue('Typed College');
+  // A typed value that is not in the master is not kept.
+  fireEvent.change(institution, { target: { value: 'Typed College' } }); fireEvent.blur(institution);
+  expect(institution).toHaveValue('Main Campus');
+  const pick = async (name, option) => { const box = screen.getByRole('combobox', { name }); fireEvent.mouseDown(box); fireEvent.click(await screen.findByRole('option', { name: option })); };
+  expect(screen.getByRole('combobox', { name: /^Section/ })).toBeDisabled();
+  await pick(/^Program/, /B Pharm/); expect(screen.getByLabelText('Program code')).toHaveValue('BP'); expect(screen.getByLabelText('Program code')).toHaveAttribute('readonly');
+  await pick(/^Semester/, '1'); fireEvent.mouseDown(screen.getByRole('combobox', { name: /^Section/ })); expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['A', 'B']); fireEvent.click(screen.getByRole('option', { name: 'B' }));
+  await pick(/^Category/, 'SC'); expect(screen.getByRole('combobox', { name: /^Category/ })).toHaveValue('SC');
+  await pick(/^Semester/, '2'); expect(screen.getByRole('combobox', { name: /^Section/ })).toHaveValue('C');
 });
 
 test('typing in the add form or user search does not re-render the shell or user grid', async () => {

@@ -1,48 +1,9 @@
 import React from "react";
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Divider,
-  Grid,
-  List,
-  ListItem,
-  ListItemText,
-  Paper,
-  Stack,
-  Typography
-} from "@mui/material";
-import { Link as RouterLink } from "react-router-dom";
-import ArticleIcon from "@mui/icons-material/Article";
-import BadgeIcon from "@mui/icons-material/Badge";
-import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import GroupsIcon from "@mui/icons-material/Groups";
-import PaymentsIcon from "@mui/icons-material/Payments";
-import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
-import WorkIcon from "@mui/icons-material/Work";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis
-} from "recharts";
-import MenuPageShell from "./MenuPageShell";
-
-const colors = ["#2563eb", "#16a34a", "#f97316", "#7c3aed", "#dc2626", "#0f766e", "#ca8a04", "#be185d"];
+import HelpGuide from "./HelpGuide";
 
 const modules = [
   {
     title: "Payroll Dashboard 2",
-    icon: <PaymentsIcon />,
     summary: "Create salary structures, assign them to many employees, process the monthly salary, pay by NEFT and keep an employee ledger, all on one screen. Menu: Dashboard > Payroll Dashboard 2.",
     links: [
       ["/payroll-dashboard-2", "Payroll Dashboard 2"],
@@ -70,7 +31,6 @@ const modules = [
   },
   {
     title: "Income Tax, PF And ESI On Salary",
-    icon: <PaymentsIcon />,
     summary: "Employees choose the old or new tax regime and upload proofs. Payroll deducts TDS, PF and ESI, keeps a ledger for each and prepares the filing documents. Menu: Dashboard > My salary and tax (employees) and Dashboard > Payroll Dashboard 2 (payroll office).",
     links: [
       ["/my-salary-tax", "My salary and tax"],
@@ -100,7 +60,6 @@ const modules = [
   },
   {
     title: "User Management And Employee Master",
-    icon: <BadgeIcon />,
     summary: "Create, govern, enrich, approve, and print role-based employee and student profiles.",
     links: [
       ["/userdataupload", "User data upload"],
@@ -138,7 +97,6 @@ const modules = [
   },
   {
     title: "Organization Hierarchy",
-    icon: <GroupsIcon />,
     summary: "Maintain employee-manager relationships and generate department or institution org charts.",
     links: [
       ["/organizationhierarchy", "Organization hierarchy"],
@@ -160,7 +118,6 @@ const modules = [
   },
   {
     title: "Leave Management",
-    icon: <CalendarMonthIcon />,
     summary: "Configure leave rules, apply/approve leave, track balances, and handle compensatory leave.",
     links: [
       ["/hrleavehierarchy", "Approval hierarchy"],
@@ -192,7 +149,6 @@ const modules = [
   },
   {
     title: "Attendance Management",
-    icon: <CheckCircleIcon />,
     summary: "Record employee attendance, approve changes, and integrate absence with leave and salary deduction.",
     links: [
       ["/hremployeeattendance", "Employee attendance"],
@@ -214,7 +170,6 @@ const modules = [
   },
   {
     title: "HR Expense",
-    icon: <ReceiptLongIcon />,
     summary: "Submit multi-item employee expense claims with AWS documents, validation, approval, and salary posting.",
     links: [
       ["/hrexpenseworkflow", "Expense approval workflow"],
@@ -240,7 +195,6 @@ const modules = [
   },
   {
     title: "Salary, Payroll And Employee Ledger",
-    icon: <PaymentsIcon />,
     summary: "Generate salary, submit monthly salary sheets, approve payments, create vouchers, and maintain employee ledger.",
     links: [
       ["/dashmhrstructure", "Salary structure"],
@@ -287,7 +241,6 @@ const modules = [
   },
   {
     title: "Recruitment",
-    icon: <WorkIcon />,
     summary: "Create jobs, custom forms, candidate applications, AI-assisted validation/shortlisting, interview panels, and schedules.",
     links: [
       ["/recruitment-management", "Recruitment module"],
@@ -348,160 +301,8 @@ const businessMapping = [
   }
 ];
 
+const notes = [{ title: "Start in this order", text: quickStart.join(" ") }, ...businessMapping];
+
 export default function HrHelpPage() {
-  const moduleChartData = modules.map((module) => ({
-    name: module.title.replace(" Management", "").replace(" And Employee Master", ""),
-    pages: module.links.length,
-    steps: module.workflow.length,
-    useCases: module.businessCases.length
-  }));
-
-  return (
-    <MenuPageShell title="HR Help">
-      <Box sx={{ p: { xs: 2, md: 3 }, bgcolor: "#f8fafc", minHeight: "100vh" }}>
-        <Stack spacing={3}>
-          <Paper sx={{ p: { xs: 2, md: 4 }, borderRadius: 2, border: "1px solid #dbeafe" }}>
-            <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ xs: "flex-start", md: "center" }}>
-              <Box sx={{ width: 58, height: 58, borderRadius: 2, bgcolor: "#1d4ed8", color: "#fff", display: "grid", placeItems: "center" }}>
-                <ArticleIcon fontSize="large" />
-              </Box>
-              <Box>
-                <Typography variant="h4" fontWeight={900}>Human Resource Modules Help Guide</Typography>
-                <Typography color="text.secondary" sx={{ maxWidth: 980, mt: 0.5 }}>
-                  This guide explains how the HR-related modules work together: user master data, leave, attendance, expenses, salary, organization hierarchy, and recruitment.
-                  It is designed for administrators, HR officers, accounts users, approvers, faculty, and employees who need both operational steps and business context.
-                </Typography>
-              </Box>
-            </Stack>
-          </Paper>
-
-          <Grid container spacing={2}>
-            {[
-              ["Core HR", "Employee data, hierarchy, profile, documents, consent"],
-              ["Workforce Operations", "Leave, attendance, compensatory leave, dashboards"],
-              ["Payroll And Claims", "Salary sheets, vouchers, ledger, expense reimbursement"],
-              ["Talent Acquisition", "Recruitment forms, candidates, interviews, shortlisting"]
-            ].map(([title, text]) => (
-              <Grid item xs={12} md={3} key={title}>
-                <Card sx={{ height: "100%", borderTop: "4px solid #2563eb" }}>
-                  <CardContent>
-                    <Typography fontWeight={900}>{title}</Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{text}</Typography>
-                  </CardContent>
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
-
-          <Grid container spacing={2}>
-            <Grid item xs={12} md={7}>
-              <Paper sx={{ p: 2, borderRadius: 2, height: 330 }}>
-                <Typography variant="h6" fontWeight={900} sx={{ mb: 1 }}>HR Module Coverage</Typography>
-                <ResponsiveContainer width="100%" height="86%">
-                  <BarChart data={moduleChartData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                    <YAxis allowDecimals={false} />
-                    <Tooltip />
-                    <Bar dataKey="pages" fill="#2563eb" name="Direct pages" />
-                    <Bar dataKey="steps" fill="#16a34a" name="Workflow steps" />
-                    <Bar dataKey="useCases" fill="#f97316" name="Business use cases" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </Paper>
-            </Grid>
-            <Grid item xs={12} md={5}>
-              <Paper sx={{ p: 2, borderRadius: 2, height: 330 }}>
-                <Typography variant="h6" fontWeight={900} sx={{ mb: 1 }}>Operational Emphasis</Typography>
-                <ResponsiveContainer width="100%" height="86%">
-                  <PieChart>
-                    <Pie data={moduleChartData} dataKey="pages" nameKey="name" outerRadius={96} label>
-                      {moduleChartData.map((entry, index) => (
-                        <Cell key={entry.name} fill={colors[index % colors.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
-              </Paper>
-            </Grid>
-          </Grid>
-
-          <Paper sx={{ p: 3, borderRadius: 2 }}>
-            <Typography variant="h6" fontWeight={900} sx={{ mb: 2 }}>Business Use Case Mapping</Typography>
-            <Grid container spacing={2}>
-              {businessMapping.map((item, index) => (
-                <Grid item xs={12} md={4} key={item.title}>
-                  <Card sx={{ height: "100%", borderLeft: `5px solid ${colors[index % colors.length]}`, borderRadius: 2 }}>
-                    <CardContent>
-                      <Typography fontWeight={900}>{item.title}</Typography>
-                      <Typography variant="body2" color="text.secondary" sx={{ mt: 1, lineHeight: 1.55 }}>
-                        {item.text}
-                      </Typography>
-                    </CardContent>
-                  </Card>
-                </Grid>
-              ))}
-            </Grid>
-          </Paper>
-
-          <Paper sx={{ p: 3, borderRadius: 2 }}>
-            <Typography variant="h6" fontWeight={900}>Recommended Setup Sequence</Typography>
-            <List dense>
-              {quickStart.map((item, index) => (
-                <ListItem key={item} disableGutters>
-                  <ListItemText primary={`${index + 1}. ${item}`} primaryTypographyProps={{ color: "#111827" }} />
-                </ListItem>
-              ))}
-            </List>
-          </Paper>
-
-          {modules.map((module) => (
-            <Paper key={module.title} sx={{ p: { xs: 2, md: 3 }, borderRadius: 2, border: "1px solid #e5e7eb" }}>
-              <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ xs: "flex-start", md: "center" }} sx={{ mb: 2 }}>
-                <Box sx={{ width: 46, height: 46, borderRadius: 2, bgcolor: "#eff6ff", color: "#1d4ed8", display: "grid", placeItems: "center" }}>{module.icon}</Box>
-                <Box sx={{ flex: 1 }}>
-                  <Typography variant="h5" fontWeight={900}>{module.title}</Typography>
-                  <Typography color="text.secondary">{module.summary}</Typography>
-                </Box>
-              </Stack>
-
-              <Grid container spacing={3}>
-                <Grid item xs={12} md={5}>
-                  <Typography fontWeight={900} sx={{ mb: 1 }}>Workflow</Typography>
-                  <List dense>
-                    {module.workflow.map((step, index) => (
-                      <ListItem key={step} disableGutters alignItems="flex-start">
-                        <ListItemText primary={`${index + 1}. ${step}`} />
-                      </ListItem>
-                    ))}
-                  </List>
-                </Grid>
-                <Grid item xs={12} md={4}>
-                  <Typography fontWeight={900} sx={{ mb: 1 }}>Business Use Cases</Typography>
-                  <Stack spacing={1}>
-                    {module.businessCases.map((item) => <Chip key={item} label={item} sx={{ height: "auto", py: 0.7, "& .MuiChip-label": { whiteSpace: "normal" } }} />)}
-                  </Stack>
-                </Grid>
-                <Grid item xs={12} md={3}>
-                  <Typography fontWeight={900} sx={{ mb: 1 }}>Direct Navigation</Typography>
-                  <Stack spacing={1}>
-                    {module.links.map(([to, label]) => (
-                      <Button key={to} component={RouterLink} to={to} variant="outlined" size="small" sx={{ justifyContent: "flex-start", textAlign: "left", textTransform: "none" }}>
-                        {label}
-                      </Button>
-                    ))}
-                  </Stack>
-                </Grid>
-              </Grid>
-              <Divider sx={{ mt: 2 }} />
-              <Typography variant="caption" color="text.secondary">
-                Tip: use workflow pages before transaction pages. Example: define approvers before salary sheet, leave, profile, or expense approvals are submitted.
-              </Typography>
-            </Paper>
-          ))}
-        </Stack>
-      </Box>
-    </MenuPageShell>
-  );
+  return <HelpGuide guide="hr" title="HR help" subtitle="Employees, leave, attendance, salary, tax, expenses and recruitment, with the steps of each one." sections={modules} notes={notes} />;
 }

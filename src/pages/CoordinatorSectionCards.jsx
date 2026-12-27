@@ -1,11 +1,12 @@
-// Student search, Student promotion, Teaching scheme and Online examination on Academic coordinator dashboard 2: one card each, with the
-// figures of the programs, program or semester on screen. A card opens its section.
+// Student search, Student promotion, Teaching scheme, Assessment schemes and Online examination on the first screen of Academic
+// coordinator dashboard 2: one card each, with its figures. A card opens its section.
 import React, { memo, useCallback, useId, useMemo, useState } from 'react';
 import { Avatar, Box, Button, ButtonBase, Skeleton, Stack, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { ArrowForward, ComputerOutlined, EventNoteOutlined, PersonSearchOutlined, TrendingUpRounded } from '@mui/icons-material';
+import { ArrowForward, ComputerOutlined, EventNoteOutlined, FactCheckOutlined, PersonSearchOutlined, TrendingUpRounded } from '@mui/icons-material';
 import { Heading, Pill, fmt, plural, surface, useLoad } from './Crm2CampusVisitScreens';
 import { ROOT, semesterName, showDate, showTime } from './academicCoordinatorModel';
+import { progressOf, treeOf } from './assessmentSchemesModel';
 
 const BLUE = '#2563eb', TEAL = '#0f766e', INDIGO = '#4f46e5', GREEN = '#059669', AMBER = '#b45309', RED = '#dc2626', MUTED = '#64748b';
 const share = (n, of) => (of ? Math.round((n / of) * 100) : 0);
@@ -41,6 +42,16 @@ export const schemeView = d => d && ({
   chips: d.top.map(s => `${s.name} (${s.code}): ${fmt(s.courses)}`),
   line: !d.schemes ? 'Add the first scheme with L, T, P, S and credits' : d.applied ? 'The codes show L-T-P-S-C' : 'No course here has a scheme yet'
 });
+// Worked out from the courses the dashboard already has, so it always agrees with the cards inside.
+export function assessmentView(programs, courses) {
+  if (!courses) return null; const r = progressOf(courses), tree = treeOf(programs || [], courses).filter(p => p.n), open = tree.filter(p => p.done < p.n).sort((a, b) => a.percent - b.percent);
+  return {
+    figure: r.percent, unit: '% complete', meter: r.n ? [r.percent, `${fmt(r.done)} of ${plural(r.n, 'course')} have a complete scheme`] : undefined,
+    stats: [['Theory left', r.theory.n - r.theory.done, r.theory.n - r.theory.done ? AMBER : MUTED], ['Practical left', r.practical.n - r.practical.done, r.practical.n - r.practical.done ? AMBER : MUTED], ['Programs done', tree.length - open.length, GREEN]],
+    chips: [...open.slice(0, 3).map(p => `${p.programcode}: ${p.percent}%`), ...(open.length > 3 ? [`+${open.length - 3} more`] : [])],
+    line: !r.n ? 'Add courses first' : r.issue ? `The marks of ${plural(r.issue, 'course')} do not add up` : open.length ? 'See it programwise, semesterwise or coursewise' : 'Every course has its scheme'
+  };
+}
 export const examView = d => d && ({
   figure: d.exams, unit: d.exams === 1 ? 'exam' : 'exams',
   stats: [['Open now', d.live, GREEN], ['Submitted', d.submitted, INDIGO], ['To mark', d.tomark, d.tomark ? RED : MUTED]],
@@ -49,15 +60,16 @@ export const examView = d => d && ({
 });
 
 // The dashboard gives it a key for each place, so the figures of one program are never shown for another.
-export default memo(function CoordinatorSectionCards({ year, program, semester, revision, onOpen }) {
+export default memo(function CoordinatorSectionCards({ year, program, semester, programs, courses, revision, onOpen }) {
   const [again, setAgain] = useState(0), params = useMemo(() => ({ academicyear: year, ...(program ? { programcode: program.programcode, regulation: program.regulation } : {}), ...(semester ? { semester } : {}) }), [year, program, semester]);
   const s = useLoad(`${ROOT}/sections`, params, `${revision}.${again}`), d = s.data;
   const loading = !d && !s.error, place = semester ? semesterName(semester) : program ? program.program : 'All programs', failed = !!s.error || (d && ['promotion', 'schemes', 'exams', 'students'].some(k => !d[k]));
-  const promote = useCallback(() => onOpen('promotion'), [onOpen]), scheme = useCallback(() => onOpen('schemes'), [onOpen]), exam = useCallback(() => onOpen('exams'), [onOpen]), find = useCallback(() => onOpen('students'), [onOpen]);
-  return <Box><Box role="group" aria-label="Sections" aria-busy={s.loading} sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 330px), 1fr))', gap: 2 }}>
+  const promote = useCallback(() => onOpen('promotion'), [onOpen]), scheme = useCallback(() => onOpen('schemes'), [onOpen]), exam = useCallback(() => onOpen('exams'), [onOpen]), find = useCallback(() => onOpen('students'), [onOpen]), assess = useCallback(() => onOpen('assessment'), [onOpen]), marks = useMemo(() => assessmentView(programs, courses), [programs, courses]);
+  return <Box><Box role="group" aria-label="Sections" aria-busy={s.loading} sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 270px), 1fr))', gap: 2 }}>
     <SectionCard title="Student search" note="All years and programs you can see" icon={PersonSearchOutlined} color="#0891b2" loading={loading} view={searchView(d?.students)} action="Find a student" onOpen={find} />
     <SectionCard title="Student promotion" note={`${place}, ${year}`} icon={TrendingUpRounded} color={BLUE} loading={loading} view={promotionView(d?.promotion)} action="Promote students" onOpen={promote} />
     <SectionCard label="Teaching scheme: set and apply" title="Teaching scheme" note={`${place}, ${year}`} icon={EventNoteOutlined} color={TEAL} loading={loading} view={schemeView(d?.schemes)} action="Set and apply schemes" onOpen={scheme} />
+    <SectionCard title="Assessment schemes" note={`${place}, ${year}`} icon={FactCheckOutlined} color="#7c3aed" loading={false} view={marks} action="See progress and add schemes" onOpen={assess} />
     <SectionCard title="Online examination" note={`${place}, ${year}`} icon={ComputerOutlined} color={INDIGO} loading={loading} view={examView(d?.exams)} action="Exams, results and attainment" onOpen={exam} />
   </Box>{failed && !s.loading && <Button size="small" onClick={() => setAgain(n => n + 1)} sx={{ mt: 1 }}>Load the figures again</Button>}</Box>;
 });

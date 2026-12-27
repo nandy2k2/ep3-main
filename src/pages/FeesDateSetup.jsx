@@ -24,12 +24,14 @@ export function fineFor(d, payday) {
   if (payday <= d.enddate) return { amount: 0, text: 'Within the payment window: no fine' };
   const late = daysBetween(d.enddate, payday);
   const sorted = [...(d.fines || [])].filter(f => f.from && f.to).sort((a, b) => a.from.localeCompare(b.from));
-  const r = [...sorted].reverse().find(f => f.from <= payday);
-  if (!r) return { amount: 0, text: `${late} day(s) late, no fine range yet` };
-  // The fine stops growing after the last fine range ends.
-  const lastTo = sorted[sorted.length - 1].to, capped = payday > lastTo, days = capped ? Math.max(0, daysBetween(d.enddate, lastTo)) : late;
-  const amount = Math.round((r.type === 'Per day' ? Number(r.amount) * days : Number(r.amount)) * 100) / 100;
-  return { amount, capped, text: `${late} day(s) late · ${r.type === 'Per day' ? `${inr(r.amount)}/day × ${days}` : `flat ${inr(r.amount)}`}${capped ? ` · capped at ${niceDate(lastTo)}` : ''}` };
+  // Each range charges its own days and the ranges add up. The first counts from the last date to pay; the last one continues.
+  const reached = sorted.filter(f => f.from <= payday);
+  if (!reached.length) return { amount: 0, text: `${late} day(s) late, no fine range yet` };
+  const parts = reached.map((f, i) => {
+    const from = i ? f.from : addDays(d.enddate, 1), to = reached[i + 1] ? addDays(reached[i + 1].from, -1) : payday, days = daysBetween(from, to) + 1;
+    return { from, to, days, type: f.type, rate: Number(f.amount), amount: Math.round((f.type === 'Per day' ? Number(f.amount) * days : Number(f.amount)) * 100) / 100 };
+  });
+  return { amount: Math.round(parts.reduce((t, x) => t + x.amount, 0) * 100) / 100, parts, text: `${late} day(s) late` };
 }
 
 function Timeline({ d }) {
@@ -136,7 +138,7 @@ export function DateEditor({ open, row, options, year, existing, onClose, onSave
             <Box sx={{ p: 2, borderRadius: '16px', bgcolor: '#fff', border: '1px solid #e6eaf2' }}>
               <Stack direction="row" alignItems="center" sx={{ mb: 1.5 }}>
                 <Box sx={{ flex: 1 }}><Typography component="div" fontWeight={800}>Late fine ranges <Chip size="small" label={d.fines.length} sx={{ ml: 0.5 }} /></Typography>
-                  <Typography component="div" variant="caption" color="text.secondary">The range the payment date falls in sets the fine. Per day = amount × days late after the last date to pay. The fine stops growing after the last range ends.</Typography></Box>
+                  <Typography component="div" variant="caption" color="text.secondary">Each range charges its own days and the ranges add up. Flat is added once; Per day = amount × days in that range. The last range continues until the payment date.</Typography></Box>
                 <Button startIcon={<Add />} onClick={() => set({ fines: [...d.fines, blankFine(sorted.length ? sorted[sorted.length - 1].to : d.enddate)] })}>Add fine range</Button>
               </Stack>
               {!d.fines.length && <Typography component="div" variant="body2" color="text.secondary">No fines: students can pay after the last date without a late fee.</Typography>}
@@ -160,6 +162,11 @@ export function DateEditor({ open, row, options, year, existing, onClose, onSave
                 <TextField size="small" type="date" label="Try a payment date" InputLabelProps={{ shrink: true }} value={tryDay} onChange={e => setTryDay(e.target.value)} inputProps={{ 'aria-label': 'Try a payment date' }} />
                 {preview && <Typography component="div" sx={{ fontWeight: 700, color: preview.amount ? '#dc2626' : '#16a34a' }}>{preview.amount ? `Fine ${inr(preview.amount)}` : 'No fine'} <Typography component="span" variant="body2" color="text.secondary">· {preview.text}</Typography></Typography>}
               </Stack>
+              {preview?.parts && <Stack gap={0.75} sx={{ mt: 1.5 }} aria-label="How the fine is worked out">
+                {preview.parts.map((x, i) => <Stack key={i} direction="row" gap={1} flexWrap="wrap" justifyContent="space-between" sx={{ px: 1.5, py: 0.75, borderRadius: '10px', bgcolor: alpha('#dc2626', 0.05) }}>
+                  <Typography component="div" variant="body2">Slab {i + 1}: {niceDate(x.from)} – {niceDate(x.to)}</Typography>
+                  <Typography component="div" variant="body2" fontWeight={700}>{x.type === 'Per day' ? `${inr(x.rate)} × ${x.days} day${x.days === 1 ? '' : 's'} = ${inr(x.amount)}` : `Flat ${inr(x.amount)}`}</Typography></Stack>)}
+              </Stack>}
             </Box>}
             {replacing > 0 && <Alert severity="warning">{replacing} of the chosen program-semesters already have a date setup. Saving replaces it.</Alert>}
             {error && <Alert severity="error">{error}</Alert>}

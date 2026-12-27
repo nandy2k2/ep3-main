@@ -36,6 +36,11 @@ const emptyForm = {
   grouporder: ""
 };
 
+// index.css adds padding and margin to every input[type=text], which leaves no room for the text in a text box.
+const textBoxes = {
+  "& .MuiInputBase-root .MuiInputBase-input": { margin: 0, boxSizing: "content-box" },
+  "& .MuiOutlinedInput-root > .MuiInputBase-input:not(.MuiAutocomplete-input):not(.MuiSelect-select)": { padding: "16.5px 14px" }
+};
 const PAGE_SELECT_ALL = "__ALL_PAGES__";
 const ROLE_SELECT_ALL = "__ALL_ROLES__";
 const rowValue = (row, field) => field === "groupname" ? (row.groupname || row.menugroup || "") : row[field];
@@ -389,7 +394,7 @@ const MenuAccessControlPage = ({ embedded = false, onRowsChange }) => {
   ];
 
   const pageContent = (
-    <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
+    <Container maxWidth="xl" sx={{ mt: 4, mb: 4, ...textBoxes }}>
       <Paper elevation={2} sx={{ p: 3 }}>
         <Stack spacing={3}>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={2} justifyContent="space-between" alignItems={{ sm: "center" }}>
@@ -415,7 +420,7 @@ const MenuAccessControlPage = ({ embedded = false, onRowsChange }) => {
           {error && <Alert severity="error">{error}</Alert>}
           {message && <Alert severity="success">{message}</Alert>}
 
-          <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
+          <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" } }}>
             <FormControl fullWidth>
               <InputLabel id="menu-access-group-label">Group</InputLabel>
               <Select
@@ -503,7 +508,7 @@ const MenuAccessControlPage = ({ embedded = false, onRowsChange }) => {
                 ))}
               </Select>
             </FormControl>
-          </Stack>
+          </Box>
 
           <TextField
             label="Display Group Name"
@@ -513,7 +518,6 @@ const MenuAccessControlPage = ({ embedded = false, onRowsChange }) => {
             onChange={(event) => setForm((prev) => ({ ...prev, groupname: event.target.value }))}
           />
 
-          <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
             <TextField
               label="Path"
               value={form.path}
@@ -577,15 +581,16 @@ const MenuAccessControlPage = ({ embedded = false, onRowsChange }) => {
                 if (roles.length > 0 && value.length === roles.length) {
                   return "All roles";
                 }
-                return value.join(", ");
+                return <Box component="span" sx={{ minWidth: 0, px: 0.75, overflowWrap: "anywhere" }}>{value.join(", ")}</Box>;
               }}
               renderInput={(params) => (
                 <TextField {...params} label="Role" helperText={form._id ? "" : "Select one, select all, or type a new role."} />
               )}
             />
 
-            <TextField label="Order (optional)" type="number" value={form.order} onChange={event => setForm(previous => ({ ...previous, order: event.target.value }))} />
-            <TextField label="Group order (optional)" type="number" value={form.grouporder} onChange={event => setForm(previous => ({ ...previous, grouporder: event.target.value }))} />
+          <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(3, minmax(0, 1fr))" } }}>
+            <TextField fullWidth label="Order (optional)" type="number" value={form.order} onChange={event => setForm(previous => ({ ...previous, order: event.target.value }))} />
+            <TextField fullWidth label="Group order (optional)" type="number" value={form.grouporder} onChange={event => setForm(previous => ({ ...previous, grouporder: event.target.value }))} />
             <FormControl fullWidth>
               <InputLabel id="menu-access-status-label">Allow/Deny</InputLabel>
               <Select
@@ -598,7 +603,7 @@ const MenuAccessControlPage = ({ embedded = false, onRowsChange }) => {
                 <MenuItem value="Deny">Deny</MenuItem>
               </Select>
             </FormControl>
-          </Stack>
+          </Box>
 
           <Stack direction="row" spacing={2}>
             <Button

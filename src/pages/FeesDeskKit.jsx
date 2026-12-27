@@ -54,10 +54,10 @@ export function SplitBars({ title, rows = [], parts, note }) {
 }
 
 /* ---------- printed document ---------- */
-export function DocPopup({ html, file, title, subtitle, onClose, color = '#0f766e' }) {
+export function DocPopup({ html, file, title, subtitle, onClose, color = '#0f766e', label = 'Download receipt' }) {
   const [busy, setBusy] = useState(false), [note, setNote] = useState('');
   const save = async () => { setBusy(true); setNote(''); try { const r = await downloadPdf(html, file); if (r.missing) setNote('Saved without the logo, because its storage does not allow copying. Print and choose Save as PDF to keep it.'); } catch { setNote('The PDF could not be made. Use Print and choose Save as PDF.'); } setBusy(false); };
-  return <Popup open onClose={onClose} title={title} subtitle={subtitle} icon={ReceiptLong} color={color} actions={<><Button variant="outlined" startIcon={<Print />} onClick={() => printHtml(html)}>Print</Button><Button variant="contained" disabled={busy} startIcon={busy ? <CircularProgress size={16} color="inherit" /> : <FileDownload />} onClick={save}>{busy ? 'Preparing…' : 'Download receipt'}</Button></>}>
+  return <Popup open onClose={onClose} title={title} subtitle={subtitle} icon={ReceiptLong} color={color} actions={<><Button variant="outlined" startIcon={<Print />} onClick={() => printHtml(html)}>Print</Button><Button variant="contained" disabled={busy} startIcon={busy ? <CircularProgress size={16} color="inherit" /> : <FileDownload />} onClick={save}>{busy ? 'Preparing…' : label}</Button></>}>
     {note && <Alert severity="info" sx={{ mb: 1.5 }}>{note}</Alert>}<Box sx={{ bgcolor: '#e2e8f0', borderRadius: '14px', p: { xs: 1, sm: 2 } }}><Box component="iframe" title={title} srcDoc={printColours(html, 'receipt').replace('body{margin:0;padding:0', 'body{margin:0;padding:22px')} sx={{ display: 'block', width: '100%', height: '60vh', border: 0, bgcolor: '#fff', borderRadius: '8px' }} /></Box>
   </Popup>;
 }
@@ -109,7 +109,7 @@ const RowCards = memo(function RowCards({ rows, conf, onOpen, picked, onPick, ca
   </CardActionArea>{picked && <Tooltip title={able ? '' : r.blocked || 'Cannot be selected'}><Box sx={{ position: 'absolute', right: 8, bottom: 8 }}><Checkbox checked={!!on} disabled={!able} onChange={() => onPick(r._id)} inputProps={{ 'aria-label': `Select ${r.number}` }} /></Box></Tooltip>}</Card>; })}</Box>{rows.length > limit && <Chip label={`Show more (${fmt(rows.length - limit)} left)`} onClick={() => setLimit(n => n + 48)} sx={{ alignSelf: 'center' }} />}</Stack>;
 });
 const STATE = { Submitted: 'Waiting', 'In Review': 'Waiting' };
-const DAYS = ['paiddate', 'cancelledat', 'requestdate', 'refunddate', 'chequedate', 'submitteddate', 'realiseddate', 'closeddate', 'transferdate'];
+const DAYS = ['paiddate', 'cancelledat', 'requestdate', 'refunddate', 'chequedate', 'submitteddate', 'realiseddate', 'closeddate', 'transferdate', 'awarddate'];
 export const deskRow = r => ({ ...r, status: r.status || STATE[r.state] || r.state || (r.cancelled ? 'Cancelled' : 'Active'), ref: r.referenceNumber || r.reference || r.chequenumber || '', ...Object.fromEntries(DAYS.map(k => [`${k}_d`, showDay(r[k])])) });
 // conf: { title, name, fields, quick, statuses, status, dates, amount, columns, money, placeholder, line(r), kpis(data), empty }
 export function DeskReport({ kind, conf, status, onOpen, turn = 0, picked, onPick, onPickMany, canPick, actions }) {

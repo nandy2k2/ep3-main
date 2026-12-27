@@ -5,7 +5,7 @@ import {
 } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import {
-  Add, AdminPanelSettings, ArrowForward, Autorenew, Close, ContentCopy, ExpandMore, Groups, Lock, PersonAdd, Refresh, Save, School, Search,
+  Add, AdminPanelSettings, ArrowForward, Autorenew, Close, ContentCopy, ExpandMore, GroupAdd, Groups, Lock, PersonAdd, Refresh, Save, School, Search,
   Shield, UnfoldLess, UnfoldMore, Visibility, VisibilityOff, Inbox
 } from '@mui/icons-material';
 import { DataGrid } from '@mui/x-data-grid';
@@ -18,6 +18,9 @@ import { changedMenuPages, menu2Groups, roleMenuPages } from '../utils/menuAcces
 import { invalidateEffectiveMenu } from '../utils/effectiveMenuAccess';
 import { studentMenuFlatItems, studentMenuTitle } from './studentMenuData';
 import { UserProfileDialog, UserQuickSearch } from './UserProfileDialog';
+import { CategoryField, MasterField, SectionField } from './StudentMasterFields';
+import StudentBulkUpload, { QuotaSelect } from './StudentBulkUpload';
+import AccessTransfer, { roleSource, studentSource } from './AccessTransfer';
 
 const home = '/user-management-dashboard';
 const accents = ['#4f46e5', '#0d9488', '#db2777', '#d97706', '#2563eb', '#7c3aed', '#059669', '#dc2626'];
@@ -180,15 +183,15 @@ const GroupNode = memo(function GroupNode({ group, query, open, onToggleOpen, on
 function AccessDialog({ role, accent, onClose }) {
   const catalog = useMemo(getActiveMenuPages, []);
   const [pages, setPages] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false), [notice, setNotice] = useState('');
-  const [query, setQuery] = useState(''), [open, setOpen] = useState(() => new Set()), [onlyAllowed, setOnlyAllowed] = useState(false);
-  const saved = useRef([]);
+  const [query, setQuery] = useState(''), [open, setOpen] = useState(() => new Set()), [onlyAllowed, setOnlyAllowed] = useState(false), [revision, setRevision] = useState(0);
+  const saved = useRef([]), source = useMemo(() => roleSource([role]), [role]);
   useEffect(() => {
     const c = new AbortController();
     managementRequest(`/menu2?role=${encodeURIComponent(role)}`, undefined, c.signal)
       .then(rules => { if (c.signal.aborted) return; const next = roleMenuPages(catalog, rules, role); saved.current = next; setPages(next); })
       .catch(e => { if (!c.signal.aborted) setError(errorText(e)); });
     return () => c.abort();
-  }, [role, catalog]);
+  }, [role, catalog, revision]);
 
   const groups = useMemo(() => (pages ? menu2Groups(pages) : []), [pages]);
   const shown = useMemo(() => groups.filter(g => (!query || g.pages.some(p => pageMatches(p, g.name, query))) && (!onlyAllowed || g.pages.some(p => p.access === 'Allow'))), [groups, query, onlyAllowed]);
@@ -228,6 +231,9 @@ function AccessDialog({ role, accent, onClose }) {
           <Button size="small" disabled={!pages || busy} onClick={() => toggle(visiblePaths(), false)}>Untick shown</Button>
           <Tooltip title="Expand all"><IconButton onClick={() => setOpen(new Set(groups.map(g => g.name)))}><UnfoldMore /></IconButton></Tooltip>
           <Tooltip title="Collapse all"><IconButton onClick={() => setOpen(new Set())}><UnfoldLess /></IconButton></Tooltip>
+        </Stack>
+        <Stack direction="row" gap={1} flexWrap="wrap" sx={{ mt: 1.5 }}>
+          <AccessTransfer source={source} dirty={changes.length > 0} disabled={!pages || busy} color={accent} title={`Upload access of ${role}`} note="Give or take away many pages with one Excel file" onDone={() => setRevision(v => v + 1)} />
         </Stack>
       </Box>
       <DialogContent dividers sx={{ bgcolor: theme => alpha(theme.palette.text.primary, 0.015) }}>
@@ -276,6 +282,7 @@ function StudentAccessDialog({ accent, onClose }) {
     return () => c.abort();
   }, []);
   const programs = useMemo(() => (options?.programs || []).filter(p => p.academicyear === year), [options, year]);
+  const source = useMemo(() => studentSource(programs, program, studentPages), [programs, program]);
   useEffect(() => {
     setPages(null);
     if (!year || !program) return undefined;
@@ -319,6 +326,9 @@ function StudentAccessDialog({ accent, onClose }) {
           <Autocomplete size="small" options={programs} value={program} disabled={!year} sx={{ flex: 1, minWidth: 260 }}
             isOptionEqualToValue={(a, b) => a.programcode === b.programcode} getOptionLabel={p => `${p.program} (${p.programcode})`}
             onChange={(_, v) => leave(() => setProgram(v))} renderInput={p => <TextField {...p} label="Program" />} />
+        </Stack>
+        <Stack direction="row" gap={1} flexWrap="wrap" sx={{ mt: 1.5 }}>
+          <AccessTransfer source={source} dirty={dirty} disabled={!programs.length || busy} color={accent} title="Upload student menus" note={`Programs of ${year}. Each column is one academic year and program`} exportLabel={program ? 'Export Excel' : `Export all programs of ${year || 'the year'}`} onDone={() => setRevision(v => v + 1)} />
         </Stack>
         {pages && (
           <Stack direction={{ xs: 'column', md: 'row' }} gap={1.5} alignItems={{ md: 'center' }} sx={{ mt: 1.5 }}>
@@ -369,7 +379,7 @@ const UserGrid = memo(function UserGrid({ rows, student, loading, onOpen }) {
   return <Box sx={{ height: 520 }}><DataGrid rows={rows} getRowId={r => r._id} columns={columns} loading={loading} disableRowSelectionOnClick disableColumnMenu hideFooter rowHeight={52} onRowClick={onOpen ? ({ row }) => onOpen(row._id) : undefined} sx={{ border: 0, '& .MuiDataGrid-row': { cursor: onOpen ? 'pointer' : 'default' }, '& .MuiDataGrid-columnHeaders': { bgcolor: 'action.hover', borderRadius: '10px' } }} /></Box>;
 });
 
-const blankUser = { name: '', email: '', phone: '', password: '', institution: '', department: '', designation: '', gender: '', regno: '', program: '', programcode: '', admissionyear: '', academicyear: '', regulation: '', semester: '', section: '', rollno: '' };
+const blankUser = { name: '', email: '', phone: '', password: '', institution: '', department: '', designation: '', gender: '', category: '', quota: '', regno: '', program: '', programcode: '', admissionyear: '', academicyear: '', regulation: '', semester: '', section: '', rollno: '' };
 // 12-character random password from the browser's secure generator: at least one upper, lower, digit and symbol,
 // no look-alike characters (0/O, 1/l/I), and rejection sampling so every character is equally likely.
 const PASSWORD_SETS = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnpqrstuvwxyz', '23456789', '@#$%&*!?'];
@@ -381,16 +391,19 @@ export function makePassword(length = 12) {
   return chars.join('');
 }
 
+const NO_MASTERS = { institutions: [], programs: [], academicyears: [], regulations: [], semesters: [], sections: [], categories: [] };
 // Isolated editor: keystrokes only re-render this form. Role is fixed, never a dropdown.
 const UserEditor = memo(function UserEditor({ role, accent, onSaved, onCancel }) {
   const student = isStudent(role);
   const [draft, setDraft] = useState(blankUser), [options, setOptions] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [show, setShow] = useState(false), [copied, setCopied] = useState(false);
-  useEffect(() => { const c = new AbortController(); managementRequest('/umd/user-options', undefined, c.signal).then(r => { if (c.signal.aborted) return; setOptions(r); if (r?.institutions?.length === 1) setDraft(d => (d.institution ? d : { ...d, institution: r.institutions[0] })); }).catch(() => { if (!c.signal.aborted) setOptions({}); }); return () => c.abort(); }, []);
+  useEffect(() => { const c = new AbortController(); managementRequest('/umd/user-options', undefined, c.signal).then(r => { if (c.signal.aborted) return; setOptions(r); const own = (student ? r?.masters?.institutions : r?.institutions) || []; if (own.length === 1) setDraft(d => (d.institution ? d : { ...d, institution: own[0] })); }).catch(() => { if (!c.signal.aborted) setOptions({}); }); return () => c.abort(); }, [student]);
   const set = field => e => { if (field === 'password') setCopied(false); setDraft(d => ({ ...d, [field]: e.target.value })); };
   const free = (field, label, list = [], required) => (
     <Autocomplete freeSolo options={list} value={draft[field]} onInputChange={(_, v) => setDraft(d => ({ ...d, [field]: v }))}
       renderInput={p => <TextField {...p} required={required} label={label} />} />
   );
+  const masters = options?.masters || NO_MASTERS, patch = p => setDraft(d => ({ ...d, ...p }));
+  const master = (field, label, required) => <MasterField field={field} label={label} required={required} now={draft} masters={masters} onPatch={patch} />;
   const save = async e => {
     e.preventDefault(); setBusy(true); setError('');
     try { const r = await managementRequest('/umd/users', { role, draft }); onSaved(r.user); }
@@ -419,20 +432,19 @@ const UserEditor = memo(function UserEditor({ role, accent, onSaved, onCancel })
       <Typography variant="overline" color="text.secondary">{student ? 'Student details' : 'Work details'}</Typography>
       {!options ? <LinearProgress /> : student ? (
         <Box sx={two}>
-          {free('institution', 'Institution', options.institutions)}
+          {master('institution', 'Institution')}
           <TextField required label="Enrollment no" value={draft.regno} onChange={set('regno')} />
           <TextField label="Roll no" value={draft.rollno} onChange={set('rollno')} />
-          <Autocomplete freeSolo options={options.programs || []} getOptionLabel={o => (typeof o === 'string' ? o : `${o.program} (${o.programcode})`)}
-            inputValue={draft.program} onInputChange={(_, v, reason) => { if (reason === 'input' || reason === 'clear') setDraft(d => ({ ...d, program: v })); }}
-            onChange={(_, o) => setDraft(d => (o && typeof o === 'object' ? { ...d, program: o.program, programcode: o.programcode } : d))}
-            renderInput={p => <TextField {...p} required label="Program" />} />
-          <TextField required label="Program code" value={draft.programcode} onChange={set('programcode')} />
-          {free('admissionyear', 'Admission year', options.academicyears, true)}
-          {free('academicyear', 'Academic year', options.academicyears)}
-          {free('regulation', 'Regulation', options.regulations)}
-          {free('semester', 'Semester', options.semesters, true)}
-          {free('section', 'Section', options.sections)}
+          {master('program', 'Program', true)}
+          {master('programcode', 'Program code')}
+          {master('admissionyear', 'Admission year', true)}
+          {master('academicyear', 'Academic year')}
+          {master('regulation', 'Regulation')}
+          {master('semester', 'Semester', true)}
+          <SectionField now={draft} masters={masters} onPatch={patch} onMasters={m => setOptions(o => ({ ...o, masters: m }))} />
           <TextField select label="Gender" value={draft.gender} onChange={set('gender')}>{['', 'Male', 'Female', 'Other'].map(g => <MenuItem key={g} value={g}>{g || '—'}</MenuItem>)}</TextField>
+          <CategoryField now={draft} masters={masters} onPatch={patch} onMasters={m => setOptions(o => ({ ...o, masters: m }))} />
+          <QuotaSelect value={draft.quota} list={options.quotas || []} onChange={v => setDraft(d => ({ ...d, quota: v }))} onList={quotas => setOptions(o => ({ ...o, quotas }))} />
         </Box>
       ) : (
         <Box sx={two}>
@@ -452,7 +464,7 @@ const UserEditor = memo(function UserEditor({ role, accent, onSaved, onCancel })
 
 function UsersDialog({ role, accent, onClose, onChanged, onOpenUser }) {
   const student = isStudent(role);
-  const [query, setQuery] = useState(''), [data, setData] = useState({ rows: [], total: 0 }), [loading, setLoading] = useState(true), [error, setError] = useState(''), [adding, setAdding] = useState(false), [notice, setNotice] = useState(''), [revision, setRevision] = useState(0);
+  const [query, setQuery] = useState(''), [data, setData] = useState({ rows: [], total: 0 }), [loading, setLoading] = useState(true), [error, setError] = useState(''), [adding, setAdding] = useState(false), [uploading, setUploading] = useState(false), [notice, setNotice] = useState(''), [revision, setRevision] = useState(0);
   useEffect(() => {
     const c = new AbortController();
     setLoading(true); setError('');
@@ -471,6 +483,7 @@ function UsersDialog({ role, accent, onClose, onChanged, onOpenUser }) {
   return (
     <Dialog open fullWidth maxWidth="lg" onClose={onClose} PaperProps={{ sx: { borderRadius: '20px', minHeight: '80vh' } }}>
       <DialogHeader icon={student ? School : Groups} accent={accent} title={`Users · ${role}`} subtitle={`${plural(data.total, 'user')}${query ? ' match your search' : ''}`} onClose={onClose}>
+        {student && <Button variant="outlined" startIcon={<GroupAdd />} onClick={() => setUploading(true)} sx={{ borderRadius: '10px', mr: 1 }}>Upload students</Button>}
         <Button variant="contained" startIcon={<PersonAdd />} onClick={() => setAdding(true)} sx={{ borderRadius: '10px' }}>Add user</Button>
       </DialogHeader>
       <DialogContent>
@@ -483,6 +496,7 @@ function UsersDialog({ role, accent, onClose, onChanged, onOpenUser }) {
           {data.rows.length < data.total && <Button onClick={more} disabled={loading} sx={{ alignSelf: 'center' }}>Load more ({data.total - data.rows.length} left)</Button>}
         </Stack>
       </DialogContent>
+      {uploading && <StudentBulkUpload onClose={() => setUploading(false)} onDone={() => { setRevision(v => v + 1); onChanged(); }} />}
       <Dialog open={adding} fullWidth maxWidth="md" onClose={() => setAdding(false)} PaperProps={{ sx: { borderRadius: '20px' } }}>
         <DialogHeader icon={PersonAdd} accent={accent} title="Add user" subtitle={student ? 'Student account with academic details' : `New ${role} account`} onClose={() => setAdding(false)} />
         <DialogContent>{adding && <UserEditor role={role} accent={accent} onSaved={saved} onCancel={() => setAdding(false)} />}</DialogContent>
@@ -547,6 +561,7 @@ export default function UserManagementDashboard() {
     catch (e) { setNotice(errorText(e)); } finally { setRoleBusy(false); }
   };
   const primary = theme.palette.primary.main;
+  const access = useMemo(() => roleSource((roles || []).map(r => r.name).filter(n => !isStudent(n) && !appControlled(n))), [roles]);
 
   return (
     <MenuPageShell title="User management dashboard">
@@ -579,6 +594,7 @@ export default function UserManagementDashboard() {
             {roleParam ? <Link component="button" underline="hover" onClick={() => go(home)} sx={{ fontWeight: 600 }}>All roles</Link> : <Typography fontWeight={700} color="text.primary">All roles</Typography>}
             {roleParam && <Typography fontWeight={700} color="text.primary">{role?.name || roleParam}</Typography>}
           </Breadcrumbs>
+          {!roleParam && roles && <AccessTransfer source={access} color={primary} title="Upload access of several roles" note="One column for each role" exportLabel="Export access" uploadLabel="Bulk upload access" onDone={reload} />}
           {!roleParam && <Button variant="contained" startIcon={<Add />} onClick={() => setDialog({ kind: 'role' })} sx={{ borderRadius: '10px' }}>Add role</Button>}
           <Tooltip title="Refresh"><span><IconButton disabled={busy} onClick={reload}><Refresh /></IconButton></span></Tooltip>
         </Stack>

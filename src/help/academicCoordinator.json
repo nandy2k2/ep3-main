@@ -16,9 +16,10 @@
           "items": [
             "Open Dashboard > Academic coordinator dashboard 2 and choose the academic year.",
             "Each program card compares the total program credits with the sum of its course credits, and shows how many courses have a teacher, syllabus, course outcomes (CO), CO-PO mapping, assessment and lesson plan.",
-            "Four cards show figures at a glance and open their section. Student search: every student you can see, with cancelled admissions and photos. Student promotion: students, cancelled admissions and the last promotion. Teaching scheme: schemes and courses that have one. Online examination: exams open now, submitted answers and answers to mark. The figures of the last three follow the program or semester you open.",
+            "Five cards on the first screen show figures at a glance and open their section. Student search: every student you can see, with cancelled admissions and photos. Student promotion: students, cancelled admissions and the last promotion. Teaching scheme: schemes and courses that have one. Assessment schemes: how many courses have their marks structure. Online examination: exams open now, submitted answers and answers to mark. The cards are not shown inside a program, semester or course.",
             "Click a figure at the top, such as Courses without syllabus, to see only the programs with something missing.",
             "Click a program for its semesters, a semester for its courses, and a course for its details. Use the path at the top or the browser Back button to return.",
+            "Inside a semester the courses are in two tabs, Theory and Practical. The number on a tab is the courses in it.",
             "On a program, Total credits sets the credits in Program master, and Program outcomes adds PO, PSO and PEO."
           ]
         },
@@ -217,6 +218,38 @@
         {
           "type": "paragraph",
           "text": "If you change a scheme later, all its courses change too. A scheme in use cannot be deleted. A practical scheme cannot be given to a theory course."
+        }
+      ]
+    },
+    {
+      "id": "academic-coordinator-assessment-schemes",
+      "title": "Assessment schemes",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/academic-coordinator-dashboard-2",
+          "text": "Open Academic coordinator dashboard 2"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click the Assessment schemes card on the first screen, or Setup > Assessment schemes. A scheme is a marks structure from General marks structures or Pharmacy marks structures.",
+            "Choose Programwise, Semesterwise or Coursewise at the top to see the percentage complete. Theory and Practical have their own bars.",
+            "Click a program, then a semester. The courses are in two tabs, Theory and Practical.",
+            "Click Add assessment scheme on a course. For many courses, tick them, or click Select without a scheme, and click Add scheme.",
+            "Choose a scheme and save. If none fits, click New scheme, enter its components and parts until the marks add up, and save; it is then chosen for you.",
+            "Click View or change on a course to see its components, change or remove its scheme, or edit the scheme.",
+            "Bulk upload > Schemes of courses: the template lists the courses on screen. Write the scheme name in the last column. Bulk upload > New schemes with their components adds new schemes.",
+            "Excel downloads the figures or the courses on screen."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "A course counts 100% when it has a scheme whose marks add up, 50% when the marks do not add up yet, and 0% without a scheme. Editing a scheme changes it for every course that uses it."
+        },
+        {
+          "type": "paragraph",
+          "text": "Troubleshooting: if New scheme or Add is disabled, ask your administrator to allow General marks structures (or Pharmacy marks structures) in Menu access. A course is left as before when its marks are already entered or marks entry is already given to a teacher. A course in the wrong tab has the wrong course type in its course details."
         }
       ]
     },

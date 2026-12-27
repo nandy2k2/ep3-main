@@ -64,3 +64,10 @@ test('attendance cards are on every level and follow the program', async () => {
   render(<MemoryRouter><Page /></MemoryRouter>); expect(await screen.findByRole('button', { name: /^Students at risk: 1/ })).toBeInTheDocument(); expect(screen.getByRole('button', { name: /^Overall attendance: 75%/ })).toBeInTheDocument();
   const calls = () => ep1.get.mock.calls.filter(([u]) => /attendance\/insights$/.test(u)); expect(calls()[0][1].params).toMatchObject({ academicyear: '2026-27', summary: 1 }); fireEvent.click(screen.getAllByRole('button', { name: /^Open / })[0]); await waitFor(() => expect(calls().some(([, c]) => c.params.programcode)).toBe(true));
 });
+
+test('section cards are only on the first screen, and a semester has Theory and Practical tabs', async () => {
+  const lab = course('c9', 'Optics lab', { coursetype: 'Practical' }), base = ep1.get.getMockImplementation(); ep1.get.mockImplementation(async (url, o) => (/overview$/.test(url) ? { data: { ...OVER, courses: [...OVER.courses, lab] } } : base(url, o).catch(() => ({ data: {} }))));
+  show(); expect(await screen.findByRole('button', { name: 'Assessment schemes' })).toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Student search' })).toBeInTheDocument(); fireEvent.click(await screen.findByRole('button', { name: 'Open BSc Physics R1' })); await screen.findByRole('button', { name: 'Open Semester 1' });
+  for (const n of ['Assessment schemes', 'Student search', 'Student promotion', 'Online examination', 'Teaching scheme: set and apply']) expect(screen.queryByRole('button', { name: n })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Open Semester 1' })); expect(await screen.findByRole('button', { name: 'Open Optics' })).toBeInTheDocument(); expect(screen.queryByRole('button', { name: 'Open Optics lab' })).toBeNull(); fireEvent.click(screen.getByRole('tab', { name: /Practical/ })); expect(await screen.findByRole('button', { name: 'Open Optics lab' })).toBeInTheDocument(); expect(screen.getByTestId('where')).toHaveTextContent('type=practical');
+});

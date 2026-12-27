@@ -74,7 +74,23 @@ test('builder: add a field by clicking a type, edit it, add a rule and save ever
   const [, body] = ep1.post.mock.calls[0];
   expect(body.form.formid).toBe('ug_form');
   expect(body.fields.map(f => [f.fieldname || f.label, f.type, f.isrequired])).toEqual([['full_name', 'text', 'Yes'], ['category', 'dropdown', 'No'], ['class_12_marks', 'number', 'Yes'], ['Address', 'addresspanel', 'No'], ['Address 2', 'addresspanel2', 'Yes']]);
-  expect(body.criteria).toEqual({ mandatorycriteria: 'Class 12 at least 50%', validationcriteria: 'Name matches the ID proof' });
+  expect(body.criteria).toEqual({ mandatorycriteria: 'Class 12 at least 50%', validationcriteria: 'Name matches the ID proof', ai: null });
+});
+
+test('the AI that validates the form can be chosen with key and model, and is saved with the form', async () => {
+  const K = 'k1', old = ep1.get.getMockImplementation();
+  ep1.get.mockImplementation(async url => (url.endsWith('/crm2-ai-agents/options') ? { data: { keys: [{ _id: K, name: 'Office', provider: 'Claude', last4: '9999' }], models: { Claude: ['claude-a', 'claude-b'], OpenAI: ['gpt-a'], Gemini: ['gemini-a'] } } } : old(url)));
+  ep1.post.mockResolvedValue({ data: { message: 'saved', formid: 'ug_form' } }); const onSaved = jest.fn();
+  render(<FormBuilder formid="ug_form" onClose={jest.fn()} onSaved={onSaved} />);
+  fireEvent.click(await screen.findByRole('tab', { name: /Validation criteria/ }));
+  expect(await screen.findByRole('radio', { name: 'Default AI' })).toBeChecked();
+  fireEvent.click(screen.getByRole('radio', { name: 'Choose the AI for this form' }));
+  const save = screen.getByRole('button', { name: 'Save form' }); expect(save).toBeDisabled();
+  fireEvent.click(await screen.findByRole('radio', { name: 'OpenAI' })); expect(screen.getByText('Choose the API key')).toBeInTheDocument(); expect(save).toBeDisabled();
+  fireEvent.click(screen.getByRole('radio', { name: 'Claude' })); expect(screen.getByLabelText('API key *')).toHaveValue('Office (…9999)');
+  fireEvent.change(screen.getByLabelText('Model *'), { target: { value: 'claude-b' } }); expect(save).toBeEnabled();
+  fireEvent.click(save); await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  expect(ep1.post.mock.calls[0][1].criteria.ai).toEqual({ provider: 'Claude', keyid: K, model: 'claude-b' });
 });
 
 test('saved field names are locked and an untitled field blocks saving', async () => {

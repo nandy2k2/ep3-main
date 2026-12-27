@@ -85,7 +85,8 @@
       "Contact Number": "contact",
       "Photo 3x3 cm Size Colour": "photo",
       "ABC ID": "abcid",
-      "Aadhar Crad": "aadhar"
+      "Aadhar Crad": "aadhar",
+      "Quota": "quota"
     },
     "samples": [
       {
@@ -100,7 +101,8 @@
         "contact": "9876543210",
         "photo": "",
         "abcid": "123456789012",
-        "aadhar": "234567890123"
+        "aadhar": "234567890123",
+        "quota": "Management"
       },
       {
         "name": "Sana Sheikh",
@@ -114,7 +116,8 @@
         "contact": "9820012345",
         "photo": "",
         "abcid": "",
-        "aadhar": ""
+        "aadhar": "",
+        "quota": "Merit"
       }
     ]
   },
@@ -4173,6 +4176,1246 @@
         "Level": 2,
         "Level Name": "Controller of examinations",
         "Approver Email": "kabir.sen@example.com"
+      }
+    ]
+  },
+  "lib-libraries": {
+    "headers": {
+      "Library Name": "libraryname",
+      "Type": "type",
+      "Description": "description",
+      "Status": "status"
+    },
+    "required": [
+      "Library Name"
+    ],
+    "samples": [
+      {
+        "Library Name": "Sample Science Library",
+        "Type": "Departmental",
+        "Description": "Second floor, Science block",
+        "Status": "Active"
+      },
+      {
+        "Library Name": "Sample Rare Books Room",
+        "Type": "Special",
+        "Description": "",
+        "Status": "Active"
+      }
+    ]
+  },
+  "lib-users": {
+    "headers": {
+      "Library": "library",
+      "Email": "email"
+    },
+    "required": [
+      "Library",
+      "Email"
+    ],
+    "samples": [
+      {
+        "Library": "x",
+        "Email": "librarian@example.com"
+      },
+      {
+        "Library": "x",
+        "Email": "assistant@example.com"
+      }
+    ]
+  },
+  "lib-books": {
+    "headers": {
+      "Library": "library",
+      "Accession No": "accessionno",
+      "Title": "title",
+      "Author": "author",
+      "Category": "category",
+      "ISBN": "isbn",
+      "Subject": "subject",
+      "Edition": "edition",
+      "Year": "publicationyear",
+      "Language": "language",
+      "Publisher": "publisher",
+      "Call Number": "classificationnumber",
+      "Rack No": "rackno",
+      "Shelf No": "shelfno",
+      "Location": "location",
+      "Price": "price",
+      "Pages": "pages",
+      "Supplier": "supplier",
+      "Invoice No": "invoiceno",
+      "Invoice Date": "invoicedate",
+      "Keywords": "keywords",
+      "Barcode": "barcodevalue",
+      "Remarks": "remarks",
+      "Rare Book": "rare",
+      "Period": "rareperiod",
+      "Condition": "rarecondition",
+      "Use": "rareuse",
+      "Estimated Value": "rarevalue",
+      "Handling Notes": "rarehandling"
+    },
+    "required": [
+      "Accession No",
+      "Title"
+    ],
+    "samples": [
+      {
+        "Library": "x",
+        "Accession No": "ACC-0001",
+        "Title": "Sample: Malgudi Days",
+        "Author": "R. K. Narayan",
+        "Category": "Fiction",
+        "ISBN": "",
+        "Subject": "Short stories",
+        "Edition": "",
+        "Year": "1943",
+        "Language": "English",
+        "Publisher": "",
+        "Call Number": "823 NAR",
+        "Rack No": "F1",
+        "Shelf No": "2",
+        "Location": "",
+        "Price": 250,
+        "Pages": 246,
+        "Supplier": "",
+        "Invoice No": "",
+        "Invoice Date": "",
+        "Keywords": "",
+        "Barcode": "",
+        "Remarks": "",
+        "Rare Book": "No",
+        "Period": "",
+        "Condition": "",
+        "Use": "",
+        "Estimated Value": "",
+        "Handling Notes": ""
+      },
+      {
+        "Library": "x",
+        "Accession No": "ACC-0002",
+        "Title": "Sample: Old atlas of India",
+        "Author": "Not known",
+        "Category": "General",
+        "ISBN": "",
+        "Subject": "",
+        "Edition": "",
+        "Year": "1890",
+        "Language": "",
+        "Publisher": "",
+        "Call Number": "",
+        "Rack No": "R1",
+        "Shelf No": "",
+        "Location": "",
+        "Price": "",
+        "Pages": "",
+        "Supplier": "",
+        "Invoice No": "",
+        "Invoice Date": "",
+        "Keywords": "",
+        "Barcode": "",
+        "Remarks": "",
+        "Rare Book": "Yes",
+        "Period": "1890",
+        "Condition": "Fragile",
+        "Use": "Reading room only",
+        "Estimated Value": 50000,
+        "Handling Notes": "Use gloves"
+      }
+    ]
+  },
+  "lib-limits": {
+    "headers": {
+      "Library": "library",
+      "Role": "role",
+      "Category": "category",
+      "Books at a Time": "books",
+      "Days": "days"
+    },
+    "required": [
+      "Role",
+      "Category",
+      "Books at a Time",
+      "Days"
+    ],
+    "samples": [
+      {
+        "Library": "All libraries",
+        "Role": "Student",
+        "Category": "All",
+        "Books at a Time": 3,
+        "Days": 14
+      },
+      {
+        "Library": "All libraries",
+        "Role": "Faculty",
+        "Category": "All",
+        "Books at a Time": 10,
+        "Days": 60
+      }
+    ]
+  },
+  "lib-finerules": {
+    "headers": {
+      "Library": "library",
+      "Category": "category",
+      "Fine Per Day": "fineperday",
+      "Grace Days": "graceperioddays",
+      "Highest Fine": "maxfine",
+      "Status": "status"
+    },
+    "required": [
+      "Category",
+      "Fine Per Day"
+    ],
+    "samples": [
+      {
+        "Library": "All libraries",
+        "Category": "All",
+        "Fine Per Day": 2,
+        "Grace Days": 0,
+        "Highest Fine": 500,
+        "Status": "Active"
+      },
+      {
+        "Library": "All libraries",
+        "Category": "Reference",
+        "Fine Per Day": 10,
+        "Grace Days": 0,
+        "Highest Fine": 1000,
+        "Status": "Active"
+      }
+    ]
+  },
+  "lib-fines": {
+    "headers": {
+      "Library": "library",
+      "Reg No": "regno",
+      "Amount": "amount",
+      "Reason": "reason"
+    },
+    "required": [
+      "Reg No",
+      "Amount",
+      "Reason"
+    ],
+    "samples": [
+      {
+        "Library": "x",
+        "Reg No": "SAMPLE001",
+        "Amount": 100,
+        "Reason": "Torn pages"
+      },
+      {
+        "Library": "x",
+        "Reg No": "SAMPLE002",
+        "Amount": 250,
+        "Reason": "Lost library card"
+      }
+    ]
+  },
+  "lib-visits": {
+    "headers": {
+      "Library": "library",
+      "Reg No or Email": "person",
+      "Date": "day",
+      "Time In": "in",
+      "Time Out": "out"
+    },
+    "required": [
+      "Reg No or Email",
+      "Date",
+      "Time In"
+    ],
+    "samples": [
+      {
+        "Library": "x",
+        "Reg No or Email": "SAMPLE001",
+        "Date": "15/12/2026",
+        "Time In": "10:00",
+        "Time Out": "11:30"
+      },
+      {
+        "Library": "x",
+        "Reg No or Email": "sample@example.com",
+        "Date": "15/12/2026",
+        "Time In": "14:00",
+        "Time Out": ""
+      }
+    ]
+  },
+  "lib-journals": {
+    "headers": {
+      "Library": "library",
+      "Title": "title",
+      "ISSN": "issn",
+      "Publisher": "publisher",
+      "Subject": "subject",
+      "Type": "type",
+      "Language": "language",
+      "Frequency": "frequency",
+      "Start Date": "startdate",
+      "End Date": "enddate",
+      "Copies": "copies",
+      "First Volume": "startvolume",
+      "First Issue No": "startissue",
+      "Issues In A Volume": "issuespervolume",
+      "Supplier": "supplier",
+      "Invoice No": "invoiceno",
+      "Price": "price",
+      "Rack No": "rackno",
+      "Shelf No": "shelfno",
+      "Location": "location",
+      "Status": "status",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Title",
+      "Frequency",
+      "Start Date",
+      "End Date"
+    ],
+    "samples": [
+      {
+        "Library": "x",
+        "Title": "Sample Journal of Commerce",
+        "ISSN": "0378-5955",
+        "Publisher": "Sample Press",
+        "Subject": "",
+        "Type": "Print",
+        "Language": "English",
+        "Frequency": "Monthly",
+        "Start Date": "01/01/2027",
+        "End Date": "31/12/2027",
+        "Copies": 1,
+        "First Volume": 12,
+        "First Issue No": 1,
+        "Issues In A Volume": "",
+        "Supplier": "",
+        "Invoice No": "",
+        "Price": 6000,
+        "Rack No": "J1",
+        "Shelf No": "",
+        "Location": "",
+        "Status": "Active",
+        "Remarks": ""
+      },
+      {
+        "Library": "x",
+        "Title": "Sample Weekly Review",
+        "ISSN": "",
+        "Publisher": "",
+        "Subject": "",
+        "Type": "",
+        "Language": "",
+        "Frequency": "Weekly",
+        "Start Date": "04/01/2027",
+        "End Date": "31/12/2027",
+        "Copies": 2,
+        "First Volume": "",
+        "First Issue No": "",
+        "Issues In A Volume": "",
+        "Supplier": "",
+        "Invoice No": "",
+        "Price": 3500,
+        "Rack No": "",
+        "Shelf No": "",
+        "Location": "",
+        "Status": "Active",
+        "Remarks": ""
+      }
+    ]
+  },
+  "lib-receipts": {
+    "headers": {
+      "Library": "library",
+      "Journal Title or ISSN": "journal",
+      "Issue Date": "expected",
+      "Status": "status",
+      "Received On": "receiveddate",
+      "Copies": "copies",
+      "Rack No": "rackno",
+      "Shelf No": "shelfno",
+      "Location": "location",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Journal Title or ISSN",
+      "Issue Date"
+    ],
+    "samples": [
+      {
+        "Library": "x",
+        "Journal Title or ISSN": "Sample Journal of Commerce",
+        "Issue Date": "01/12/2026",
+        "Status": "Received",
+        "Received On": "04/12/2026",
+        "Copies": 1,
+        "Rack No": "J1",
+        "Shelf No": "",
+        "Location": "",
+        "Remarks": ""
+      },
+      {
+        "Library": "x",
+        "Journal Title or ISSN": "Sample Weekly Review",
+        "Issue Date": "07/12/2026",
+        "Status": "Missing",
+        "Received On": "",
+        "Copies": "",
+        "Rack No": "",
+        "Shelf No": "",
+        "Location": "",
+        "Remarks": "Asked the supplier"
+      }
+    ]
+  },
+  "lib-maintenance": {
+    "headers": {
+      "Library": "library",
+      "Type": "type",
+      "Work": "title",
+      "Accession Nos": "books",
+      "Vendor": "vendor",
+      "Start Date": "startdate",
+      "Expected End": "duedate",
+      "Completed On": "completeddate",
+      "Cost": "cost",
+      "Bill No": "billno",
+      "Status": "status",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Type",
+      "Work",
+      "Start Date"
+    ],
+    "samples": [
+      {
+        "Library": "x",
+        "Type": "Pest control",
+        "Work": "Sample: pest control of stack area",
+        "Accession Nos": "",
+        "Vendor": "Sample Services",
+        "Start Date": "10/01/2027",
+        "Expected End": "11/01/2027",
+        "Completed On": "",
+        "Cost": 8000,
+        "Bill No": "",
+        "Status": "Planned",
+        "Remarks": ""
+      },
+      {
+        "Library": "x",
+        "Type": "Binding",
+        "Work": "Sample: binding of old textbooks",
+        "Accession Nos": "ACC-0001, ACC-0002",
+        "Vendor": "",
+        "Start Date": "15/01/2027",
+        "Expected End": "30/01/2027",
+        "Completed On": "",
+        "Cost": 1200,
+        "Bill No": "",
+        "Status": "Planned",
+        "Remarks": ""
+      }
+    ]
+  },
+  "lib-purchases": {
+    "headers": {
+      "Library": "library",
+      "Purchase Of": "kind",
+      "Supplier": "supplier",
+      "Invoice No": "invoiceno",
+      "Invoice Date": "invoicedate",
+      "Order No": "orderno",
+      "Fund": "fund",
+      "Title": "title",
+      "Author": "author",
+      "ISBN or ISSN": "isbn",
+      "Quantity": "quantity",
+      "Price": "price",
+      "Discount %": "discount",
+      "Tax %": "tax",
+      "Other Charges": "othercharges",
+      "Paid Amount": "paidamount",
+      "Paid On": "paiddate",
+      "Payment Mode": "paymode",
+      "Reference": "reference",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Supplier",
+      "Invoice No",
+      "Invoice Date",
+      "Title",
+      "Quantity",
+      "Price"
+    ],
+    "samples": [
+      {
+        "Library": "x",
+        "Purchase Of": "Books",
+        "Supplier": "Sample Book House",
+        "Invoice No": "SBH/101",
+        "Invoice Date": "05/12/2026",
+        "Order No": "",
+        "Fund": "",
+        "Title": "Sample: Business Law",
+        "Author": "A. Author",
+        "ISBN or ISSN": "",
+        "Quantity": 5,
+        "Price": 400,
+        "Discount %": 10,
+        "Tax %": 0,
+        "Other Charges": 100,
+        "Paid Amount": "",
+        "Paid On": "",
+        "Payment Mode": "",
+        "Reference": "",
+        "Remarks": ""
+      },
+      {
+        "Library": "x",
+        "Purchase Of": "Books",
+        "Supplier": "Sample Book House",
+        "Invoice No": "SBH/101",
+        "Invoice Date": "05/12/2026",
+        "Order No": "",
+        "Fund": "",
+        "Title": "Sample: Statistics",
+        "Author": "B. Author",
+        "ISBN or ISSN": "",
+        "Quantity": 3,
+        "Price": 350,
+        "Discount %": 10,
+        "Tax %": 0,
+        "Other Charges": "",
+        "Paid Amount": "",
+        "Paid On": "",
+        "Payment Mode": "",
+        "Reference": "",
+        "Remarks": ""
+      }
+    ]
+  },
+  "ac-schemes": {
+    "headers": {
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Program Code": "programcode",
+      "Program": "program",
+      "Semester": "semester",
+      "Course Code": "coursecode",
+      "Course": "course",
+      "Course Type": "coursetype",
+      "Scheme Now": "now",
+      "Assessment Scheme": "structure"
+    },
+    "required": [
+      "Academic Year",
+      "Regulation",
+      "Program Code",
+      "Semester",
+      "Course Code",
+      "Assessment Scheme"
+    ],
+    "samples": [
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "Sample R1",
+        "Program Code": "SAMPLE",
+        "Program": "Sample program",
+        "Semester": "1",
+        "Course Code": "SAMPLE101",
+        "Course": "Sample theory course",
+        "Course Type": "Theory",
+        "Scheme Now": "",
+        "Assessment Scheme": "Sample theory 100"
+      },
+      {
+        "Academic Year": "2026-27",
+        "Regulation": "Sample R1",
+        "Program Code": "SAMPLE",
+        "Program": "Sample program",
+        "Semester": "1",
+        "Course Code": "SAMPLE102",
+        "Course": "Sample practical course",
+        "Course Type": "Practical",
+        "Scheme Now": "",
+        "Assessment Scheme": "Sample practical 50"
+      }
+    ]
+  },
+  "marks-examiners": {
+    "headers": {
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Regulation": "regulation",
+      "Course Code": "coursecode",
+      "Exam Code": "examcode",
+      "Component": "component",
+      "Examiner 1": "examiner1",
+      "Examiner 2": "examiner2",
+      "Examiner 3": "examiner3",
+      "Examiner 4": "examiner4",
+      "Examiner 5": "examiner5",
+      "Start Date": "startdate",
+      "End Date": "enddate"
+    },
+    "required": [
+      "Program Code",
+      "Semester",
+      "Course Code",
+      "Examiner 1",
+      "Start Date",
+      "End Date"
+    ],
+    "samples": [
+      {
+        "Program Code": "BCOM",
+        "Semester": "1",
+        "Regulation": "2026",
+        "Course Code": "BC101",
+        "Exam Code": "BCOM-NOV26",
+        "Component": "Theory",
+        "Examiner 1": "asha.rao@example.com",
+        "Examiner 2": "kabir.sen@example.com",
+        "Examiner 3": "",
+        "Examiner 4": "",
+        "Examiner 5": "",
+        "Start Date": "05/01/2027",
+        "End Date": "20/01/2027"
+      },
+      {
+        "Program Code": "BCOM",
+        "Semester": "1",
+        "Regulation": "2026",
+        "Course Code": "BC101",
+        "Exam Code": "BCOM-NOV26",
+        "Component": "Internal",
+        "Examiner 1": "asha.rao@example.com",
+        "Examiner 2": "",
+        "Examiner 3": "",
+        "Examiner 4": "",
+        "Examiner 5": "",
+        "Start Date": "05/01/2027",
+        "End Date": "20/01/2027"
+      },
+      {
+        "Program Code": "BCOM",
+        "Semester": "1",
+        "Regulation": "2026",
+        "Course Code": "BC102",
+        "Exam Code": "BCOM-NOV26",
+        "Component": "",
+        "Examiner 1": "tara.nair@example.com",
+        "Examiner 2": "asha.rao@example.com",
+        "Examiner 3": "kabir.sen@example.com",
+        "Examiner 4": "",
+        "Examiner 5": "",
+        "Start Date": "05/01/2027",
+        "End Date": "20/01/2027"
+      }
+    ]
+  },
+  "scholarship-rules": {
+    "headers": {
+      "Scholarship Name": "name",
+      "Academic Year": "academicyear",
+      "Program Code": "programcode",
+      "Category": "category",
+      "Gender": "gender",
+      "Amount": "value",
+      "Existing Students": "existing",
+      "New Students": "newstudents",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Scholarship Name",
+      "Academic Year",
+      "Amount"
+    ],
+    "samples": []
+  },
+  "concession-rules": {
+    "headers": {
+      "Concession Name": "name",
+      "Academic Year": "academicyear",
+      "Program Code": "programcode",
+      "Category": "category",
+      "Gender": "gender",
+      "Semester": "semester",
+      "Fee Item": "feeitem",
+      "Type": "valuetype",
+      "Value": "value",
+      "Existing Students": "existing",
+      "New Students": "newstudents",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Concession Name",
+      "Academic Year",
+      "Fee Item",
+      "Value"
+    ],
+    "samples": []
+  },
+  "scholarship-students": {
+    "headers": {
+      "Reg No": "regno",
+      "Scholarship Name": "name",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Reg No",
+      "Scholarship Name"
+    ],
+    "samples": []
+  },
+  "concession-students": {
+    "headers": {
+      "Reg No": "regno",
+      "Concession Name": "name",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Reg No",
+      "Concession Name"
+    ],
+    "samples": []
+  },
+  "umd-students": {
+    "headers": {
+      "Name": "name",
+      "Email": "email",
+      "Phone": "phone",
+      "Password": "password",
+      "Institution": "institution",
+      "Enrollment No": "regno",
+      "Roll No": "rollno",
+      "Program": "program",
+      "Program Code": "programcode",
+      "Admission Year": "admissionyear",
+      "Academic Year": "academicyear",
+      "Regulation": "regulation",
+      "Semester": "semester",
+      "Section": "section",
+      "Gender": "gender",
+      "Category": "category",
+      "Quota": "quota"
+    },
+    "required": [
+      "Name",
+      "Email",
+      "Phone",
+      "Password",
+      "Enrollment No",
+      "Program",
+      "Admission Year",
+      "Semester",
+      "Section"
+    ],
+    "samples": []
+  },
+  "sections": {
+    "headers": {
+      "Program": "program",
+      "Program code": "programcode",
+      "Semester": "semester",
+      "Section": "section",
+      "Active": "active"
+    },
+    "required": [
+      "Program code",
+      "Semester",
+      "Section"
+    ],
+    "samples": [
+      {
+        "Program": "Sample BSc Physics",
+        "Program code": "BSCPHY",
+        "Semester": "1",
+        "Section": "A",
+        "Active": "Yes"
+      },
+      {
+        "Program": "Sample BSc Physics",
+        "Program code": "BSCPHY",
+        "Semester": "1",
+        "Section": "B",
+        "Active": "Yes"
+      },
+      {
+        "Program": "Sample BSc Physics",
+        "Program code": "BSCPHY",
+        "Semester": "2",
+        "Section": "A",
+        "Active": "Yes"
+      },
+      {
+        "Program": "Sample BSc Physics",
+        "Program code": "BSCPHY",
+        "Semester": "2",
+        "Section": "B",
+        "Active": "No"
+      }
+    ]
+  },
+  "studentcategories": {
+    "headers": {
+      "Category": "category",
+      "Description": "description",
+      "Active": "active"
+    },
+    "required": [
+      "Category"
+    ],
+    "samples": [
+      {
+        "Category": "Sample General",
+        "Description": "Open category",
+        "Active": "Yes"
+      },
+      {
+        "Category": "Sample OBC",
+        "Description": "Other backward class",
+        "Active": "Yes"
+      },
+      {
+        "Category": "Sample EWS",
+        "Description": "Economically weaker section",
+        "Active": "No"
+      }
+    ]
+  },
+  "menuemployees": {
+    "headers": {
+      "Role": "role",
+      "Department": "department",
+      "Institutions": "institutions",
+      "Name": "name",
+      "Designation": "designation",
+      "Address": "address",
+      "City": "city",
+      "PIN code": "pin",
+      "State": "state",
+      "Country": "country",
+      "Mobile": "mobile",
+      "Phone": "phone",
+      "Email": "email"
+    },
+    "required": [
+      "Role",
+      "Department",
+      "Institutions",
+      "Name",
+      "Designation",
+      "Mobile",
+      "Email"
+    ],
+    "samples": [
+      {
+        "Role": "Faculty",
+        "Department": "Physics",
+        "Institutions": "Main Campus; City Campus",
+        "Name": "Asha Rao",
+        "Designation": "Assistant Professor",
+        "Address": "12 Park Road",
+        "City": "Pune",
+        "PIN code": "411001",
+        "State": "Maharashtra",
+        "Country": "India",
+        "Mobile": "9876543210",
+        "Phone": "02025550100",
+        "Email": "sample1@example.com"
+      },
+      {
+        "Role": "Faculty",
+        "Department": "Chemistry",
+        "Institutions": "All",
+        "Name": "Imran Shaikh",
+        "Designation": "Professor",
+        "Address": "8 Lake View",
+        "City": "Pune",
+        "PIN code": "411004",
+        "State": "Maharashtra",
+        "Country": "India",
+        "Mobile": "9876543211",
+        "Phone": "",
+        "Email": "sample2@example.com"
+      }
+    ]
+  },
+  "menuusers": {
+    "headers": {
+      "Email": "email",
+      "New password": "password",
+      "Active": "active"
+    },
+    "required": [
+      "Email"
+    ],
+    "samples": [
+      {
+        "Email": "sample1@example.com",
+        "New password": "New-pass-1",
+        "Active": "Yes"
+      },
+      {
+        "Email": "sample2@example.com",
+        "New password": "",
+        "Active": "No"
+      }
+    ]
+  },
+  "menuroles": {
+    "headers": {
+      "Role": "name",
+      "Description": "description"
+    },
+    "required": [
+      "Role"
+    ],
+    "samples": [
+      {
+        "Role": "Sample Librarian",
+        "Description": "Issues and returns books"
+      },
+      {
+        "Role": "Sample Hostel warden",
+        "Description": "Manages hostel rooms"
+      }
+    ]
+  },
+  "menuquota": {
+    "headers": {
+      "Reg no": "regno",
+      "New quota": "quota"
+    },
+    "required": [
+      "Reg no",
+      "New quota"
+    ],
+    "samples": [
+      {
+        "Reg no": "SAMPLE001",
+        "New quota": "Merit"
+      },
+      {
+        "Reg no": "SAMPLE002",
+        "New quota": "Management"
+      }
+    ]
+  },
+  "deskduty": {
+    "headers": {
+      "Program level": "level",
+      "Particular": "particular",
+      "Base": "base",
+      "Charge": "charge",
+      "Minimum": "minimum"
+    },
+    "required": [
+      "Program level",
+      "Particular",
+      "Base",
+      "Charge"
+    ],
+    "samples": [
+      {
+        "Program level": "UG",
+        "Particular": "Sample paper setting",
+        "Base": "Per paper",
+        "Charge": 800,
+        "Minimum": 800
+      },
+      {
+        "Program level": "PG",
+        "Particular": "Sample paper checking",
+        "Base": "Per answer book",
+        "Charge": 25,
+        "Minimum": 250
+      }
+    ]
+  },
+  "deskbatch": {
+    "headers": {
+      "Program": "program",
+      "Program code": "programcode",
+      "Year/Semester": "semester",
+      "Batch name": "batch"
+    },
+    "required": [
+      "Program",
+      "Year/Semester",
+      "Batch name"
+    ],
+    "samples": [
+      {
+        "Program": "Bachelor of Ayurveda",
+        "Program code": "BAMS",
+        "Year/Semester": "1",
+        "Batch name": "Sample batch A"
+      },
+      {
+        "Program": "Bachelor of Ayurveda",
+        "Program code": "BAMS",
+        "Year/Semester": "1",
+        "Batch name": "Sample batch B"
+      }
+    ]
+  },
+  "deskfees": {
+    "headers": {
+      "Reg no": "regno",
+      "Fee item": "feeitem",
+      "Amount": "amount",
+      "Due date": "duedate"
+    },
+    "required": [
+      "Reg no",
+      "Fee item",
+      "Due date"
+    ],
+    "samples": [
+      {
+        "Reg no": "SAMPLE001",
+        "Fee item": "Tuition fee",
+        "Amount": 25000,
+        "Due date": "31-01-2027"
+      },
+      {
+        "Reg no": "SAMPLE002",
+        "Fee item": "Tuition fee",
+        "Amount": "",
+        "Due date": "31-01-2027"
+      }
+    ]
+  },
+  "deskgr": {
+    "headers": {
+      "Reg no": "regno",
+      "GR no": "grno",
+      "Add date": "adddate",
+      "Joining date": "joiningdate"
+    },
+    "required": [
+      "Reg no",
+      "GR no"
+    ],
+    "samples": [
+      {
+        "Reg no": "SAMPLE001",
+        "GR no": "Sample GR-1001",
+        "Add date": "01-08-2026",
+        "Joining date": "16-08-2026"
+      },
+      {
+        "Reg no": "SAMPLE002",
+        "GR no": "Sample GR-1002",
+        "Add date": "01-08-2026",
+        "Joining date": ""
+      }
+    ]
+  },
+  "deskleave": {
+    "headers": {
+      "Reg nos": "regnos",
+      "From date": "from",
+      "To date": "to",
+      "Reason": "reason",
+      "Teacher email": "teacheremail"
+    },
+    "required": [
+      "Reg nos",
+      "From date",
+      "To date",
+      "Reason",
+      "Teacher email"
+    ],
+    "samples": [
+      {
+        "Reg nos": "SAMPLE001, SAMPLE002",
+        "From date": "11-01-2027",
+        "To date": "13-01-2027",
+        "Reason": "Sample: inter-college sports meet",
+        "Teacher email": "teacher@example.com"
+      },
+      {
+        "Reg nos": "SAMPLE003",
+        "From date": "18-01-2027",
+        "To date": "18-01-2027",
+        "Reason": "Sample: medical",
+        "Teacher email": "teacher@example.com"
+      }
+    ]
+  },
+  "deskremark": {
+    "headers": {
+      "Reg no": "regno",
+      "Remark date": "date",
+      "Remark": "remark"
+    },
+    "required": [
+      "Reg no",
+      "Remark date",
+      "Remark"
+    ],
+    "samples": [
+      {
+        "Reg no": "SAMPLE001",
+        "Remark date": "15-12-2026",
+        "Remark": "Sample: very good in practicals"
+      },
+      {
+        "Reg no": "SAMPLE002",
+        "Remark date": "16-12-2026",
+        "Remark": "Sample: assignment not submitted"
+      }
+    ]
+  },
+  "deskmaterial": {
+    "headers": {
+      "File name": "filename",
+      "Academic year": "academicyear",
+      "Program code": "programcode",
+      "Semester": "semester",
+      "Sections": "sections",
+      "Course code": "coursecode",
+      "Chapter": "chapter",
+      "Material type": "type",
+      "Note": "note"
+    },
+    "required": [
+      "File name",
+      "Academic year",
+      "Program code",
+      "Semester",
+      "Sections",
+      "Course code",
+      "Chapter",
+      "Material type"
+    ],
+    "samples": [
+      {
+        "File name": "sample-notes.pdf",
+        "Academic year": "2026-27",
+        "Program code": "SAMPLE",
+        "Semester": "1",
+        "Sections": "A, B",
+        "Course code": "SAMPLE101",
+        "Chapter": "Sample chapter",
+        "Material type": "Study material",
+        "Note": "Read before class"
+      },
+      {
+        "File name": "sample-worksheet.docx",
+        "Academic year": "2026-27",
+        "Program code": "SAMPLE",
+        "Semester": "1",
+        "Sections": "A",
+        "Course code": "SAMPLE101",
+        "Chapter": "Sample chapter",
+        "Material type": "Work sheet",
+        "Note": ""
+      }
+    ]
+  },
+  "deskslot": {
+    "headers": {
+      "Program": "program",
+      "Program code": "programcode",
+      "Semester": "semester",
+      "Start time": "from",
+      "End time": "to"
+    },
+    "required": [
+      "Program",
+      "Semester",
+      "Start time",
+      "End time"
+    ],
+    "samples": [
+      {
+        "Program": "Sample program",
+        "Program code": "SAMPLE",
+        "Semester": "1",
+        "Start time": "09:00 AM",
+        "End time": "10:00 AM"
+      },
+      {
+        "Program": "Sample program",
+        "Program code": "SAMPLE",
+        "Semester": "1",
+        "Start time": "10:00 AM",
+        "End time": "12:00 PM"
+      }
+    ]
+  },
+  "deskattendance": {
+    "headers": {
+      "Academic year": "academicyear",
+      "Type": "type",
+      "Program code": "programcode",
+      "Date": "date",
+      "Semester": "semester",
+      "Section": "section",
+      "Batch": "batch",
+      "Course code": "coursecode",
+      "Chapter": "chapter",
+      "Faculty email": "facultyemail",
+      "Time slot": "timeslot",
+      "Work": "work",
+      "Absent reg nos": "absent",
+      "Not in batch reg nos": "left",
+      "Combined class": "combined"
+    },
+    "required": [
+      "Academic year",
+      "Type",
+      "Program code",
+      "Date",
+      "Semester",
+      "Course code",
+      "Faculty email",
+      "Time slot"
+    ],
+    "samples": [
+      {
+        "Academic year": "2026-27",
+        "Type": "Theory",
+        "Program code": "SAMPLE",
+        "Date": "21-12-2026",
+        "Semester": "1",
+        "Section": "A",
+        "Batch": "",
+        "Course code": "SAMPLE101",
+        "Chapter": "Sample chapter",
+        "Faculty email": "teacher@example.com",
+        "Time slot": "09:00 AM to 10:00 AM",
+        "Work": "Sample: introduction to the chapter",
+        "Absent reg nos": "SAMPLE001, SAMPLE004",
+        "Not in batch reg nos": "",
+        "Combined class": ""
+      },
+      {
+        "Academic year": "2026-27",
+        "Type": "Practical",
+        "Program code": "SAMPLE",
+        "Date": "21-12-2026",
+        "Semester": "1",
+        "Section": "A",
+        "Batch": "Batch A",
+        "Course code": "SAMPLE102",
+        "Chapter": "Sample chapter",
+        "Faculty email": "teacher@example.com",
+        "Time slot": "10:00 AM to 12:00 PM",
+        "Work": "Sample: demonstration",
+        "Absent reg nos": "SAMPLE002",
+        "Not in batch reg nos": "SAMPLE003, SAMPLE005",
+        "Combined class": ""
       }
     ]
   }

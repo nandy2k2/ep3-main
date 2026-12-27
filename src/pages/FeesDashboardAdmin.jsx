@@ -9,8 +9,7 @@ import {
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import {
-  AccountBalanceWallet, AccountTree, Add, Assessment, Close, CurrencyExchange, DeleteOutline, EventAvailable, EventNote, Extension, Inventory2Outlined, LibraryAddCheck, PointOfSale, ReceiptLong, Refresh, School, Search, Settings, Savings, Storefront, SwapHoriz, Tune, Warning
-} from '@mui/icons-material';
+  AccountBalanceWallet, AccountTree, Add, Assessment, Close, CurrencyExchange, DeleteOutline, EventAvailable, EventNote, Extension, Inventory2Outlined, LibraryAddCheck, PointOfSale, ReceiptLong, Refresh, School, Search, Settings, Savings, Storefront, SwapHoriz, Tune, Warning, EmojiEvents } from '@mui/icons-material';
 import { get, post, msg, fmt, inr, sortSem } from './feesDashboardApi';
 import { C, cardSx, tableFix, paper, Grid, Badge, Stat, Go, BigBox, Empty } from './feesDashboardUi';
 import { REPORTS } from './feesReportsConfig';
@@ -21,6 +20,7 @@ import FeesFromLedger from './FeesFromLedger';
 import CreditLedger, { CREDIT, creditCrumbs } from './CreditLedger';
 import MiscFees, { MISC, miscCrumbs } from './MiscFees';
 import RefundDesk, { REFUND, refundCrumbs } from './RefundDesk';
+import FeeAwardsDesk, { AWARDS, awardCrumbs } from './FeeAwardsDesk';
 import ProgramTransferDesk, { TRANSFER, transferCrumbs } from './ProgramTransferDesk';
 import PdcDesk, { PDC, PdcPrompt, pdcCrumbs } from './PdcDesk';
 import FeeReceiptSettingsPage from './FeeReceiptSettingsPage';
@@ -350,11 +350,11 @@ export default function FeesDashboardAdmin() {
     if (!window.confirm(`Delete fee structure ${structure.name}?`)) return;
     try { await post('/structures/delete', { id: structure._id }); setToast('Structure deleted'); go({ view: 'structures' }); refresh(); } catch (e) { setError(msg(e, 'Unable to delete')); }
   };
-  const COLLECT = ['collect', 'counter', 'ledger', 'ledger-credit', ...MISC], OWN = [...REFUND, ...PDC, ...TRANSFER, 'receipt-settings'], credit = summary?.credit;
+  const COLLECT = ['collect', 'counter', 'ledger', 'ledger-credit', ...MISC], OWN = [...REFUND, ...PDC, ...TRANSFER, ...AWARDS, 'receipt-settings'], credit = summary?.credit;
   const crumbs = [['Fees dashboard', {}], view && !COLLECT.includes(view) && view !== 'dates' && !CREDIT.includes(view) && !OWN.includes(view) && !isReportView(view) && ['Fees setup', { view: 'setup' }],
     view === 'dates' && ['Fees date setup', { view: 'dates' }], COLLECT.includes(view) && ['Fee collection', { view: 'collect' }],
     COLLECT.includes(view) && view !== 'collect' && ['Counter fee', { view: 'counter' }], view === 'ledger' && ['Fees from ledger', { view: 'ledger' }], view === 'ledger-credit' && ['Counter fee with credit', { view: 'ledger-credit' }],
-    ...creditCrumbs(view), ...miscCrumbs(view), ...refundCrumbs(view), ...pdcCrumbs(view), ...transferCrumbs(view), view === 'receipt-settings' && ['Fees receipt settings', { view }],
+    ...creditCrumbs(view), ...miscCrumbs(view), ...refundCrumbs(view), ...pdcCrumbs(view), ...transferCrumbs(view), ...awardCrumbs(view), view === 'receipt-settings' && ['Fees receipt settings', { view }],
     (view === 'structures' || view === 'structure') && ['Structurewise', { view: 'structures' }], view === 'structure' && structure && [structure.name, { view: 'structure', id }],
     view === 'programs' && ['Programwise', { view: 'programs' }], ...(isReportView(view) ? reportCrumbs(view, params.get('report')) : [])].filter(Boolean);
   const unassigned = programs?.filter(p => !p.assignments).length;
@@ -397,6 +397,8 @@ export default function FeesDashboardAdmin() {
             stats={[[REPORTS.length, 'reports from ledger'], [2, 'sections', '#0f766e'], ['New', 'receipt search', '#4f46e5']]} action="Open fees reports" onClick={() => go({ view: 'reports' })} />
           <BigBox icon={Savings} color="#7c3aed" title="Credit ledger" text="Ad hoc and advance money of students, kept apart from the fees ledger until it is used for a fee."
             stats={[[inr(credit?.available), 'credit available', '#16a34a'], [fmt(credit?.count), 'credits'], [fmt(credit?.utilized), 'utilized', '#64748b'], [fmt(credit?.onholdcount), 'on hold', '#b45309']]} action="Open credit ledger" onClick={() => go({ view: 'credit' })} />
+          <BigBox icon={EmojiEvents} color="#a21caf" title="Scholarships and concessions" text="Decide who gets a scholarship or a fee concession, apply it to existing and new students, and print grant letters."
+            stats={[[inr(desk.awards?.scholarship?.amount), 'scholarships', '#7c3aed'], [inr(desk.awards?.concession?.amount), 'concessions', '#0f766e'], [fmt((desk.awards?.scholarship?.rules || 0) + (desk.awards?.concession?.rules || 0)), 'active']]} action="Open scholarships and concessions" onClick={() => go({ view: 'awards' })} />
           <BigBox icon={CurrencyExchange} color="#be123c" title="Refund and cancellation" text="Refund fees through an approval workflow, cancel wrong receipts and cancel admissions."
             stats={[[fmt(desk.refunds?.waiting?.count), 'refunds waiting', '#b45309'], [inr(desk.refunds?.paid?.amount), 'refunded', '#16a34a'], [fmt(desk.refunds?.cancelled), 'receipts cancelled'], [fmt(desk.admission?.students), 'admissions cancelled']]} action="Open refund and cancellation" onClick={() => go({ view: 'refundcancel' })} />
           <BigBox icon={SwapHoriz} color="#4338ca" title="Program transfer" text="Move a student to another program: carry forward what they paid as credit, close the old fees and load the new ones."
@@ -427,6 +429,7 @@ export default function FeesDashboardAdmin() {
 
         {MISC.includes(view) && <MiscFees view={view} go={go} options={options} stats={desk.misc} onChanged={refresh} />}
         {REFUND.includes(view) && <RefundDesk view={view} go={go} stats={desk.refunds} admission={desk.admission} onChanged={refresh} onToast={setToast} />}
+        {AWARDS.includes(view) && <FeeAwardsDesk view={view} year={year} go={go} options={options} stats={desk.awards} onChanged={refresh} onToast={setToast} />}
         {TRANSFER.includes(view) && <ProgramTransferDesk view={view} go={go} options={options} stats={desk.transfer} onChanged={refresh} onToast={setToast} />}
         {PDC.includes(view) && <PdcDesk view={view} go={go} options={options} stats={desk.pdc} status={id} onChanged={refresh} />}
         {view === 'receipt-settings' && <FeeReceiptSettingsPage embedded />}

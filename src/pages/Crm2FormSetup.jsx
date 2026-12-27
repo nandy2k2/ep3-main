@@ -26,6 +26,7 @@ import global1 from './global1';
 import { FieldTheme, inputScope } from './crm2FieldTheme';
 import { CampusVisitCard, CampusVisitDashboard } from './Crm2CampusVisit';
 import { LeadFormCards, LeadFormCenter } from './Crm2LeadFormCenter';
+import { FormAiChoice, aiProblem, aiToSave } from './Crm2FormAi';
 import { DocumentsEditor, documentProblems, fromDocuments, toDocuments } from './Crm2FormDocuments';
 
 const root = '/api/v2/crm2-form-setup';
@@ -146,6 +147,7 @@ function FormCard({ form, onOpen }) {
         <Stack direction="row" gap={1} alignItems="center" sx={{ p: 1.25, borderRadius: '12px', bgcolor: alpha(RULES, 0.05) }}>
           <Rule sx={{ color: RULES }} fontSize="small" />
           <Typography variant="body2" sx={{ fontWeight: 600, flex: 1 }}>{form.mandatory || form.additional ? `${plural(form.mandatory, 'mandatory rule')} · ${plural(form.additional, 'additional rule')}` : 'No validation criteria yet'}</Typography>
+          {form.ai && <Tooltip title={form.ai.lasterror ? `Last check failed: ${form.ai.lasterror}` : `Checked by ${form.ai.provider}, ${form.ai.model}`}><Chip size="small" label={form.ai.lasterror ? `${form.ai.provider}: check failed` : form.ai.provider} sx={{ fontWeight: 700, bgcolor: alpha(form.ai.lasterror ? '#dc2626' : RULES, 0.12), color: form.ai.lasterror ? '#b91c1c' : RULES }} /></Tooltip>}
         </Stack>
         <Stack direction="row" gap={1} alignItems="center" sx={{ p: 1.25, borderRadius: '12px', bgcolor: alpha(ASSIGN, 0.05) }}>
           <WorkspacesOutlined sx={{ color: ASSIGN }} fontSize="small" />
@@ -384,7 +386,7 @@ export function FormBuilder({ formid, onClose, onSaved }) {
   const [loading, setLoading] = useState(!!formid), [error, setError] = useState(''), [saving, setSaving] = useState(false);
   const [meta, setMeta] = useState({ title: '', newformid: '', level: '', description: '', isactive: 'Yes' });
   const [pages, setPages] = useState(() => toPages([])), [pageIdx, setPageIdx] = useState(0), [selected, setSelected] = useState(''), [tab, setTab] = useState(0);
-  const [mandatory, setMandatory] = useState(['']), [additional, setAdditional] = useState(['']), [docs, setDocs] = useState([]), [removedDocs, setRemovedDocs] = useState([]), [dirty, setDirty] = useState(false), [dragging, setDragging] = useState(null);
+  const [aiChoice, setAiChoice] = useState(null), [mandatory, setMandatory] = useState(['']), [additional, setAdditional] = useState(['']), [docs, setDocs] = useState([]), [removedDocs, setRemovedDocs] = useState([]), [dirty, setDirty] = useState(false), [dragging, setDragging] = useState(null);
   useEffect(() => {
     if (!formid) return undefined;
     const c = new AbortController();
@@ -394,7 +396,7 @@ export function FormBuilder({ formid, onClose, onSaved }) {
       setMeta({ title: form.title || '', newformid: '', level: form.level || '', description: form.description || '', isactive: form.isactive || 'Yes' });
       setPages(toPages(fields));
       const split = t => { const l = String(t || '').split(/\n+/).map(x => x.trim()).filter(Boolean); return l.length ? l : ['']; };
-      setMandatory(split(criteria.mandatorycriteria)); setAdditional(split(criteria.validationcriteria));
+      setMandatory(split(criteria.mandatorycriteria)); setAdditional(split(criteria.validationcriteria)); setAiChoice(criteria.ai || null);
       setLoading(false);
     }).catch(e => { if (!c.signal.aborted) { setError(msg(e, 'Unable to open the form')); setLoading(false); } });
     return () => c.abort();
@@ -469,11 +471,11 @@ export function FormBuilder({ formid, onClose, onSaved }) {
   }));
 
   const pageNames = pages.map(p => p.name.trim());
-  const blocking = [!meta.title.trim() && 'Enter the form title', issues.size && `${plural(issues.size, 'field')} need attention`, docIssues.size && `${plural(docIssues.size, 'document')} need attention`, !allFields.length && 'Add at least one field', new Set(pageNames).size !== pageNames.length && 'Two pages have the same name', pageNames.some(n => !n) && 'Every page needs a name'].filter(Boolean);
+  const blocking = [!meta.title.trim() && 'Enter the form title', issues.size && `${plural(issues.size, 'field')} need attention`, docIssues.size && `${plural(docIssues.size, 'document')} need attention`, !allFields.length && 'Add at least one field', new Set(pageNames).size !== pageNames.length && 'Two pages have the same name', pageNames.some(n => !n) && 'Every page needs a name', aiProblem(aiChoice)].filter(Boolean);
   const save = async () => {
     setSaving(true); setError('');
     try {
-      const r = await api.post('/forms/save', { form: { formid, ...meta }, fields: toFields(pages), documents: fromDocuments(docs), removeddocuments: removedDocs, criteria: { mandatorycriteria: mandatory.map(x => x.trim()).filter(Boolean).join('\n'), validationcriteria: additional.map(x => x.trim()).filter(Boolean).join('\n') } });
+      const r = await api.post('/forms/save', { form: { formid, ...meta }, fields: toFields(pages), documents: fromDocuments(docs), removeddocuments: removedDocs, criteria: { mandatorycriteria: mandatory.map(x => x.trim()).filter(Boolean).join('\n'), validationcriteria: additional.map(x => x.trim()).filter(Boolean).join('\n'), ai: aiToSave(aiChoice) } });
       setDirty(false); onSaved(r.data.message, r.data.formid);
     } catch (e) { setError(msg(e, 'Unable to save the form')); } finally { setSaving(false); }
   };
@@ -542,6 +544,7 @@ export function FormBuilder({ formid, onClose, onSaved }) {
       {tab === 1 && <DocumentsEditor docs={docs} issues={docIssues} onChange={changeDocs} onRemoved={removeDoc} />}
       {tab === 2 && <Box sx={{ p: { xs: 2, md: 2.5 }, maxWidth: 1100, mx: 'auto' }}>
         <Alert severity="info" icon={<GppGoodOutlined />} sx={{ borderRadius: '14px', mb: 2 }}>When an applicant submits this form, AI application validation checks the answers and documents against these rules. Mandatory rules must all pass; additional rules are checked and reported. Write each rule in plain words.</Alert>
+        <FormAiChoice value={aiChoice} hasRules={[...mandatory, ...additional].some(x => x.trim())} onChange={v => { setAiChoice(v); setDirty(true); }} />
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
           <RuleList title="Mandatory criteria" hint="Every rule must pass, or the application fails validation" color="#dc2626" rules={mandatory} onChange={v => { setMandatory(v); setDirty(true); }} suggestions={SUGGESTIONS.slice(0, 3)} />
           <RuleList title="Additional criteria" hint="Checked and reported, but do not fail the application on their own" color={RULES} rules={additional} onChange={v => { setAdditional(v); setDirty(true); }} suggestions={SUGGESTIONS.slice(3)} />

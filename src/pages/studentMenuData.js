@@ -52,6 +52,8 @@ export const studentDefaultMenuGroups = [
     { path: '/student-online-fees-3', title: 'Online fees 3' },
     { path: '/student-online-fees-3a', title: 'Online fees 3a' },
     { path: "/studentonlinefeepayment3", title: "Pay fees online Cashfree" },
+    { path: "/student-pay-fees-credit", title: "Pay fees online 2 with credit" },
+    { path: "/student-pay-fees-cashfree-credit", title: "Pay fees Cashfree with credit" },
     { path: "/studentmyonlinepaymentreport", title: "My online payments" },
     { path: "/studentmyonlinepaymentreport2", title: "My online payments 2" },
     { path: "/studentinstallmentrequest", title: "Apply installment" }

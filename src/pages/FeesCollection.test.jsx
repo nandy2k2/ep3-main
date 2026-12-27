@@ -55,10 +55,11 @@ test('fine preview follows the server rule', () => {
   const d = { startdate: '2026-07-01', enddate: '2026-07-31', fines: [{ from: '2026-08-01', to: '2026-08-15', amount: 500, type: 'Flat' }, { from: '2026-08-16', to: '2026-09-30', amount: 50, type: 'Per day' }] };
   expect(fineFor(d, '2026-07-31').amount).toBe(0);
   expect(fineFor(d, '2026-08-10').amount).toBe(500);
-  expect(fineFor(d, '2026-08-20').amount).toBe(1000);
+  expect(fineFor(d, '2026-08-20').amount).toBe(750);
+  expect(fineFor(d, '2026-08-20').parts.map(p => [p.from, p.to, p.days, p.amount])).toEqual([['2026-08-01', '2026-08-15', 15, 500], ['2026-08-16', '2026-08-20', 5, 250]]);
   expect(fineFor(d, '2026-06-01').text).toMatch(/Before the window/);
-  const capped = fineFor(d, '2026-10-10');
-  expect(capped.amount).toBe(3050); expect(capped.capped).toBe(true); expect(capped.text).toMatch(/capped at/);
+  const after = fineFor(d, '2026-10-10');
+  expect(after.amount).toBe(3300); expect(after.text).toMatch(/71 day\(s\) late/);
 });
 
 test('payment details match Counter Fee 4a', () => {

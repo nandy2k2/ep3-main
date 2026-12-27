@@ -933,6 +933,12 @@ import OnboardingEmployeesPage from "./pages/OnboardingEmployeesPage";
 import OnboardingStudentsPage from "./pages/OnboardingStudentsPage";
 import OnboardingTeacherSubjectsPage from "./pages/OnboardingTeacherSubjectsPage";
 import OnboardingCourseAssessmentPage from "./pages/OnboardingCourseAssessmentPage";
+import { ExamDutyPage, PracticalBatchNewPage, StudentLeaveRequestPage, StudentRemarkPage, StudentRemarkReportPage } from "./pages/OnboardingDeskPages";
+import OnboardingFeesAssignPage from "./pages/OnboardingFeesAssignPage";
+import OnboardingStudentGrPage from "./pages/OnboardingStudentGrPage";
+import { MaterialUploadPage, MaterialDownloadPage } from "./pages/OnboardingMaterialPages";
+import OnboardingAttendancePage, { TimeslotMasterPage } from "./pages/OnboardingAttendancePage";
+import OnboardingAttendanceReportPage from "./pages/OnboardingAttendanceReportPage";
 import {CostCenterMasterPage} from "./pages/FinanceNewPages";
 import {CostCenterLedgerPage,CostCenterProfitLossPage,ProfitLossNewPage,BalanceSheetNewPage} from "./pages/FinanceCostCenterReports";
 import BulkUploadPage from "./pages/BulkUploadPage";
@@ -1170,6 +1176,7 @@ import ManagementOverviewDashboard from "./pages/ManagementOverviewDashboard";
 import ManualLibraryFinePage from "./pages/ManualLibraryFinePage";
 import DummyPurchaseNewDataPage from "./pages/DummyPurchaseNewDataPage";
 import AyurvedaExamDummyDataPage from "./pages/AyurvedaExamDummyDataPage";
+import FinanceDummyDataPage from "./pages/FinanceDummyDataPage";
 import InstitutionOverviewDashboardPage from "./pages/InstitutionOverviewDashboardPage";
 import { InstitutionCrudPage, InstitutionReportPage, RegistrarDashboardPage, StatuteApprovalPage, StatuteWorkflowPage, ViceChancellorDashboardPage } from "./pages/InstitutionManagementPages";
 import InstitutionMasterDetailPage from "./pages/InstitutionMasterDetailPages";
@@ -1751,6 +1758,12 @@ import { AccessPasswordPage, OfferLetterTemplates2Page, GenerateOfferLetter2Page
 import ProgramManagementPage from "./pages/ProgramManagementPage";
 import UniversitySetupPage from "./pages/UniversitySetupPages";
 import PracticalBatchAssignmentPage from "./pages/PracticalBatchAssignmentPage";
+import SectionMasterPage from "./pages/SectionMasterPage";
+import CategoryMasterPage from "./pages/CategoryMasterPage";
+import EmployeeEntryNewPage from "./pages/EmployeeEntryNewPage";
+import ManageUsersPage from "./pages/ManageUsersPage";
+import { RoleListNewPage, PasswordPage, DbBackupNewPage } from "./pages/MenuSystemPages";
+import AdmissionCategoryChangePage from "./pages/AdmissionCategoryChangePage";
 import UniversityRecordsPage from "./pages/UniversityRecordsPage";
 import BosApprovalPage from "./pages/BosApprovalPage";
 import UniversityReportsPage from "./pages/UniversityReportsPage";
@@ -1758,6 +1771,10 @@ import ProgramMasterNewPage from "./pages/ProgramMasterNewPage";
 import TransportDashboard from "./pages/TransportDashboard";
 import ExamConductDashboard from "./pages/ExamConductDashboard";
 import InvigilatorDashboardNew from "./pages/InvigilatorDashboardNew";
+import MarksEntryDashboard from "./pages/MarksEntryDashboard";
+import FinancialAccountingDashboard from "./pages/FinancialAccountingDashboard";
+import { LibraryAdminDashboard, LibrarianDashboard } from "./pages/LibraryDashboard";
+import LibraryOpac from "./pages/LibraryOpac";
 import MyInvigilationPage, { UfmApprovalsPage } from "./pages/MyInvigilationPage";
 import TransportSeatPage from "./pages/TransportSeatPage";
 import { BookingPage, ApprovalsPage as BookingApprovalsPage, WorkflowPage as BookingWorkflowPage } from "./pages/BookingPages";
@@ -2720,6 +2737,7 @@ import StudentProgramwiseExamForm2dPage from './pages/StudentProgramwiseExamForm
 import FeesReceiptNotePage from './pages/FeesReceiptNotePage';
 import FeeReceiptSettingsPage from './pages/FeeReceiptSettingsPage';
 import StudentOnlineFeePayment2Page from './pages/StudentOnlineFeePayment2Page';
+import StudentPayFeesCreditPage from './pages/StudentPayFeesCreditPage';
 import StudentOnlineFees3Page from './pages/StudentOnlineFees3Page';
 import LateFinePolicyPage from './pages/LateFinePolicyPage';
 import LateFeesLedgerPage from './pages/LateFeesLedgerPage';
@@ -4006,6 +4024,8 @@ function App() {
         <Route path="/student-online-fees-3a" element={<StudentOnlineFees3aPage />} />
         <Route path="/late-fee-policy" element={<LateFinePolicyPage />} />
         <Route path="/late-fees-ledger" element={<LateFeesLedgerPage />} />
+        <Route path="/student-pay-fees-credit" element={<StudentPayFeesCreditPage key="online" page="online" />} />
+        <Route path="/student-pay-fees-cashfree-credit" element={<StudentPayFeesCreditPage key="cashfree" page="cashfree" />} />
         <Route path="/studentonlinefeepayment3" element={<StudentOnlineFeePaymentCashfreePage />} />
         <Route path="/student-late-fee-waiver" element={<StudentLateFeeWaiverPage />} />
         <Route path="/studentonlinepaymentreport" element={<StudentOnlinePaymentReportPage />} />
@@ -4896,6 +4916,18 @@ function App() {
         <Route path="/onboarding/students" element={<OnboardingStudentsPage />} />
         <Route path="/onboarding/teacher-subjects" element={<OnboardingTeacherSubjectsPage />} />
         <Route path="/onboarding/course-assessment" element={<OnboardingCourseAssessmentPage />} />
+        <Route path="/onboarding/exam-duty" element={<ExamDutyPage />} />
+        <Route path="/onboarding/practical-batch-new" element={<PracticalBatchNewPage />} />
+        <Route path="/onboarding/fees-assign" element={<OnboardingFeesAssignPage />} />
+        <Route path="/onboarding/student-gr" element={<OnboardingStudentGrPage />} />
+        <Route path="/onboarding/student-leave-request" element={<StudentLeaveRequestPage />} />
+        <Route path="/onboarding/student-remark" element={<StudentRemarkPage />} />
+        <Route path="/onboarding/student-remark-report" element={<StudentRemarkReportPage />} />
+        <Route path="/onboarding/material-upload" element={<MaterialUploadPage />} />
+        <Route path="/onboarding/material-download" element={<MaterialDownloadPage />} />
+        <Route path="/onboarding/timeslot-master" element={<TimeslotMasterPage />} />
+        <Route path="/onboarding/admin-attendance" element={<OnboardingAttendancePage />} />
+        <Route path="/onboarding/admin-attendance-report" element={<OnboardingAttendanceReportPage />} />
         <Route path="/help-crm2" element={<OperationalHelpPage key="crm2-help" mode="crm2" />} />
         <Route path="/helpexamination" element={<ExaminationHelpPage />} />
         <Route path="/help-finance-budget-cost" element={<FinanceBudgetCostHelpPage />} />
@@ -5183,6 +5215,14 @@ function App() {
         <Route path="/offer-letter" element={<OfferLetterPage />} />
         <Route path="/programmanagement" element={<ProgramManagementPage />} />
         <Route path="/practical-batch-assignment" element={<PracticalBatchAssignmentPage />} />
+        <Route path="/section-master" element={<SectionMasterPage />} />
+        <Route path="/category-master" element={<CategoryMasterPage />} />
+        <Route path="/menu-system/employee-entry" element={<EmployeeEntryNewPage />} />
+        <Route path="/menu-system/manage-users" element={<ManageUsersPage />} />
+        <Route path="/menu-system/roles" element={<RoleListNewPage />} />
+        <Route path="/menu-system/password" element={<PasswordPage />} />
+        <Route path="/menu-system/admission-category-change" element={<AdmissionCategoryChangePage />} />
+        <Route path="/menu-system/db-backup" element={<DbBackupNewPage />} />
         <Route path="/university-trust-details" element={<UniversityRecordsPage key="trust" kind="trust" />} />
         <Route path="/university-campus-details" element={<UniversityRecordsPage key="campus" kind="campus" />} />
         <Route path="/university-social-media" element={<UniversityRecordsPage key="social" kind="social" />} />
@@ -5205,6 +5245,11 @@ function App() {
         <Route path="/transport-new-dashboard" element={<TransportDashboard />} />
         <Route path="/exam-conduct-dashboard" element={<ExamConductDashboard />} />
         <Route path="/invigilator-dashboard-new" element={<InvigilatorDashboardNew />} />
+        <Route path="/marks-entry-dashboard" element={<MarksEntryDashboard />} />
+        <Route path="/financial-accounting-dashboard" element={<FinancialAccountingDashboard />} />
+        <Route path="/library-admin-dashboard" element={<LibraryAdminDashboard />} />
+        <Route path="/librarian-dashboard" element={<LibrarianDashboard />} />
+        <Route path="/library-opac/:key" element={<LibraryOpac />} />
         <Route path="/my-invigilation" element={<MyInvigilationPage />} />
         <Route path="/ufm-approvals" element={<UfmApprovalsPage />} />
         <Route path="/employee-transport" element={<TransportSeatPage key="employee" />} />
@@ -5821,6 +5866,7 @@ function App() {
         <Route path="/fees-library-fine" element={<ManualLibraryFinePage />} />
         <Route path="/settings-dummy-purchase-new-data" element={<DummyPurchaseNewDataPage />} />
         <Route path="/settings-ayurveda-exam-dummy-data" element={<AyurvedaExamDummyDataPage />} />
+        <Route path="/settings-finance-dummy-data" element={<FinanceDummyDataPage />} />
         <Route path="/crm-admin-dashboard" element={<CrmAdminDashboardPage />} />
         <Route path="/institution-overview" element={<InstitutionOverviewDashboardPage />} />
         <Route path="/vice-chancellor-dashboard" element={<ViceChancellorDashboardPage />} />

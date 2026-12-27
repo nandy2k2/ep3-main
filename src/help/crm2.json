@@ -489,7 +489,8 @@
             "When the profile is complete, check it and press Verify profile (remarks are optional). Missing fields are listed; fill them in the lead edit screen first.",
             "Press Admit. Choose the paid program, then the registration number: Automatic shows the next number (program code + year, e.g. MBA20260001; you can type a different prefix) or Enter manually. Check the login email, semester, section, admission year and department, and press Admit student.",
             "The success screen shows the registration number, login email and a new 12-character password, with copy buttons. Note the password: it is shown only once.",
-            "To admit many leads at once, open Ready to admit, tick leads (or Select all), press Admit selected, set the prefix, semester and section and confirm. Each lead gets an automatic number. Leads that could not be admitted are listed with the reason; press Resolve to admit that lead on its own."
+            "To admit many leads at once, open Ready to admit, tick leads (or Select all), press Admit selected, set the prefix, semester and section and confirm. Each lead gets an automatic number. Leads that could not be admitted are listed with the reason; press Resolve to admit that lead on its own.",
+            "When you admit a student, the active scholarships and concessions for new students that fit are shown ticked. Untick what should not be applied. The result shows what was applied; print the grant letter from Fees dashboard admin > Scholarships and concessions. When admitting many together, one tick applies all that fit."
           ]
         },
         {

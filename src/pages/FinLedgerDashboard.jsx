@@ -181,3 +181,4 @@ export function ModuleDashboard({ module }) {
 export default function FinLedgerDashboard({ module }) {
   return <MenuPageShell title="Finance"><ModuleDashboard key={module} module={module} /></MenuPageShell>;
 }
+export { AreaCard, AreaView, GridBox, Tiles, Trend, show };

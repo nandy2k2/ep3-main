@@ -14,6 +14,7 @@ import {
   Add, AutoAwesome, DeleteOutline, FilterAlt, Gavel, PersonSearch, Payments, QrCode2, Receipt, Search
 } from '@mui/icons-material';
 import ep1 from '../api/ep1';
+import LedgerMatchPanel from './LedgerMatchPanel';
 import global1 from './global1';
 import { FieldTheme, inputScope } from './crm2FieldTheme';
 import CashDenominationEditor from './CashDenominationEditor';
@@ -158,8 +159,11 @@ export default function FeesFromLedger({ options, onPosted, withCredit = false }
   const [selection, setSelection] = useState([]), [amounts, setAmounts] = useState({}), [receipt, setReceipt] = useState(null), [qr, setQr] = useState(null), [qrBusy, setQrBusy] = useState(false), [qrList, setQrList] = useState(false), [round, setRound] = useState(0);
   const [wallet, setWallet] = useState(null), [creditWish, setCreditWish] = useState(null), [receipts, setReceipts] = useState([]);
 
+  const [plan, setPlan] = useState(null), [match, setMatch] = useState({ gender: true, quota: true });
+
+  const asked = useRef(0);
   const pick = useCallback(s => {
-    setStudent(s); setData(null); setError(''); setNotice(''); setWallet(null); setCreditWish(null); setReceipts([]);
+    asked.current += 1; setBusy(false); setStudent(s); setData(null); setPlan(null); setError(''); setNotice(''); setWallet(null); setCreditWish(null); setReceipts([]);
     setScope({ academicyear: s.academicyear || '', programcode: s.programcode || '', semester: String(s.semester || '') });
   }, []);
   const programs = useMemo(() => (options.programs || []).filter(p => p.year === scope.academicyear), [options.programs, scope.academicyear]);
@@ -169,17 +173,27 @@ export default function FeesFromLedger({ options, onPosted, withCredit = false }
     return sortSem([...(configured.length ? configured : options.semesterOptions || []), scope.semester].filter(Boolean));
   }, [options, scope, program]);
 
-  const load = async (keep = false) => {
-    if (!student) return;
+  // match: which extra student details a fee must have when the ledger is created. create: the user confirmed the fees shown.
+  const load = async (keep = false, create = false, rules = match) => {
+    if (!student) return; const turn = ++asked.current;
     setBusy(true); setError(''); if (!keep) { setReceipt(null); setNotice(''); setReceipts([]); }
     try {
-      const [r, w] = await Promise.all([post('/collect/prepare', { studentid: student._id, ...scope, payday }), withCredit ? get(`/credit/student/${student._id}`) : null]);
+      const [r, w] = await Promise.all([post('/collect/prepare', { studentid: student._id, ...scope, payday, match: rules, create }), withCredit ? get(`/credit/student/${student._id}`) : null]);
+      // Another student was picked meanwhile: this answer is not theirs.
+      if (turn !== asked.current) return;
       setWallet(w?.data?.data || null); setCreditWish(null);
+      if (r.data.choose) { setPlan(r.data); setData(null); setSelection([]); return; }
+      setPlan(null);
       setData(r.data);
       const due = r.data.rows || [];
       setSelection(due.map(x => x._id)); setAmounts(Object.fromEntries(due.map(x => [x._id, num(x.balance)]))); setRound(v => v + 1);
-    } catch (e) { setData(null); setError(msg(e, 'Unable to load the ledger')); } finally { setBusy(false); }
+    } catch (e) { if (turn === asked.current) { setData(null); setError(msg(e, 'Unable to load the ledger')); } } finally { if (turn === asked.current) setBusy(false); }
   };
+
+  const now = useRef(null); now.current = load;
+  const rematch = useCallback(m => { setMatch(m); now.current(true, false, m); }, []), createLedger = useCallback(() => now.current(true, true), []);
+  // A changed year, program, semester or date makes the fees on offer out of date.
+  useEffect(() => setPlan(null), [scope, payday]);
 
   const rows = useMemo(() => data?.rows || [], [data]);
   const picked = useMemo(() => rows.filter(r => selection.includes(r._id)), [rows, selection]);
@@ -241,7 +255,7 @@ export default function FeesFromLedger({ options, onPosted, withCredit = false }
           {!student && <Box sx={{ ...box, textAlign: 'center', py: 7 }}>
             <Avatar sx={{ width: 64, height: 64, mx: 'auto', bgcolor: alpha(COLOR, 0.1), color: COLOR }}><PersonSearch fontSize="large" /></Avatar>
             <Typography component="div" sx={{ fontWeight: 800, fontSize: '18px !important', mt: 1.5 }}>Pick a student to collect fees</Typography>
-            <Typography component="div" variant="body2" color="text.secondary" sx={{ maxWidth: 460, mx: 'auto', mt: 0.5 }}>If the student has no ledger for the chosen semester yet, it is created from the fee configuration first. Late fines from Fees date setup are added automatically.</Typography>
+            <Typography component="div" variant="body2" color="text.secondary" sx={{ maxWidth: 460, mx: 'auto', mt: 0.5 }}>If the student has no ledger for the chosen semester yet, you check the matching fees and create it first. Late fines from Fees date setup are added automatically.</Typography>
           </Box>}
           {student && <Box sx={{ ...box, p: 0, overflow: 'hidden' }}>
             <Box sx={{ p: 2.25, color: '#fff', background: `linear-gradient(120deg, #064e3b, ${COLOR} 55%, #4f46e5)` }}>
@@ -269,6 +283,7 @@ export default function FeesFromLedger({ options, onPosted, withCredit = false }
           {error && <Alert severity="error" onClose={() => setError('')}>{error}</Alert>}
           {notice && <Alert severity="success" onClose={() => setNotice('')}>{notice}</Alert>}
           {receipts.length > 1 && <Stack direction="row" gap={1} flexWrap="wrap">{receipts.map(([l, r]) => <Button key={l} variant="outlined" startIcon={<Receipt />} onClick={() => setReceipt(r.transactionid)} sx={{ borderRadius: '12px' }}>{l} · {inr(r.amount)}</Button>)}</Stack>}
+          {plan && <LedgerMatchPanel plan={plan} match={match} busy={busy} onMatch={rematch} onCreate={createLedger} />}
           {data && <>
             {wallet && <CreditBar wallet={wallet} usable={usable} value={credit} total={total} onChange={setCreditWish} />}
             <Stack spacing={1}>

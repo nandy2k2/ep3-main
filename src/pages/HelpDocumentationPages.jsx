@@ -1,313 +1,7 @@
 import React from "react";
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Divider,
-  Grid,
-  List,
-  ListItem,
-  ListItemText,
-  Paper,
-  Stack,
-  Typography
-} from "@mui/material";
-import { Link as RouterLink } from "react-router-dom";
-import AccountTreeIcon from "@mui/icons-material/AccountTree";
-import ArticleIcon from "@mui/icons-material/Article";
-import BadgeIcon from "@mui/icons-material/Badge";
-import CurrencyRupeeIcon from "@mui/icons-material/CurrencyRupee";
-import DashboardIcon from "@mui/icons-material/Dashboard";
-import GroupsIcon from "@mui/icons-material/Groups";
-import MenuBookIcon from "@mui/icons-material/MenuBook";
-import SchoolIcon from "@mui/icons-material/School";
-import VerifiedIcon from "@mui/icons-material/Verified";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Legend,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis
-} from "recharts";
-import MenuPageShell from "./MenuPageShell";
+import HelpGuide from "./HelpGuide";
 
-const COLORS = ["#2563eb", "#16a34a", "#f97316", "#7c3aed", "#dc2626", "#0f766e", "#ca8a04", "#be185d"];
-
-const linkButtonSx = {
-  justifyContent: "flex-start",
-  textTransform: "none",
-  borderRadius: 1,
-  color: "#0f172a",
-  borderColor: "#cbd5e1",
-  backgroundColor: "#fff"
-};
-
-function buildChartData(sections) {
-  return sections.map((section) => ({
-    name: section.title.length > 18 ? `${section.title.slice(0, 18)}...` : section.title,
-    steps: section.workflow?.length || 0,
-    links: section.links?.length || 0,
-    controls: section.controls?.length || 0
-  }));
-}
-
-function RouteButtons({ links = [] }) {
-  if (!links.length) return null;
-  return (
-    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-      {links.map(([to, label]) => (
-        <Button key={`${to}-${label}`} component={RouterLink} to={to} variant="outlined" size="small" sx={linkButtonSx}>
-          {label}
-        </Button>
-      ))}
-    </Stack>
-  );
-}
-
-function CodeBlock({ title, code }) {
-  return (
-    <Box sx={{ my: 1.5 }}>
-      <Typography variant="subtitle2" sx={{ fontWeight: 900, mb: 0.75, color: "#0f172a" }}>
-        {title}
-      </Typography>
-      <Box
-        component="pre"
-        sx={{
-          m: 0,
-          p: 1.5,
-          borderRadius: 1,
-          overflow: "auto",
-          bgcolor: "#0f172a",
-          color: "#e2e8f0",
-          fontSize: 12.5,
-          lineHeight: 1.55,
-          whiteSpace: "pre-wrap",
-          border: "1px solid #1e293b"
-        }}
-      >
-        {code}
-      </Box>
-    </Box>
-  );
-}
-
-function InfoList({ title, items = [] }) {
-  if (!items.length) return null;
-  return (
-    <Box>
-      <Typography variant="subtitle1" sx={{ fontWeight: 800, mb: 0.5, color: "#0f172a" }}>
-        {title}
-      </Typography>
-      <List dense sx={{ py: 0 }}>
-        {items.map((item, index) => (
-          <ListItem key={`${title}-${index}`} sx={{ py: 0.35, px: 0 }}>
-            <ListItemText
-              primary={`${index + 1}. ${item}`}
-              primaryTypographyProps={{ fontSize: 14, color: "#334155", lineHeight: 1.45 }}
-            />
-          </ListItem>
-        ))}
-      </List>
-    </Box>
-  );
-}
-
-function HelpDocPage({ title, subtitle, icon, metrics = [], sections = [], studentLinks = [], nepMapping = [] }) {
-  const chartData = buildChartData(sections);
-  const totalLinks = sections.reduce((sum, section) => sum + (section.links?.length || 0), 0) + studentLinks.length;
-  const totalSteps = sections.reduce((sum, section) => sum + (section.workflow?.length || 0), 0);
-
-  return (
-    <MenuPageShell title={title}>
-      <Box sx={{ p: { xs: 2, md: 3 }, backgroundColor: "#f8fafc", minHeight: "100vh" }}>
-        <Paper sx={{ p: { xs: 2, md: 3 }, borderRadius: 2, mb: 2, border: "1px solid #e2e8f0" }}>
-          <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ xs: "flex-start", md: "center" }}>
-            <Box sx={{ color: "#2563eb", display: "flex", alignItems: "center" }}>{icon}</Box>
-            <Box sx={{ flex: 1 }}>
-              <Typography variant="h4" sx={{ fontWeight: 900, color: "#0f172a", mb: 0.5 }}>
-                {title}
-              </Typography>
-              <Typography variant="body1" sx={{ color: "#475569", maxWidth: 1050 }}>
-                {subtitle}
-              </Typography>
-            </Box>
-          </Stack>
-        </Paper>
-
-        <Grid container spacing={2} sx={{ mb: 2 }}>
-          {[
-            ["Operational Areas", sections.length],
-            ["Workflow Steps", totalSteps],
-            ["Direct Page Links", totalLinks],
-            ["Control Points", sections.reduce((sum, section) => sum + (section.controls?.length || 0), 0)]
-          ].map(([label, value], index) => (
-            <Grid item xs={12} sm={6} md={3} key={label}>
-              <Card sx={{ height: "100%", borderRadius: 2, borderTop: `4px solid ${COLORS[index]}` }}>
-                <CardContent>
-                  <Typography variant="body2" sx={{ color: "#64748b" }}>
-                    {label}
-                  </Typography>
-                  <Typography variant="h4" sx={{ fontWeight: 900, color: "#111827" }}>
-                    {value}
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-
-        <Grid container spacing={2} sx={{ mb: 2 }}>
-          <Grid item xs={12} md={7}>
-            <Paper sx={{ p: 2, height: 330, borderRadius: 2 }}>
-              <Typography variant="h6" sx={{ fontWeight: 800, mb: 1 }}>
-                Documentation Coverage
-              </Typography>
-              <ResponsiveContainer width="100%" height="86%">
-                <BarChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis allowDecimals={false} />
-                  <Tooltip />
-                  <Legend />
-                  <Bar dataKey="steps" fill="#2563eb" name="Workflow steps" />
-                  <Bar dataKey="links" fill="#16a34a" name="Page links" />
-                  <Bar dataKey="controls" fill="#f97316" name="Controls" />
-                </BarChart>
-              </ResponsiveContainer>
-            </Paper>
-          </Grid>
-          <Grid item xs={12} md={5}>
-            <Paper sx={{ p: 2, height: 330, borderRadius: 2 }}>
-              <Typography variant="h6" sx={{ fontWeight: 800, mb: 1 }}>
-                Module Emphasis
-              </Typography>
-              <ResponsiveContainer width="100%" height="86%">
-                <PieChart>
-                  <Pie data={chartData} dataKey="links" nameKey="name" outerRadius={95} label>
-                    {chartData.map((entry, index) => (
-                      <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
-            </Paper>
-          </Grid>
-        </Grid>
-
-        {metrics.length > 0 && (
-          <Paper sx={{ p: 2, borderRadius: 2, mb: 2 }}>
-            <Typography variant="h6" sx={{ fontWeight: 800, mb: 1 }}>
-              Day-To-Day Operating Model
-            </Typography>
-            <Grid container spacing={1.5}>
-              {metrics.map((metric, index) => (
-                <Grid item xs={12} md={4} key={metric.title}>
-                  <Card sx={{ height: "100%", borderRadius: 2, borderLeft: `4px solid ${COLORS[index % COLORS.length]}` }}>
-                    <CardContent>
-                      <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
-                        {metric.title}
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: "#475569", mt: 0.5 }}>
-                        {metric.text}
-                      </Typography>
-                    </CardContent>
-                  </Card>
-                </Grid>
-              ))}
-            </Grid>
-          </Paper>
-        )}
-
-        {studentLinks.length > 0 && (
-          <Paper sx={{ p: 2, borderRadius: 2, mb: 2, border: "1px solid #bfdbfe", backgroundColor: "#eff6ff" }}>
-            <Typography variant="h6" sx={{ fontWeight: 800, mb: 1 }}>
-              Student-Facing Endpoints
-            </Typography>
-            <Typography variant="body2" sx={{ color: "#334155", mb: 1 }}>
-              These pages are normally exposed through the student menu and should be filtered by the logged-in student identifiers.
-            </Typography>
-            <RouteButtons links={studentLinks} />
-          </Paper>
-        )}
-
-        {nepMapping.length > 0 && (
-          <Paper sx={{ p: 2, borderRadius: 2, mb: 2 }}>
-            <Typography variant="h6" sx={{ fontWeight: 800, mb: 1 }}>
-              NEP And Outcome Mapping
-            </Typography>
-            <Grid container spacing={1.5}>
-              {nepMapping.map((item) => (
-                <Grid item xs={12} md={6} key={item.title}>
-                  <Box sx={{ p: 1.5, border: "1px solid #e2e8f0", borderRadius: 2, backgroundColor: "#fff" }}>
-                    <Typography sx={{ fontWeight: 800, color: "#0f172a" }}>{item.title}</Typography>
-                    <Typography variant="body2" sx={{ color: "#475569" }}>
-                      {item.text}
-                    </Typography>
-                  </Box>
-                </Grid>
-              ))}
-            </Grid>
-          </Paper>
-        )}
-
-        <Stack spacing={2}>
-          {sections.map((section, index) => (
-            <Paper key={section.title} sx={{ p: 2.25, borderRadius: 2, border: "1px solid #e2e8f0" }}>
-              <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} alignItems={{ xs: "flex-start", md: "center" }}>
-                <Chip label={`Area ${index + 1}`} sx={{ backgroundColor: COLORS[index % COLORS.length], color: "#fff", fontWeight: 800 }} />
-                <Typography variant="h5" sx={{ fontWeight: 900, color: "#0f172a" }}>
-                  {section.title}
-                </Typography>
-              </Stack>
-              <Typography variant="body1" sx={{ color: "#475569", mt: 1, mb: 1.5 }}>
-                {section.summary}
-              </Typography>
-              <Grid container spacing={2}>
-                <Grid item xs={12} md={6}>
-                  <InfoList title="Daily Workflow" items={section.workflow} />
-                </Grid>
-                <Grid item xs={12} md={6}>
-                  <InfoList title="Business Use Cases" items={section.useCases} />
-                </Grid>
-                <Grid item xs={12} md={6}>
-                  <InfoList title="Controls And Audit Points" items={section.controls} />
-                </Grid>
-                {section.screens?.length > 0 && <Grid item xs={12} md={6}>
-                  <InfoList title="Screen Details" items={section.screens} />
-                </Grid>}
-                {section.troubleshooting?.length > 0 && <Grid item xs={12} md={6}>
-                  <InfoList title="If Something Is Not Shown" items={section.troubleshooting} />
-                </Grid>}
-                <Grid item xs={12} md={6}>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 800, mb: 0.75, color: "#0f172a" }}>
-                    Direct Navigation
-                  </Typography>
-                  <RouteButtons links={section.links} />
-                </Grid>
-              </Grid>
-            </Paper>
-          ))}
-        </Stack>
-
-        <Divider sx={{ my: 3 }} />
-        <Typography variant="body2" sx={{ color: "#64748b" }}>
-          Operational note: use the direct links to jump to live ERP pages. For transaction pages, verify role access, active academic year, institution colid, and approval workflow before using the page for production work.
-        </Typography>
-      </Box>
-    </MenuPageShell>
-  );
-}
-
+// The text of the help guides. Flowcharts and sample data of each topic are in src/help/flows; HelpGuide.jsx draws the page.
 const menuManagementSections = [
   {
     title: "Menu Access Control",
@@ -373,9 +67,9 @@ const feesSections = [
       "Assigned rows appear in Fee configuration regulation with the Fee Structure and Fee Structure ID columns. Their approval status is kept when the structure is edited or re-assigned.",
       "Fees date setup: click the box, then New fees date setup. Choose the academic year, programs (codes fill in), semesters, the payment start date and the last date to pay without fine.",
       "Add fine ranges: From and To dates after the last date, an amount, and Flat or Per day. Use Try a payment date to see the fine for any day. Save applies the same dates to every chosen program-semester (existing ones are replaced).",
-      "Fine rule: the range the payment date falls in sets the fine. Flat = its amount. Per day = its amount x days late after the last date to pay. A gap between ranges uses the range before it. The fine stops growing when the last range ends: any later payment is charged the fine as on that end date.",
+      "Fine rule: each range charges its own days, and the ranges add up. Flat = its amount, added once when the range starts. Per day = its amount x the days in that range. Days are counted from the last date to pay. A gap continues the range before it. After the last range ends, it continues until the payment date.",
       "Fee collection > Counter fee > Fees from ledger: add student filters (any student field), press Search students and pick a student. Academic year, program and semester fill in from the student; change them if needed. Choose the receipt date and press Load fees.",
-      "If the student ledger has no entries for that academic year, program code and semester, the ledger is created first from the fee rows that match the student's fee category (or category), quota, gender and regulation. If entries exist, only their balance is shown.",
+      "If the student has no ledger for that academic year, program code and semester, Match fees on is shown. Year, program and semester always match. Turn Gender and Quota on or off, check the fees, total and due date, then click Create ledger. Without Quota, the fee meant for all quotas is used. The due date is the last date in Fees date setup, or empty if none is set.",
       "If the receipt date is after the last date to pay and something is still due, the late fine is added as a Late payment fine ledger row (updated if the date changes, removed if nothing else is due).",
       "Tick the items to collect, adjust Receiving amounts or use Apply payment amount, choose the payment mode (Cash needs denominations confirmed), add remarks and press Collect. Payment, cheque handling and the receipt are the same as Counter Fee 4a.",
       "QR code payment: choose QR code as the payment mode, pick the gateway (Cashfree, Easebuzz or ICICI) and how long the code is valid, then press Create QR code. The student scans it, sees the amount and pays by any method the gateway offers.",
@@ -406,12 +100,27 @@ const feesSections = [
       "To use the carried amount, open Fee collection > Counter fee > Counter fee with credit, or press Collect new fees with credit after the transfer.",
       "Program transfer report (?view=transfer-report): every transfer with old and new program, total paid, carried forward, administrative fees and old balance removed, with filters, charts, Excel and print.",
       "Admission cancellation and Program transfer both have Upload from Excel with a sample template. For cancellation use one row for each fee to refund, or one row without a fee item for no refund. For transfer use one row for each student.",
+      "Scholarships and concessions (?view=awards) is a card on the first screen. A scholarship is added to the credit ledger of the student. A concession lowers one fee item in the student ledger.",
+      "Scholarships > Add scholarship: write the name, choose the academic year, and if needed the program (the code fills in), category and gender. Leave them blank for everyone. Enter the amount.",
+      "Concessions > Add concession: the same choices, with the semester, the fee item and a percent or an amount. If the student has no ledger for that semester, it is created from the fee structure first.",
+      "Existing students switch: when you save, every matching student gets it, with a progress bar. New students switch: the admission officer is asked to apply it at each new admission. If both are off, you give it by hand.",
+      "Students who match later are counted as not given on the card. Click Give to students, check the list, and give it to them.",
+      "One student (?view=award-student): find the student, see what fits them and click Give. Open an award to print its grant letter or cancel it.",
+      "Grant letters (?view=award-letters): change the heading, wording and who signs. Letters can be downloaded or printed after giving, from the report, or from One student.",
+      "Scholarship report and Concession report: filters on any field, dates, totals, charts, Excel and print. Click a row to open its letter or cancel it.",
+      "Upload scholarships or Upload concessions adds many from Excel. Upload students gives them to a list of reg nos. Each has its own template with sample rows.",
+      "Student login > Fees payment > Pay fees online 2 with credit, or Pay fees Cashfree with credit: the student sees fees that are due today or earlier, uses unused credit, and pays the rest online. If there is no ledger, it is created from the fee structure once the last date in Fees date setup has come.",
+      "Credit chosen by a student is held while the payment is open and marked as used when it is complete. If the payment is cancelled or expires, the credit is free again.",
       "Problem: A fee shows less under Can refund than was paid: part was refunded already, or a refund request is open for it.",
       "Problem: A student cannot be transferred because of a refund, post-dated cheque, QR payment or cheque: finish or cancel that item first, then load the student again.",
       "Problem: The new program is not in the list: add it in Program master for the chosen academic year. The present program of the student is not listed.",
       "Problem: No new fees show in Program transfer: no fee is set up for that program and semester that fits the category, quota, gender and regulation of the student. Assign a fee structure, or transfer first and add the fees later.",
       "Problem: The student ledger changed, load the student again: someone took a payment or changed a fee while the screen was open.",
-      "Problem: A receipt cannot be cancelled after a program transfer: the old fees are closed and their money is already carried forward or kept."
+      "Problem: A receipt cannot be cancelled after a program transfer: the old fees are closed and their money is already carried forward or kept.",
+      "Problem: A scholarship or concession says it overlaps: another active one covers the same students. Correct one of them, or click Save anyway if students may get both.",
+      "Problem: A scholarship or concession cannot be cancelled: its credit is already used, or the fee was changed after it was given.",
+      "Problem: No fee matches when a ledger is created: check the category, gender and quota of the student and of the fee structure, or turn off Gender or Quota under Match fees on.",
+      "Problem: A student sees no fees to pay: the last date in Fees date setup has not come, no dates are set, or the student's academic year, program code or semester is missing."
     ],
     screens: [
       "Header: academic year selector and totals (structures, programs with fees, program-semesters, programs without fees).",
@@ -471,7 +180,7 @@ const feesSections = [
       "Fine range will not save: it must start after the last date to pay, end on or after its start, have an amount above 0, and not overlap another range.",
       "Fees from ledger shows No ledger and no matching fees: no fee row for that year, program code and semester matches the student's category / quota / gender. Assign a structure for that category and quota, or correct the student's category or quota.",
       "No late fine added: there is no fees date setup for that program-semester, the receipt date is within the window, no fine range has started yet, or nothing else is due.",
-      "Fine looks too high: per day fines count every day after the last date to pay (not from the range's start). The fine is capped at the last range's end date; shorten that range to lower the cap.",
+      "Fine looks too high: the fines of all the ranges reached so far are added together, and a Per day fine keeps growing until the student pays. Use Try a payment date to see the fine slab by slab. Use Flat in the last range for a fine that does not grow.",
       "Existing ledger but an item is missing: when a ledger already exists nothing new is created. Apply the missing fee with Fee application.",
       "Collect button disabled for Cash: confirm the cash denominations first.",
       "No payment gateway is active: turn on an Easebuzz or ICICI configuration, or a Cashfree configuration with scope Client.",
@@ -642,6 +351,7 @@ const examinationSections = [
     links: [["/exammodel2marks", "Exam model 2 marks"], ["/exammodel2vivamarks", "Exam model 2 marks with viva"], ["/exammodel2gradingtemplate", "Grading template"], ["/exammodel2gradingtemplatedetails", "Grading details"], ["/exammodel2processgradingtemplate", "Process grading template"], ["/exammodel2percentagecalculation", "Percentage calculation"], ["/exammodel2componentfailrule", "Component fail rule"], ["/exammodel2finalgradeprocessing", "Final grade processing"], ["/exammodel2marksheet", "Generate marksheet"]]
   },
   {"title": "Exam Conduct Dashboard", "summary": "Prepare exams for many programs, semesters and courses from one screen: exam, form, fees, dates and fine, exam roll, timetable, fee payment, attendance, admit card eligibility, seat numbers and barcodes. It also has a room master and seating allotment. Menu: Dashboard > Exam conduct dashboard.", "workflow": ["The Preparation card shows how much is ready for the academic year. Click it, then click Prepare exam or a session and type card.", "Choose the session, the type (Internal, External or Practical), the academic year, and Regular or Supplementary.", "Open a program to see its semesters and a semester to see its courses. Each column shows whether a step is done.", "Tick programs, semesters or courses, then click Create, Generate, Set fees, Set dates or Post above the column. With nothing ticked, the button works on all courses shown.", "Create exams: each program gets one exam, shared by all its semesters of the session. Names and codes are suggested and can be changed.", "Generate forms: each exam gets one exam form with the exam name and code. Use the standard form or copy one you made. Click the Exam form box beside the program to change it with drag and drop.", "Set dates: exam start and end date, last date of the form, and late fine.", "Post students: choose Student database or Exam forms sent. Click the exam roll box of a course to pick single students.", "Timetable: click Plan above the column. Enter the dates and times by hand, fill them from Excel, let the system plan them (Automatic), or plan with AI (Claude, Gemini, OpenAI or Ollama, with the model you choose). Check the list, change what you want, then click Save.", "Attendance and Admit card eligible: click a box to see the students with class attendance, exam fee and eligibility for each course. Set the minimum attendance, click Apply, check the list and click Save. You can also tick students, click Edit, or fill the list from Excel.", "Seat no: click Give above the column. Automatic gives numbers in order of reg no, name or section, with letters in front if you want. Enter by hand lets you type or fill them from Excel.", "Barcode: click Make above the column, then Make short codes. Choose Format 5a, 5b or 5c, check the preview, and click Download as PDF or Print.", "Fee payment shows how many students paid the exam fee and how many did not. Click the box to see them. Tick students and click Email, choose the sender (Email configuration or Email settings), write the subject and message, then send.", "Use More actions > Open the exam form to students when the form, fees and dates are ready.", "Seating allotment card > Room master: click Add building (campus, name, floors), then Add rooms. Enter one or many room numbers (101 to 110), then rows, seats in a row and walkway, and click Draw. Paint seats, seats not in use and walkways on the map, then save. Bulk upload and Add from Estate are on the same screen.", "Seating allotment card > Allot seats: choose session, type, year and Regular or Supplementary. Tick programs, semesters or courses and click Allot seats above the Seating column, or click one Seating box. If the exam roll or the date and time is missing, that step opens first.", "Allot seats, Automatic: choose mixed courses, every or every second seat, order and rooms, then click Place. With AI: choose Claude, OpenAI, Gemini or Ollama and the model, and write your wishes. Visually: click an empty seat and choose the student, or drag. Click a student to move, swap or remove. Nothing is saved until you click Save seating.", "Seating in Excel, PDF or print: seating plan of each room, student list, attendance sheet and room summary. Use Excel, PDF, print in Allot seats, on the list, or on an exam day card in Seating allotment.", "Admit cards: click Admit cards in the Admit card eligible column of Prepare exam, above the list in Allot seats, or in the Attendance and admit card popup. Choose format 2, 2a, 2b, 3, S1, S2 or S3 and the students, click Preview, then Print or PDF. 2b needs the examination centre; 3 can show year or semester; S1, S2 and S3 take optional heading, contact and note.", "Roll list and supervisor sheets of a room: in Allot seats click Roll list and sheets beside the room, or click the Rooms box in the list, or use the button above the list or on an exam day card. Choose Roll list, Supervisor sheet 2, Supervisor exam sheet 2a, Supervisor sheet 2b (all, paid or unpaid) or Supervisor report 3, tick the rooms, then Excel, Print or PDF."], "useCases": ["Create all odd semester external exams in one step.", "Find courses where the fee or last date is still missing: click the column heading.", "Add only the students who sent the exam form to the exam roll."], "controls": ["Every box can be clicked, for a program, a semester or a course. If an earlier step is missing, that step opens first.", "Everyone on the exam roll is eligible for an admit card until you decide otherwise. Not eligible students get no admit card, seat number, barcode or exam room seat for that course. A number or code they already have is kept but not counted, and their number is not given to anyone else.", "Class attendance comes from the attendance teachers mark. A percentage you enter is used instead of it.", "Fee payment, attendance and admit card are not part of the ready percentage.", "The records are the same as in the Conduct Examination menu, so a change shows in both.", "Courses come from Regulation course map. Courses added to an exam by hand are shown too.", "The Students column counts the students of the program, semester and academic year in the user records. Eligible leaves out excluded and cancelled students. The other columns show how many students each step covers.", "Semester 1, Sem 1 and 1 are treated as the same semester, so older exams are matched too.", "Fee payment is read from the student ledger. Not paid also counts students who paid only a part, did not send the exam form or are not on the exam roll. Students with a cancelled admission are listed on their own card.", "Click the Exam box beside a program to see its exams, each with its exam form and student counts. Older exams made for one semester stay as they are.", "Older exams and the students already on their exam roll are shown automatically, even if the exam has no type or no entry in Create exam.", "A step marked as not needed is left out of the percentage.", "Posting again adds only new students. Cancelled and excluded students are left out.", "The fine period must end by the last date of the form, because the form closes after it.", "A timetable is refused if students have two papers at the same time, or if a date is outside the exam dates. Holidays and Sundays are shown as a warning before saving.", "AI only proposes dates. It gets courses, dates and numbers of students, no names. Dates that do not fit are replaced by the automatic plan.", "A seat number is unique in the exam. With one number for the exam, a student has the same number in all its courses.", "Each student gets a different 8 digit short code for each course. Codes already made are kept unless you choose Replace.", "Dates, seat numbers and short codes of students whose attendance is marked cannot be changed.", "Stickers are 100 mm x 26 mm, one on each page. Print at actual size.", "A course with students on the exam roll or submitted forms cannot be removed from the exam."], "troubleshooting": ["A student is not in Admit cards: the student is not eligible in any chosen course. Change it in the Admit card eligible column.", "A course is missing on an admit card: the student is marked not eligible for that course.", "The seat number or short code is empty in a supervisor sheet: give seat numbers or make barcodes in Prepare exam, or show students by reg no.", "No room is listed in Roll list and supervisor sheets: allot and save the seats first.", "A course is missing: check its academic year, semester, course type and status in Regulation course map.", "An older exam is under the wrong type: tick its courses and use More actions > Mark older exams as Internal, External or Practical.", "No students are found: the academic year, program code, semester and regulation in the student record must match the course.", "Dates are not saved: check that the last date is on or before the exam start date.", "AI planning fails: check the active key in AI configuration, or the Ollama configuration, and the model.", "A course gets no free date: add more days or times, or lower the free days between papers.", "A box opens Create exams or Post students: that step has to be done first.", "Attendance shows No record: the academic year, program code, semester, course code and reg no in class attendance must match. You can enter the percentage yourself.", "Block no shows a dash on the sticker: enter the block no of the room in Room master and allot the seats, then download again.", "The percentage went down: timetable, seat no and barcode are now counted too. If an exam does not need them, use More actions > not needed.", "No room can be chosen in Allot seats: add the rooms in Room master and switch on Ready for exams.", "A student is missing in Allot seats: the student is not eligible for an admit card in that course, or the course has no exam date and time.", "A seat is refused: another student, also from another exam, has it at the same or an overlapping time.", "Seats disappeared: changing the exam date or time, or marking a student not eligible, removes the room and seat. Allot them again.", "A room cannot be renamed, deleted or lose a seat: students are seated there. Move them first, or switch off Ready for exams."]},
+  {"title": "Marks Entry Dashboard", "summary": "Give each course one or more examiners, follow the marks they enter, compare and combine the marks, and make the results. Menu: Dashboard > Marks entry dashboard.", "workflow": ["Before you start: create the exam and post the students to the exam roll in Exam conduct dashboard, and give each course a scheme (General marks structure) in Academic coordinator dashboard 2 > Assessment schemes.", "Open a card: Marks entry assignment, Marks entry progress or Marks processing. Choose the session (Odd or Even), type (Internal, External or Practical), academic year, Regular or Supplementary, and Regular or Remedial marks. Open a program, then a semester, to see its courses.", "Assign examiners: click the Assignment box of a course, or tick many courses and click Assign examiners. Choose 1, 2, 3 or more examiners, up to 10. Choose Choose for each course when courses need different examiners, and untick Same examiners for every component when theory and internal have different ones. Give the dates and click Assign.", "Bulk upload: download the template with the courses on screen, write the email of 1 to 5 examiners for each course and component, and upload it. Every row is checked first.", "The examiner enters marks in Pharmacy marks entry or in Faculty dashboard 3 > Marks entry. With several examiners, each one has a separate sheet and cannot see the marks of the others.", "Progress: see the marks entered by course or by examiner. Click any box to reassign to another person (keep or clear the marks), change the dates, add or remove an examiner.", "Processing: click a course to see the marks of every examiner, the difference and the mark used. Choose how to combine: average, highest (best of both), lowest or examiner 1 only. Write the highest difference allowed, in marks or percent of the full marks of the part, and click Save rule.", "High difference: click Select them, then Assign to another examiner. That person sees only these students in Marks entry. Their marks appear in the same list. Choose what to use after that: average, highest, last examiner only, average of the best two or closest two, middle or lowest mark. To use the marks without another examiner, click Accept the difference.", "Click Combine and process for one course, or tick many courses and click Process marks. Open Results to see, print or download them in Excel."], "troubleshooting": ["The examiner does not see the course: check that the status is Active, and that Pharmacy marks entry or Faculty dashboard 3 is allowed in Menu access.", "The examiner sees no students: post the students to the exam roll of that course.", "A student is Incomplete: a mark is missing, the difference is above the limit, or another examiner has not entered the mark yet.", "It says to choose how to combine: open the course in Marks processing and save a rule.", "The course shows Process again: marks changed after processing.", "No scheme can be chosen: allow General marks structures in Menu access, or add the scheme in Assessment schemes."], "controls": ["A course with one examiner works the same as before. Marks processing under Pharmacy marks processing also uses the rule saved here.", "The same person cannot be two examiners of one component, and a student cannot be an examiner.", "When a second examiner is added after marks are entered, those marks become the marks of examiner 1.", "Removing an examiner deletes the marks they entered. Reassign keeps them."], "useCases": ["Theory of one course is checked by two examiners and their average is used, while another course has one examiner.", "Two examiners differ by more than 10 marks. Those students go to a third examiner, and only the third mark is used.", "An examiner is on leave, so the marks entry is given to another teacher with the marks kept."]},
   {"title": "Invigilator Dashboard New", "summary": "Give every exam room its invigilators, let them mark attendance on the exam day, and approve UFM cases in one or more levels. Menu: Dashboard > Invigilator dashboard new, My invigilation and UFM approvals.", "workflow": ["Before you start: give the exam date and time and allot the seats in Exam conduct dashboard > Seating allotment. Only rooms with seated students appear.", "List of invigilators: open the Invigilators card, click Add invigilators, choose a department, tick the staff and click Add. Click a person to set the most duties, the days they are not available, or to make them not available. Bulk upload and Bring them in (from Invigilation details) are also there.", "Allot invigilators: open the Allot invigilators card, choose the session, type, academic year and Regular or Supplementary. Filter by program, semester or course and choose an exam day and time. Every room is shown with its seats, coloured by course.", "At random: click Allot at random, choose the rooms (selected, this exam time or all days) and the number for each room, or one for every number of students. Click Suggest invigilators, check the rooms, then click Save invigilators.", "By hand: click Add invigilator on a room and choose a person from the list, or drag a person onto a room. The list shows who is free and how many duties each has. Click the cross to remove someone. Then click Save invigilators.", "Bulk upload of duties: click Bulk upload on the same screen. The template lists your rooms and invigilators.", "Invigilator: log in, open Dashboard > My invigilation. The rooms given to you are shown as Today, Coming and Finished. Click a room.", "Attendance: on the seat map tap a seat once for Present, again for Absent and again to clear. Or use the List view, Mark the rest present, or Bulk upload. Then click Save attendance. Present is saved on the exam roll as Attended Yes.", "Report UFM: choose Select for UFM, tap one or more students, click Flag UFM, choose what happened, write the details and click Report UFM case. One case is made for each student.", "UFM approval steps: open the UFM approval steps card and add an approver to level 1. Add level 2 and more when several approvals are needed. With several approvers in a level, any one of them can decide.", "Decide UFM cases: the approver opens Dashboard > UFM approvals, or the UFM cases card. Click a case, or select several and click Decide. Approve with an action, Reject with a reason, or Send back for more details. The last level is final.", "A case that was sent back shows on My invigilation. Click Add details and send again. A case can be withdrawn before the first decision.", "Duty report: who is in which room by day or by invigilator, with attendance of the invigilators, Excel and print."], "useCases": ["The office fills all rooms of a week with one click, and everyone gets about the same number of duties.", "An invigilator marks a hall of 60 students on a tablet by tapping the seats.", "A UFM case goes to the centre superintendent first and then to the controller of examinations."], "controls": ["Invigilators must have a user account. The duty is matched by email.", "A person cannot be in two rooms at the same or an overlapping time, or on a day they are not available.", "Attendance and UFM by the invigilator are open only on the exam day. The office can correct them afterwards.", "Reporting a UFM case marks the student present.", "Nobody can decide a UFM case they reported. Running cases keep the levels they started with.", "Duties are the same records as Invigilator allocation, and UFM cases the same as the Flying squad pages."], "troubleshooting": ["No room is shown in Allot invigilators: no student has a seat for that session, type and year. Allot the seats in Exam conduct dashboard first.", "A person cannot be chosen: the list shows the reason, such as another room at the same time, not available on that day, or the most duties reached.", "Not enough free invigilators: add more people to the list, raise their most duties, or lower the number for each room.", "My invigilation is empty: the office has not given a duty yet, or the duty was given to another email address than the one used to log in.", "Attendance cannot be marked: invigilators can mark only on the exam day. The office can correct it later from Allot invigilators by clicking the room.", "A student cannot be marked absent: the student has an answer book or a UFM case for that paper.", "A UFM case waits and no approver is shown: no approval step was set when it was reported. Add the approvers, then click Send for approval on the UFM cases screen.", "An approver cannot decide a case: it is at another level, or the approver reported it. Nobody can decide their own case.", "Changing the approval steps did not change a case: cases in progress keep the levels they started with.", "An approved UFM case does not change marks or results by itself. Act on it in the result process.", "An invigilator cannot be removed from a room: the exam day is over, or they are marked present for that duty.", "A menu entry is missing: ask the administrator to allow Invigilator dashboard new, My invigilation or UFM approvals in Menu access."]},
   {"title": "Examroll Paid Report 2", "summary": "See every student of an exam with one payment status, including students who are missing from the exam roll. Menu: Conduct Examination > Examroll paid report 2.", "workflow": ["Choose the academic year and click an exam card.", "The cards show how many students are in each status. Click a card, or a program and semester, to see only those students.", "Use Cards, List or By course. Click a student to see the exam form, the ledger entries, the exam roll and any barred courses.", "Download the list to Excel, or open the print preview and choose Save as PDF.", "To remind students, filter the list and click Email these, or select students in List and click Email selected."], "useCases": ["Find students of the class who are not on the exam roll.", "Find students on the exam roll who have not sent the exam form.", "Remind students whose exam fee is due."], "controls": ["Students come from the classes of the exam courses, the exam roll and the exam forms. For a supplementary exam, students who failed its courses are added.", "Paid, Partly paid and Not paid are read from the student ledger each time, not from the exam roll.", "No fee due means a zero fee, a scholarship or a full concession.", "Fee not in ledger means the form has a fee but the ledger has no active entry for it.", "The report changes no records. Emails are kept in the email log."], "troubleshooting": ["A student is missing: check the academic year, regulation, program code and semester in the student record, and that Exam courses has that class.", "Many students show Not on exam roll: add them to the exam roll for that exam.", "A student paid but shows Fee not in ledger or Not paid: open the student. An exam fee that was added by hand is shown as not linked to this exam.", "Students marked Excluded are not listed unless they are on the exam roll. A message shows how many.", "No sender to choose: add an active Email configuration."], "links": [["/conduct-exam-examroll-paid-report-2", "Examroll paid report 2"], ["/conduct-exam-examroll-paid-report", "Examroll paid report"]]},
   {"title": "Internal Marks Entry Dates 2", "summary": "Decide when teachers can enter internal marks, for each exam, program and semester. Menu: Conduct Examination > Internal marks entry dates 2.", "workflow": ["Choose the academic year at the top. Each exam has a card with its classes, their status and the dates.", "Click Set dates. Choose the exam; the exam code and academic year fill in. Choose the regulation if it is not filled in.", "Tick the programs and semesters, or click Select all. Enter the start date, then the end date, or click 7, 10, 15 or 30 days. Save.", "Click an exam card to see its classes. Change or delete one, or select several and change their dates together.", "Timeline shows all the dates on a calendar line. List has sorting, selection, Excel and print.", "For many classes, click Bulk upload, download the template and enter one row for each exam, program and semester."], "useCases": ["Open internal marks for all semesters of an exam in one step.", "Extend the last date for several classes together.", "Find exams that have no dates yet with the Exams without dates card."], "controls": ["The records are the same as in Internal marks entry dates, so a change shows in both and works at once.", "A class can have one set of dates for each exam. Change the saved dates instead of adding them again.", "If another exam of the same class is open on the same days, you are asked to confirm.", "Both the start date and the end date are included.", "In a bulk upload, a class that already has dates gets the new ones. The check shows this before you upload."], "troubleshooting": ["A program is not listed: add its courses in Regulation course map for that academic year and regulation.", "Check dates in red: an older upload saved a date that cannot be read. Open it and choose the dates again.", "A teacher still cannot enter marks: the academic year, regulation, exam, program and semester must be the same as in marks entry."], "links": [["/internal-marks-entry-dates-2", "Internal marks entry dates 2"], ["/internal-marks-entry-dates", "Internal marks entry dates"]]},
@@ -1106,18 +816,24 @@ const userManagementSections = [
       "Click a group to see two boxes: Access control (number of pages allowed) and Users (number of users).",
       "Access control opens a tree of every menu group and page with checkboxes. Search, tick to give access, untick to remove it, then Save. The counter shows pages added and removed.",
       "For the Student role, access control uses Student menu management: pick a program and tick the student pages for that program.",
+      "To get the access in Excel, use Export access on the first screen for all roles, or Export Excel inside Access control for one role. The file has one row for each page and one column for each role, with Allow or Deny.",
+      "To change many pages together, use Bulk upload access (several roles) or Bulk upload inside Access control (one role). Download the template, write Allow or Deny, and choose the file. It lists only the cells that change, with the access now and the new access. Rows with errors are left out. Then upload.",
+      "For students, open the Student role, choose the academic year and click Bulk upload. Each column is one program, such as 2026-27 | BCOM. Choose a program first to export only that program.",
       "Users opens a short list of the role's users with search and Load more. Use Add user: the role is locked, so it is not asked again.",
-      "When adding a student, student fields appear: enrollment no, roll no, program (fills program code), admission year, academic year, regulation, semester, section and gender.",
-      "Institution is picked from the institution master or typed. Use the generate button for a random 12-character password, and copy it before saving.",
+      "When adding a student, student fields appear: enrollment no, roll no, program (fills program code), admission year, academic year, regulation, semester, section, gender, category and quota. Institution, program, years, regulation, semester, section and category are chosen from their masters; typing only searches the list. Sections depend on the program and semester. If one is missing, click Add beside Section. Click Add beside Category for a missing category. Click Add beside Quota if the quota is not in the list.",
+      "For staff, institution is picked from the list or typed. Use the generate button for a random 12-character password, and copy it before saving.",
       "To find any user, type at least 2 letters of a name, email or phone number in the search box at the top. Matches show name, email, phone, role and department or enrollment no. Pick one to open their profile. You can also click any row in a role's Users list.",
       "The profile opens in tabs. Staff: Personal, Work, Family & address, Account. Students: Personal, Academic, Admission & fees, Family & address, Account. Education appears when education records were saved at admission, and Other shows any remaining filled fields.",
       "Press Edit to change fields in any tab, then Save. Only the fields you changed are saved, and the Save button shows how many. Cancel discards the changes.",
-      "In Account you can change the role (staff only), set Active or Inactive, and set a new password with the generate and copy buttons. Leave the password empty to keep the current one."
+      "In Account you can change the role (staff only), set Active or Inactive, and set a new password with the generate and copy buttons. Leave the password empty to keep the current one.",
+      "To add many students, open Users of the Student role and click Upload students. Download a new template each time: institution, program, years, regulation, semester, section, category, quota and gender are dropdowns with your masters of today, and the program code fills in by itself. Choose the program and semester before the section. Fill it in, choose the file, check the rows and upload.",
+      "If the file has a quota that is not in the list, those rows show an error. Click the quota to add it, then choose the file again."
     ],
     screens: [
       "Role cards: role name, user count and access summary. All and Sysadmin show All pages with a lock - their access is controlled by the app.",
       "Group cards: department or program with the number of users.",
-      "Access control popup: search box, Allowed only filter, menu tree with checkboxes, +added / -removed counter, Save.",
+      "Access control popup: search box, Allowed only filter, menu tree with checkboxes, +added / -removed counter, Export Excel, Bulk upload, Save.",
+      "Upload popup: template, file, and a list of changes with Now and New for each page. Blank cells and pages that are not in the file stay as they are.",
       "Users popup: name, email, phone, department and designation for staff; enrollment no, program, semester, section and academic year for students.",
       "Add user form: role chip (locked), name, email, phone, password with generate and copy, institution, staff or student fields.",
       "User search: search box in the header; results show photo or initials, name, email, phone and a role chip.",
@@ -1147,6 +863,195 @@ const userManagementSections = [
       "A field you expected is not in any tab: open the Other tab; fields that are empty there are hidden."
     ],
     links: [["/user-management-dashboard", "User management dashboard"], ["/mbuser", "User management"], ["/studentmenumanagement", "Student menu management"]]
+  },
+  {
+    "title": "Employee Entry New (Menu System)",
+    "summary": "Add one employee once and get a login in every institution where they work.",
+    "workflow": [
+      "Open Menu System > Employee entry new. Choose the role, department and designation from the lists. Add to list opens the master in a popup if one is missing.",
+      "Tick the institutions. The list has your present institution and the ones in Linked institutions.",
+      "Enter the name, email and mobile, then the address, city, PIN code, state, country and phone.",
+      "Enter a password of at least 8 characters, or click Generate.",
+      "Check the usernames. The first institution gets the email you typed. Every other one gets its own username, such as asha.rao+102@example.com, because one email can be used only once in the software. You can change a username.",
+      "Click Submit. The employee is added in all ticked institutions, or in none if there is an error. Copy the logins and give them to the employee.",
+      "For many employees, click Bulk upload and download the template. Write the institutions separated by a semicolon, or write All. A password is made for each row, so download the result."
+    ],
+    "screens": [
+      "New employee: the form in four parts.",
+      "Added by me: the latest 100 employees you added, with search, Excel and print."
+    ],
+    "controls": [
+      "Only a user with full access can give full access (All or Sysadmin).",
+      "The password is shown only once, right after saving."
+    ],
+    "troubleshooting": [
+      "An institution is missing: add it in Linked institutions, then come back.",
+      "Already has the login: this person is already in that institution. Untick it.",
+      "The email is used by another account: type another username for that institution.",
+      "No access message: ask the administrator to allow the page in Menu access."
+    ],
+    "links": [
+      [
+        "/menu-system/employee-entry",
+        "Employee entry new"
+      ],
+      [
+        "/linked-institutions",
+        "Linked institutions"
+      ]
+    ]
+  },
+  {
+    "title": "Manage Users (Menu System)",
+    "summary": "Give a new password, or make a login active or inactive, directly in the list.",
+    "workflow": [
+      "Open Menu System > Manage users and select a role. All its users appear, 50 on a page.",
+      "To change a password, tick Edit password. The grey box opens. Type the new password or use the generate button.",
+      "Change Active to Yes or No.",
+      "Click Save in that row, or Save changes at the top for all changed rows.",
+      "For many users, click Bulk upload. Write the email, new password and Active. Leave a cell blank to keep it as it is."
+    ],
+    "screens": [
+      "Table: Sl no, name, username/email, password, edit password, active.",
+      "Cards: all, active and not active users. Click a card to filter."
+    ],
+    "controls": [
+      "The present password is never shown. The dots are only a sign that one is set.",
+      "Active Yes is saved as 1 and No as 0."
+    ],
+    "troubleshooting": [
+      "The row has a lock: that account has full access, so only a user with full access can change it.",
+      "Active cannot be changed: you cannot make your own account inactive.",
+      "A row was not saved: read the message under its password box, correct it and save again.",
+      "No access message: ask the administrator to allow the page in Menu access."
+    ],
+    "links": [
+      [
+        "/menu-system/manage-users",
+        "Manage users"
+      ]
+    ]
+  },
+  {
+    "title": "Role List (Menu System)",
+    "summary": "See every role with its users and allowed pages, and add, edit or delete roles.",
+    "workflow": [
+      "Open Menu System > Role list. Each card shows the users and allowed pages of a role.",
+      "Click Add role, enter the role and description, and save.",
+      "Click a card to edit it. A role in use keeps its name, but its description can be changed.",
+      "Delete a role that is not in use. Open the list view to delete several together.",
+      "Bulk upload adds many roles from the template.",
+      "Give the new role its pages in User management dashboard > the role > Access control."
+    ],
+    "screens": [
+      "Cards and list view, with search, Excel and print."
+    ],
+    "controls": [
+      "These are the same roles as in Role master and User management dashboard."
+    ],
+    "troubleshooting": [
+      "A role cannot be deleted: users or menu access still use it. Move the users to another role first.",
+      "A role is not in the list but users have it: the blue message names it. Click Add role to add it.",
+      "No access message: ask the administrator to allow the page in Menu access."
+    ],
+    "links": [
+      [
+        "/menu-system/roles",
+        "Role list"
+      ],
+      [
+        "/user-management-dashboard",
+        "User management dashboard"
+      ]
+    ]
+  },
+  {
+    "title": "Password (Menu System)",
+    "summary": "Change the password of your own login.",
+    "workflow": [
+      "Open Menu System > Password.",
+      "Enter your current password.",
+      "Enter the new password. All five points on the right must turn green.",
+      "Enter the new password again and click Change password."
+    ],
+    "screens": [
+      "Password strength shows Weak, Good or Strong."
+    ],
+    "controls": [
+      "Only your own password can be changed here. For another user, use Manage users."
+    ],
+    "troubleshooting": [
+      "The current password is not correct: check capital letters. If you forgot it, ask your administrator to set a new one in Manage users.",
+      "Too many wrong attempts: wait 15 minutes.",
+      "The page is not in the menu: allow it for the role in Menu access."
+    ],
+    "links": [
+      [
+        "/menu-system/password",
+        "Password"
+      ]
+    ]
+  },
+  {
+    "title": "Admission Category Change (Menu System)",
+    "summary": "Check the fee and payment of a student, then change the quota.",
+    "workflow": [
+      "Open Menu System > Admission Category Change. Select the academic year and program. The program code fills in by itself.",
+      "Select the semester, then the student.",
+      "Check the old fee from the fee configuration, the amount paid from the ledger, and the current quota.",
+      "Select the new quota. The new fee and the difference appear.",
+      "Click Save. The quota in the student's record is changed.",
+      "If the ledger should also follow the new fee, change it in the fee pages.",
+      "For many students, click Bulk upload and give the reg no and new quota.",
+      "Report lists every change with the old quota, new quota, date and user."
+    ],
+    "screens": [
+      "Student ledger: each fee item with amount, concession, paid and balance.",
+      "Report: filters by quota and date, with Excel and print."
+    ],
+    "controls": [
+      "Only the quota is changed. The ledger and payments stay as they are."
+    ],
+    "troubleshooting": [
+      "No fee is configured: check Fee configuration new for that academic year, program code, semester and quota.",
+      "The new quota is not in the list: add the quota in User management dashboard, then refresh.",
+      "The student is not in the list: check the academic year, program code and semester in the student's record.",
+      "The student or ledger changed: someone saved a change meanwhile. Load the student again.",
+      "No access message: ask the administrator to allow the page in Menu access."
+    ],
+    "links": [
+      [
+        "/menu-system/admission-category-change",
+        "Admission Category Change"
+      ]
+    ]
+  },
+  {
+    "title": "DB Backup New (Menu System)",
+    "summary": "Download users, fees ledger, fee configuration and examroll of your institution in one ZIP file.",
+    "workflow": [
+      "Open Menu System > DB Backup new.",
+      "Click Download backup and keep the page open. The size received is shown.",
+      "Wait for Backup downloaded, then open the ZIP and check that it has four SQL files.",
+      "Keep the file in a safe place."
+    ],
+    "screens": [
+      "Four cards show what is in the file."
+    ],
+    "controls": [
+      "The file has personal details, fees and passwords. Do not send it by email or WhatsApp.",
+      "It is not a full database backup and there is no restore button."
+    ],
+    "troubleshooting": [
+      "The download stops: check the internet and try again.",
+      "No access message: ask the administrator to allow the page in Menu access."
+    ],
+    "links": [
+      [
+        "/menu-system/db-backup",
+        "DB Backup new"
+      ]
+    ]
   }
 ];
 
@@ -1200,6 +1105,51 @@ const academicSections = [
     links: [["/program-master-new", "Program master new"], ["/programmanagement", "Program master"]]
   },
   {"title": "Colour Scheme", "summary": "Choose the colours of the software: top bar and menu, page banners, tables, application forms, lead login, fees receipts and printed documents. Menu: Settings > Colour scheme.", "workflow": ["For matching colours everywhere, click a ready scheme such as Royal blue or Emerald, or Make from two colours. Check the pictures, then click Use everywhere.", "To change one part, click its card. Pick a colour from the square, or type its code like #1d4ed8. The live preview changes at once.", "Click Save and apply. Everyone in your institution gets the new colours when they next open or refresh a page.", "To let a part keep its own colours again, open its card, switch it off and save.", "Starting colours at the top puts everything back as it was."], "useCases": ["Match the admission form and lead login to your college colours before you share the links.", "Print receipts and reports with your own heading colour.", "Make table headings easier to read."], "controls": ["Banners, tables, forms, lead login, receipts and printed documents are off at first, so nothing changes until you switch them on.", "Text that is hard to read on its background is refused. Choose a darker or lighter colour.", "Barcodes, OMR sheets, question papers, hall tickets, admit cards and identity cards keep their fixed format.", "Some PDF files that download directly, without a print window, keep their own colours.", "If you cannot save, ask your administrator to allow Colour scheme in Menu access.", "If printed colours are missing, switch on Background graphics in the print window."], "links": [["/colour-scheme", "Colour scheme"]]},
+  {
+    title: "Section Master",
+    summary: "Keep the sections of each program and semester. Students can be added only to these sections. Menu: University setup > Section master.",
+    workflow: [
+      "Each program has a card with its sections by semester. If your present students already have sections, click Add from students, check the list and add them in one step.",
+      "Click Add sections. Choose the program (type to search); the program code fills in by itself. Choose one or more semesters.",
+      "Type a section and press Enter, or paste several with commas, for example A, B, C. Keep Active as Yes, then click Save sections.",
+      "Click a program card, then a section, to change its name or Active. The List view can set many sections active or inactive together.",
+      "For many programs, click Bulk upload, download the template and enter one row for each section."
+    ],
+    useCases: [
+      "Add sections A and B to all eight semesters of a program in one step.",
+      "Set a section inactive when no new student should be placed in it. Its present students stay as they are.",
+      "Find programs without a section with the No sections card."
+    ],
+    controls: [
+      "The same section cannot be added twice to one program and semester.",
+      "A section with students cannot be renamed or deleted. Set Active to No instead.",
+      "Troubleshooting: a program is missing. Add it in Program master with a program code.",
+      "Troubleshooting: a semester is missing. Add it in Semester master and keep it Active.",
+      "Troubleshooting: a section is not shown when adding a student. Check that it is Active and belongs to the same program and semester."
+    ],
+    links: [["/section-master", "Section master"], ["/programmanagement", "Program master"], ["/semester-master", "Semester master"], ["/user-management-dashboard", "User management dashboard"]]
+  },
+  {
+    title: "Category Master",
+    summary: "Keep the student categories, such as General, SC and ST. Students can be given only these categories. Menu: University setup > Category master.",
+    workflow: [
+      "If the page is new, click Add usual ones, or Add from students to take the categories your present students already have. Untick a wrong spelling, then add.",
+      "To add your own, click Add categories. Type a name and press Enter, or paste several with commas. Keep Active as Yes, then click Save categories.",
+      "Click a category card to change its name, description or Active. Each card shows how many students have that category.",
+      "The List view can set many categories active or inactive together. Bulk upload has a template with sample rows."
+    ],
+    useCases: [
+      "Add EWS once, and it appears in the student form, the student Excel template and the scholarship and concession rules.",
+      "Set a category inactive when it should not be given to new students. Present students keep it."
+    ],
+    controls: [
+      "The same category cannot be added twice. Capital and small letters are treated as the same.",
+      "A category that students have cannot be renamed or deleted. Set Active to No instead.",
+      "Troubleshooting: a category is not shown when adding a student. Check that it is Active, or click Add beside Category in the student form.",
+      "This is not the Fee category master, which is for fees, or the CRM category master, which is for leads."
+    ],
+    links: [["/category-master", "Category master"], ["/user-management-dashboard", "User management dashboard"], ["/fees-dashboard-admin?view=awards", "Scholarships and concessions"]]
+  },
   {
     title: "Practical Batch Assignment",
     summary: "Enter the practical batches of each program and semester for an academic year. Menu: University setup > Practical batch assignment.",
@@ -1619,6 +1569,32 @@ const aiHelpdeskSections = [
 
 const libraryHelpSections = [
   {
+    title: "Library Admin Dashboard And Librarian Dashboard",
+    summary: "Dashboard > Library admin dashboard (/library-admin-dashboard) shows every library. Dashboard > Librarian dashboard (/librarian-dashboard) has the same screens for only the libraries given to the user. Both use the books, issues, users and rules of Library New.",
+    workflow: [
+      "Set up in this order: Libraries, Library users, Limits and fines, then Books. Every data screen has Bulk upload with a sample template.",
+      "Library users: add existing staff to a library, or create a new login (admin only). A librarian sees only their own libraries.",
+      "Limits and fines: books at a time and days for each role, and the fine per day, grace days and highest fine. A rule of one library is used before the rule for all libraries.",
+      "Circulation: scan or type the reg no. The person appears with photo and three tabs. Issue: scan the book barcode, check it, then click Issue this book. Return: tick the books, choose the condition and click Return. History: books returned before.",
+      "A late return works out the fine. For a student it is added to the student ledger as Library fine, due today. For staff it stays in the library records.",
+      "Library fines: Add fine finds the student by reg no and adds any amount to the ledger. The same screen lists fines, balances and counter payments.",
+      "Books: search by title, author, subject, ISBN or accession no. Other spellings of an author, initials, and any one of several authors also work.",
+      "Barcode labels: choose the books and one of 4 formats, see the preview, then download the PDF or print. For a part-used sheet enter the labels already used.",
+      "Rare books: mark a book as rare, then issue it here with the purpose and condition. Reading room books come back the same day.",
+      "Journals: enter the frequency and dates, and every expected issue is listed. Select issues and record the copies received with rack and shelf, or mark them claimed or missing.",
+      "Book and journal purchase: enter the invoice, items, discount, tax and payment, and upload the invoice copy to AWS. Add to books copies an item into the catalogue.",
+      "Library maintenance: binding, repair, pest control and stock checks. Books listed in work in progress cannot be issued.",
+      "Visitor register: scan people in and out. Reports > Library users counts people per day or per month for one or more roles.",
+      "OPAC link: the admin makes one public link with a QR code. Anyone can search books and see available copies without a login.",
+      "Problem: Librarian dashboard is empty - the user has no active entry in Library users.",
+      "Problem: a book cannot be issued - read the red message: the limit is reached, the book is with someone, in maintenance, or rare (use Rare books).",
+      "Problem: no fine on a late return - there is no active fine rule for that library or category, or the grace days are not over.",
+      "Problem: the invoice copy does not upload - AWS needs an active default configuration of type AWS.",
+      "Problem: an old barcode is not found - the barcode must be the accession no or the Barcode entered on the book."
+    ],
+    screenshots: []
+  },
+  {
     title: "Library Master, Access, And Book Catalogue",
     summary: "Create multiple libraries, assign staff access, maintain book catalogue, generate QR/barcode labels, and support scanned book lookup.",
     workflow: [
@@ -1964,12 +1940,13 @@ const admissionSections = [
     ],
     controls: [
       "Generate the link and QR from the live site; a link copied on localhost points to localhost.",
-      "Criteria checks use the institution's AI configuration. Each step is checked once per change; a passing step is not checked again until its answers change.",
+      "Criteria checks use the AI chosen for the form in CRM 2 Admin Dashboard 2 > Form setup > the form > Form & validation > Validation criteria; if none is chosen, the institution's default Gemini key from AI configuration is used. Each step is checked once per change; a passing step is not checked again until its answers change.",
       "Applicant passwords are stored as entered (same as the existing admission forms)."
     ],
     troubleshooting: [
       "No programs on step 1: no programs are set up for that academic year (and level). Check program setup or choose another year.",
-      "Criteria check skipped: the form has no validation criteria, or no AI configuration is active. Field checks still run.",
+      "Criteria check skipped: the form has no validation criteria, or it uses the default AI and no Gemini key is active in AI configuration. Field checks still run.",
+      "Criteria check could not run: open the form's Validation criteria tab; the reason of the last failure is shown there (key refused, no credit, wrong model). Correct the key or model, click Test, then Save form.",
       "Next keeps showing a criteria problem: fix the answer named in the red box; the check runs again on the next Next.",
       "Cannot log in: use the email, mobile or username used when starting, with the same form link; use Forgot password to get it by email.",
       "Address block 2 shows as a plain text box: the applicant opened an older admission form link. Share the Smart admission form link. Next is blocked on an address: once one part is filled, the whole address and a 6-digit PIN (for India) are needed.",
@@ -2106,12 +2083,12 @@ const admissionSections = [
 
 export function MenuManagementHelpPage() {
   return (
-    <HelpDocPage
+    <HelpGuide
+      guide="menu"
       title="Menu Management Help"
       subtitle="A practical guide to rolewise menus, programwise access, student menu design, direct navigation, and safe day-to-day menu administration."
-      icon={<MenuBookIcon fontSize="large" />}
       sections={menuManagementSections}
-      metrics={[
+      notes={[
         { title: "Who Uses It", text: "System administrators and functional heads use menu management to expose the right pages to each role." },
         { title: "Daily Outcome", text: "Users see a focused menu, search pages faster, and avoid accidental access to sensitive workflows." },
         { title: "Audit Value", text: "Page-role entries provide a clear trail of which operational areas were made available to each role." }
@@ -2122,10 +2099,10 @@ export function MenuManagementHelpPage() {
 
 export function FeesHelpPage() {
   return (
-    <HelpDocPage
+    <HelpGuide
+      guide="fees"
       title="Fees Help"
       subtitle="Detailed operating manual for fee configuration, approval, application, ledger, payments, receipts, installments, cheques, reports, and student fee endpoints."
-      icon={<CurrencyRupeeIcon fontSize="large" />}
       sections={feesSections}
       studentLinks={[
         ["/studentonlinefeepayment", "Pay fees online"],
@@ -2141,6 +2118,38 @@ export function FeesHelpPage() {
 
 
 const financeBudgetCostSections = [
+  {
+    title: "Financial Accounting Dashboard: everything in one place",
+    summary: "One dashboard for statements, chart of accounts, vouchers, bank reconciliation, fees, refunds, budgets and costs. Menu: Dashboard > Financial Accounting Dashboard.",
+    workflow: [
+      "Choose the financial year at the top. Every card shows the figures of that year. Click a card, then a screen. Use Back or the path at the top to return.",
+      "Financial statements: open Balance Sheet, Profit and Loss, Trading Account, Income and Expenditure or Schedules. Both sides are shown together. Click an account to see its ledger, then a voucher number to see the voucher.",
+      "Trading account: first open Chart of accounts > Add or edit accounts, and choose the Trading account head of each account: Sales / direct income, Purchases, Direct expense, Stock or Stock adjustment. Other income and expenses go to Profit and Loss.",
+      "Bank reconciliation: under Bank statement and upload, add the statement lines or upload them with the Excel template. Then click the bank account. Use Suggest matches, or select lines on both sides with the same total and click Match. Use Record for bank charges and interest that are not in your books.",
+      "When the expected balance and the bank statement agree, choose the date and click Finish reconciliation.",
+      "Fees mapping and posting: under Fee accounts, choose the receivable, income, collection and concession accounts. One row with blank category and item covers all fees; add more rows for fees that need other accounts. Under Payment mode accounts, choose where Cash, UPI and other payments go.",
+      "Under Post fees, choose the dates, click Load, check the figures and click Post to accounts. Only what is not posted yet is added. The latest posting can be undone under Postings made.",
+      "Refunds: see all refund requests, and which refunded fees are in the accounts. Refund workflow lets you ask for, approve and pay a refund.",
+      "Budgeting and Cost accounting open their own cards with all their entry screens and reports."
+    ],
+    controls: [
+      "Access to this dashboard in Menu access opens all finance, budget and cost screens inside it. The refund workflow also needs Fees dashboard admin.",
+      "A voucher matched to the bank statement cannot be changed until the match is undone. A voucher made by fee posting cannot be changed by hand.",
+      "After a reconciliation is finished, statement lines up to that date are locked. Only the latest one can be reopened.",
+      "Posting fees never changes the student ledger."
+    ],
+    troubleshooting: [
+      "Trading account is empty: no account has a Trading account head yet.",
+      "Balance does not agree in reconciliation: check for missing or repeated statement lines and the opening balance of the bank account.",
+      "Match is disabled: the totals of the selected lines and vouchers must be equal.",
+      "Fees have no accounts set: add a row in Fee accounts for that category, or one row with blank category and item.",
+      "Amounts outside the dates: the fee, payment or refund date is not in the chosen period. Choose another period.",
+      "Fees to correct: the amount in the student ledger does not equal paid, concession and balance, or a date is missing. Correct it in the student ledger and load again.",
+      "The fees changed after you checked them: someone took a payment meanwhile. Click Load again.",
+      "Undo is not possible: only the latest posting can be undone, and its vouchers must not be matched to the bank."
+    ],
+    links: [["/financial-accounting-dashboard", "Financial Accounting Dashboard"]]
+  },
   {
     title: "Dashboards: start here",
     summary: "Each module opens on a dashboard: Financial accounting dashboard, Budget control dashboard and Cost accounting dashboard. They show the year at a glance and lead you into every screen.",
@@ -2226,15 +2235,38 @@ const financeBudgetCostSections = [
     controls: ["Expenditure without a programme is apportioned to programmes in proportion to student strength.", "Employee cost uses accounts with sub type Salary. Unit contribution treats lines not marked Variable as fixed."],
     troubleshooting: ["Programme shows no students: add Student strength for that financial year.", "Everything shows Not specified: tag voucher lines with cost centre, cost category, direct or indirect and fixed or variable.", "Overlap message: allocation rules for the same source and year overlap when either has a blank cost category, and circular rules (A to B and B to A) are blocked. Enter student strength either as a programme total or by course, not both."],
     links: [["/cost-accounting/costcentres", "Cost centre master"], ["/cost-accounting/allocations", "Allocation rules"], ["/cost-accounting/strengths", "Student strength"], ["/cost-accounting/programme-surplus", "Programme surplus"]]
+  },
+  {
+    title: "Finance dummy data generator",
+    summary: "Fills the accounts, budgets, cost accounting and fee accounts mapping with sample data for training. It is in the Settings menu.",
+    workflow: [
+      "Settings > Finance dummy data generator (/settings-finance-dummy-data): only users with role All or Sysadmin can use it. Choose the financial year: this year or the last one.",
+      "Use existing users: tick it to choose students and employees you already have. Leave it blank to create new ones whose names start with DUMMY. New people cannot log in.",
+      "Use existing programs: tick it to choose up to 5 programs from Program master. Leave it blank to create new programs. When both boxes are ticked, the students must belong to the chosen programs.",
+      "Tick the confirmation box if it is shown, then click Generate dummy data. The progress bar shows each step. If you leave the page, open it again and click Continue.",
+      "It creates its own accounts with opening balances, parties, vouchers of every type for this year and the last one, cost centres, allocation rules, student strength, budgets, purchase orders, fee accounts mapping, student fees posted to the accounts, and a bank statement that is partly reconciled.",
+      "The final result shows income, expenditure, surplus and cost per student, checks that the statements agree, and gives links to the screens to try next.",
+      "Delete dummy data: type the code shown. Only the dummy records are deleted. It cannot be undone."
+    ],
+    controls: ["Existing users: every dummy fee is fully settled, so no real student has a balance to pay or gets a reminder. The dummy fees do show in the student's ledger and in fee reports until you delete them.", "Your own accounts, fee mapping, voucher numbers and unposted fees are not changed. No email or message is sent."],
+    troubleshooting: [
+      "Balance sheet or other statements look too high: the dummy accounts are in the same books as your own. Delete the dummy data before using the statements for real work.",
+      "Generation stopped at a step: read the message, delete the dummy data and generate it again.",
+      "Delete is refused because your own records use dummy accounts: change or delete the voucher, budget or mapping named in the message first.",
+      "Delete is refused because fees were posted together: undo that posting in Financial Accounting Dashboard > Fees mapping and posting, delete the dummy data, then post your own fees again.",
+      "Your own student strength was kept: strength for that program was already entered, so the cost per student uses your number.",
+      "A student is not in the list: the student must be active, have a reg no and belong to a chosen program."
+    ],
+    links: [["/settings-finance-dummy-data", "Finance dummy data generator"], ["/financial-accounting-dashboard", "Financial Accounting Dashboard"], ["/cost-accounting/dashboard", "Cost Accounting dashboard"]]
   }
 ];
 
 export function FinanceBudgetCostHelpPage() {
   return (
-    <HelpDocPage
+    <HelpGuide
+      guide="finance"
       title="Accounts, Budget and Cost Help"
       subtitle="Guide to the Financial Accounting & Statements, Budgeting & Budgetary Control and Cost Accounting & Cost Centres modules."
-      icon={<CurrencyRupeeIcon fontSize="large" />}
       sections={financeBudgetCostSections}
     />
   );
@@ -2242,10 +2274,10 @@ export function FinanceBudgetCostHelpPage() {
 
 export function ExaminationHelpPage() {
   return (
-    <HelpDocPage
+    <HelpGuide
+      guide="examination"
       title="Examination Help"
       subtitle="End-to-end guide covering Examination Marks, Examination Model 2, Conduct Examination, hall tickets, student exam registration, paper workflows, grading, and blockchain verification."
-      icon={<VerifiedIcon fontSize="large" />}
       sections={examinationSections}
       studentLinks={[
         ["/studentexamregistration", "Student exam registration"],
@@ -2263,10 +2295,10 @@ export function ExaminationHelpPage() {
 
 export function ProfileHelpPage() {
   return (
-    <HelpDocPage
+    <HelpGuide
+      guide="profile"
       title="Profile, Layout, Documents, And Approval Help"
       subtitle="A rolewise profile governance guide for custom fields, edit layout, display layout, profile print, document upload, student interface, consent, and approvals."
-      icon={<BadgeIcon fontSize="large" />}
       sections={profileSections}
       studentLinks={[
         ["/studentprofiledynamic", "Student profile edit"],
@@ -2280,10 +2312,10 @@ export function ProfileHelpPage() {
 
 export function UserManagementHelpPage() {
   return (
-    <HelpDocPage
+    <HelpGuide
+      guide="userManagement"
       title="User Management Help"
       subtitle="Detailed guide for user and student creation, custom data, admission-to-user conversion, organization hierarchy, access, reporting, consent, profiles, transfer, cancellation, and refund workflows."
-      icon={<GroupsIcon fontSize="large" />}
       sections={userManagementSections}
     />
   );
@@ -2291,12 +2323,12 @@ export function UserManagementHelpPage() {
 
 export function AcademicConfigurationHelpPage() {
   return (
-    <HelpDocPage
+    <HelpGuide
+      guide="academic"
       title="Academic Configuration Help"
       subtitle="Academic setup manual mapped to NEP structures, outcome-based education, curriculum mapping, admission setup, calendars, accreditation, and examination rules."
-      icon={<SchoolIcon fontSize="large" />}
       sections={academicSections}
-      nepMapping={[
+      notes={[
         { title: "Multiple Entry And Flexible Curriculum", text: "Academic year, regulation, program, subject groups, electives, specialization, and delivery type support flexible program structures." },
         { title: "Multidisciplinary Learning", text: "Major, minor, AEC, SEC, VAC, IDC, elective enrollment, and specialization pages map academic choices to student records." },
         { title: "Outcome-Based Education", text: "Syllabus, CO list, Bloom taxonomy, assessment mapping, attainment, and grade rules support OBE reporting." },
@@ -2308,10 +2340,10 @@ export function AcademicConfigurationHelpPage() {
 
 export function AdmissionHelpPage() {
   return (
-    <HelpDocPage
+    <HelpGuide
+      guide="admission"
       title="Admission Help"
       subtitle="Detailed operating guide for dynamic admission forms, applicant profiles, documents, AI validation, bulk upload, admission conversion, payments, receipts, reports, cancellation, and refunds."
-      icon={<ArticleIcon fontSize="large" />}
       sections={admissionSections}
       studentLinks={[
         ["/admission-application-lookup", "Retrieve application"],
@@ -2322,7 +2354,7 @@ export function AdmissionHelpPage() {
         ["/admission-ai-ph-documents", "AI validation admission with documents"],
         ["/admission-apply-subjects", "Subject admission apply"]
       ]}
-      nepMapping={[
+      notes={[
         { title: "Flexible Admission Form Design", text: "Multiple formids, pages, sections, panels, documents, and validation criteria let institutions run different admission processes under one model." },
         { title: "Evidence And Compliance", text: "Profile views, document checklists, validation comments, payment receipts, cancellation records, and refund letters support audit-ready admission evidence." },
         { title: "Student Lifecycle Linkage", text: "Admission-to-user conversion connects application records with student master, registration number, program structure, and downstream fees/LMS/exam workflows." }
@@ -2333,10 +2365,10 @@ export function AdmissionHelpPage() {
 
 export function NepLmsHelpPage() {
   return (
-    <HelpDocPage
+    <HelpGuide
+      guide="nepLms"
       title="NEP LMS Help"
       subtitle="Complete user guide for workload, timetable, rooms, attendance, course workspace, AI content, quizzes, assignments, assessments, remedial, dashboards, and student learning interfaces."
-      icon={<DashboardIcon fontSize="large" />}
       sections={nepLmsSections}
       studentLinks={[
         ["/studentdashboard", "Student dashboard"],
@@ -2349,7 +2381,7 @@ export function NepLmsHelpPage() {
         ["/studentelectiveapplication", "Elective application"],
         ["/studentelectives", "My electives"]
       ]}
-      nepMapping={[
+      notes={[
         { title: "Learner-Centric Pathways", text: "Sequential content, electives, class groups, remedial links, and dashboards support flexible learner journeys." },
         { title: "AI-Assisted Teaching", text: "Assignments, course material, lesson plans, quizzes, questions, evaluation, and remedial content can use Gemini or Ollama." },
         { title: "Continuous Assessment", text: "Quizzes, assignments, descriptive assessments, attendance, CO mapping, and attainment provide continuous evidence." },
@@ -2361,10 +2393,10 @@ export function NepLmsHelpPage() {
 
 export function RecruitmentHelpPage() {
   return (
-    <HelpDocPage
+    <HelpGuide
+      guide="recruitment"
       title="Recruitment Help"
       subtitle="Detailed guide for job posts, dynamic recruitment forms, candidate validation, AI shortlisting, candidate status, interview panels, panel members, job-panel mapping, and interview scheduling."
-      icon={<GroupsIcon fontSize="large" />}
       sections={recruitmentHelpSections}
     />
   );
@@ -2372,10 +2404,10 @@ export function RecruitmentHelpPage() {
 
 export function TranscriptHelpPage() {
   return (
-    <HelpDocPage
+    <HelpGuide
+      guide="transcript"
       title="Transcription Meetings Help"
       subtitle="Operational guide for audio recording, AWS storage, Gemini transcription, translation, summaries, action items, meeting calendars, and printable minutes."
-      icon={<ArticleIcon fontSize="large" />}
       sections={transcriptHelpSections}
     />
   );
@@ -2383,10 +2415,10 @@ export function TranscriptHelpPage() {
 
 export function PlacementCoordinatorHelpPage() {
   return (
-    <HelpDocPage
+    <HelpGuide
+      guide="placement"
       title="Placement Coordinator Help"
       subtitle="Guide for placement lead stages, custom lead data, bulk upload, visit planning, follow-up calendar, and day-to-day employer outreach tracking."
-      icon={<AccountTreeIcon fontSize="large" />}
       sections={placementHelpSections}
     />
   );
@@ -2394,10 +2426,10 @@ export function PlacementCoordinatorHelpPage() {
 
 export function AiHelpdeskHelpPage() {
   return (
-    <HelpDocPage
+    <HelpGuide
+      guide="aiHelpdesk"
       title="AI Helpdesk Help"
       subtitle="Guide for knowledgebase setup, public chatbot operation, AI answer generation, lead capture, and CRM handoff."
-      icon={<DashboardIcon fontSize="large" />}
       sections={aiHelpdeskSections}
     />
   );
@@ -2405,10 +2437,10 @@ export function AiHelpdeskHelpPage() {
 
 export function LibraryNewHelpPage() {
   return (
-    <HelpDocPage
+    <HelpGuide
+      guide="library"
       title="Library New Help"
       subtitle="Detailed guide for multi-library setup, library access, book catalogue, barcode and QR workflows, issue, return, fine, OPAC, requests, inter-library transfer, loan, and reports."
-      icon={<MenuBookIcon fontSize="large" />}
       sections={libraryHelpSections}
       studentLinks={[
         ["/student-library-opac", "Student OPAC"],
@@ -2420,12 +2452,12 @@ export function LibraryNewHelpPage() {
 
 export function Purchase2HelpPage() {
   return (
-    <HelpDocPage
+    <HelpGuide
+      guide="purchase2"
       title="Purchase 2 Help"
       subtitle="Detailed operating manual for Purchase 2: master setup, store indent, allotment, PR, PO assignment, local PO, approval, gate pass, quality check, GRN, print evidence and troubleshooting."
-      icon={<CurrencyRupeeIcon fontSize="large" />}
       sections={purchase2HelpSections}
-      metrics={[
+      notes={[
         { title: "Primary Users", text: "Requesters, store managers, purchase officers, PO creators, approvers, accounts and audit teams." },
         { title: "Daily Outcome", text: "Requests move from store demand to stock issue or purchase without losing quantity, approval or print evidence." },
         { title: "Audit Value", text: "Indent, PR, PO, gate pass, QC and GRN documents provide a traceable procurement file." }
@@ -2708,139 +2740,88 @@ Show a MUI DataGrid with wrapped cells, export option and print preview.
 The page must be read-only. Do not create, update or delete records.
 Use dropdown values from the selected model fields.`;
 
-export function CodeEditorHelpPage() {
-  const quickLinks = [
-    ["/my-code-editor", "Code editor"],
-    ["/my-code-editor-interactive", "Code editor interactive"],
-    ["/my-ai-coding-2", "My AI coding 2"]
-  ];
-
-  return (
-    <MenuPageShell title="Code editor help">
-      <Box sx={{ p: { xs: 2, md: 3 }, backgroundColor: "#f8fafc", minHeight: "100vh" }}>
-        <Paper sx={{ p: 3, borderRadius: 2, mb: 2 }}>
-          <Stack direction={{ xs: "column", md: "row" }} spacing={2} justifyContent="space-between">
-            <Box>
-              <Typography variant="h4" sx={{ fontWeight: 900, color: "#0f172a" }}>Code Editor Help</Typography>
-              <Typography sx={{ color: "#475569", maxWidth: 1100, mt: 0.75 }}>
-                This guide explains the one-way code editor, the interactive code editor, and My AI coding 2. It includes ready-to-use examples for reading existing ERP models, rendering frontend output, calling backend actions from frontend controls, and using custom document-backed models with CRUD.
-              </Typography>
-            </Box>
-            <RouteButtons links={quickLinks} />
-          </Stack>
-        </Paper>
-
-        <Grid container spacing={2} sx={{ mb: 2 }}>
-          {[
-            ["Existing ERP models", "Read only through db.Model.find/count/distinct. Create, update, delete and save are blocked."],
-            ["Institution safety", "Every existing model read is automatically filtered by logged-in colid. Do not manually pass another colid."],
-            ["Interactive calls", "Frontend preview uses window.myCodeApi.call(action, payload) to execute saved backend actions."],
-            ["Custom models", "Custom rows are stored as scoped documents and can be created, updated, deleted and queried through custom.Model."]
-          ].map(([title, textValue], index) => (
-            <Grid item xs={12} md={3} key={title}>
-              <Card sx={{ height: "100%", borderTop: `4px solid ${COLORS[index % COLORS.length]}`, borderRadius: 2 }}>
-                <CardContent>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 900 }}>{title}</Typography>
-                  <Typography variant="body2" sx={{ color: "#475569", mt: 0.75 }}>{textValue}</Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-
-        <Paper sx={{ p: 2.5, borderRadius: 2, mb: 2 }}>
-          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1 }}>1. Code editor: one-way backend to frontend</Typography>
-          <Typography sx={{ color: "#475569", mb: 1 }}>
-            Use this when the backend prepares a result once, and the frontend only displays that result. Typical examples are reports, dashboards, lists, summaries and static previews.
-          </Typography>
-          <InfoList
-            title="Steps"
-            items={[
+const codeEditorSections = [
+  {
+    title: "1. Code editor: one-way backend to frontend",
+    summary: "Use this when the backend prepares a result once, and the frontend only displays that result. Typical examples are reports, dashboards, lists, summaries and static previews.",
+    blocks: [{ type: "steps", items: [
               "Open AI coding -> My code editor.",
               "Select existing models, for example Users. You may write db.User or db.Users in code.",
               "Write backend code and set result = ...",
               "Click Save, then Run Backend.",
               "Write frontend HTML/JS that reads window.myCodeContext.backendOutput.",
               "Click Run frontend from the saved grid row to preview the rendered page."
-            ]}
-          />
-          <CodeBlock title="Backend example: read students from Users" code={codeEditorReadBackend} />
-          <CodeBlock title="Frontend example: display backendOutput" code={codeEditorReadFrontend} />
-        </Paper>
-
-        <Paper sx={{ p: 2.5, borderRadius: 2, mb: 2 }}>
-          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1 }}>2. Code editor interactive: frontend calls backend after user action</Typography>
-          <Typography sx={{ color: "#475569", mb: 1 }}>
-            Use this when the frontend must react to user actions: load dropdowns, cascade selections, search, refresh a grid, load details on click, or run separate backend actions.
-          </Typography>
-          <InfoList
-            title="Important objects"
-            items={[
+            ] },
+      { type: "code", title: "Backend example: read students from Users", code: codeEditorReadBackend },
+      { type: "code", title: "Frontend example: display backendOutput", code: codeEditorReadFrontend }]
+  },
+  {
+    title: "2. Code editor interactive: frontend calls backend after user action",
+    summary: "Use this when the frontend must react to user actions: load dropdowns, cascade selections, search, refresh a grid, load details on click, or run separate backend actions.",
+    blocks: [{ type: "steps", items: [
               "Frontend calls backend with window.myCodeApi.call(action, payload).",
               "Backend receives action as input.action and payload as input.payload.",
               "The backend code should branch by action and set result for each case.",
               "Existing ERP reads remain read-only and colid scoped.",
               "For program dropdown from mprograms and student data from Users, select both mprograms and Users in Connect existing models."
-            ]}
-          />
-          <CodeBlock title="Backend example: load programs from mprograms, then students from Users" code={interactiveBackend} />
-          <CodeBlock title="Frontend example: program dropdown and Load Students button" code={interactiveFrontend} />
-        </Paper>
-
-        <Paper sx={{ p: 2.5, borderRadius: 2, mb: 2 }}>
-          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1 }}>3. Custom models: document-backed CRUD</Typography>
-          <Typography sx={{ color: "#475569", mb: 1 }}>
-            Custom models do not create Mongoose models. They store rows in a safe document collection scoped by institution, logged-in user, code page and model name. Use this for page-local data, prototypes, temporary registers, or user-owned mini apps.
-          </Typography>
-          <InfoList
-            title="Rules"
-            items={[
+            ] },
+      { type: "code", title: "Backend example: load programs from mprograms, then students from Users", code: interactiveBackend },
+      { type: "code", title: "Frontend example: program dropdown and Load Students button", code: interactiveFrontend }]
+  },
+  {
+    title: "3. Custom models: document-backed CRUD",
+    summary: "Custom models do not create Mongoose models. They store rows in a safe document collection scoped by institution, logged-in user, code page and model name. Use this for page-local data, prototypes, temporary registers, or user-owned mini apps.",
+    blocks: [{ type: "steps", items: [
               "Define custom model names in Custom models JSON.",
               "Use custom.Model.create, custom.Model.find, custom.Model.update, custom.Model.delete and custom.Model.count.",
               "Custom model CRUD is allowed because it is isolated from the main ERP collections.",
               "Existing ERP model CRUD remains blocked even inside the interactive editor."
-            ]}
-          />
-          <CodeBlock title="Custom models JSON" code={customModelsJson} />
-          <CodeBlock title="Backend example: LocalTasks CRUD actions" code={customCrudBackend} />
-          <CodeBlock title="Frontend example: create, list and delete custom rows" code={customCrudFrontend} />
-        </Paper>
-
-        <Paper sx={{ p: 2.5, borderRadius: 2, mb: 2 }}>
-          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1 }}>4. My AI coding 2: generate functional pages from selected ERP models</Typography>
-          <Typography sx={{ color: "#475569", mb: 1 }}>
-            My AI coding 2 is used when the user wants AI to generate a page from a description. The page should still follow ERP safety rules: enforce colid, use selected models, honor role menu items, and keep create/update/delete only where explicitly required and safe.
-          </Typography>
-          <InfoList
-            title="Recommended workflow"
-            items={[
+            ] },
+      { type: "code", title: "Custom models JSON", code: customModelsJson },
+      { type: "code", title: "Backend example: LocalTasks CRUD actions", code: customCrudBackend },
+      { type: "code", title: "Frontend example: create, list and delete custom rows", code: customCrudFrontend }]
+  },
+  {
+    title: "4. My AI coding 2: generate functional pages from selected ERP models",
+    summary: "My AI coding 2 is used when the user wants AI to generate a page from a description. The page should still follow ERP safety rules: enforce colid, use selected models, honor role menu items, and keep create/update/delete only where explicitly required and safe.",
+    blocks: [{ type: "steps", items: [
               "Open AI coding -> My AI coding 2.",
               "Select a menu group and page so the system can infer relevant models, or append selected models intentionally.",
               "Describe the page behavior clearly: filters, dropdown sources, cascades, grid columns, charts, cards, print preview and CRUD mode.",
               "For read-only reports, explicitly say read-only and no create/update/delete.",
               "For dropdowns, specify the source model and fields, for example academic year from exammodel2marks and program from mprograms.",
               "Generate the page, run it, then use refine commands to improve layout, filters, calculations or missing fields."
-            ]}
-          />
-          <CodeBlock title="Prompt example: read-only pending fees report" code={myAiCoding2Prompt} />
-        </Paper>
-
-        <Paper sx={{ p: 2.5, borderRadius: 2 }}>
-          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1 }}>Troubleshooting</Typography>
-          <InfoList
-            title="Common issues"
-            items={[
+            ] },
+      { type: "code", title: "Prompt example: read-only pending fees report", code: myAiCoding2Prompt }]
+  },
+  {
+    title: "Troubleshooting",
+    blocks: [{ type: "steps", items: [
               "Cannot read properties of undefined reading find: select the model in Connect existing models or use the actual model alias, for example db.User for Users.",
               "No records showing: check whether the logged-in colid has data in that model. The system automatically adds colid to existing model reads.",
               "Create or update blocked: this is correct for existing ERP models. Use custom models for isolated CRUD.",
               "Frontend not showing latest backend result in one-way editor: click Run Backend first, then Run frontend.",
               "Interactive frontend request failed: save the page first, then use window.myCodeApi.call from the preview.",
               "Dropdown not loading: confirm backend action name in frontend matches input.action branch in backend code."
-            ]}
-          />
-        </Paper>
-      </Box>
-    </MenuPageShell>
+            ] }]
+  }
+];
+
+export function CodeEditorHelpPage() {
+  return (
+    <HelpGuide
+      guide="codeEditor"
+      title="Code editor help"
+      subtitle="Write small pages and reports with the code editor, the interactive editor and My AI coding 2. Each topic has code you can copy."
+      sections={codeEditorSections}
+      linksTitle="Open the screen"
+      studentLinks={[
+    ["/my-code-editor", "Code editor"],
+    ["/my-code-editor-interactive", "Code editor interactive"],
+    ["/my-ai-coding-2", "My AI coding 2"]
+  ]}
+      notes={[{ title: "Existing ERP models", text: "Read only through db.Model.find/count/distinct. Create, update, delete and save are blocked." }, { title: "Institution safety", text: "Every existing model read is automatically filtered by logged-in colid. Do not manually pass another colid." }, { title: "Interactive calls", text: "Frontend preview uses window.myCodeApi.call(action, payload) to execute saved backend actions." }, { title: "Custom models", text: "Custom rows are stored as scoped documents and can be created, updated, deleted and queried through custom.Model." }]}
+    />
   );
 }
 
@@ -3037,51 +3018,10 @@ Send a summary email to input.to.
 Return JSON with facultywise gaps and departmentwise summary.
 Do not delete any data.`;
 
-export function AiAgentCodingHelpPage() {
-  const quickLinks = [
-    ["/ai-coding-agents", "AI Agents"],
-    ["/my-ai-coding-2", "My AI coding 2"],
-    ["/my-code-editor-interactive", "Interactive code editor"]
-  ];
-
-  return (
-    <MenuPageShell title="AI Agent Coding help">
-      <Box sx={{ p: { xs: 2, md: 3 }, backgroundColor: "#f8fafc", minHeight: "100vh" }}>
-        <Paper sx={{ p: 3, borderRadius: 2, mb: 2 }}>
-          <Stack direction={{ xs: "column", md: "row" }} spacing={2} justifyContent="space-between">
-            <Box>
-              <Typography variant="h4" sx={{ fontWeight: 900, color: "#0f172a" }}>AI Agent Coding</Typography>
-              <Typography sx={{ color: "#475569", maxWidth: 1100, mt: 0.75 }}>
-                AI Agents are scheduled or manual scripts that run inside the ERP with strict institution scoping. They can read, create and update selected models, send email through saved configuration, and read AWS configuration metadata. Delete operations are blocked.
-              </Typography>
-            </Box>
-            <RouteButtons links={quickLinks} />
-          </Stack>
-        </Paper>
-
-        <Grid container spacing={2} sx={{ mb: 2 }}>
-          {[
-            ["Institution scoped", "Existing model access is automatically filtered by logged-in colid."],
-            ["No delete", "Delete, remove and destructive operations are blocked in generated and manual agent code."],
-            ["Email ready", "Use email.send to send reports through saved mail configuration."],
-            ["AWS aware", "Use aws.defaultConfig and aws.configs to inspect saved AWS setup and links."]
-          ].map(([title, textValue], index) => (
-            <Grid item xs={12} md={3} key={title}>
-              <Card sx={{ height: "100%", borderTop: `4px solid ${COLORS[index % COLORS.length]}`, borderRadius: 2 }}>
-                <CardContent>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 900 }}>{title}</Typography>
-                  <Typography variant="body2" sx={{ color: "#475569", mt: 0.75 }}>{textValue}</Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-
-        <Paper sx={{ p: 2.5, borderRadius: 2, mb: 2 }}>
-          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1 }}>How to create an agent</Typography>
-          <InfoList
-            title="Steps"
-            items={[
+const aiAgentSections = [
+  {
+    title: "How to create an agent",
+    blocks: [{ type: "steps", items: [
               "Open AI Coding -> AI Agents.",
               "Enter title, description and select Active as Yes.",
               "Select the models the agent may use. Existing model access is always colid scoped.",
@@ -3089,15 +3029,11 @@ export function AiAgentCodingHelpPage() {
               "Add sample input JSON for manual test runs, for example { \"academicyear\": \"2026-27\", \"to\": \"admin@example.com\" }.",
               "Choose Manual, Scheduled or Both. For scheduled agents, select weekly day and run time.",
               "Save the agent, then use Run selected agent to test. Read Run Output and Logs below the form."
-            ]}
-          />
-        </Paper>
-
-        <Paper sx={{ p: 2.5, borderRadius: 2, mb: 2 }}>
-          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1 }}>Available runtime objects</Typography>
-          <InfoList
-            title="Agent objects"
-            items={[
+            ] }]
+  },
+  {
+    title: "Available runtime objects",
+    blocks: [{ type: "steps", items: [
               "input: JSON input supplied during manual run or saved sample input during scheduled run.",
               "db.Model.find(filter, limit): reads selected existing model rows. Colid is injected automatically.",
               "db.Model.count(filter) and db.Model.distinct(field, filter): read summary data from selected models.",
@@ -3107,69 +3043,64 @@ export function AiAgentCodingHelpPage() {
               "aws.uploadText({ key, text, contentType }), aws.uploadJson({ key, data }) and aws.uploadBase64({ key, base64, contentType }): upload generated agent output to the default or selected AWS configuration.",
               "gemini.generate({ prompt, model }): calls Gemini from inside the running agent using saved AI configuration.",
               "result: assign final JSON output to result so it appears in Run Output."
-            ]}
-          />
-        </Paper>
-
-        <Paper sx={{ p: 2.5, borderRadius: 2, mb: 2 }}>
-          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1 }}>Complete example: programwise student count and email</Typography>
-          <Typography sx={{ color: "#475569", mb: 1 }}>
-            This agent reads students for an academic year, creates a programwise count, emails the report, and returns the same summary in Run Output.
-          </Typography>
-          <CodeBlock title="Sample input JSON" code={`{ "academicyear": "2026-27", "to": "admin@example.com" }`} />
-          <CodeBlock title="Agent code" code={aiAgentStudentEmailCode} />
-        </Paper>
-
-        <Paper sx={{ p: 2.5, borderRadius: 2, mb: 2 }}>
-          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1 }}>Complete example: check database, upload to AWS and email</Typography>
-          <Typography sx={{ color: "#475569", mb: 1 }}>
-            This agent checks submitted project and publication records, creates a JSON report, uploads it to AWS using the saved configuration, then emails the uploaded report link.
-          </Typography>
-          <CodeBlock title="Sample input JSON" code={`{ "academicyear": "2026-27", "limit": 100, "to": "iqac@example.com" }`} />
-          <CodeBlock title="Agent code" code={aiAgentAwsValidationCode} />
-        </Paper>
-
-        <Paper sx={{ p: 2.5, borderRadius: 2, mb: 2 }}>
-          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1 }}>Complete example: call Gemini to validate records</Typography>
-          <Typography sx={{ color: "#475569", mb: 1 }}>
-            This agent reads project submissions, sends compact evidence data to Gemini for validation, uploads Gemini's validation response to AWS, and emails the result.
-          </Typography>
-          <CodeBlock title="Sample input JSON" code={`{ "academicyear": "2026-27", "framework": "NAAC", "model": "gemini-2.5-flash-lite", "to": "iqac@example.com" }`} />
-          <CodeBlock title="Agent code" code={aiAgentGeminiValidationCode} />
-        </Paper>
-
-        <Paper sx={{ p: 2.5, borderRadius: 2, mb: 2 }}>
-          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1 }}>Complete example: update records and email summary</Typography>
-          <Typography sx={{ color: "#475569", mb: 1 }}>
-            This agent checks faculty LMS readiness and updates a harmless last-check date on the user record. Replace model names with the exact models selected on the page.
-          </Typography>
-          <CodeBlock title="Sample input JSON" code={`{ "to": "dean@example.com" }`} />
-          <CodeBlock title="Agent code" code={aiAgentCreateUpdateCode} />
-        </Paper>
-
-        <Paper sx={{ p: 2.5, borderRadius: 2, mb: 2 }}>
-          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1 }}>Prompt generation example</Typography>
-          <Typography sx={{ color: "#475569", mb: 1 }}>
-            Use Gemini or Ollama to draft the code, then review the generated agent before saving. Gemini model selection supports the configured model list, including newer and higher-capability models when available in the backend configuration.
-          </Typography>
-          <CodeBlock title="Prompt" code={aiAgentPromptExample} />
-        </Paper>
-
-        <Paper sx={{ p: 2.5, borderRadius: 2 }}>
-          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1 }}>Troubleshooting</Typography>
-          <InfoList
-            title="Common checks"
-            items={[
+            ] }]
+  },
+  {
+    title: "Complete example: programwise student count and email",
+    summary: "This agent reads students for an academic year, creates a programwise count, emails the report, and returns the same summary in Run Output.",
+    blocks: [{ type: "code", title: "Sample input JSON", code: `{ "academicyear": "2026-27", "to": "admin@example.com" }` },
+      { type: "code", title: "Agent code", code: aiAgentStudentEmailCode }]
+  },
+  {
+    title: "Complete example: check database, upload to AWS and email",
+    summary: "This agent checks submitted project and publication records, creates a JSON report, uploads it to AWS using the saved configuration, then emails the uploaded report link.",
+    blocks: [{ type: "code", title: "Sample input JSON", code: `{ "academicyear": "2026-27", "limit": 100, "to": "iqac@example.com" }` },
+      { type: "code", title: "Agent code", code: aiAgentAwsValidationCode }]
+  },
+  {
+    title: "Complete example: call Gemini to validate records",
+    summary: "This agent reads project submissions, sends compact evidence data to Gemini for validation, uploads Gemini's validation response to AWS, and emails the result.",
+    blocks: [{ type: "code", title: "Sample input JSON", code: `{ "academicyear": "2026-27", "framework": "NAAC", "model": "gemini-2.5-flash-lite", "to": "iqac@example.com" }` },
+      { type: "code", title: "Agent code", code: aiAgentGeminiValidationCode }]
+  },
+  {
+    title: "Complete example: update records and email summary",
+    summary: "This agent checks faculty LMS readiness and updates a harmless last-check date on the user record. Replace model names with the exact models selected on the page.",
+    blocks: [{ type: "code", title: "Sample input JSON", code: `{ "to": "dean@example.com" }` },
+      { type: "code", title: "Agent code", code: aiAgentCreateUpdateCode }]
+  },
+  {
+    title: "Prompt generation example",
+    summary: "Use Gemini or Ollama to draft the code, then review the generated agent before saving. Gemini model selection supports the configured model list, including newer and higher-capability models when available in the backend configuration.",
+    blocks: [{ type: "code", title: "Prompt", code: aiAgentPromptExample }]
+  },
+  {
+    title: "Troubleshooting",
+    blocks: [{ type: "steps", items: [
               "If db.Model is undefined, select that model in the model selector and use the exact alias shown on the page.",
               "If no records appear, verify the logged-in institution has rows for that model. Colid filtering is automatic.",
               "If email fails, check saved email configuration and make sure to, subject and html or text are supplied.",
               "If AWS data is missing, configure AWS in the existing AWS settings flow. Agents read configuration; file uploads should continue using the existing AWS upload flow.",
               "If a scheduled run does not execute, confirm Active is Yes, schedule mode is Scheduled or Both, weekly day and run time match server time, and the scheduler is running.",
               "If generated code includes delete/remove/drop, remove it. The runtime blocks destructive operations."
-            ]}
-          />
-        </Paper>
-      </Box>
-    </MenuPageShell>
+            ] }]
+  }
+];
+
+export function AiAgentCodingHelpPage() {
+  return (
+    <HelpGuide
+      guide="aiAgents"
+      title="AI agent coding help"
+      subtitle="Make agents that read your data, send reports and run on a schedule. Each topic has a complete example."
+      sections={aiAgentSections}
+      linksTitle="Open the screen"
+      studentLinks={[
+    ["/ai-coding-agents", "AI Agents"],
+    ["/my-ai-coding-2", "My AI coding 2"],
+    ["/my-code-editor-interactive", "Interactive code editor"]
+  ]}
+      notes={[{ title: "Institution scoped", text: "Existing model access is automatically filtered by logged-in colid." }, { title: "No delete", text: "Delete, remove and destructive operations are blocked in generated and manual agent code." }, { title: "Email ready", text: "Use email.send to send reports through saved mail configuration." }, { title: "AWS aware", text: "Use aws.defaultConfig and aws.configs to inspect saved AWS setup and links." }]}
+    />
   );
 }

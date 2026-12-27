@@ -5,7 +5,7 @@ import * as XLSX from 'xlsx';
 import ep1 from '../api/ep1';
 import templates from './onboardingTemplates.json';
 import EmployeesPage, { EmployeeUpload, employeeErrors, makePassword } from './OnboardingEmployeesPage';
-import StudentsPage, { StudentEditor, contextErrors, dateField, studentErrors } from './OnboardingStudentsPage';
+import StudentsPage, { StudentEditor, StudentUpload, newQuotas, contextErrors, dateField, studentErrors } from './OnboardingStudentsPage';
 import TeacherPage, { byTeacher } from './OnboardingTeacherSubjectsPage';
 import CoursePage, { CourseEditor, componentErrors, courseErrors } from './OnboardingCourseAssessmentPage';
 import { readUpload } from './OnboardingKit';
@@ -59,6 +59,22 @@ test('templates match the importers and carry sample rows', async () => {
   for (const kind of ['employees', 'teachers', 'courses']) { const t = templates[kind], rows = await readUpload(kind, sheet(t.samples)); expect(t.samples.length).toBeGreaterThan(1); expect(Object.keys(rows[0]).sort()).toEqual(['rowNumber', ...Object.values(t.headers)].sort()); }
   await expect(readUpload('employees', sheet([{ Name: 'A' }]))).rejects.toThrow(/columns are missing: Institution/); await expect(readUpload('employees', new File(['x'], 'a.pdf'))).rejects.toThrow(/Excel/);
   const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.resolve(__dirname, '../../../backend-main/services/studentUploadFormat1.js'), 'utf8'); for (const h of Object.keys(templates.students.headers)) expect(src).toContain(h);
+});
+test('student quota: chosen from the list, added from the form, and unknown quotas in a file are named', async () => {
+  const setup = { ...API['/students/setup'], quotas: ['Merit'] }, saved = jest.fn(), lists = jest.fn();
+  render(<StudentEditor record={{ _id: 's1', name: 'Ravi', regno: 'R1', quota: 'Old quota' }} setup={setup} onMaster={() => {}} onQuotas={lists} onClose={() => {}} onSaved={saved} />);
+  expect(screen.getByLabelText('Quota').value).toBe('Old quota'); screen.getByLabelText('Quota').focus(); await pick('Quota', 'Merit'); expect(screen.getByText('Fees already in the ledger do not change')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Add quota' })); ep1.post.mockResolvedValueOnce({ data: { name: 'NRI', quotas: ['Merit', 'NRI'] } }); type('Quota name', 'NRI'); fireEvent.click(screen.getAllByRole('button', { name: 'Add quota' }).pop());
+  await waitFor(() => expect(screen.getByLabelText('Quota').value).toBe('NRI')); expect(ep1.post.mock.calls[0][0]).toMatch(/onboarding\/students\/quotas$/); expect(lists).toHaveBeenCalled();
+  ep1.post.mockResolvedValueOnce({ data: {} }); fireEvent.click(await screen.findByRole('button', { name: 'Save student' })); await waitFor(() => expect(saved).toHaveBeenCalled()); expect(ep1.post.mock.calls[1][1]).toMatchObject({ id: 's1', quota: 'NRI' });
+  expect(newQuotas([{ quota: 'merit' }, { quota: 'Sports' }, { quota: 'sports ' }, { quota: '' }], ['Merit'])).toEqual(['Sports']);
+});
+test('student upload: a row with an unknown quota is refused and the quota can be added', async () => {
+  const lists = jest.fn(); render(<StudentUpload setup={{ ...API['/students/setup'], quotas: ['Merit'] }} onMaster={() => {}} onQuotas={lists} onClose={() => {}} onDone={() => {}} />);
+  ep1.post.mockImplementation(async url => ({ data: url.endsWith('/preview') ? { warnings: [], rows: [{ rowNumber: 2, name: 'Mia', regno: 'R9', contact: '9876543210', quota: 'Sports', error: '' }] } : url.endsWith('/quotas') ? { name: 'Sports', quotas: ['Merit', 'Sports'] } : { regnos: [], quotas: ['Merit'] } }));
+  fireEvent.change(screen.getByLabelText('Excel file'), { target: { files: [sheet([{ Regno: 'R9' }])] } });
+  expect(await screen.findByText('Quota Sports is not in the list')).toBeTruthy(); fireEvent.click(screen.getByRole('button', { name: 'Add Sports' })); fireEvent.click(screen.getAllByRole('button', { name: 'Add quota' }).pop());
+  expect(await screen.findByText(/Sports added. Choose the file again/)).toBeTruthy(); expect(lists).toHaveBeenCalled();
 });
 test('field rules', () => {
   expect(['31/12/2005', '2005-12-31T00:00:00.000Z', '5-1-2005', ''].map(dateField)).toEqual(['2005-12-31', '2005-12-31', '2005-01-05', '']); expect(studentErrors({ name: 'A', regno: '1', dob: '31/12/2005' })).toEqual({});

@@ -860,6 +860,20 @@ function DefaultStudentListItems({ open }) {
 {open && <ListItemText primaryTypographyProps={{fontSize: "14px", whiteSpace: "normal"}} primary="Pay fees online Cashfree" />}
 </ListItem>
 
+           <ListItem button component={RouterLink} to="/student-pay-fees-credit">
+<ListItemIcon>
+<AccountBalanceWalletIcon />
+</ListItemIcon>
+{open && <ListItemText primaryTypographyProps={{fontSize: "14px", whiteSpace: "normal"}} primary="Pay fees online 2 with credit" />}
+</ListItem>
+
+           <ListItem button component={RouterLink} to="/student-pay-fees-cashfree-credit">
+<ListItemIcon>
+<AccountBalanceWalletIcon />
+</ListItemIcon>
+{open && <ListItemText primaryTypographyProps={{fontSize: "14px", whiteSpace: "normal"}} primary="Pay fees Cashfree with credit" />}
+</ListItem>
+
            <ListItem button component={RouterLink} to="/student-online-fees-3a"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Online fees 3a" />}</ListItem>
            <ListItem button component={RouterLink} to="/student-online-fees-3">
 <ListItemIcon><AccountBalanceWalletIcon /></ListItemIcon>

@@ -10,6 +10,7 @@ import { alpha } from '@mui/material/styles';
 import {
   AccountCircle, Autorenew, Badge, Close, ContentCopy, Edit, FamilyRestroom, Home, Key, MoreHoriz, Person, Save, School, Search, Work, AccountBalance
 } from '@mui/icons-material';
+import { MASTER_FIELDS, MasterField } from './StudentMasterFields';
 import { managementRequest } from './ManageAllUsersPages';
 import { FieldTheme, inputScope } from './crm2FieldTheme';
 
@@ -160,6 +161,10 @@ export function UserProfileDialog({ id, roles = [], onClose, onSaved }) {
   const user = state.user, types = useMemo(() => state.types || {}, [state.types]), readonly = useMemo(() => new Set(state.readonly || []), [state.readonly]);
   const tabs = useMemo(() => (user ? buildTabs(user, types) : []), [user, types]);
   const value = f => (f in draft ? draft[f] : user?.[f]);
+  // A student's program, years, regulation, semester, section and institution are chosen from their masters.
+  const [masters, setMasters] = useState(null), needMasters = editing && isStudent(user?.role) && !masters;
+  useEffect(() => { if (!needMasters) return undefined; const c = new AbortController(); managementRequest('/umd/user-options', undefined, c.signal).then(r => { if (!c.signal.aborted) setMasters(r.masters); }).catch(e => { if (!c.signal.aborted) setError(errorText(e)); }); return () => c.abort(); }, [needMasters]);
+  const now = Object.fromEntries(MASTER_FIELDS.map(f => [f, value(f) ?? '']));
   const onChange = useMemo(() => (f, v) => setDraft(d => ({ ...d, [f]: v })), []);
   const changes = useMemo(() => {
     const out = {};
@@ -213,7 +218,7 @@ export function UserProfileDialog({ id, roles = [], onClose, onSaved }) {
         <FieldTheme><Box sx={{ p: { xs: 2, md: 3 }, overflowY: 'auto', flex: 1, ...inputScope }}>
           <Stack spacing={2}>
             {current?.blocks.filter(([, fields]) => fields.length).map(([title, fields]) => <Block key={title} title={title}>
-              {fields.map(f => <Field key={f} field={f} value={value(f)} type={types[f]} editing={editing} readOnly={readOnlyField(f)} onChange={onChange} roles={roles} />)}
+              {fields.map(f => editing && student && MASTER_FIELDS.includes(f) ? (masters ? <MasterField key={f} field={f} label={nice(f)} size="small" now={now} masters={masters} onPatch={p => setDraft(d => ({ ...d, ...p }))} /> : <Field key={f} field={f} value={value(f)} />) : <Field key={f} field={f} value={value(f)} type={types[f]} editing={editing} readOnly={readOnlyField(f)} onChange={onChange} roles={roles} />)}
               {current.account && editing && <PasswordBox value={password} onChange={setPassword} />}
             </Block>)}
             {current?.education?.length > 0 && <Block title="Education records">

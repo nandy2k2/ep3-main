@@ -24,7 +24,7 @@ const AssignmentCard = memo(function AssignmentCard({ a, onOpen }) {
       <CardActionArea onClick={() => onOpen(a._id)} sx={{ p: 2.25 }} aria-label={`Enter marks for ${a.course} ${a.componentcode}${a.mode === 'Remedial' ? ' remedial' : ''}`}>
         <Stack direction="row" gap={2} alignItems="flex-start">
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Stack direction="row" gap={1} alignItems="center" mb={0.5} flexWrap="wrap"><ComponentChip code={a.componentcode} name={a.component} />{a.mode === 'Remedial' && <ModeChip mode="Remedial" />}<WindowChip {...a} /></Stack>
+            <Stack direction="row" gap={1} alignItems="center" mb={0.5} flexWrap="wrap"><ComponentChip code={a.componentcode} name={a.component} />{a.mode === 'Remedial' && <ModeChip mode="Remedial" />}<WindowChip {...a} />{a.examinerno > 0 && <Chip size="small" variant="outlined" label={a.recheck ? `Examiner ${a.examinerno}, second look` : `Examiner ${a.examinerno}`} />}</Stack>
             <Typography fontWeight={800} sx={{ lineHeight: 1.25 }}>{a.course}</Typography>
             <Typography variant="body2" color="text.secondary">{a.coursecode} · Semester {a.semester} · {a.program}</Typography>
             <Typography variant="body2" color="text.secondary">{a.exam} ({a.examcode})</Typography>

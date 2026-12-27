@@ -17,7 +17,8 @@ const moduleRoutes = { fa: '/fa-statements/', budget: '/budget-control/', cost: 
 export const themes = {
   fa: { hero: 'linear-gradient(120deg, #1d4ed8, #4338ca 55%, #9333ea)', from: '#1d4ed8', to: '#4338ca', main: '#2563eb', soft: alpha('#2563eb', 0.08), icon: AccountBalanceOutlined, tagline: 'Books, statements and audit-ready registers' },
   budget: { hero: 'linear-gradient(120deg, #0f766e, #0e7490 55%, #4338ca)', from: '#0f766e', to: '#0e7490', main: '#059669', soft: alpha('#059669', 0.08), icon: PieChartOutline, tagline: 'Plan, approve and control every rupee' },
-  cost: { hero: 'linear-gradient(120deg, #4338ca, #7c3aed 55%, #db2777)', from: '#4338ca', to: '#7c3aed', main: '#7c3aed', soft: alpha('#7c3aed', 0.08), icon: DonutSmallOutlined, tagline: 'See where money is earned and spent' }
+  cost: { hero: 'linear-gradient(120deg, #4338ca, #7c3aed 55%, #db2777)', from: '#4338ca', to: '#7c3aed', main: '#7c3aed', soft: alpha('#7c3aed', 0.08), icon: DonutSmallOutlined, tagline: 'See where money is earned and spent' },
+  desk: { hero: 'linear-gradient(120deg, #1e3a8a, #4338ca 50%, #7c3aed)', from: '#1e3a8a', to: '#4338ca', main: '#4338ca', soft: alpha('#4338ca', 0.08), icon: AccountBalanceOutlined, tagline: 'All your books, budgets and costs in one place' }
 };
 const palette = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#475569', '#1d4ed8'];
 const getRowId = row => row._id || row.id;
@@ -180,7 +181,10 @@ function ReportView({ module, view, meta, theme, onPeriod }) {
 }
 
 const setupColumns = {
-  account: ['code', 'name', 'nature', 'group', 'schedule', 'subtype', 'cashflow', 'opening', 'openingtype', 'active'],
+  account: ['code', 'name', 'nature', 'group', 'schedule', 'subtype', 'cashflow', 'trading', 'opening', 'openingtype', 'active'],
+  feemap: ['feecategory', 'feeitem', 'receivable', 'income', 'collection', 'concession', 'refundaccount', 'costcentre', 'active'],
+  feemode: ['paymode', 'account'],
+  bankline: ['account', 'date', 'description', 'reference', 'withdrawal', 'deposit'],
   party: ['code', 'name', 'partytype', 'gstin', 'phone', 'email', 'active'],
   voucher: ['date', 'vouchertype', 'voucherno', 'reference', 'narration', 'amount', 'lineCount', 'reversalof', 'reversedby'],
   costcentre: ['code', 'name', 'department', 'campus', 'unit', 'activity', 'active'],
@@ -191,7 +195,7 @@ const setupColumns = {
   strength: ['financialyear', 'program', 'course', 'costcentre', 'unit', 'students']
 };
 const extraHeaders = { amount: 'Amount', lineCount: 'Lines', reversalof: 'Reverses', reversedby: 'Reversed by', status: 'Status', createdBy: 'Entered by', decidedby: 'Decided by', remarks: 'Remarks' };
-const masterKinds = ['account', 'party', 'costcentre'];
+const masterKinds = ['account', 'party', 'costcentre', 'feemap', 'feemode', 'bankline'];
 
 function SetupView({ module, view, meta, theme, autoAdd = false }) {
   const kind = meta.kind, [rows, setRows] = useState([]), [busy, setBusy] = useState(true), [error, setError] = useState(''), [toast, setToast] = useState('');
@@ -205,7 +209,7 @@ function SetupView({ module, view, meta, theme, autoAdd = false }) {
   const budgetLabels = useMemo(() => new Map((meta.options.budgets || []).map(b => [b.id, b.label])), [meta.options.budgets]);
   const columns = useMemo(() => setupColumns[kind].map(key => {
     const field = meta.fields.find(f => f.key === key);
-    return { field: key, headerName: field?.label?.replace(/ \(.*\)$/, '') || extraHeaders[key] || key, type: field?.type === 'number' || ['amount', 'lineCount'].includes(key) ? 'number' : 'string', money: ['amount', 'opening', 'settled', 'change'].includes(key) };
+    return { field: key, headerName: field?.label?.replace(/ \(.*\)$/, '') || extraHeaders[key] || key, type: field?.type === 'number' || ['amount', 'lineCount'].includes(key) ? 'number' : 'string', money: ['amount', 'opening', 'settled', 'change', 'deposit', 'withdrawal'].includes(key) };
   }), [kind, meta.fields]);
   const gridRows = useMemo(() => (kind === 'revision' ? rows.map(r => ({ ...r, budget: budgetLabels.get(r.budget) || r.budget })) : rows), [rows, kind, budgetLabels]);
   const stats = useMemo(() => {
@@ -266,7 +270,7 @@ function SetupView({ module, view, meta, theme, autoAdd = false }) {
     {busy && <LinearProgress sx={{ borderRadius: 9, height: 4, bgcolor: theme.soft, '& .MuiLinearProgress-bar': { bgcolor: theme.main } }} />}
     {error && !editor && !action && <Alert severity="error" variant="outlined" sx={{ borderRadius: 3, bgcolor: '#fff' }} onClose={() => setError('')}>{error}</Alert>}
     {busy && !rows.length ? <Skeleton variant="rounded" height={360} sx={{ borderRadius: 4 }} />
-      : !rows.length ? <EmptyState icon={SettingsSuggestOutlined} theme={theme} title="Nothing here yet" hint={kind === 'voucher' ? 'Post your first voucher. Every book, statement and cost report in these modules is built from vouchers.' : `Add the first record${kind !== 'revision' ? ', or fill the Excel template and import many at once' : ''}.`} action={<Button variant="contained" startIcon={<Add />} sx={solid(theme)} onClick={() => setEditor({})}>{addLabel}</Button>} />
+      : !rows.length ? <EmptyState icon={SettingsSuggestOutlined} theme={theme} title="Nothing here yet" hint={kind === 'bankline' ? 'Upload the bank statement with the Excel template, or add the lines one by one.' : kind === 'voucher' ? 'Post your first voucher. Every book, statement and cost report in these modules is built from vouchers.' : `Add the first record${kind !== 'revision' ? ', or fill the Excel template and import many at once' : ''}.`} action={<Button variant="contained" startIcon={<Add />} sx={solid(theme)} onClick={() => setEditor({})}>{addLabel}</Button>} />
         : <ResultGrid columns={columns} rows={gridRows} actions={rowActions} theme={theme} />}
     {editor && <Modal title={editor._id ? `Edit ${meta.title.toLowerCase()}` : `New ${meta.title.toLowerCase()}`} subtitle={meta.moduleTitle} theme={theme} maxWidth={kind === 'voucher' ? 'xl' : 'md'} onClose={() => !busy && setEditor(null)}>
       <RecordEditor key={editor._id || 'new'} fields={meta.fields} lineFields={meta.lineFields} row={editor} options={meta.options} busy={busy} onSave={save} theme={theme} />
@@ -318,4 +322,4 @@ export default function FinLedgerPage({ module }) {
     <Workspace key={module + view} module={module} view={view} />
   </MenuPageShell>;
 }
-export { moduleRoutes };
+export { moduleRoutes, EmptyState };

@@ -5,7 +5,7 @@ import { inr, fmt } from './feesDashboardApi';
 export const NONE = 'Not specified';
 // Chart colours checked for colour-blind separation and contrast on white.
 export const SERIES = { paid: ['Paid', '#0d9488'], concession: ['Concession', '#7c3aed'], balance: ['Balance', '#e11d48'], amount: ['Amount', '#2563eb'], inledger: ['In ledger', '#2563eb'], notinledger: ['Not in ledger', '#ea580c'], netamount: ['Net collection', '#0d9488'], total: ['Net collection', '#0d9488'] };
-export const LABEL = { toprogramcode: 'New program', toacademicyear: 'New academic year', createdbyname: 'Done by',
+export const LABEL = { rulename: 'Name', toprogramcode: 'New program', toacademicyear: 'New academic year', createdbyname: 'Done by',
   misctype: 'Collected from', bankname: 'Bank', state: 'Status',
   inledger: 'In ledger', notinledger: 'Not in ledger', pending: 'Pending', source: 'Found in', students: 'Students',
   academicyear: 'Academic year', admissionyear: 'Admission year', institution: 'Institution', department: 'Department', program: 'Program', programcode: 'Program code', programname: 'Program name', level: 'Level', regulation: 'Regulation', major: 'Major', minor: 'Minor',

@@ -66,6 +66,7 @@ import Battery4BarIcon from '@mui/icons-material/Battery4Bar';
 import BookIcon from '@mui/icons-material/Book';
 import BrightnessHighIcon from '@mui/icons-material/BrightnessHigh';
 import DomainAddIcon from '@mui/icons-material/DomainAdd';
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import PriceChangeIcon from '@mui/icons-material/PriceChange';
 import PolicyIcon from '@mui/icons-material/Policy';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
@@ -171,6 +172,17 @@ export function menuitemsall() {
         </AccordionDetails>
       </Accordion>
       <Accordion>
+        <AccordionSummary expandIcon={<ArrowDropDownIcon />}><AdminPanelSettingsIcon sx={{marginRight:1,flexShrink:0}}/><Typography>Menu System</Typography></AccordionSummary>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/menu-system/employee-entry"><ListItemText primary="Employee entry new" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-system/manage-users"><ListItemText primary="Manage users" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-system/roles"><ListItemText primary="Role list" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-system/password"><ListItemText primary="Password" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-system/admission-category-change"><ListItemText primary="Admission Category Change" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-system/db-backup"><ListItemText primary="DB Backup new" /></ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
         <AccordionSummary expandIcon={<ArrowDropDownIcon />}><DomainAddIcon sx={{marginRight:1,flexShrink:0}}/><Typography>University setup</Typography></AccordionSummary>
         <AccordionDetails>
           <ListItem button component={RouterLink} to="/university-trust-details"><ListItemText primary="Trust details" /></ListItem>
@@ -192,6 +204,8 @@ export function menuitemsall() {
           <ListItem button component={RouterLink} to="/programmanagement"><ListItemText primary="Program master" /></ListItem>
           <ListItem button component={RouterLink} to="/program-master-new"><ListItemText primary="Program master new" /></ListItem>
           <ListItem button component={RouterLink} to="/semester-master"><ListItemText primary="Semester master" /></ListItem>
+          <ListItem button component={RouterLink} to="/section-master"><ListItemText primary="Section master" /></ListItem>
+          <ListItem button component={RouterLink} to="/category-master"><ListItemText primary="Category master" /></ListItem>
           <ListItem button component={RouterLink} to="/fee-configuration-new-semesters"><ListItemText primary="Program semester" /></ListItem>
           <ListItem button component={RouterLink} to="/university-institute-program"><ListItemText primary="Institute Program" /></ListItem>
           <ListItem button component={RouterLink} to="/practical-batch-assignment"><ListItemText primary="Practical batch assignment" /></ListItem>
@@ -402,8 +416,12 @@ export function menuitemsall() {
           <ListItem button component={RouterLink} to="/exam-coordinator-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Exam coordinator dashboard" />}</ListItem>
           <ListItem button component={RouterLink} to="/exam-conduct-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Exam conduct dashboard" />}</ListItem>
           <ListItem button component={RouterLink} to="/invigilator-dashboard-new"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Invigilator dashboard new" />}</ListItem>
+          <ListItem button component={RouterLink} to="/financial-accounting-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Financial Accounting Dashboard" />}</ListItem>
+          <ListItem button component={RouterLink} to="/marks-entry-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Marks entry dashboard" />}</ListItem>
           <ListItem button component={RouterLink} to="/my-invigilation"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="My invigilation" />}</ListItem>
           <ListItem button component={RouterLink} to="/ufm-approvals"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="UFM approvals" />}</ListItem>
+          <ListItem button component={RouterLink} to="/library-admin-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Library admin dashboard" />}</ListItem>
+          <ListItem button component={RouterLink} to="/librarian-dashboard"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Librarian dashboard" />}</ListItem>
           <ListItem button component={RouterLink} to="/faculty-dashboard-3"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Faculty dashboard 3" />}</ListItem>
           <ListItem button component={RouterLink} to="/academic-coordinator-dashboard-2"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Academic coordinator dashboard 2" />}</ListItem>
           <ListItem button component={RouterLink} to="/exam-coordinator-dashboard-2"><ListItemIcon><DashboardIcon /></ListItemIcon>{open && <ListItemText primary="Exam coordinator dashboard 2" />}</ListItem>
@@ -3049,7 +3067,19 @@ export function menuitemsall() {
           ['/onboarding/employees','Employee onboarding'],
           ['/onboarding/students','Student upload'],
           ['/onboarding/course-assessment','Combined course assessment'],
-          ['/onboarding/teacher-subjects','Teacher Subject']
+          ['/onboarding/teacher-subjects','Teacher Subject'],
+          ['/onboarding/exam-duty','Exam duty'],
+          ['/onboarding/practical-batch-new','Practical batch new'],
+          ['/onboarding/fees-assign','Fees Assign'],
+          ['/onboarding/student-gr','Student GR'],
+          ['/onboarding/student-leave-request','Student Leave request'],
+          ['/onboarding/student-remark','Student remark'],
+          ['/onboarding/student-remark-report','Student remark report'],
+          ['/onboarding/material-upload','Material upload'],
+          ['/onboarding/material-download','Material download'],
+          ['/onboarding/timeslot-master','Timeslot master'],
+          ['/onboarding/admin-attendance','Admin attendance'],
+          ['/onboarding/admin-attendance-report','Admin attendance report']
         ].map(([path,title])=><ListItem key={path} button component={RouterLink} to={path}><ListItemIcon><OnboardingIcon/></ListItemIcon>{open&&<ListItemText primary={title} primaryTypographyProps={{fontSize:14,whiteSpace:'normal'}}/>}</ListItem>)}</AccordionDetails>
       </Accordion>
       <Accordion>
@@ -7911,10 +7941,13 @@ export function menuitemsall() {
           ['/fa-statements/parties','Party master'],
           ['/fa-statements/vouchers','Voucher entry'],
           ['/fa-statements/balance-sheet','Balance Sheet'],
+          ['/fa-statements/profit-loss','Profit and Loss Account'],
+          ['/fa-statements/trading-account','Trading Account'],
           ['/fa-statements/income-expenditure','Income & Expenditure Account'],
           ['/fa-statements/trial-balance','Trial Balance (Opening, Debit, Credit and Closing)'],
           ['/fa-statements/receipts-payments','Receipts & Payments Account'],
           ['/fa-statements/cash-flow','Cash Flow Statement (Direct and Indirect Method)'],
+          ['/fa-statements/chart-accounts','Chart of Accounts-wise Report'],
           ['/fa-statements/general-ledger','General Ledger Report'],
           ['/fa-statements/party-ledger','Party-wise Ledger Report'],
           ['/fa-statements/day-book','Day Book'],
@@ -11467,6 +11500,7 @@ export function menuitemsall() {
           <ListItem button component={RouterLink} to="/settings-access-password"><ListItemIcon><BusinessIcon /></ListItemIcon>{open && <ListItemText primary="Access password" />}</ListItem>
           <ListItem button component={RouterLink} to="/settings-dummy-purchase-new-data"><ListItemIcon><FactCheckOutlinedIcon /></ListItemIcon>{open && <ListItemText primary="Dummy purchase new data" />}</ListItem>
           <ListItem button component={RouterLink} to="/settings-ayurveda-exam-dummy-data"><ListItemIcon><FactCheckOutlinedIcon /></ListItemIcon>{open && <ListItemText primary="Ayurveda exam dummy data generator" />}</ListItem>
+          <ListItem button component={RouterLink} to="/settings-finance-dummy-data"><ListItemIcon><FactCheckOutlinedIcon /></ListItemIcon>{open && <ListItemText primary="Finance dummy data generator" />}</ListItem>
 
 
 

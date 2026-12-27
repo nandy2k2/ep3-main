@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { managementRequest } from './ManageAllUsersPages';
 import { UserProfileDialog, UserQuickSearch, buildTabs, randomPassword } from './UserProfileDialog';
 
+jest.mock('../api/ep1', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }));
 jest.mock('./ManageAllUsersPages', () => ({ managementRequest: jest.fn() }));
 const types = { name: 'String', email: 'String', phone: 'String', role: 'String', status: 'Number', city: 'String', regno: 'String', programcode: 'String', department: 'String', birthdate: 'Date', feecategory: 'String' };
 const student = { _id: 'u1', name: 'Asha Rao', email: 'asha@x.com', phone: '98765', role: 'Student', status: 1, regno: 'MBA20260001', programcode: 'MBA', city: 'Pune', graduationinstitution: 'Fergusson', education: [{ level: 'Graduation', institution: 'Fergusson', marks: 72 }] };
