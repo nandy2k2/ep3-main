@@ -449,7 +449,258 @@ Section | Classes | Present | Absent | Attendance %
 A | 20 | 1080 | 120 | 90%
 B | 18 | 756 | 324 | 70%
 ! With the limit at 75%, section B is shown in amber.
-
+## 16. Homework assign
+> Choose class and course > Enter the due date > Type the homework > ?Same for everyone? | No: Untick the box and type for each student > Select the students > Submit homework > See it under Assigned homework
++ Homework
+Field | Example
+Course | Kriya Sharir (AYUG101)
+Assignment date | 04-01-2027
+Due date | 08-01-2027
+Homework | Read chapter 1 and answer questions 1 to 5
+Students | 60 selected, 2 with a shorter homework
+! All 60 students see it on My homework, and 2 of them see their own text.
+## 17. My homework
+> [Student] Open My homework > Read the homework > Choose the files > Submit > [Teacher] Give a remark > ?Correction asked? | Yes: Student submits again > Homework is checked
++ Submission
+Field | Example
+Answer or note | Questions 1 to 5 are in the PDF
+Files | answers.pdf, chart.jpg
+## 18. Check homework
+> Choose program and course > Choose the homework > Open the files > Select the students > Type the remark > ?Correction needed? | Yes: Tick Let them submit again > Save remarks
++ Remarks
+Name | Status | Remark
+Asha Rao | Submitted | Neat work. Well done.
+Ravi Kumar | Late | Question 3 is not complete
+! Ravi can submit again, and both see the remark in the student login.
+## 19. Question paper
+> Click Add > Choose class and course > Choose exam or question type > Choose the file > ?Already uploaded? | Yes: Edit that entry > Upload > View it on the page
++ Entries
+Page | Course | Type | File
+Question paper entry | Kriya Sharir | Internal exam | kriya-set-a.pdf
+Question bank entry | Kriya Sharir | 5 marks | kriya-5-marks.docx
+## 20. View question paper
+> Choose class and course > Click an exam type or question type > View the file > ?Copy needed? | Yes: Click the download button > Close
++ Find a paper
+Filter | Choice
+Program | Ayurveda, semester 1
+Course | Kriya Sharir
+Exam type | Internal exam
+! The papers of that course are shown with View and download only.
+## 21. Query
+> [User] Add query > Choose the user > Type the query > [Other user] Open View query > Send response > [User] Read the response > ?Need more? | Yes: Write again > Mark as closed
++ Query and response
+Field | Example
+User | Meera Nair, Faculty
+Query | When is the next internal test?
+Response | On 12 January, 10 am, room 204
+! The status goes from Open to Answered.
+## 22. Teacher Registration
+> Search the teacher > ?Can the teacher log in now? | Yes: Leave the status Active (1) > Change the switch > Confirm > Check the status
++ Teacher status
+Name | Phone | Status
+Meera Nair | 9000000001 | Active (1)
+Arun Das | 9000000002 | Not active (0)
+! Arun Das cannot log in until the status is Active.
+## 23. Assign mentorship
+> Choose the class > Choose the mentor > Select the students > Assign > ?Has another mentor? | Yes: Click Change mentor > Open Mentor assignment report
++ Mentorship
+Reg no | Student | Mentor
+R101 | Asha Rao | Meera Nair
+R102 | Imran Shaikh | Meera Nair
+! The report shows 2 students for Meera Nair.
+## 24. Social detail
+> Add social detail > Choose class and student > Choose relationship status > Enter family and personality > Tick the stressors > ?Do the numbers agree? | No: Correct siblings, brothers or sisters > Save
++ Social detail
+Field | Example
+Relationship status | Good
+Siblings | 2
+Brothers | 1
+Sisters | 1
+Stressors | Academic, Finances
+! 1 brother and 1 sister agree with 2 siblings, so it is saved.
+## 25. Student Health History
+> Add health record > Choose class and student > Choose the teacher > Enter the tests > ?Was in hospital? | Yes: Write the reason and dates > Save health record
++ Health record
+Field | Value | Remark
+BMI | 21.5 | Normal
+Hb | 12.8 | Normal
+Hepatitis | Negative | Tested in June
+Hospitalization | No |
+! The card shows the BMI as normal.
+## 26. Student counselling
+> Choose the class > Filter or search > Click the student > Correct the details > ?Any box in red? | Yes: Correct it > Save details > Print if needed
++ Details to correct
+Group | Detail | New value
+Contact | City | Pune
+Family and guardian | Father's mobile | 9000000021
+! Only these two details change.
+## 27. Student meeting
+> Choose the class > Select the students > Type note and suggestion > ?Meet again? | Yes: Enter the next date > Save meeting > Open Student meeting reports
++ Student meeting
+Student | Note | Suggestion | Next date
+Asha Rao | Low attendance in practicals | Attend the extra class | 05/01/2027
+Imran Shaikh | Doing well | Join the quiz team |
+! Two meetings are saved with today as the meeting date.
+## 28. Mentorship report
+> Choose the class > ?One student only? | Yes: Choose the student > Enter the dates > Click a kind of entry > Excel or Print / PDF
++ Report choices
+Field | Example
+Student | Asha Rao
+From date | 01/12/2026
+To date | 31/12/2026
+! All her entries of December are shown, newest first.
+## 29. Daily collection report
+> Enter the dates > Choose the institution > Choose fee items and mode > ?Need each receipt? | Yes: Click Detail | No: Click Summary - Pivot > Choose the export type > Export
++ Two receipts of one day
+Receipt | Fee item | Mode | Amount
+A/101 | Tuition fee | Cash | 10,000
+A/102 | Tuition fee | UPI | 5,000
+A/102 | Exam fee | UPI | 500
+! Head wise: Tuition fee 15,000 and Exam fee 500. The total is 15,500.
+## 30. Student list
+> Choose the class > ?All students? | No: Click Fee paid or Cancelled > Search if needed > Excel or Print / PDF
+## 31. Fee receive list
+> Choose the class > Choose Receive or Pending > ?One student only? | Yes: Choose the student > Check the total > Excel or Print / PDF
++ Pending list
+Student | Fee item | Amount | Received | Pending
+Asha Rao | Tuition fee | 40,000 | 25,000 | 15,000
+! Asha appears in Receive with 25,000 and in Pending with 15,000.
+## 32. Faculty profile
+> Choose the designation > Choose the faculty > Click a card for its records > Excel or Print / PDF
+## 33. Inward
+> Letter arrives > Click Add inward > Choose for whom > Enter the subject > ?Scanned copy ready? | Yes: Choose the file > Save
++ Inward letter
+Field | Example
+From whom | State University
+For whom | Dr Meera Nair
+Received by | Front office
+Subject | Affiliation renewal
+! It is saved with a number such as IN/2026/0001.
+## 34. Outward
+> Click Add outward > Choose from whom > Enter for whom and subject > Choose the type and charges > ?Reply to an inward? | Yes: Pick the inward > Save
++ Outward letter
+Field | Example
+From whom | Dr Meera Nair
+For whom | State University
+Type | Courier
+Charges | 120
+Inward reply | Yes, IN/2026/0001
+! The inward subject Affiliation renewal fills in by itself.
+## 35. Inward and Outward reports
+> Open the report > Enter the dates > Click a row for details > Excel or Print / PDF
+## 36. Duplicate fees receipt
+> Choose the class and student > Click the receipt > ?Is it cancelled? | Yes: No duplicate can be made | No: Generate duplicate > Print or download
++ Duplicate
+Field | Example
+Receipt no | A/101
+Reason | Original lost
+! The receipt is marked DUPLICATE RECEIPT, copy 1.
+## 37. Enrollment change
+> Choose the present class > Choose the new semester and year > ?Hold pending fees? | Yes: Choose Yes | No: Choose No > Untick who should stay > Click Move > Save the change
++ Class of semester 1
+Student | Pending fees | Yes | No
+Asha Rao | 0 | Moves | Moves
+Imran Shaikh | 6,000 | Stays | Moves
+! With Yes only Asha moves. With No both move, and 6,000 stays in Imran's ledger.
+## 38. Certificate type master
+> Click Add type > Enter the name and charges > Save > Use it in Certificate issue
++ Certificate types
+Certificate type | Charges | Active
+Bonafide | 100 | Yes
+Transfer certificate | 500 | Yes
+## 39. Certificate issue
+> Click Issue certificate > Choose the type > Choose the class and student > ?Money received? | Yes: Enter fees paid and pay date > Enter term amounts if needed > Save
++ Bonafide certificate
+Field | Example
+Student | Asha Rao
+Charges | 100
+Fees paid | 100
+Term and fee | 1, 25,000
+Expenses | Term 1, 3,000
+! It is saved with a number such as CERT/2026/0001 and shown as Paid.
+## 40. Circular entry and View circular
+> Click New circular > Choose year and program > Tick the targets > Write the circular > Save > ?Printed copy needed? | Yes: Print from View circular | No: Read it on screen > Circular is ready
++ Circular
+Field | Example
+Entry no | CIR/2026/0001
+Target | Teacher, Student
+Subject | Internal examinations
+Status | Active
+! Students of that program see it in their login.
+## 41. Notice and View notice
+> Click New notice > Tick the targets > Choose the class > Write the notice > ?Send it now? | Yes: Save and send | No: Save only > Choose Email or WhatsApp > Check the result
++ Notice
+Field | Example
+Target | Student, Parent
+Class | BBA, semester 1
+Notice | Parent meeting on 9 January at 10 am
+! It is saved as NOT/2026/0001, and each person's result is shown after sending.
+## 42. Student user communication
+> Choose the class > Untick anyone not needed > ?Email or WhatsApp? | Email: Choose sender and template | WhatsApp: Choose Ping template > Check the preview > Send > Open Message log
++ Email
+Field | Example
+Subject | Message from {{institution}}
+Text | Dear {{name}}, fees are due on 5 January.
+! Asha gets "Dear Asha Rao, fees are due on 5 January."
+## 43. Attendance summary
+> Mark Admin attendance > Choose class and dates > ?One row per student? | Yes: Choose Summary | No: Choose Detail > Click Generate > Excel or print
++ Summary
+Student | Classes | Present | Absent
+Asha Rao | 20 | 18 | 2
+Imran Shaikh | 20 | 13 | 7
+! Asha has 90% and Imran has 65%.
+## 44. Attendance SMS
+> Mark Admin attendance > Choose class and date > ?Anyone absent? | Yes: Click Email or WhatsApp | No: Nothing to send > Choose the template > Send > Check the result
++ Absent on 5 January
+Student | Classes missed | Send to
+Imran Shaikh | 2 of 4 | Parent
+! The parent gets the date and the courses missed.
+## 45. Student photo upload bulk
+> Name photos with the reg no > Drop the photos > ?All matched? | Yes: Click Upload | No: Correct the file names > See Class photos
++ File names
+File name | Result
+R101.jpg | Ready
+asha.jpg | Not matched
+! Only R101.jpg can be uploaded.
+## 46. Auto roll no
+> Choose the class > Choose the order > Click Generate > ?Is the list right? | Yes: Save roll no | No: Change the choices > Roll nos are ready
++ BBA, semester 1
+Student | Old roll no | New roll no
+Asha Rao | None | 001
+Imran Shaikh | 12 | 002
+! Asha is New and Imran is Changed.
+## 47. Student document upload
+> Choose class and student > Choose the type > Choose the file > Save > ?Is it correct? | Yes: Click Verify | No: Edit and set Rejected > Document is kept
++ Many files
+File name | Student | Document
+R101_Aadhaar card.pdf | Asha Rao | Aadhaar card
+R102_10th marksheet.jpg | Imran Shaikh | 10th marksheet
+! Both files are saved as Pending.
+## 48. Assessment bill
+> Click Add charge > Choose year and course > Enter particular and base > Enter charge and minimum > Save
++ Charges
+Course | Particular | Base | Charge | Minimum
+UG | Answer book checking | Per answer book | 12 | 200
+PG | Paper setting | Per paper | 600 | 600
+! Each charge appears as a card.
+## 49. Campus Placement
+> Click Add placement > Enter date and institute > Choose the class > Tick the students > ?Others also appeared? | Yes: Type the higher number | No: Keep the ticked count > Save
++ Placement drive
+Student | Appeared | Selected | Joined
+Asha Rao | Yes | Yes | Yes
+Imran Shaikh | Yes | No | No
+! Appeared 2, selected 1, placed 1.
+## 50. Scholarship entry
+> Click Add scholarship > Choose the student > Enter type and amount > ?Paid by cheque? | Yes: Enter cheque no and bank | No: Leave them empty > Save
++ Scholarship
+Field | Example
+Student | Asha Rao
+Type | Govt
+Amount | 15,000
+Cheque no | 000123
+! The record is saved. Her ledger does not change.
+## 51. Syllabus view
+> Choose the class > Choose the course > Read units and chapters > ?Need a copy? | Yes: Download PDF | No: Search on the page > Syllabus is read
 @@ hr
 > Add the employee > Set manager and leave > Mark attendance and leave > ?Absent without leave? | Yes: Leave or pay is deducted > Process salary > Pay by bank file > Deposit TDS, PF and ESI
 ## Payroll Dashboard 2

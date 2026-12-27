@@ -5418,5 +5418,908 @@
         "Combined class": ""
       }
     ]
+  },
+  "deskhomework": {
+    "headers": {
+      "Academic year": "academicyear",
+      "Program code": "programcode",
+      "Semester": "semester",
+      "Course code": "coursecode",
+      "Assignment date": "assigndate",
+      "Due date": "duedate",
+      "Reg nos": "regnos",
+      "Homework": "homework"
+    },
+    "required": [
+      "Academic year",
+      "Program code",
+      "Semester",
+      "Course code",
+      "Due date",
+      "Homework"
+    ],
+    "samples": [
+      {
+        "Academic year": "2026-27",
+        "Program code": "SAMPLE",
+        "Semester": "1",
+        "Course code": "SAMPLE101",
+        "Assignment date": "01-01-2027",
+        "Due date": "08-01-2027",
+        "Reg nos": "",
+        "Homework": "Read chapter 1 and answer questions 1 to 5"
+      },
+      {
+        "Academic year": "2026-27",
+        "Program code": "SAMPLE",
+        "Semester": "1",
+        "Course code": "SAMPLE101",
+        "Assignment date": "01-01-2027",
+        "Due date": "08-01-2027",
+        "Reg nos": "SAMPLE001, SAMPLE002",
+        "Homework": "Draw and label the chart"
+      }
+    ]
+  },
+  "deskhwremark": {
+    "headers": {
+      "Homework no": "hwno",
+      "Reg no": "regno",
+      "Remark": "remark",
+      "Submit again": "resubmit"
+    },
+    "required": [
+      "Homework no",
+      "Reg no",
+      "Remark"
+    ],
+    "samples": [
+      {
+        "Homework no": "HW-SAMPLE-1",
+        "Reg no": "SAMPLE001",
+        "Remark": "Neat work. Well done.",
+        "Submit again": ""
+      },
+      {
+        "Homework no": "HW-SAMPLE-1",
+        "Reg no": "SAMPLE002",
+        "Remark": "Question 3 is not complete",
+        "Submit again": "Yes"
+      }
+    ]
+  },
+  "deskpaper": {
+    "headers": {
+      "File name": "filename",
+      "Submission date": "submissiondate",
+      "Academic year": "academicyear",
+      "Program code": "programcode",
+      "Semester": "semester",
+      "Course code": "coursecode",
+      "Exam type": "examtype",
+      "Note": "note"
+    },
+    "required": [
+      "File name",
+      "Academic year",
+      "Program code",
+      "Semester",
+      "Course code",
+      "Exam type"
+    ],
+    "samples": [
+      {
+        "File name": "sample-1.pdf",
+        "Submission date": "01-01-2027",
+        "Academic year": "2026-27",
+        "Program code": "SAMPLE",
+        "Semester": "1",
+        "Course code": "SAMPLE101",
+        "Exam type": "Internal exam",
+        "Note": "Set A"
+      },
+      {
+        "File name": "sample-2.docx",
+        "Submission date": "01-01-2027",
+        "Academic year": "2026-27",
+        "Program code": "SAMPLE",
+        "Semester": "1",
+        "Course code": "SAMPLE101",
+        "Exam type": "University exam",
+        "Note": ""
+      }
+    ]
+  },
+  "deskbank": {
+    "headers": {
+      "File name": "filename",
+      "Submission date": "submissiondate",
+      "Academic year": "academicyear",
+      "Program code": "programcode",
+      "Semester": "semester",
+      "Course code": "coursecode",
+      "Question type": "questiontype",
+      "Note": "note"
+    },
+    "required": [
+      "File name",
+      "Academic year",
+      "Program code",
+      "Semester",
+      "Course code",
+      "Question type"
+    ],
+    "samples": [
+      {
+        "File name": "sample-1.pdf",
+        "Submission date": "01-01-2027",
+        "Academic year": "2026-27",
+        "Program code": "SAMPLE",
+        "Semester": "1",
+        "Course code": "SAMPLE101",
+        "Question type": "5 marks",
+        "Note": "Set A"
+      },
+      {
+        "File name": "sample-2.docx",
+        "Submission date": "01-01-2027",
+        "Academic year": "2026-27",
+        "Program code": "SAMPLE",
+        "Semester": "1",
+        "Course code": "SAMPLE101",
+        "Question type": "10 marks",
+        "Note": ""
+      }
+    ]
+  },
+  "deskquery": {
+    "headers": {
+      "User email": "toemail",
+      "Query": "query"
+    },
+    "required": [
+      "User email",
+      "Query"
+    ],
+    "samples": [
+      {
+        "User email": "sample.teacher@example.com",
+        "Query": "Sample: when is the next internal test?"
+      },
+      {
+        "User email": "sample.clerk@example.com",
+        "Query": "Sample: please share the room list"
+      }
+    ]
+  },
+  "deskteacher": {
+    "headers": {
+      "Email": "email",
+      "Name": "name",
+      "Phone": "phone",
+      "Status": "status"
+    },
+    "required": [
+      "Email",
+      "Status"
+    ],
+    "samples": [
+      {
+        "Email": "sample.teacher@example.com",
+        "Name": "Sample Teacher",
+        "Phone": "9000000001",
+        "Status": "Active"
+      },
+      {
+        "Email": "sample.teacher2@example.com",
+        "Name": "Sample Teacher Two",
+        "Phone": "9000000002",
+        "Status": "Not active"
+      }
+    ]
+  },
+  "deskmentor": {
+    "headers": {
+      "Reg no": "regno",
+      "Mentor email": "mentoremail"
+    },
+    "required": [
+      "Reg no",
+      "Mentor email"
+    ],
+    "samples": [
+      {
+        "Reg no": "SAMPLE001",
+        "Mentor email": "sample.teacher@example.com"
+      },
+      {
+        "Reg no": "SAMPLE002",
+        "Mentor email": "sample.teacher@example.com"
+      }
+    ]
+  },
+  "desksocial": {
+    "headers": {
+      "Reg no": "regno",
+      "Remark date": "date",
+      "Relationship status": "relationshipstatus",
+      "No of family members": "familymembers",
+      "No of siblings": "siblings",
+      "No of brothers": "brothers",
+      "Brothers qualification": "brothersqualification",
+      "Brothers occupation": "brothersoccupation",
+      "No of sisters": "sisters",
+      "Sisters occupation": "sistersoccupation",
+      "Personality": "personality",
+      "Temperament": "temperament",
+      "Participation in group projects": "groupproject",
+      "Relationship with faculty": "facultyrelationship",
+      "Relationship with friends and peers": "friendsrelationship",
+      "Home sickness": "homesickness",
+      "Stressors": "stressors"
+    },
+    "required": [
+      "Reg no",
+      "Relationship status"
+    ],
+    "samples": [
+      {
+        "Reg no": "SAMPLE001",
+        "Remark date": "15-12-2026",
+        "Relationship status": "Good",
+        "No of family members": "5",
+        "No of siblings": "2",
+        "No of brothers": "1",
+        "Brothers qualification": "B.Com",
+        "Brothers occupation": "Accountant",
+        "No of sisters": "1",
+        "Sisters occupation": "Teacher",
+        "Personality": "Introvert",
+        "Temperament": "Peaceful",
+        "Participation in group projects": "Average",
+        "Relationship with faculty": "Respectful",
+        "Relationship with friends and peers": "Has close friends",
+        "Home sickness": "Misses home at times",
+        "Stressors": "Academic, Finances"
+      },
+      {
+        "Reg no": "SAMPLE002",
+        "Remark date": "16-12-2026",
+        "Relationship status": "Need to improve",
+        "No of family members": "4",
+        "No of siblings": "1",
+        "No of brothers": "1",
+        "Brothers qualification": "Class 12",
+        "Brothers occupation": "Student",
+        "No of sisters": "0",
+        "Sisters occupation": "",
+        "Personality": "Extrovert",
+        "Temperament": "Aggressive",
+        "Participation in group projects": "Good",
+        "Relationship with faculty": "Needs support",
+        "Relationship with friends and peers": "Friendly",
+        "Home sickness": "No",
+        "Stressors": "Family"
+      }
+    ]
+  },
+  "deskhealth": {
+    "headers": {
+      "Reg no": "regno",
+      "Entry date": "date",
+      "BMI": "bmi",
+      "BMI remark": "bmiremark",
+      "Hb": "hb",
+      "Hb remark": "hbremark",
+      "Thalassemia": "thalassemia",
+      "Thalassemia remark": "thalassemiaremark",
+      "Hepatitis": "hepatitis",
+      "Hepatitis remark": "hepatitisremark",
+      "Other health problem": "otherproblem",
+      "Other health problem remark": "otherproblemremark",
+      "Hospitalization": "hospitalization",
+      "Hospitalization remark": "hospitalizationremark",
+      "Teacher email": "teacheremail",
+      "Status": "status"
+    },
+    "required": [
+      "Reg no",
+      "Teacher email"
+    ],
+    "samples": [
+      {
+        "Reg no": "SAMPLE001",
+        "Entry date": "15-12-2026",
+        "BMI": "21.5",
+        "BMI remark": "Normal",
+        "Hb": "12.8",
+        "Hb remark": "Normal",
+        "Thalassemia": "Negative",
+        "Thalassemia remark": "",
+        "Hepatitis": "Negative",
+        "Hepatitis remark": "",
+        "Other health problem": "Asthma",
+        "Other health problem remark": "Carries an inhaler",
+        "Hospitalization": "No",
+        "Hospitalization remark": "",
+        "Teacher email": "sample.teacher@example.com",
+        "Status": "Active"
+      },
+      {
+        "Reg no": "SAMPLE002",
+        "Entry date": "16-12-2026",
+        "BMI": "17.9",
+        "BMI remark": "Low weight",
+        "Hb": "10.2",
+        "Hb remark": "Low",
+        "Thalassemia": "Not tested",
+        "Thalassemia remark": "",
+        "Hepatitis": "Not tested",
+        "Hepatitis remark": "",
+        "Other health problem": "",
+        "Other health problem remark": "",
+        "Hospitalization": "Yes",
+        "Hospitalization remark": "Dengue, June 2026",
+        "Teacher email": "sample.teacher@example.com",
+        "Status": "Active"
+      }
+    ]
+  },
+  "deskmeeting": {
+    "headers": {
+      "Reg no": "regno",
+      "Meeting date": "date",
+      "Note": "note",
+      "Suggestion": "suggestion",
+      "Next date": "nextdate"
+    },
+    "required": [
+      "Reg no",
+      "Note"
+    ],
+    "samples": [
+      {
+        "Reg no": "SAMPLE001",
+        "Meeting date": "15-12-2026",
+        "Note": "Sample: low attendance in practicals",
+        "Suggestion": "Attend the extra class",
+        "Next date": "05-01-2027"
+      },
+      {
+        "Reg no": "SAMPLE002",
+        "Meeting date": "15-12-2026",
+        "Note": "Sample: doing well",
+        "Suggestion": "Join the quiz team",
+        "Next date": ""
+      }
+    ]
+  },
+  "deskcounsel": {
+    "headers": {
+      "Reg no": "regno",
+      "Name": "name",
+      "Gender": "gender",
+      "Date of birth": "dob",
+      "Category": "category",
+      "Nationality": "nationality",
+      "Aadhaar number": "aadhar",
+      "PAN": "pan",
+      "ABC ID": "abcid",
+      "Person with disability": "isdisabled",
+      "Mobile": "phone",
+      "Other contact number": "contact",
+      "Address": "address",
+      "Present address": "presentaddress",
+      "Permanent address": "permanentaddress",
+      "City": "city",
+      "District": "district",
+      "State": "state",
+      "Country": "country",
+      "Pin code": "pincode",
+      "Father name": "fathername",
+      "Father mobile": "fathermobile",
+      "Mother name": "mothername",
+      "Mother mobile": "mothermobile",
+      "Guardian name": "guardianname",
+      "Guardian mobile": "guardianmobile",
+      "Guardian email": "guardianemail",
+      "Annual income": "annualincome",
+      "Roll no": "rollno",
+      "Scholar number": "scholarnumber",
+      "Major": "Major",
+      "Minor": "Minor",
+      "Medium of instruction": "Mediumofinstruction",
+      "Eligibility": "eligibilityname",
+      "Scholarship": "scholarship",
+      "NCC or NSS": "ncctype",
+      "Skills": "skills",
+      "Comments": "comments"
+    },
+    "required": [
+      "Reg no"
+    ],
+    "samples": [
+      {
+        "Reg no": "SAMPLE001",
+        "Name": "",
+        "Gender": "Female",
+        "Date of birth": "05-06-2006",
+        "Category": "",
+        "Nationality": "",
+        "Aadhaar number": "",
+        "PAN": "",
+        "ABC ID": "",
+        "Person with disability": "",
+        "Mobile": "9000000011",
+        "Other contact number": "",
+        "Address": "",
+        "Present address": "",
+        "Permanent address": "",
+        "City": "Pune",
+        "District": "",
+        "State": "",
+        "Country": "",
+        "Pin code": "",
+        "Father name": "Ramesh Rao",
+        "Father mobile": "9000000021",
+        "Mother name": "",
+        "Mother mobile": "",
+        "Guardian name": "",
+        "Guardian mobile": "",
+        "Guardian email": "",
+        "Annual income": "",
+        "Roll no": "",
+        "Scholar number": "",
+        "Major": "",
+        "Minor": "",
+        "Medium of instruction": "",
+        "Eligibility": "",
+        "Scholarship": "",
+        "NCC or NSS": "",
+        "Skills": "",
+        "Comments": ""
+      },
+      {
+        "Reg no": "SAMPLE002",
+        "Name": "",
+        "Gender": "",
+        "Date of birth": "",
+        "Category": "",
+        "Nationality": "",
+        "Aadhaar number": "",
+        "PAN": "",
+        "ABC ID": "",
+        "Person with disability": "",
+        "Mobile": "",
+        "Other contact number": "",
+        "Address": "12 Lake Road",
+        "Present address": "",
+        "Permanent address": "",
+        "City": "Nagpur",
+        "District": "",
+        "State": "",
+        "Country": "",
+        "Pin code": "440001",
+        "Father name": "",
+        "Father mobile": "",
+        "Mother name": "",
+        "Mother mobile": "",
+        "Guardian name": "",
+        "Guardian mobile": "",
+        "Guardian email": "",
+        "Annual income": "",
+        "Roll no": "",
+        "Scholar number": "",
+        "Major": "",
+        "Minor": "",
+        "Medium of instruction": "",
+        "Eligibility": "",
+        "Scholarship": "",
+        "NCC or NSS": "",
+        "Skills": "Chess",
+        "Comments": ""
+      }
+    ]
+  },
+  "deskinward": {
+    "headers": {
+      "Inward date": "date",
+      "From whom": "fromwhom",
+      "For whom email": "forwhomemail",
+      "Received by": "receivedby",
+      "Subject": "subject",
+      "Receipt date": "receiptdate"
+    },
+    "required": [
+      "From whom",
+      "For whom email",
+      "Received by",
+      "Subject"
+    ],
+    "samples": [
+      {
+        "Inward date": "27-12-2026",
+        "From whom": "State University",
+        "For whom email": "sample1@example.com",
+        "Received by": "Front office",
+        "Subject": "Sample affiliation letter",
+        "Receipt date": "27-12-2026"
+      },
+      {
+        "Inward date": "27-12-2026",
+        "From whom": "City Bank",
+        "For whom email": "sample2@example.com",
+        "Received by": "Front office",
+        "Subject": "Sample account statement",
+        "Receipt date": "27-12-2026"
+      }
+    ]
+  },
+  "deskoutward": {
+    "headers": {
+      "Outward date": "date",
+      "From whom email": "fromwhomemail",
+      "For whom": "forwhom",
+      "From where": "fromwhere",
+      "Received by": "receivedby",
+      "Subject": "subject",
+      "Receipt date": "receiptdate",
+      "Content": "content",
+      "Type": "type",
+      "Charges": "charges",
+      "Note": "note",
+      "Inward reply": "inwardreply",
+      "Inward no": "inwardno",
+      "Inward subject": "inwardsubject"
+    },
+    "required": [
+      "From whom email",
+      "For whom",
+      "From where",
+      "Subject",
+      "Type"
+    ],
+    "samples": [
+      {
+        "Outward date": "27-12-2026",
+        "From whom email": "sample1@example.com",
+        "For whom": "State University",
+        "From where": "Principal office",
+        "Received by": "",
+        "Subject": "Sample reply on affiliation",
+        "Receipt date": "27-12-2026",
+        "Content": "Documents asked for",
+        "Type": "Courier",
+        "Charges": 120,
+        "Note": "Sent by registered courier",
+        "Inward reply": "Yes",
+        "Inward no": "IN/2026/0001",
+        "Inward subject": ""
+      },
+      {
+        "Outward date": "27-12-2026",
+        "From whom email": "sample2@example.com",
+        "For whom": "City Bank",
+        "From where": "Accounts office",
+        "Received by": "",
+        "Subject": "Sample cheque book request",
+        "Receipt date": "27-12-2026",
+        "Content": "One request letter",
+        "Type": "Hand delivery",
+        "Charges": 0,
+        "Note": "",
+        "Inward reply": "No",
+        "Inward no": "",
+        "Inward subject": ""
+      }
+    ]
+  },
+  "deskcerttype": {
+    "headers": {
+      "Certificate type": "name",
+      "Charges": "charges",
+      "Description": "description",
+      "Active": "active"
+    },
+    "required": [
+      "Certificate type"
+    ],
+    "samples": [
+      {
+        "Certificate type": "Sample bonafide",
+        "Charges": 100,
+        "Description": "Proof that the student studies here",
+        "Active": "Yes"
+      },
+      {
+        "Certificate type": "Sample transfer",
+        "Charges": 500,
+        "Description": "Issued when the student leaves",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "deskcert": {
+    "headers": {
+      "Reg no": "regno",
+      "Type of certificate": "type",
+      "Issue date": "issuedate",
+      "Charges": "amount",
+      "Fees paid": "paid",
+      "Pay date": "paydate",
+      "Term": "term",
+      "Per term fee": "termfee",
+      "Expenses term": "expenseterm",
+      "Expenses amount": "expenseamount"
+    },
+    "required": [
+      "Reg no",
+      "Type of certificate"
+    ],
+    "samples": [
+      {
+        "Reg no": "SAMPLE101",
+        "Type of certificate": "Bonafide",
+        "Issue date": "27-12-2026",
+        "Charges": 100,
+        "Fees paid": 100,
+        "Pay date": "27-12-2026",
+        "Term": "1",
+        "Per term fee": 25000,
+        "Expenses term": "1",
+        "Expenses amount": 3000
+      },
+      {
+        "Reg no": "SAMPLE102",
+        "Type of certificate": "Bonafide",
+        "Issue date": "27-12-2026",
+        "Charges": 100,
+        "Fees paid": 0,
+        "Pay date": "",
+        "Term": "",
+        "Per term fee": "",
+        "Expenses term": "",
+        "Expenses amount": ""
+      }
+    ]
+  },
+  "deskenroll": {
+    "headers": {
+      "Reg no": "regno",
+      "New semester": "newsemester",
+      "New academic year": "newacademicyear",
+      "Pending fee active": "pendingactive"
+    },
+    "required": [
+      "Reg no",
+      "New semester",
+      "New academic year"
+    ],
+    "samples": [
+      {
+        "Reg no": "SAMPLE101",
+        "New semester": "2",
+        "New academic year": "2026-27",
+        "Pending fee active": "No"
+      },
+      {
+        "Reg no": "SAMPLE102",
+        "New semester": "3",
+        "New academic year": "2027-28",
+        "Pending fee active": "Yes"
+      }
+    ]
+  },
+  "campuscircular": {
+    "headers": {
+      "Academic year": "academicyear",
+      "Program code": "programcode",
+      "Target": "targets",
+      "Circular date": "date",
+      "Outward no": "outwardno",
+      "Subject": "subject",
+      "Circular": "circular",
+      "Note": "note",
+      "Status": "status"
+    },
+    "required": [
+      "Academic year",
+      "Program code",
+      "Target",
+      "Subject",
+      "Circular"
+    ],
+    "samples": [
+      {
+        "Academic year": "2026-27",
+        "Program code": "SAMPLEBBA",
+        "Target": "Teacher, Student",
+        "Circular date": "27-12-2026",
+        "Outward no": "OUT/101",
+        "Subject": "Sample: Examination circular",
+        "Circular": "Sample: Internal examinations start on 11 January 2027.",
+        "Note": "",
+        "Status": "Active"
+      },
+      {
+        "Academic year": "2026-27",
+        "Program code": "SAMPLEBBA",
+        "Target": "All",
+        "Circular date": "27-12-2026",
+        "Outward no": "",
+        "Subject": "Sample: Holiday circular",
+        "Circular": "Sample: The institution is closed on 14 January 2027.",
+        "Note": "",
+        "Status": "Active"
+      }
+    ]
+  },
+  "campusnotice": {
+    "headers": {
+      "Academic year": "academicyear",
+      "Program code": "programcode",
+      "Semester": "semester",
+      "Section": "section",
+      "Target": "targets",
+      "Notice": "notice",
+      "Link": "link"
+    },
+    "required": [
+      "Academic year",
+      "Program code",
+      "Target",
+      "Notice"
+    ],
+    "samples": [
+      {
+        "Academic year": "2026-27",
+        "Program code": "SAMPLEBBA",
+        "Semester": "1",
+        "Section": "A",
+        "Target": "Student, Parent",
+        "Notice": "Sample: Parent meeting on 9 January 2027 at 10 am.",
+        "Link": ""
+      },
+      {
+        "Academic year": "2026-27",
+        "Program code": "SAMPLEBBA",
+        "Semester": "",
+        "Section": "",
+        "Target": "All",
+        "Notice": "Sample: Library is open till 8 pm.",
+        "Link": "https://example.com"
+      }
+    ]
+  },
+  "campusbill": {
+    "headers": {
+      "Academic year": "academicyear",
+      "Course": "level",
+      "Particular": "particular",
+      "Base": "base",
+      "Charge": "charge",
+      "Minimum": "minimum"
+    },
+    "required": [
+      "Academic year",
+      "Course",
+      "Particular",
+      "Base",
+      "Charge"
+    ],
+    "samples": [
+      {
+        "Academic year": "2026-27",
+        "Course": "UG",
+        "Particular": "Sample: Answer book checking",
+        "Base": "Per answer book",
+        "Charge": 12,
+        "Minimum": 200
+      },
+      {
+        "Academic year": "2026-27",
+        "Course": "PG",
+        "Particular": "Sample: Paper setting",
+        "Base": "Per paper",
+        "Charge": 600,
+        "Minimum": 600
+      }
+    ]
+  },
+  "campusplacement": {
+    "headers": {
+      "Placement date": "date",
+      "Institute name": "institute",
+      "Contact no": "contact",
+      "Academic year": "academicyear",
+      "Program code": "programcode",
+      "Semester": "semester",
+      "Section": "section",
+      "Reg no": "regno",
+      "Appeared": "appeared",
+      "Selected": "selected",
+      "Joined": "joined"
+    },
+    "required": [
+      "Placement date",
+      "Institute name",
+      "Contact no",
+      "Academic year",
+      "Program code",
+      "Semester",
+      "Reg no"
+    ],
+    "samples": [
+      {
+        "Placement date": "15-12-2026",
+        "Institute name": "Sample Company",
+        "Contact no": "9000000001",
+        "Academic year": "2026-27",
+        "Program code": "SAMPLEBBA",
+        "Semester": "6",
+        "Section": "",
+        "Reg no": "SAMPLE101",
+        "Appeared": "Yes",
+        "Selected": "Yes",
+        "Joined": "Yes"
+      },
+      {
+        "Placement date": "15-12-2026",
+        "Institute name": "Sample Company",
+        "Contact no": "9000000001",
+        "Academic year": "2026-27",
+        "Program code": "SAMPLEBBA",
+        "Semester": "6",
+        "Section": "",
+        "Reg no": "SAMPLE102",
+        "Appeared": "Yes",
+        "Selected": "No",
+        "Joined": "No"
+      }
+    ]
+  },
+  "campusscholar": {
+    "headers": {
+      "Academic year": "academicyear",
+      "Reg no": "regno",
+      "Scholarship type": "type",
+      "Scholarship": "scholarship",
+      "Amount": "amount",
+      "Cheque no": "chequeno",
+      "Bank name": "bankname",
+      "Payment date": "paymentdate",
+      "Status": "status"
+    },
+    "required": [
+      "Academic year",
+      "Reg no",
+      "Scholarship type",
+      "Scholarship",
+      "Amount"
+    ],
+    "samples": [
+      {
+        "Academic year": "2026-27",
+        "Reg no": "SAMPLE101",
+        "Scholarship type": "Govt",
+        "Scholarship": "Sample: Post matric scholarship",
+        "Amount": 15000,
+        "Cheque no": "000123",
+        "Bank name": "Sample Bank",
+        "Payment date": "20-12-2026",
+        "Status": "Active"
+      },
+      {
+        "Academic year": "2026-27",
+        "Reg no": "SAMPLE102",
+        "Scholarship type": "Institution",
+        "Scholarship": "Sample: Merit scholarship",
+        "Amount": 5000,
+        "Cheque no": "",
+        "Bank name": "",
+        "Payment date": "",
+        "Status": "Active"
+      }
+    ]
   }
 }

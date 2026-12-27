@@ -14,11 +14,12 @@ table{width:100%;border-collapse:collapse;margin-top:14px}th{background:#0f766e;
 .words{margin-top:12px;font-weight:700}.pay{margin-top:12px;border:1px solid #cbd5e1;border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;gap:5px 24px}.pay span{color:#64748b}.pay div{overflow-wrap:anywhere}
 .note{margin-top:12px;color:#475569;white-space:pre-wrap}.foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:52px;color:#64748b;font-size:11px}.sign{border-top:1px solid #0f172a;padding-top:5px;color:#0f172a;min-width:180px;text-align:center}
 .void{border:2px solid #b91c1c;color:#b91c1c;border-radius:10px;padding:8px 12px;margin-top:12px;font-weight:700}`;
-export function receiptHtml({ receipt: r, institution = {}, note = '', settings }, { group = true, address = true, semester = true } = {}) {
+export function receiptHtml({ receipt: r, institution = {}, note = '', settings, duplicate }, { group = true, address = true, semester = true } = {}) {
   const line = (l, v, wide) => (v ? `<div${wide ? ' class="wide"' : ''}><span>${l}:</span> <b>${esc(v)}</b></div>` : '');
   const logo = /^(https?:|data:image\/)/i.test(institution?.logolink || '') ? `<img src="${esc(institution.logolink)}" alt="">` : '';
   const body = `<div class="page"><div class="head">${logo}<div><h1>${esc(institution?.institutionname || 'Fee receipt')}</h1>${institution?.address ? `<p>${esc(institution.address)}</p>` : ''}</div></div>
 <div class="title"><h2>FEE RECEIPT</h2><div>Receipt no: <b>${esc(receiptNo(r))}</b><br>Date: <b>${esc(day(r.paiddate))}</b></div></div>
+${duplicate ? `<div class="void">DUPLICATE RECEIPT, copy ${esc(duplicate.copy)}. Issued on ${esc(day(duplicate.date))}${duplicate.by ? ` by ${esc(duplicate.by)}` : ''}</div>` : ''}
 ${r.cancelled ? `<div class="void">CANCELLED${r.cancelreason ? `: ${esc(r.cancelreason)}` : ''}</div>` : ''}
 <div class="who">${line('Student', r.student)}${line('Reg no', r.regno)}${line('Program', [r.program, r.programcode && r.programcode !== r.program && `(${r.programcode})`].filter(Boolean).join(' '))}${line('Academic year', r.academicyear)}${semester ? line('Semester', r.semester) : ''}${line('Section', r.section)}${line('Phone', r.phone)}${line('Email', r.email)}${address ? line('Address', r.address, true) : ''}</div>
 ${itemsHtml(columnsOf(settings, 'counter', ORIGINAL, group ? [] : ['feegroup']), r.items, 'paidamount', r.totalpaid)}

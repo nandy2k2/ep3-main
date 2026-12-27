@@ -30,6 +30,7 @@ export const studentDefaultMenuGroups = [
     { path: "/studentneplmsassessment", title: "Assessment" },
     { path: "/studentneplmsremedial", title: "Remedial" }
   ] },
+  { group: "Onboarding", items: [{ path: "/student-homework", title: "My homework" }, { path: "/student-notices", title: "Notices and circulars" }] },
   { group: "Mentoring", items: [{ path: "/studentmentoringworkspace", title: "My mentoring" }] },
   { group: "Alumni interaction", items: [
     { path: "/student/jobs", title: "Job dashboard" },

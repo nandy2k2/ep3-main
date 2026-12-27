@@ -1,677 +1,1702 @@
 {
- "title": "Onboarding help",
- "description": "Adding employees, students, courses and teacher subjects, and the daily student work: fees, GR numbers, leave, remarks and study material. One at a time or from Excel. All data is limited to the signed-in institution.",
- "sections": [
-  {
-   "id": "onboarding-start",
-   "title": "1. Start here",
-   "blocks": [
-    {
-     "type": "steps",
-     "items": [
-      "Fill the lists first: institutions, departments, designations and roles for employees; programs, regulations and semesters for students; the regulation course map for teacher subjects.",
-      "Add the employees, the students and the courses, then give subjects to the teachers.",
-      "Grant the pages to other roles in Menu access. Users with role All or Sysadmin can already open them.",
-      "The other pages are used after the students are added: Exam duty, Practical batch new, Fees Assign, Student GR, Student Leave request, Student remark, Student remark report, Material upload and Material download."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "onboarding-employees",
-   "title": "2. Employee onboarding",
-   "blocks": [
-    {
-     "type": "link",
-     "path": "/onboarding/employees",
-     "text": "Open Employee onboarding"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "The cards show all employees, those added in the last 30 days, and the largest roles. Click a card or a department to filter the list.",
-      "Click Add employee. Choose the institution, role, department and designation, then enter the name, email and mobile. Phone and address are optional.",
-      "If a value is not in a list, click Add to list under the field, add it, and close the popup. The list reloads.",
-      "Type an initial password of at least 8 characters, or click Generate password, and give it to the employee.",
-      "Click Save employee. If the email is already registered, a popup shows it and nothing is saved.",
-      "The login email cannot be changed later. Use Edit for the other details."
-     ]
-    },
-    {
-     "type": "heading",
-     "text": "Upload from Excel"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Click Bulk upload, then Download template. It has sample rows and a sheet for each list.",
-      "Replace the sample rows and choose the file. Every row is checked; duplicate emails open a popup and are left out.",
-      "Leave the password empty to create a different one for each employee, or enter one for all.",
-      "Click Upload, then Download result. Generated passwords are shown only once."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "onboarding-students",
-   "title": "3. Student upload",
-   "blocks": [
-    {
-     "type": "link",
-     "path": "/onboarding/students",
-     "text": "Open Student upload"
-    },
-    {
-     "type": "paragraph",
-     "text": "This uses the same Excel format and import rules as Student data upload format 1."
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Click Bulk upload and download the template. Keep one sheet with Name and Regno columns. Photos can be placed inside the photo column.",
-      "Choose the .xlsx file and check the rows.",
-      "Choose the academic year first, then the program, semester and section, and enter an initial password for new students.",
-      "Choose the Quota from the dropdown in the template. If a quota in the file is not in your list, click Add beside it and choose the file again.",
-      "Choose whether a Regno that already exists is skipped or updated. Updating keeps the student's login email and password. An empty Quota keeps the present quota.",
-      "Click Upload and download the result with the login emails.",
-      "Use Add student for one student. Choose the Quota from the list, or click Add to make a new one. Changing the quota later does not change fees already in the ledger. Click a year or program card to filter the list."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "onboarding-courses",
-   "title": "4. Combined course assessment",
-   "blocks": [
-    {
-     "type": "link",
-     "path": "/onboarding/course-assessment",
-     "text": "Open Combined course assessment"
-    },
-    {
-     "type": "paragraph",
-     "text": "The records are shared with the Regulation course map, Assessment components and the original Combined Course Assessment page."
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Choose the academic year. The cards show all courses, theory, practical and those without an assessment. Click a card or a program to filter.",
-      "Click Add course. Choose the regulation, program, semester, type and subject, then enter the course, its code and Theory or Practical. The program code fills in by itself.",
-      "Open Delivery, fees and prerequisites for elective, fee and prerequisite details.",
-      "Add each assessment component with its group, types, marks, pass marks and weightage (0 to 1). If credits are empty, the course credit is used.",
-      "Click Save all. The course and its components are saved together.",
-      "Click a course to see its assessment, and to edit or delete it. Once saved, the year, regulation, program, semester, type, subject and code are fixed."
-     ]
-    },
-    {
-     "type": "heading",
-     "text": "Upload from Excel"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Click Bulk upload and download the template. Use one row for each component and repeat the course columns.",
-      "Replace the sample rows, choose the file and check the rows. A course or component that already exists is updated.",
-      "Click Upload and download the result."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "onboarding-teachers",
-   "title": "5. Teacher Subject",
-   "blocks": [
-    {
-     "type": "link",
-     "path": "/onboarding/teacher-subjects",
-     "text": "Open Teacher Subject"
-    },
-    {
-     "type": "paragraph",
-     "text": "The records are shared with Workload assignment, so a change on either page shows on both."
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Choose the academic year. The cards show teachers with subjects, subjects given, courses without a teacher and teachers above their permitted hours.",
-      "Click Give subjects. Choose the program, one or more courses, the teacher and the hours per week. Modules can be chosen when there is one course.",
-      "Course type (Theory or Practical) fills in from the chosen course and cannot be typed. Use the Course type filter to see only theory or only practical subjects. To change it, edit the course in Combined course assessment.",
-      "If the hours pass the limit of the teacher's designation, a warning appears. Click Save anyway only if it is right.",
-      "Click Courses without a teacher to see what is left and give each one a teacher.",
-      "Click a teacher to see their subjects. Tick rows to move them to another program or remove them.",
-      "Bulk upload has a template with your real courses and teachers on separate sheets."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "onboarding-exam-duty",
-   "title": "6. Exam duty",
-   "blocks": [
-    {
-     "type": "link",
-     "path": "/onboarding/exam-duty",
-     "text": "Open Exam duty"
-    },
-    {
-     "type": "paragraph",
-     "text": "These are the rates paid for exam work. The page stores the rates; it does not make payments."
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Click Add charge.",
-      "Choose the Program level: UG, PG or PhD.",
-      "Enter the Particular, such as Paper setting, and the Base, such as Per paper.",
-      "Enter the Charge. Minimum is the least amount to pay and can be left empty for 0.",
-      "Click Save charge. The same level, particular and base cannot be added twice.",
-      "Click a level to filter. Use the Excel and print buttons for the list."
-     ]
-    },
-    {
-     "type": "heading",
-     "text": "Upload from Excel"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Click Bulk upload, then Download template. Replace the sample rows and choose the file.",
-      "Every row is checked. Click Upload to save the rows that are ready."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "onboarding-practical-batch",
-   "title": "7. Practical batch new",
-   "blocks": [
-    {
-     "type": "link",
-     "path": "/onboarding/practical-batch-new",
-     "text": "Open Practical batch new"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Click Add batches and choose the Program. The program code fills in by itself.",
-      "Choose the Year/Semester.",
-      "Enter the Batch name. Type a comma between names to add several batches together.",
-      "Click Save. A batch name can be used once in a program and semester."
-     ]
-    },
-    {
-     "type": "heading",
-     "text": "Upload from Excel"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Click Bulk upload, then Download template. Replace the sample rows and choose the file.",
-      "The Programs and Semesters sheets show the allowed values."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "onboarding-fees-assign",
-   "title": "8. Fees Assign",
-   "blocks": [
-    {
-     "type": "link",
-     "path": "/onboarding/fees-assign",
-     "text": "Open Fees Assign"
-    },
-    {
-     "type": "paragraph",
-     "text": "The fee is added to the student ledger. The fee category is saved as the semester."
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Choose the academic year, program and semester. The students appear in a grid.",
-      "Choose the Fee item. The list comes from the fee structure of that program and semester. The amount fills in by itself and can be changed.",
-      "Check the Due date. It fills in from Fees date setup when a last date is set there.",
-      "Tick the students. The amount appears beside each one and can be changed for one student.",
-      "Click Assign, check the total in the popup and click Add to ledger.",
-      "Open the Report tab to see the assigned fees with what is paid and the balance."
-     ]
-    },
-    {
-     "type": "heading",
-     "text": "Upload from Excel"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Click Bulk upload, then Download template. Replace the sample rows and choose the file.",
-      "Enter the reg no, fee item and due date. Leave Amount empty to use the fee structure."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "onboarding-student-gr",
-   "title": "9. Student GR",
-   "blocks": [
-    {
-     "type": "link",
-     "path": "/onboarding/student-gr",
-     "text": "Open Student GR"
-    },
-    {
-     "type": "paragraph",
-     "text": "ID no is the reg no of the student. The joining date is the same one used in the student record."
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Choose the academic year, program and semester.",
-      "Tick the students to edit. GR no, Add date and Joining date open for typing in the ticked rows only.",
-      "Enter the GR no. It must be different for every student of the institution.",
-      "Click Submit. A cell with a mistake turns red and says what to correct.",
-      "Open the Report tab for the GR register of all classes."
-     ]
-    },
-    {
-     "type": "heading",
-     "text": "Upload from Excel"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Click Bulk upload, then Download template. Replace the sample rows and choose the file.",
-      "An empty date in the file keeps the present date."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "onboarding-student-leave",
-   "title": "10. Student Leave request",
-   "blocks": [
-    {
-     "type": "link",
-     "path": "/onboarding/student-leave-request",
-     "text": "Open Student Leave request"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Click New request. The request number is given when you save, and the request date is today.",
-      "Choose the academic year, program and semester, then one or more students.",
-      "Choose the From date and To date. The number of days fills in by itself and counts both dates.",
-      "Enter the reason and choose the teacher. Only users with role Faculty are listed.",
-      "Click Save request. A student cannot have two requests for the same day."
-     ]
-    },
-    {
-     "type": "heading",
-     "text": "Upload from Excel"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Click Bulk upload, then Download template. Replace the sample rows and choose the file.",
-      "Put a comma between the reg nos to add several students of the same class in one request."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "onboarding-student-remark",
-   "title": "11. Student remark and report",
-   "blocks": [
-    {
-     "type": "link",
-     "path": "/onboarding/student-remark",
-     "text": "Open Student remark"
-    },
-    {
-     "type": "link",
-     "path": "/onboarding/student-remark-report",
-     "text": "Open Student remark report"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "On Student remark, click Add remark. Choose the academic year, program, semester, section and student.",
-      "Check the Remark date, enter the remark and click Save remark.",
-      "On Student remark report, choose the academic year, program and semester.",
-      "Choose one student, or leave Student empty for the whole class.",
-      "Choose From date and To date if needed. The remarks change at once.",
-      "Use the Excel or print button for the report."
-     ]
-    },
-    {
-     "type": "heading",
-     "text": "Upload from Excel"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Click Bulk upload, then Download template. Replace the sample rows and choose the file.",
-      "The class comes from the reg no."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "onboarding-material",
-   "title": "12. Material upload and download",
-   "blocks": [
-    {
-     "type": "link",
-     "path": "/onboarding/material-upload",
-     "text": "Open Material upload"
-    },
-    {
-     "type": "link",
-     "path": "/onboarding/material-download",
-     "text": "Open Material download"
-    },
-    {
-     "type": "paragraph",
-     "text": "Files are saved in the AWS storage of the institution. Each file can be up to 40 MB."
-    },
-    {
-     "type": "steps",
-     "items": [
-      "On Material upload, click Upload material and choose the academic year, program and semester.",
-      "Choose one or more sections, then the course. The course code fills in by itself.",
-      "Choose the Chapter. The list comes from Syllabus Ayurveda.",
-      "Choose the Material type, add a note if needed, choose up to 20 files and click Upload.",
-      "On Material download, choose the same details or type in the search box.",
-      "Click Download on a card, or tick several files and click Download at the top."
-     ]
-    },
-    {
-     "type": "heading",
-     "text": "Upload from Excel"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Click Bulk upload, then Download template. Replace the sample rows and choose the file.",
-      "Enter each file name with its ending, such as unit1.pdf. Copy the chapter exactly from Syllabus Ayurveda.",
-      "Click Choose material files and choose the files named in the sheet, then click Upload."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "onboarding-timeslot",
-   "title": "13. Timeslot master",
-   "blocks": [
-    {
-     "type": "link",
-     "path": "/onboarding/timeslot-master",
-     "text": "Open Timeslot master"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Click Add time slot and choose the Program. The program code fills in by itself.",
-      "Choose the Semester.",
-      "Enter the Start time and the End time. The time slot name is made from them, such as 09:00 AM to 10:00 AM.",
-      "Click Save time slot. The same slot cannot be added twice for a program and semester."
-     ]
-    },
-    {
-     "type": "paragraph",
-     "text": "Slots may overlap, because a practical can run over two lecture slots. Two classes of the same students at the same time are stopped on Admin attendance."
-    },
-    {
-     "type": "heading",
-     "text": "Upload from Excel"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Click Bulk upload, then Download template.",
-      "Write one row for each slot, replace the sample rows and choose the file."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "onboarding-admin-attendance",
-   "title": "14. Admin attendance",
-   "blocks": [
-    {
-     "type": "link",
-     "path": "/onboarding/admin-attendance",
-     "text": "Open Admin attendance"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Choose the Academic year, Program, Semester and Section. The program code fills in by itself.",
-      "Choose the Type. The Attendance date is today; change it if needed. A future date is not allowed.",
-      "For Practical you may choose a Batch. The batches come from Practical batch new.",
-      "Choose the Course. The course code fills in by itself. Then choose the Chapter, which comes from Syllabus Ayurveda.",
-      "Choose the Faculty and the Time slot, and write the Work done.",
-      "All students of the section are shown as present. Untick a student who is absent.",
-      "Click Save attendance. The class, section and date stay selected for the next period."
-     ]
-    },
-    {
-     "type": "heading",
-     "text": "Practical batches"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "If only some students are in the batch, click the Not in batch button on the others. They are not counted.",
-      "The next time you choose the same batch, the students are set as they were the last time."
-     ]
-    },
-    {
-     "type": "heading",
-     "text": "Saved attendance"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Open the Saved attendance tab and choose the dates. Use the filters or search to find a class.",
-      "Click a class to see its students, or use Edit and Delete on the card."
-     ]
-    },
-    {
-     "type": "heading",
-     "text": "Upload from Excel"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Click Bulk upload, then Download template.",
-      "Write one row for each class. In Absent reg nos, write the reg nos with a comma between them. Everyone else in the section is saved as present.",
-      "For a practical batch, write the students outside the batch in Not in batch reg nos."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "onboarding-admin-attendance-report",
-   "title": "15. Admin attendance report",
-   "blocks": [
-    {
-     "type": "link",
-     "path": "/onboarding/admin-attendance-report",
-     "text": "Open Admin attendance report"
-    },
-    {
-     "type": "steps",
-     "items": [
-      "Choose the dates, or click Today, Last 7 days, This month, Last 30 days or Last 12 months.",
-      "Use any of the filters: academic year, program, semester, section, type, batch, course, chapter, faculty and time slot. Each box shows only what is left after the other filters.",
-      "Overview has the charts. Click a bar to filter by it and go deeper.",
-      "Drill down shows one level at a time: program, semester, section, course, chapter, then the classes.",
-      "Classes lists every class. Click one to see who was present and absent.",
-      "Students shows the attendance of each student. Click Below 75% to see low attendance, and click a student to see every class.",
-      "Change Low attendance is below to use another limit.",
-      "Use Excel or Print preview on each tab. They contain only what your filters show."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "onboarding-troubleshooting",
-   "title": "16. Troubleshooting",
-   "blocks": [
-    {
-     "type": "table",
-     "rows": [
-      [
-       "What you see",
-       "What to do"
-      ],
-      [
-       "This email is already registered",
-       "Use a different email. If the message says another account, the email may belong to another institution."
-      ],
-      [
-       "Not in the list",
-       "Add the institution, role, department or designation in its master, or copy the spelling from the template's list sheets."
-      ],
-      [
-       "This is a sample email or sample row",
-       "Replace the template's sample rows with real data."
-      ],
-      [
-       "Generated passwords were not downloaded",
-       "They cannot be shown again. Set a new password in User management."
-      ],
-      [
-       "Student upload is greyed out",
-       "Choose the class details and enter a password of at least 8 characters."
-      ],
-      [
-       "Add the institution name first",
-       "Enter it in Institution details. The student login email is made from it."
-      ],
-      [
-       "No academic years on Teacher Subject",
-       "Add courses in the Regulation course map."
-      ],
-      [
-       "Course is mapped more than once",
-       "Fill Type, Subject and Semester in the Excel row."
-      ],
-      [
-       "Teacher is not found",
-       "The person needs an active staff account. Add them in Employee onboarding."
-      ],
-      [
-       "Cannot delete an employee",
-       "Remove their subjects in Teacher Subject first. You cannot delete your own account."
-      ],
-      [
-       "This course is already mapped",
-       "Search for the course code and edit that course instead."
-      ],
-      [
-       "Marks are already entered",
-       "That component cannot be removed or renamed, and its marks cannot go below the present maximum."
-      ],
-      [
-       "A course cannot be deleted",
-       "Remove it from its teachers in Teacher Subject first. A course with marks cannot be deleted."
-      ],
-      [
-       "Same component",
-       "Change the component name, group or type so that each component of the course is different."
-      ],
-      [
-       "Course type is different in the regulation course map",
-       "Leave Course Type empty in the Teacher Subject file, or correct it to match the course."
-      ],
-      [
-       "The class has no students",
-       "Check the academic year, program code and semester in the student records. Students marked Excluded are not listed."
-      ],
-      [
-       "No fees are set for this program and semester",
-       "Add the fee in the fee structure first, with the same academic year, program code and semester."
-      ],
-      [
-       "Already in ledger",
-       "The student already has this fee item for the semester. It is not added again. Correct the amount in the fees pages."
-      ],
-      [
-       "Fee is for another quota or group",
-       "The fee is meant for a different quota, gender or category. Choose the right fee item, or check the student record."
-      ],
-      [
-       "A wrong fee was assigned",
-       "Fees Assign cannot remove it. Correct the entry in the fees pages."
-      ],
-      [
-       "GR no already given",
-       "Another student of the institution has this number. The message shows who."
-      ],
-      [
-       "A student already has a leave request",
-       "The dates overlap with the request named in the message. Change the dates or edit that request."
-      ],
-      [
-       "The teacher is not in the list",
-       "The user needs the role Faculty and must be active."
-      ],
-      [
-       "This course has no chapters in Syllabus Ayurveda",
-       "Add the chapters on Syllabus Ayurveda with the same academic year, program code, semester and course code."
-      ],
-      [
-       "No sections in Section master",
-       "Add the sections of the program and semester in Section master, then open Material upload again."
-      ],
-      [
-       "File upload needs AWS",
-       "Add a default AWS configuration for the institution in Aws configuration."
-      ],
-      [
-       "The file is damaged or not really that type",
-       "Open the file on your computer and save it again in the right format."
-      ],
-      [
-       "No academic year on Material upload",
-       "Add the program with its academic year in Program master, or add its courses in the regulation course map. The years of present students are listed too."
-      ],
-      [
-       "Course list is empty on Material upload",
-       "Choose the academic year, program and semester first. Courses come from Regulation Course Map and Syllabus Ayurveda for that program code and semester; inactive courses are left out. The message under the box tells you which semesters have courses."
-      ],
-      [
-       "Courses are from another year",
-       "The chosen year has no courses for that program and semester, so the latest other year is used. Add the courses for the new year in Regulation Course Map."
-      ],
-      [
-       "No time slot on Admin attendance",
-       "Add it in Timeslot master for the same program and semester."
-      ],
-      [
-       "No students on Admin attendance",
-       "Check the academic year, program code, semester and section in the student records. Inactive and excluded students are not shown."
-      ],
-      [
-       "A student already has attendance on this date",
-       "The same student is in another class at that time. Correct the time slot, or for a practical batch mark the student as Not in batch."
-      ],
-      [
-       "Is this a combined class?",
-       "The faculty already has another class at that time. Click Yes, save only if both classes were taken together."
-      ],
-      [
-       "A faculty is missing",
-       "The user must be active. Users with role Student, All or Admin are not listed."
-      ],
-      [
-       "Page not allowed",
-       "Ask for the page in Menu access."
+  "title": "Onboarding help",
+  "description": "Adding employees, students, courses and teacher subjects, and the daily student work: fees, GR numbers, leave, remarks and study material. One at a time or from Excel. All data is limited to the signed-in institution.",
+  "sections": [
+    {
+      "id": "onboarding-start",
+      "title": "1. Start here",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Fill the lists first: institutions, departments, designations and roles for employees; programs, regulations and semesters for students; the regulation course map for teacher subjects.",
+            "Add the employees, the students and the courses, then give subjects to the teachers.",
+            "Grant the pages to other roles in Menu access. Users with role All or Sysadmin can already open them.",
+            "The other pages are used after the students are added: Exam duty, Practical batch new, Fees Assign, Student GR, Student Leave request, Student remark, Student remark report, Material upload, Material download, Homework assign, Check homework, Question paper entry, Question bank entry, View question paper, View question bank, Query, View query, Teacher Registration, Assign mentorship, Social detail, Student Health History, Student counselling and Student meeting."
+          ]
+        }
       ]
-     ]
+    },
+    {
+      "id": "onboarding-employees",
+      "title": "2. Employee onboarding",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/employees",
+          "text": "Open Employee onboarding"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "The cards show all employees, those added in the last 30 days, and the largest roles. Click a card or a department to filter the list.",
+            "Click Add employee. Choose the institution, role, department and designation, then enter the name, email and mobile. Phone and address are optional.",
+            "If a value is not in a list, click Add to list under the field, add it, and close the popup. The list reloads.",
+            "Type an initial password of at least 8 characters, or click Generate password, and give it to the employee.",
+            "Click Save employee. If the email is already registered, a popup shows it and nothing is saved.",
+            "The login email cannot be changed later. Use Edit for the other details."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Upload from Excel"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Bulk upload, then Download template. It has sample rows and a sheet for each list.",
+            "Replace the sample rows and choose the file. Every row is checked; duplicate emails open a popup and are left out.",
+            "Leave the password empty to create a different one for each employee, or enter one for all.",
+            "Click Upload, then Download result. Generated passwords are shown only once."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-students",
+      "title": "3. Student upload",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/students",
+          "text": "Open Student upload"
+        },
+        {
+          "type": "paragraph",
+          "text": "This uses the same Excel format and import rules as Student data upload format 1."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Bulk upload and download the template. Keep one sheet with Name and Regno columns. Photos can be placed inside the photo column.",
+            "Choose the .xlsx file and check the rows.",
+            "Choose the academic year first, then the program, semester and section, and enter an initial password for new students.",
+            "Choose the Quota from the dropdown in the template. If a quota in the file is not in your list, click Add beside it and choose the file again.",
+            "Choose whether a Regno that already exists is skipped or updated. Updating keeps the student's login email and password. An empty Quota keeps the present quota.",
+            "Click Upload and download the result with the login emails.",
+            "Use Add student for one student. Choose the Quota from the list, or click Add to make a new one. Changing the quota later does not change fees already in the ledger. Click a year or program card to filter the list."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-courses",
+      "title": "4. Combined course assessment",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/course-assessment",
+          "text": "Open Combined course assessment"
+        },
+        {
+          "type": "paragraph",
+          "text": "The records are shared with the Regulation course map, Assessment components and the original Combined Course Assessment page."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose the academic year. The cards show all courses, theory, practical and those without an assessment. Click a card or a program to filter.",
+            "Click Add course. Choose the regulation, program, semester, type and subject, then enter the course, its code and Theory or Practical. The program code fills in by itself.",
+            "Open Delivery, fees and prerequisites for elective, fee and prerequisite details.",
+            "Add each assessment component with its group, types, marks, pass marks and weightage (0 to 1). If credits are empty, the course credit is used.",
+            "Click Save all. The course and its components are saved together.",
+            "Click a course to see its assessment, and to edit or delete it. Once saved, the year, regulation, program, semester, type, subject and code are fixed."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Upload from Excel"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Bulk upload and download the template. Use one row for each component and repeat the course columns.",
+            "Replace the sample rows, choose the file and check the rows. A course or component that already exists is updated.",
+            "Click Upload and download the result."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-teachers",
+      "title": "5. Teacher Subject",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/teacher-subjects",
+          "text": "Open Teacher Subject"
+        },
+        {
+          "type": "paragraph",
+          "text": "The records are shared with Workload assignment, so a change on either page shows on both."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose the academic year. The cards show teachers with subjects, subjects given, courses without a teacher and teachers above their permitted hours.",
+            "Click Give subjects. Choose the program, one or more courses, the teacher and the hours per week. Modules can be chosen when there is one course.",
+            "Course type (Theory or Practical) fills in from the chosen course and cannot be typed. Use the Course type filter to see only theory or only practical subjects. To change it, edit the course in Combined course assessment.",
+            "If the hours pass the limit of the teacher's designation, a warning appears. Click Save anyway only if it is right.",
+            "Click Courses without a teacher to see what is left and give each one a teacher.",
+            "Click a teacher to see their subjects. Tick rows to move them to another program or remove them.",
+            "Bulk upload has a template with your real courses and teachers on separate sheets."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-exam-duty",
+      "title": "6. Exam duty",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/exam-duty",
+          "text": "Open Exam duty"
+        },
+        {
+          "type": "paragraph",
+          "text": "These are the rates paid for exam work. The page stores the rates; it does not make payments."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Add charge.",
+            "Choose the Program level: UG, PG or PhD.",
+            "Enter the Particular, such as Paper setting, and the Base, such as Per paper.",
+            "Enter the Charge. Minimum is the least amount to pay and can be left empty for 0.",
+            "Click Save charge. The same level, particular and base cannot be added twice.",
+            "Click a level to filter. Use the Excel and print buttons for the list."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Upload from Excel"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Bulk upload, then Download template. Replace the sample rows and choose the file.",
+            "Every row is checked. Click Upload to save the rows that are ready."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-practical-batch",
+      "title": "7. Practical batch new",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/practical-batch-new",
+          "text": "Open Practical batch new"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Add batches and choose the Program. The program code fills in by itself.",
+            "Choose the Year/Semester.",
+            "Enter the Batch name. Type a comma between names to add several batches together.",
+            "Click Save. A batch name can be used once in a program and semester."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Upload from Excel"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Bulk upload, then Download template. Replace the sample rows and choose the file.",
+            "The Programs and Semesters sheets show the allowed values."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-fees-assign",
+      "title": "8. Fees Assign",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/fees-assign",
+          "text": "Open Fees Assign"
+        },
+        {
+          "type": "paragraph",
+          "text": "The fee is added to the student ledger. The fee category is saved as the semester."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose the academic year, program and semester. The students appear in a grid.",
+            "Choose the Fee item. The list comes from the fee structure of that program and semester. The amount fills in by itself and can be changed.",
+            "Check the Due date. It fills in from Fees date setup when a last date is set there.",
+            "Tick the students. The amount appears beside each one and can be changed for one student.",
+            "Click Assign, check the total in the popup and click Add to ledger.",
+            "Open the Report tab to see the assigned fees with what is paid and the balance."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Upload from Excel"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Bulk upload, then Download template. Replace the sample rows and choose the file.",
+            "Enter the reg no, fee item and due date. Leave Amount empty to use the fee structure."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-student-gr",
+      "title": "9. Student GR",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/student-gr",
+          "text": "Open Student GR"
+        },
+        {
+          "type": "paragraph",
+          "text": "ID no is the reg no of the student. The joining date is the same one used in the student record."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose the academic year, program and semester.",
+            "Tick the students to edit. GR no, Add date and Joining date open for typing in the ticked rows only.",
+            "Enter the GR no. It must be different for every student of the institution.",
+            "Click Submit. A cell with a mistake turns red and says what to correct.",
+            "Open the Report tab for the GR register of all classes."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Upload from Excel"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Bulk upload, then Download template. Replace the sample rows and choose the file.",
+            "An empty date in the file keeps the present date."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-student-leave",
+      "title": "10. Student Leave request",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/student-leave-request",
+          "text": "Open Student Leave request"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click New request. The request number is given when you save, and the request date is today.",
+            "Choose the academic year, program and semester, then one or more students.",
+            "Choose the From date and To date. The number of days fills in by itself and counts both dates.",
+            "Enter the reason and choose the teacher. Only users with role Faculty are listed.",
+            "Click Save request. A student cannot have two requests for the same day."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Upload from Excel"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Bulk upload, then Download template. Replace the sample rows and choose the file.",
+            "Put a comma between the reg nos to add several students of the same class in one request."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-student-remark",
+      "title": "11. Student remark and report",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/student-remark",
+          "text": "Open Student remark"
+        },
+        {
+          "type": "link",
+          "path": "/onboarding/student-remark-report",
+          "text": "Open Student remark report"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "On Student remark, click Add remark. Choose the academic year, program, semester, section and student.",
+            "Check the Remark date, enter the remark and click Save remark.",
+            "On Student remark report, choose the academic year, program and semester.",
+            "Choose one student, or leave Student empty for the whole class.",
+            "Choose From date and To date if needed. The remarks change at once.",
+            "Use the Excel or print button for the report."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Upload from Excel"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Bulk upload, then Download template. Replace the sample rows and choose the file.",
+            "The class comes from the reg no."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-material",
+      "title": "12. Material upload and download",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/material-upload",
+          "text": "Open Material upload"
+        },
+        {
+          "type": "link",
+          "path": "/onboarding/material-download",
+          "text": "Open Material download"
+        },
+        {
+          "type": "paragraph",
+          "text": "Files are saved in the AWS storage of the institution. Each file can be up to 40 MB."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "On Material upload, click Upload material and choose the academic year, program and semester.",
+            "Choose one or more sections, then the course. The course code fills in by itself.",
+            "Choose the Chapter. The list comes from Syllabus Ayurveda.",
+            "Choose the Material type, add a note if needed, choose up to 20 files and click Upload.",
+            "On Material download, choose the same details or type in the search box.",
+            "Click Download on a card, or tick several files and click Download at the top."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Upload from Excel"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Bulk upload, then Download template. Replace the sample rows and choose the file.",
+            "Enter each file name with its ending, such as unit1.pdf. Copy the chapter exactly from Syllabus Ayurveda.",
+            "Click Choose material files and choose the files named in the sheet, then click Upload."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-timeslot",
+      "title": "13. Timeslot master",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/timeslot-master",
+          "text": "Open Timeslot master"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Add time slot and choose the Program. The program code fills in by itself.",
+            "Choose the Semester.",
+            "Enter the Start time and the End time. The time slot name is made from them, such as 09:00 AM to 10:00 AM.",
+            "Click Save time slot. The same slot cannot be added twice for a program and semester."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Slots may overlap, because a practical can run over two lecture slots. Two classes of the same students at the same time are stopped on Admin attendance."
+        },
+        {
+          "type": "heading",
+          "text": "Upload from Excel"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Bulk upload, then Download template.",
+            "Write one row for each slot, replace the sample rows and choose the file."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-admin-attendance",
+      "title": "14. Admin attendance",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/admin-attendance",
+          "text": "Open Admin attendance"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose the Academic year, Program, Semester and Section. The program code fills in by itself.",
+            "Choose the Type. The Attendance date is today; change it if needed. A future date is not allowed.",
+            "For Practical you may choose a Batch. The batches come from Practical batch new.",
+            "Choose the Course. The course code fills in by itself. Then choose the Chapter, which comes from Syllabus Ayurveda.",
+            "Choose the Faculty and the Time slot, and write the Work done.",
+            "All students of the section are shown as present. Untick a student who is absent.",
+            "Click Save attendance. The class, section and date stay selected for the next period."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Practical batches"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "If only some students are in the batch, click the Not in batch button on the others. They are not counted.",
+            "The next time you choose the same batch, the students are set as they were the last time."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Saved attendance"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open the Saved attendance tab and choose the dates. Use the filters or search to find a class.",
+            "Click a class to see its students, or use Edit and Delete on the card."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Upload from Excel"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Bulk upload, then Download template.",
+            "Write one row for each class. In Absent reg nos, write the reg nos with a comma between them. Everyone else in the section is saved as present.",
+            "For a practical batch, write the students outside the batch in Not in batch reg nos."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-admin-attendance-report",
+      "title": "15. Admin attendance report",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/admin-attendance-report",
+          "text": "Open Admin attendance report"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose the dates, or click Today, Last 7 days, This month, Last 30 days or Last 12 months.",
+            "Use any of the filters: academic year, program, semester, section, type, batch, course, chapter, faculty and time slot. Each box shows only what is left after the other filters.",
+            "Overview has the charts. Click a bar to filter by it and go deeper.",
+            "Drill down shows one level at a time: program, semester, section, course, chapter, then the classes.",
+            "Classes lists every class. Click one to see who was present and absent.",
+            "Students shows the attendance of each student. Click Below 75% to see low attendance, and click a student to see every class.",
+            "Change Low attendance is below to use another limit.",
+            "Use Excel or Print preview on each tab. They contain only what your filters show."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-homework-assign",
+      "title": "16. Homework assign",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/homework-assign",
+          "text": "Open Homework assign"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose the academic year, program, semester and course. The program code and course code fill in by themselves.",
+            "The assignment date is today. Change it if needed, then enter the due date. Students see homework from its assignment date.",
+            "Type the homework in the big box. Keep Copy this homework to all selected students ticked to give everyone the same homework.",
+            "Select one or more students in the list. The homework appears beside each selected student and can be changed for that student.",
+            "Untick the box to type a different homework for each student. Ticking it again copies the big box to everyone and replaces your changes.",
+            "Click Submit homework. It gets a number such as HW-2026-0001.",
+            "Assigned homework shows every homework with how many students submitted. Open one to change the due date, correct the homework of a student who has not submitted, or remove a student.",
+            "Bulk upload: one row for each homework. Leave Reg nos empty to give it to the whole class."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-homework-student",
+      "title": "17. My homework (student login)",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/student-homework",
+          "text": "Open My homework"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Log in as a student and open Onboarding > My homework. The cards show the homework to do, submitted, and with a remark.",
+            "Click Submit homework, read it and type an answer or note if you want.",
+            "Choose the files, up to 5 files of 15 MB each. PDF, Word, PowerPoint, Excel, pictures, text, zip and MP4 are accepted.",
+            "Click Submit. After the due date it can still be submitted, but it is marked late.",
+            "You can change the submission until the teacher gives a remark. After that it opens again only if the teacher asks you to submit again.",
+            "The teacher's remark is shown on the card."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-homework-check",
+      "title": "18. Check homework",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/homework-check",
+          "text": "Open Check homework"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose the academic year, program and course, then the homework from the list. The list shows how many students submitted each one.",
+            "The cards filter the students: submitted, late, not submitted and to be checked.",
+            "Click a file to see it. PDFs and pictures open on the page. Click a student to see the full answer.",
+            "Select one or more students and type the remark. To give the same remark to many, type it in the box above and click Copy to selected.",
+            "Tick Let them submit again if the selected students must correct their work.",
+            "Click Save remarks. The students see them at once on My homework.",
+            "Use Excel or Print preview for a report. Upload remarks takes the homework no, reg no and remark from Excel."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-question-entry",
+      "title": "19. Question paper and question bank entry",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/question-paper-entry",
+          "text": "Open Question paper entry"
+        },
+        {
+          "type": "link",
+          "path": "/onboarding/question-bank-entry",
+          "text": "Open Question bank entry"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Add question paper, or Add questions on Question bank entry. The submission date is today.",
+            "Choose the academic year, program, semester and course. The codes fill in by themselves.",
+            "On Question paper entry choose Internal exam or University exam. On Question bank entry choose the question type, from 1 mark to 15 marks.",
+            "Add a note if needed, choose the file (up to 40 MB) and click Upload.",
+            "Click a card at the top to see one type, or use the filters. View opens the file, and Edit changes the date, type and note or replaces the file.",
+            "Bulk upload: fill the template, choose the files named in it, then click Upload.",
+            "Everyone allowed on the page can see all its files. In Menu access allow Question paper entry only for the people who may see the papers."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-question-view",
+      "title": "20. View question paper and question bank",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/question-paper-view",
+          "text": "Open View question paper"
+        },
+        {
+          "type": "link",
+          "path": "/onboarding/question-bank-view",
+          "text": "Open View question bank"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Use the filters at the top: academic year, program, semester and course.",
+            "Click a card at the top to see one exam type, or one question type.",
+            "Click View to read the file on the screen, or the download button to keep a copy.",
+            "Nothing can be added, changed or deleted here. Use Question paper entry or Question bank entry for that.",
+            "In Menu access, allow View question paper only for people who may see the papers."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-query",
+      "title": "21. Query and View query",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/query",
+          "text": "Open Query"
+        },
+        {
+          "type": "link",
+          "path": "/onboarding/query-view",
+          "text": "Open View query"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "On Query click Add query, choose the user and type the query. The list has all active users except students.",
+            "The user opens View query. A new query shows Waiting for you.",
+            "The user opens the card, types the response and clicks Send response.",
+            "You see the response on Query with the status Answered. Write again if you need more; the query opens again.",
+            "Click Mark as closed when the matter is over. A closed query takes no more messages.",
+            "A query without a response can be deleted. Only the two users can read a query.",
+            "Bulk upload: one row for each query, with the user email."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-teachers",
+      "title": "22. Teacher Registration",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/teacher-registration",
+          "text": "Open Teacher Registration"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "The page shows every user with role Faculty, with name, email, phone and status.",
+            "Use the switch to make one teacher Active (1) or Not active (0), and confirm.",
+            "For several teachers, tick them and click Set Active or Set Not active.",
+            "Click the edit button to correct the name or phone.",
+            "Not active teachers cannot log in. You cannot make your own login not active.",
+            "New teachers are added in Employee onboarding with role Faculty.",
+            "Bulk upload changes the status, name and phone of teachers who are already users."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-mentorship",
+      "title": "23. Assign mentorship",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/assign-mentorship",
+          "text": "Open Assign mentorship"
+        },
+        {
+          "type": "link",
+          "path": "/onboarding/mentor-assignment-report",
+          "text": "Open Mentor assignment report"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose the academic year, program and semester. The program code fills in. Choose a section if needed.",
+            "Choose the mentor. Type a name or email to search.",
+            "Tick the students and click Assign.",
+            "If a student already has another mentor in this semester, a message names them. Click Change mentor to replace.",
+            "To take a mentor away, tick the students and click Remove mentor.",
+            "See the result in the Reports menu > Mentor assignment report. Choose one mentor or all, then use Excel or Print / PDF.",
+            "Bulk upload: one row for each student, with the reg no and the mentor email."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-social",
+      "title": "24. Social detail",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/social-detail",
+          "text": "Open Social detail"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Add social detail, then choose the class and the student. The remark date is today.",
+            "Choose the relationship status. This is required.",
+            "Enter the family details. If you enter siblings, brothers and sisters, the numbers must agree.",
+            "Choose the personality, temperament and participation in group projects, and write about relationships and home sickness.",
+            "Tick every stressor that applies and click Save social detail.",
+            "A student can have one entry for each date. Edit the entry to change it.",
+            "Bulk upload: put a comma between stressors."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-health",
+      "title": "25. Student Health History",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/student-health-history",
+          "text": "Open Student Health History"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Add health record, then choose the class and the student. The entry date is today.",
+            "Choose the teacher and the status, Active or Not active.",
+            "Enter at least one health detail: BMI, Hb, thalassemia, hepatitis, another problem or hospitalization. Each has a remark.",
+            "If hospitalization is Yes, write the reason and dates in the remark.",
+            "Click Save health record.",
+            "Health details are private. In Menu access allow this page, Student counselling and Mentorship report only for the right people."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-counselling",
+      "title": "26. Student counselling",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/student-counselling",
+          "text": "Open Student counselling"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose the academic year, program and semester. All students are shown.",
+            "Filter by section, gender, category or missing details, or search.",
+            "Click a student. The details are in groups: personal, contact, family and guardian, studies, class and login.",
+            "Change what is needed and click Save details. Only the changed boxes are saved.",
+            "Class, semester, section, quota, reg no and email are view only here, because fees and exams use them.",
+            "The History tab shows social details, health records, meetings and remarks.",
+            "Print gives all details with the institution name, logo and address.",
+            "Bulk upload: fill only the columns you want to change. An empty cell keeps the present value."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-meeting",
+      "title": "27. Student meeting",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/student-meeting",
+          "text": "Open Student meeting"
+        },
+        {
+          "type": "link",
+          "path": "/onboarding/student-meeting-report",
+          "text": "Open Student meeting reports"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose the academic year, program and semester, and a section if needed.",
+            "Tick the students. The note, suggestion and next date boxes open for them.",
+            "Type the note. The suggestion and next date can be left empty. The next date must be after today.",
+            "Click Save meeting. Today is saved as the meeting date.",
+            "Use the Saved meetings tab to correct or delete a meeting.",
+            "For a date range, open the Reports menu > Student meeting reports, then use Excel or Print / PDF."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-mentorship-report",
+      "title": "28. Mentorship report",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/mentorship-report",
+          "text": "Open Mentorship report"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Reports menu.",
+            "Choose the academic year, program and semester. Choose a student, or leave it empty for all.",
+            "Enter the from and to dates if needed.",
+            "Social details, health records, meetings and remarks are shown together, newest first.",
+            "Click a card at the top to see one kind of entry.",
+            "Excel and Print / PDF have the same entries, with the institution name, logo and address."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-daily-collection",
+      "title": "29. Daily collection report",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-reports/daily-collection",
+          "text": "Open Daily collection report"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Reports menu.",
+            "Enter the from and to dates, and choose the institution. The list has your own institution and those in Linked institutions. Only the chosen institution's fees are shown.",
+            "Choose fee items, or leave it empty for all. Choose a payment mode, or keep All modes.",
+            "Detail shows one row for each fee item of each receipt. Summary - Pivot shows fee item, date, program or collector down and payment modes across. Click a row to see its receipts.",
+            "For Excel, choose Headwise summary and click Export. It has one sheet by fee item and one by date.",
+            "For Tally, choose Tally export and click Export. Enter the company name and the ledger for each mode exactly as in Tally. Import the ledgers file first if the ledgers are not in Tally yet, then the receipts file.",
+            "Counter and online payments are counted. Cancelled receipts and credit ledger adjustments are not."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-student-list",
+      "title": "30. Student list",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-reports/student-list",
+          "text": "Open Student list"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Reports menu.",
+            "Choose the academic year, program and semester. The program code fills in by itself. Choose a section if needed.",
+            "Click All students, Fee paid students or Cancelled students to filter the list.",
+            "Fee paid means this semester's fees in the student ledger have no balance.",
+            "Use the buttons for Excel, print or PDF."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-fee-receive-list",
+      "title": "31. Fee receive list",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-reports/fee-receive-list",
+          "text": "Open Fee receive list"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Reports menu.",
+            "Choose the academic year, program and semester.",
+            "Choose Receive for paid fees or Pending for fees with a balance.",
+            "Choose a student, or leave it empty for the whole class.",
+            "Use the buttons for Excel, print or PDF."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-faculty-profile",
+      "title": "32. Faculty profile",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-reports/faculty-profile",
+          "text": "Open Faculty profile"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Reports menu.",
+            "Choose the designation, then the faculty.",
+            "The profile, courses, attendance, assignments, projects, publications, seminars, qualifications and experience appear as cards. Click a card for its records.",
+            "Excel makes one sheet for each part. Print or PDF has the full profile."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-inward",
+      "title": "33. Inward",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-utility/inward",
+          "text": "Open Inward"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Menu Utility menu and click Add inward.",
+            "The number is given when you save. Inward date and receipt date start as today.",
+            "Enter from whom, choose for whom, then enter received by and the subject.",
+            "Choose the scanned letter if you have it. It is saved in AWS.",
+            "For many letters, use Bulk upload with the template."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-outward",
+      "title": "34. Outward",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-utility/outward",
+          "text": "Open Outward"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Menu Utility menu and click Add outward.",
+            "Choose from whom, then enter for whom, from where, the subject and content.",
+            "Choose courier, hand delivery or post, and enter the charges and note.",
+            "If it answers an inward, choose Yes and pick the inward. Its subject fills in. You can also type a subject.",
+            "Choose the file if you have it, then save."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-inward-outward-report",
+      "title": "35. Inward and Outward reports",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-reports/inward",
+          "text": "Open Inward and Outward reports"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Inward report or Outward report from the Reports menu.",
+            "Choose the from and to dates.",
+            "Click a row to see every detail and the file.",
+            "Use the buttons for Excel, print or PDF."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-duplicate-receipt",
+      "title": "36. Duplicate fees receipt",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-utility/duplicate-fees-receipt",
+          "text": "Open Duplicate fees receipt"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Menu Utility menu.",
+            "Choose the academic year, program, semester and student. Their receipts appear as cards.",
+            "Click a receipt to see it. Looking at it is not recorded.",
+            "Enter the reason if needed and click Generate duplicate. The receipt is marked DUPLICATE with a copy number.",
+            "Print it or download the PDF. Duplicates issued has the full list."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-enrollment-change",
+      "title": "37. Enrollment change",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-utility/enrollment-change",
+          "text": "Open Enrollment change"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Menu Utility menu.",
+            "Choose the present academic year, program and old semester. All its active students are selected.",
+            "Choose the new semester and new academic year.",
+            "Pending fee active: Yes keeps back students who have pending fees in the old semester. No lets them move.",
+            "Untick anyone who should stay, click Move, check the popup and save.",
+            "Only the semester and academic year change. The pending fees stay in the ledger under the old semester.",
+            "To undo, open Academic coordinator dashboard 2 > Student promotion and undo that change."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Pending fee active",
+              "What happens"
+            ],
+            [
+              "Yes",
+              "Students with pending fees cannot be selected"
+            ],
+            [
+              "No",
+              "Students can move, and their pending fees stay in the ledger"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-certificate-types",
+      "title": "38. Certificate type master",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/onboarding/certificate-type-master",
+          "text": "Open Certificate type master"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Onboarding menu and click Add type.",
+            "Enter the certificate type and its usual charges.",
+            "Set Active to No to stop using a type. Old certificates keep it.",
+            "Use Bulk upload for many types."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-certificate-issue",
+      "title": "39. Certificate issue",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-utility/certificate-issue",
+          "text": "Open Certificate issue"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Add the types in Certificate type master first.",
+            "Open Certificate issue from the Menu Utility menu and click Issue certificate.",
+            "Choose the issue date, type, class and student. The charges fill in from the type and can be changed.",
+            "Enter fees paid and the pay date if money was received.",
+            "Enter the term with its fee, and the term with its expenses, if the certificate needs them.",
+            "Save. The certificate number is given automatically.",
+            "Under View, choose Last 20, All or Date range.",
+            "These amounts are kept with the certificate only. The student ledger does not change."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-mu-circular",
+      "title": "40. Circular entry and View circular",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-utility/circular-entry",
+          "text": "Open Circular entry"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Circular entry from the Menu Utility menu and click New circular.",
+            "The entry number is given when you save. The circular date is today; change it if needed.",
+            "Choose the academic year and program. The program code is taken from the program.",
+            "Tick one or more targets: Teacher, Student, Parent.",
+            "Enter the outward no if there is one, the subject and the circular. The note is for the office only.",
+            "Keep the status Active and save.",
+            "Open View circular to read or print it. Active circulars for students also appear in the student login under Onboarding > Notices and circulars.",
+            "Use Bulk upload for many circulars. In Excel, separate targets with a comma."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-mu-notice",
+      "title": "41. Notice and View notice",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-utility/notice-entry",
+          "text": "Open Notice"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Notice from the Menu Utility menu and click New notice.",
+            "Tick Teacher, Student or Parent, or All.",
+            "Choose the academic year and program. Leave semester and section empty to reach the whole program.",
+            "Enter the notice. Add a link or a file if needed.",
+            "Click Save only, or Save and send to choose who gets it.",
+            "Untick people who should not get it, then click Send email or Send WhatsApp.",
+            "Check the preview and send. The result shows Sent, Failed or Skipped for each person.",
+            "SMS is not set up in this software, so its button is off.",
+            "Open View notice to read all notices and their files."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Target",
+              "Where the people come from"
+            ],
+            [
+              "Student",
+              "Active students of the class"
+            ],
+            [
+              "Parent",
+              "Parent email and mobile in the student record or parent link"
+            ],
+            [
+              "Teacher",
+              "Workload assignment of the program and semester"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-mu-communication",
+      "title": "42. Student user communication",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-utility/student-communication",
+          "text": "Open Student user communication"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Menu Utility menu and choose the academic year, program and semester.",
+            "All students are selected. Untick those who should not get the message.",
+            "Click Send email or Send WhatsApp and choose Students, Parents or Both.",
+            "For email, choose the sender and a template from Template > Templates, or write your own text.",
+            "For WhatsApp, choose the Ping configuration and an approved template, and check its values.",
+            "Check the preview and click Send.",
+            "Open Message log to see every message."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-mu-attsummary",
+      "title": "43. Attendance summary",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-utility/attendance-summary",
+          "text": "Open Attendance summary"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Mark classes in Onboarding > Admin attendance first. Only that attendance is counted.",
+            "Open Attendance summary from the Menu Utility menu and choose the class, start date and end date.",
+            "Choose All, Absent or Present, and Theory, Practical or all types.",
+            "Choose Summary for one row per student, or Detail for every class.",
+            "Click Generate, then use Excel or Print preview."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Student",
+              "Classes",
+              "Present",
+              "Attendance"
+            ],
+            [
+              "Asha Rao",
+              "20",
+              "18",
+              "90%"
+            ],
+            [
+              "Imran Shaikh",
+              "20",
+              "13",
+              "65%"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-mu-attsms",
+      "title": "44. Attendance SMS",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-utility/attendance-sms",
+          "text": "Open Attendance SMS"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Mark the day in Onboarding > Admin attendance first.",
+            "Open Attendance SMS from the Menu Utility menu and choose the class and date.",
+            "Students with at least one absence are listed and selected.",
+            "Click Send email or Send WhatsApp, choose Students, Parents or Both, and choose a template.",
+            "Send. The list then shows Sent beside each student.",
+            "A person who already got the message for that day is skipped, unless you tick Send again."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-mu-photos",
+      "title": "45. Student photo upload bulk",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-utility/student-photo-bulk",
+          "text": "Open Student photo upload bulk"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Name each photo with the student's reg no, such as R101.jpg.",
+            "Open the page from the Menu Utility menu and drop the photos, or click to choose them.",
+            "Each photo is matched to its student before anything is uploaded.",
+            "Correct the names shown as Not matched and choose them again.",
+            "Click Upload. Keep the page open until it is finished.",
+            "Open Class photos to see which students still have no photo."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-mu-rollno",
+      "title": "46. Auto roll no",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-utility/auto-roll-no",
+          "text": "Open Auto roll no"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Menu Utility menu and choose the academic year, program and semester.",
+            "Choose the order: student name or reg no.",
+            "Choose all students, or only students without a roll no.",
+            "Tick Start again for each section if every section should start from 001.",
+            "Click Generate and check the list. Nothing is saved yet.",
+            "Click Save roll no and confirm. Old numbers that differ are replaced."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Student",
+              "New roll no"
+            ],
+            [
+              "Asha Rao",
+              "001"
+            ],
+            [
+              "Imran Shaikh",
+              "002"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-mu-documents",
+      "title": "47. Student document upload",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-utility/student-document-upload",
+          "text": "Open Student document upload"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Menu Utility menu and click Upload document.",
+            "Choose the class and student. The reg no fills in.",
+            "Choose the document type, or Other document to type a new one.",
+            "Choose the file and the status, then save.",
+            "On the card, click View to open the file and Verify when it is correct.",
+            "For many files, click Bulk upload and name each file as reg no_document type, such as R101_Aadhaar card.pdf."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-mu-bill",
+      "title": "48. Assessment bill",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-utility/assessment-bill",
+          "text": "Open Assessment bill"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Menu Utility menu and click Add charge.",
+            "Choose the academic year and course: UG, PG or PhD.",
+            "Enter the particular, base, charge and minimum.",
+            "Save. The same course, particular and base cannot be added twice in a year.",
+            "Use Bulk upload for many rows."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Course",
+              "Particular",
+              "Base",
+              "Charge",
+              "Minimum"
+            ],
+            [
+              "UG",
+              "Answer book checking",
+              "Per answer book",
+              "12",
+              "200"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-mu-placement",
+      "title": "49. Campus Placement",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-utility/campus-placement",
+          "text": "Open Campus Placement"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Menu Utility menu and click Add placement.",
+            "Enter the placement date, institute name and contact no. The day fills in.",
+            "Choose the class. All its students are listed.",
+            "Tick Appeared, Selected and Joined for each student. Ticking Joined also ticks the earlier boxes.",
+            "The three totals come from the ticks. Type a higher number if students from outside this list also appeared.",
+            "Save. Click Students on the card to see the names.",
+            "For bulk upload, use one row for each student."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-mu-scholarship",
+      "title": "50. Scholarship entry",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-utility/scholarship-entry",
+          "text": "Open Scholarship entry"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Menu Utility menu and click Add scholarship.",
+            "Choose the academic year, program and student. The reg no fills in.",
+            "Choose Govt, Private or Institution and enter the scholarship and amount.",
+            "Enter the cheque no with its bank, if paid by cheque.",
+            "The payment date is today; change it if needed.",
+            "Save. This is a record only and the student ledger does not change.",
+            "To reduce a student's fees, use Scholarships and concessions in Fees dashboard admin."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-mu-syllabus",
+      "title": "51. Syllabus view",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-utility/syllabus-view",
+          "text": "Open Syllabus view"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Add the syllabus in Syllabus Ayurveda first.",
+            "Open Syllabus view from the Menu Utility menu and choose the academic year, program and semester.",
+            "Choose the course. Only courses with a syllabus are listed.",
+            "Read the units, chapters and reference books, or search for a word.",
+            "Click Download PDF, Print or Excel."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-troubleshooting",
+      "title": "52. Troubleshooting",
+      "blocks": [
+        {
+          "type": "table",
+          "rows": [
+            [
+              "What you see",
+              "What to do"
+            ],
+            [
+              "No students on a mentorship page",
+              "Check the academic year, program code and semester in the student records. Only active students are shown."
+            ],
+            [
+              "A user is missing from the mentor or query list",
+              "The user must be active and have a name and email. Students are not listed."
+            ],
+            [
+              "Already has another mentor",
+              "A student has one mentor in a semester. Click Change mentor to replace."
+            ],
+            [
+              "Already has an entry on this date",
+              "Open that social detail or health record and edit it."
+            ],
+            [
+              "A saved query is not answered",
+              "The user needs View query in Menu access."
+            ],
+            [
+              "A box on Student counselling cannot be changed",
+              "It is part of the class or login. Change it in User management."
+            ],
+            [
+              "Course list is empty on the homework or question pages",
+              "Courses come from Regulation Course Map and Syllabus Ayurveda for that program and semester. The message under the box tells which semesters have courses."
+            ],
+            [
+              "Already has this homework",
+              "The student already has the same text for the course on that date. Untick the student or change the homework."
+            ],
+            [
+              "The homework list is empty on Check homework",
+              "No homework matches the choices. Clear the semester or course, or assign homework first."
+            ],
+            [
+              "Homework cannot be deleted",
+              "A student has already submitted it. You can still change the due date."
+            ],
+            [
+              "A student does not see the homework",
+              "Check that the student was selected and that the assignment date is not later than today."
+            ],
+            [
+              "A student cannot change the submission",
+              "A remark was given. Select the student on Check homework, tick Let them submit again and save."
+            ],
+            [
+              "This email is already registered",
+              "Use a different email. If the message says another account, the email may belong to another institution."
+            ],
+            [
+              "Not in the list",
+              "Add the institution, role, department or designation in its master, or copy the spelling from the template's list sheets."
+            ],
+            [
+              "This is a sample email or sample row",
+              "Replace the template's sample rows with real data."
+            ],
+            [
+              "Generated passwords were not downloaded",
+              "They cannot be shown again. Set a new password in User management."
+            ],
+            [
+              "Student upload is greyed out",
+              "Choose the class details and enter a password of at least 8 characters."
+            ],
+            [
+              "Add the institution name first",
+              "Enter it in Institution details. The student login email is made from it."
+            ],
+            [
+              "No academic years on Teacher Subject",
+              "Add courses in the Regulation course map."
+            ],
+            [
+              "Course is mapped more than once",
+              "Fill Type, Subject and Semester in the Excel row."
+            ],
+            [
+              "Teacher is not found",
+              "The person needs an active staff account. Add them in Employee onboarding."
+            ],
+            [
+              "Cannot delete an employee",
+              "Remove their subjects in Teacher Subject first. You cannot delete your own account."
+            ],
+            [
+              "This course is already mapped",
+              "Search for the course code and edit that course instead."
+            ],
+            [
+              "Marks are already entered",
+              "That component cannot be removed or renamed, and its marks cannot go below the present maximum."
+            ],
+            [
+              "A course cannot be deleted",
+              "Remove it from its teachers in Teacher Subject first. A course with marks cannot be deleted."
+            ],
+            [
+              "Same component",
+              "Change the component name, group or type so that each component of the course is different."
+            ],
+            [
+              "Course type is different in the regulation course map",
+              "Leave Course Type empty in the Teacher Subject file, or correct it to match the course."
+            ],
+            [
+              "The class has no students",
+              "Check the academic year, program code and semester in the student records. Students marked Excluded are not listed."
+            ],
+            [
+              "No fees are set for this program and semester",
+              "Add the fee in the fee structure first, with the same academic year, program code and semester."
+            ],
+            [
+              "Already in ledger",
+              "The student already has this fee item for the semester. It is not added again. Correct the amount in the fees pages."
+            ],
+            [
+              "Fee is for another quota or group",
+              "The fee is meant for a different quota, gender or category. Choose the right fee item, or check the student record."
+            ],
+            [
+              "A wrong fee was assigned",
+              "Fees Assign cannot remove it. Correct the entry in the fees pages."
+            ],
+            [
+              "GR no already given",
+              "Another student of the institution has this number. The message shows who."
+            ],
+            [
+              "A student already has a leave request",
+              "The dates overlap with the request named in the message. Change the dates or edit that request."
+            ],
+            [
+              "The teacher is not in the list",
+              "The user needs the role Faculty and must be active."
+            ],
+            [
+              "This course has no chapters in Syllabus Ayurveda",
+              "Add the chapters on Syllabus Ayurveda with the same academic year, program code, semester and course code."
+            ],
+            [
+              "No sections in Section master",
+              "Add the sections of the program and semester in Section master, then open Material upload again."
+            ],
+            [
+              "File upload needs AWS",
+              "Add a default AWS configuration for the institution in Aws configuration."
+            ],
+            [
+              "The file is damaged or not really that type",
+              "Open the file on your computer and save it again in the right format."
+            ],
+            [
+              "No academic year on Material upload",
+              "Add the program with its academic year in Program master, or add its courses in the regulation course map. The years of present students are listed too."
+            ],
+            [
+              "Course list is empty on Material upload",
+              "Choose the academic year, program and semester first. Courses come from Regulation Course Map and Syllabus Ayurveda for that program code and semester; inactive courses are left out. The message under the box tells you which semesters have courses."
+            ],
+            [
+              "Courses are from another year",
+              "The chosen year has no courses for that program and semester, so the latest other year is used. Add the courses for the new year in Regulation Course Map."
+            ],
+            [
+              "No time slot on Admin attendance",
+              "Add it in Timeslot master for the same program and semester."
+            ],
+            [
+              "No students on Admin attendance",
+              "Check the academic year, program code, semester and section in the student records. Inactive and excluded students are not shown."
+            ],
+            [
+              "A student already has attendance on this date",
+              "The same student is in another class at that time. Correct the time slot, or for a practical batch mark the student as Not in batch."
+            ],
+            [
+              "Is this a combined class?",
+              "The faculty already has another class at that time. Click Yes, save only if both classes were taken together."
+            ],
+            [
+              "A faculty is missing",
+              "The user must be active. Users with role Student, All or Admin are not listed."
+            ],
+            [
+              "Page not allowed",
+              "Ask for the page in Menu access."
+            ],
+            [
+              "An institution is missing in Daily collection report",
+              "Add it in Linked institutions. Only linked institutions can be chosen."
+            ],
+            [
+              "Tally refuses the file",
+              "The company and ledger names must be the same as in Tally. Import the ledgers file first."
+            ],
+            [
+              "A student cannot be selected in Enrollment change",
+              "Pending fee active is Yes and the student has pending fees. Collect the fees, or choose No."
+            ],
+            [
+              "The type list is empty in Certificate issue",
+              "Add an active type in Onboarding > Certificate type master."
+            ],
+            [
+              "An inward cannot be deleted",
+              "An outward is recorded as its reply. Delete or change that outward first."
+            ],
+            [
+              "No receipts for a student",
+              "Tick Also show other semesters. A student without a reg no has no receipts."
+            ],
+            [
+              "No SMS button works",
+              "No SMS service is connected to this software. Use Email or WhatsApp."
+            ],
+            [
+              "No teachers in a notice",
+              "Teachers come from Workload assignment for that program and semester."
+            ],
+            [
+              "WhatsApp needs a Ping configuration",
+              "Add an active Ping configuration and an active template with provider Ping."
+            ],
+            [
+              "Shown as Skipped",
+              "That person already got the message, or has no email or mobile. Tick Send again to repeat."
+            ],
+            [
+              "Attendance summary is empty",
+              "Mark the classes in Onboarding > Admin attendance. Other attendance pages are not counted."
+            ],
+            [
+              "Photo or document is not matched",
+              "The file name must have the reg no exactly as in the student record."
+            ],
+            [
+              "The class changed when saving roll no",
+              "A student was added or changed after Generate. Click Generate again."
+            ],
+            [
+              "No course on Syllabus view",
+              "Add the syllabus in Syllabus Ayurveda for the same year, program and semester."
+            ]
+          ]
+        }
+      ]
     }
-   ]
-  }
- ]
+  ]
 }

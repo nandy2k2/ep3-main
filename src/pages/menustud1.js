@@ -21,6 +21,7 @@ import HostelIcon from '@mui/icons-material/Hotel';
 import HostelApplicationIcon from '@mui/icons-material/BedroomParentOutlined';
 import HostelLeaveIcon from '@mui/icons-material/LuggageOutlined';
 import AssignmentIcon from '@mui/icons-material/Assignment';
+import HomeworkIcon from '@mui/icons-material/EditNoteOutlined';
 import { Typography} from '@mui/material';
 import AcUnitIcon from '@mui/icons-material/AcUnit';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
@@ -928,6 +929,30 @@ function DefaultStudentListItems({ open }) {
 </ListItemIcon>
 {open && <ListItemText primaryTypographyProps={{fontSize: "14px", whiteSpace: "normal"}} primary="Fees balance report" />}
 </ListItem>}
+
+        </AccordionDetails>
+        </Accordion>
+
+       <Accordion>
+        <AccordionSummary aria-controls="panel-student-onboarding-content" id="panel-student-onboarding-header">
+          <HomeworkIcon sx={{ marginRight: 1 }} />
+          {open && <Typography sx={{fontSize: 14}}>Onboarding</Typography>}
+        </AccordionSummary>
+        <AccordionDetails>
+
+           <ListItem button component={RouterLink} to="/student-homework">
+<ListItemIcon>
+<HomeworkIcon />
+</ListItemIcon>
+{open && <ListItemText primaryTypographyProps={{fontSize: "14px", whiteSpace: "normal"}} primary="My homework" />}
+</ListItem>
+
+           <ListItem button component={RouterLink} to="/student-notices">
+<ListItemIcon>
+<HomeworkIcon />
+</ListItemIcon>
+{open && <ListItemText primaryTypographyProps={{fontSize: "14px", whiteSpace: "normal"}} primary="Notices and circulars" />}
+</ListItem>
 
         </AccordionDetails>
         </Accordion>

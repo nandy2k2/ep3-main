@@ -66,6 +66,7 @@ import Battery4BarIcon from '@mui/icons-material/Battery4Bar';
 import BookIcon from '@mui/icons-material/Book';
 import BrightnessHighIcon from '@mui/icons-material/BrightnessHigh';
 import DomainAddIcon from '@mui/icons-material/DomainAdd';
+import MenuUtilityIcon from '@mui/icons-material/HomeRepairServiceOutlined';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import PriceChangeIcon from '@mui/icons-material/PriceChange';
 import PolicyIcon from '@mui/icons-material/Policy';
@@ -180,6 +181,30 @@ export function menuitemsall() {
           <ListItem button component={RouterLink} to="/menu-system/password"><ListItemText primary="Password" /></ListItem>
           <ListItem button component={RouterLink} to="/menu-system/admission-category-change"><ListItemText primary="Admission Category Change" /></ListItem>
           <ListItem button component={RouterLink} to="/menu-system/db-backup"><ListItemText primary="DB Backup new" /></ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary expandIcon={<ArrowDropDownIcon />}><MenuUtilityIcon sx={{marginRight:1,flexShrink:0}}/><Typography>Menu Utility</Typography></AccordionSummary>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/menu-utility/inward"><ListItemText primary="Inward" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-utility/outward"><ListItemText primary="Outward" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-utility/duplicate-fees-receipt"><ListItemText primary="Duplicate fees receipt" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-utility/enrollment-change"><ListItemText primary="Enrollment change" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-utility/certificate-issue"><ListItemText primary="Certificate issue" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-utility/circular-entry"><ListItemText primary="Circular entry" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-utility/view-circular"><ListItemText primary="View circular" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-utility/notice-entry"><ListItemText primary="Notice" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-utility/view-notice"><ListItemText primary="View notice" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-utility/student-communication"><ListItemText primary="Student user communication" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-utility/attendance-summary"><ListItemText primary="Attendance summary" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-utility/attendance-sms"><ListItemText primary="Attendance SMS" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-utility/student-photo-bulk"><ListItemText primary="Student photo upload bulk" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-utility/auto-roll-no"><ListItemText primary="Auto roll no" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-utility/student-document-upload"><ListItemText primary="Student document upload" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-utility/assessment-bill"><ListItemText primary="Assessment bill" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-utility/campus-placement"><ListItemText primary="Campus Placement" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-utility/scholarship-entry"><ListItemText primary="Scholarship entry" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-utility/syllabus-view"><ListItemText primary="Syllabus view" /></ListItem>
         </AccordionDetails>
       </Accordion>
       <Accordion>
@@ -3079,7 +3104,22 @@ export function menuitemsall() {
           ['/onboarding/material-download','Material download'],
           ['/onboarding/timeslot-master','Timeslot master'],
           ['/onboarding/admin-attendance','Admin attendance'],
-          ['/onboarding/admin-attendance-report','Admin attendance report']
+          ['/onboarding/admin-attendance-report','Admin attendance report'],
+          ['/onboarding/homework-assign','Homework assign'],
+          ['/onboarding/homework-check','Check homework'],
+          ['/onboarding/question-paper-entry','Question paper entry'],
+          ['/onboarding/question-bank-entry','Question bank entry'],
+          ['/onboarding/question-paper-view','View question paper'],
+          ['/onboarding/question-bank-view','View question bank'],
+          ['/onboarding/query','Query'],
+          ['/onboarding/query-view','View query'],
+          ['/onboarding/teacher-registration','Teacher Registration'],
+          ['/onboarding/assign-mentorship','Assign mentorship'],
+          ['/onboarding/social-detail','Social detail'],
+          ['/onboarding/student-health-history','Student Health History'],
+          ['/onboarding/student-counselling','Student counselling'],
+          ['/onboarding/student-meeting','Student meeting'],
+          ['/onboarding/certificate-type-master','Certificate type master']
         ].map(([path,title])=><ListItem key={path} button component={RouterLink} to={path}><ListItemIcon><OnboardingIcon/></ListItemIcon>{open&&<ListItemText primary={title} primaryTypographyProps={{fontSize:14,whiteSpace:'normal'}}/>}</ListItem>)}</AccordionDetails>
       </Accordion>
       <Accordion>
@@ -7382,6 +7422,69 @@ export function menuitemsall() {
           {open && <Typography sx={{ fontSize: 14 }}>Reports</Typography>}
         </AccordionSummary>
         <AccordionDetails>
+
+          <ListItem button component={RouterLink} to="/menu-reports/daily-collection">
+            <ListItemIcon>
+              <PersonIcon />
+            </ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: '14px' }} primary="Daily collection report" />}
+          </ListItem>
+
+          <ListItem button component={RouterLink} to="/menu-reports/student-list">
+            <ListItemIcon>
+              <PersonIcon />
+            </ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: '14px' }} primary="Student list" />}
+          </ListItem>
+
+          <ListItem button component={RouterLink} to="/menu-reports/fee-receive-list">
+            <ListItemIcon>
+              <PersonIcon />
+            </ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: '14px' }} primary="Fee receive list" />}
+          </ListItem>
+
+          <ListItem button component={RouterLink} to="/menu-reports/faculty-profile">
+            <ListItemIcon>
+              <PersonIcon />
+            </ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: '14px' }} primary="Faculty profile" />}
+          </ListItem>
+
+          <ListItem button component={RouterLink} to="/menu-reports/inward">
+            <ListItemIcon>
+              <PersonIcon />
+            </ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: '14px' }} primary="Inward report" />}
+          </ListItem>
+
+          <ListItem button component={RouterLink} to="/menu-reports/outward">
+            <ListItemIcon>
+              <PersonIcon />
+            </ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: '14px' }} primary="Outward report" />}
+          </ListItem>
+
+          <ListItem button component={RouterLink} to="/onboarding/mentor-assignment-report">
+            <ListItemIcon>
+              <PersonIcon />
+            </ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: '14px' }} primary="Mentor assignment report" />}
+          </ListItem>
+
+          <ListItem button component={RouterLink} to="/onboarding/mentorship-report">
+            <ListItemIcon>
+              <PersonIcon />
+            </ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: '14px' }} primary="Mentorship report" />}
+          </ListItem>
+
+          <ListItem button component={RouterLink} to="/onboarding/student-meeting-report">
+            <ListItemIcon>
+              <PersonIcon />
+            </ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: '14px' }} primary="Student meeting reports" />}
+          </ListItem>
 
           <ListItem button component={RouterLink} to="/institutionsds">
             <ListItemIcon>

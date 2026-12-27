@@ -938,6 +938,27 @@ import OnboardingFeesAssignPage from "./pages/OnboardingFeesAssignPage";
 import OnboardingStudentGrPage from "./pages/OnboardingStudentGrPage";
 import { MaterialUploadPage, MaterialDownloadPage } from "./pages/OnboardingMaterialPages";
 import OnboardingAttendancePage, { TimeslotMasterPage } from "./pages/OnboardingAttendancePage";
+import { HomeworkAssignPage, HomeworkCheckPage } from "./pages/OnboardingHomeworkPages";
+import { QuestionPaperEntryPage, QuestionBankEntryPage, QuestionPaperViewPage, QuestionBankViewPage } from "./pages/OnboardingQuestionPages";
+import { QueryPage, QueryViewPage } from "./pages/OnboardingQueryPages";
+import OnboardingTeacherPage from "./pages/OnboardingTeacherPage";
+import { AssignMentorshipPage, SocialDetailPage, StudentHealthHistoryPage, StudentMeetingPage } from "./pages/OnboardingMentoringPages";
+import OnboardingCounsellingPage from "./pages/OnboardingCounsellingPage";
+import { MentorAssignmentReportPage, MentorshipReportPage, StudentMeetingReportPage } from "./pages/OnboardingMentorReports";
+import StudentHomeworkPage from "./pages/StudentHomeworkPage";
+import { DailyCollectionReportPage } from "./pages/DailyCollectionReportPage";
+import { StudentListPage, FeeReceiveListPage } from "./pages/MenuStudentReports";
+import { FacultyProfileReportPage } from "./pages/FacultyProfileReportPage";
+import { InwardPage, OutwardPage, InwardReportPage, OutwardReportPage } from "./pages/MenuRegisterPages";
+import { DuplicateReceiptPage } from "./pages/DuplicateReceiptPage";
+import { EnrollmentChangePage } from "./pages/EnrollmentChangePage";
+import { CertificateIssuePage, CertificateTypePage } from "./pages/MenuCertificatePages";
+import { CircularEntryPage as MenuCircularEntryPage, CircularViewPage, NoticeEntryPage, NoticeViewPage } from "./pages/MenuNoticePages";
+import { AttendanceSmsPage, StudentCommunicationPage } from "./pages/MenuMessagePages";
+import { AttendanceSummaryPage, AutoRollNoPage, StudentPhotoBulkPage } from "./pages/MenuStudentTools";
+import { AssessmentBillPage, CampusPlacementPage, ScholarshipEntryPage, StudentDocumentPage } from "./pages/MenuCampusRecords";
+import { SyllabusViewPage } from "./pages/SyllabusViewPage";
+import StudentNoticesPage from "./pages/StudentNoticesPage";
 import OnboardingAttendanceReportPage from "./pages/OnboardingAttendanceReportPage";
 import {CostCenterMasterPage} from "./pages/FinanceNewPages";
 import {CostCenterLedgerPage,CostCenterProfitLossPage,ProfitLossNewPage,BalanceSheetNewPage} from "./pages/FinanceCostCenterReports";
@@ -4928,6 +4949,51 @@ function App() {
         <Route path="/onboarding/timeslot-master" element={<TimeslotMasterPage />} />
         <Route path="/onboarding/admin-attendance" element={<OnboardingAttendancePage />} />
         <Route path="/onboarding/admin-attendance-report" element={<OnboardingAttendanceReportPage />} />
+        <Route path="/onboarding/homework-assign" element={<HomeworkAssignPage />} />
+        <Route path="/onboarding/homework-check" element={<HomeworkCheckPage />} />
+        <Route path="/onboarding/question-paper-entry" element={<QuestionPaperEntryPage />} />
+        <Route path="/onboarding/question-bank-entry" element={<QuestionBankEntryPage />} />
+        <Route path="/onboarding/question-paper-view" element={<QuestionPaperViewPage />} />
+        <Route path="/onboarding/question-bank-view" element={<QuestionBankViewPage />} />
+        <Route path="/onboarding/query" element={<QueryPage />} />
+        <Route path="/onboarding/query-view" element={<QueryViewPage />} />
+        <Route path="/onboarding/teacher-registration" element={<OnboardingTeacherPage />} />
+        <Route path="/onboarding/assign-mentorship" element={<AssignMentorshipPage />} />
+        <Route path="/onboarding/social-detail" element={<SocialDetailPage />} />
+        <Route path="/onboarding/student-health-history" element={<StudentHealthHistoryPage />} />
+        <Route path="/onboarding/student-counselling" element={<OnboardingCounsellingPage />} />
+        <Route path="/onboarding/student-meeting" element={<StudentMeetingPage />} />
+        <Route path="/onboarding/mentor-assignment-report" element={<MentorAssignmentReportPage />} />
+        <Route path="/onboarding/mentorship-report" element={<MentorshipReportPage />} />
+        <Route path="/onboarding/student-meeting-report" element={<StudentMeetingReportPage />} />
+        <Route path="/menu-reports/daily-collection" element={<DailyCollectionReportPage />} />
+        <Route path="/menu-reports/student-list" element={<StudentListPage />} />
+        <Route path="/menu-reports/fee-receive-list" element={<FeeReceiveListPage />} />
+        <Route path="/menu-reports/faculty-profile" element={<FacultyProfileReportPage />} />
+        <Route path="/menu-reports/inward" element={<InwardReportPage />} />
+        <Route path="/menu-reports/outward" element={<OutwardReportPage />} />
+        <Route path="/menu-utility/inward" element={<InwardPage />} />
+        <Route path="/menu-utility/outward" element={<OutwardPage />} />
+        <Route path="/menu-utility/duplicate-fees-receipt" element={<DuplicateReceiptPage />} />
+        <Route path="/menu-utility/enrollment-change" element={<EnrollmentChangePage />} />
+        <Route path="/menu-utility/certificate-issue" element={<CertificateIssuePage />} />
+        <Route path="/menu-utility/circular-entry" element={<MenuCircularEntryPage />} />
+        <Route path="/menu-utility/view-circular" element={<CircularViewPage />} />
+        <Route path="/menu-utility/notice-entry" element={<NoticeEntryPage />} />
+        <Route path="/menu-utility/view-notice" element={<NoticeViewPage />} />
+        <Route path="/menu-utility/student-communication" element={<StudentCommunicationPage />} />
+        <Route path="/menu-utility/attendance-summary" element={<AttendanceSummaryPage />} />
+        <Route path="/menu-utility/attendance-sms" element={<AttendanceSmsPage />} />
+        <Route path="/menu-utility/student-photo-bulk" element={<StudentPhotoBulkPage />} />
+        <Route path="/menu-utility/auto-roll-no" element={<AutoRollNoPage />} />
+        <Route path="/menu-utility/student-document-upload" element={<StudentDocumentPage />} />
+        <Route path="/menu-utility/assessment-bill" element={<AssessmentBillPage />} />
+        <Route path="/menu-utility/campus-placement" element={<CampusPlacementPage />} />
+        <Route path="/menu-utility/scholarship-entry" element={<ScholarshipEntryPage />} />
+        <Route path="/menu-utility/syllabus-view" element={<SyllabusViewPage />} />
+        <Route path="/onboarding/certificate-type-master" element={<CertificateTypePage />} />
+        <Route path="/student-homework" element={<StudentHomeworkPage />} />
+        <Route path="/student-notices" element={<StudentNoticesPage />} />
         <Route path="/help-crm2" element={<OperationalHelpPage key="crm2-help" mode="crm2" />} />
         <Route path="/helpexamination" element={<ExaminationHelpPage />} />
         <Route path="/help-finance-budget-cost" element={<FinanceBudgetCostHelpPage />} />
