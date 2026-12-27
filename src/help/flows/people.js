@@ -79,7 +79,7 @@ Name | Enrollment No | Program | Program Code | Semester | Section | Quota
 Asha Rao | 2026BBA001 | Bachelor of Business Administration | BBA (automatic) | 1 | A | Management
 Imran Shaikh | 2026BBA002 | Bachelor of Business Administration | BBA (automatic) | 1 | B | Merit
 ## Employee Entry New
-> Choose the role and department > Tick the institutions > Enter the details > Enter or generate a password > ?Is a username already used? | Yes: Type another username > Submit > Give the logins to the employee
+> Choose the role and department > Tick the institutions > Enter the details > Enter or generate a password > ?Is a username already used? | Yes: Type another username > Submit > Give the username and login page link to the employee
 + One employee in two institutions
 Field | Example
 Role | Faculty
@@ -88,7 +88,16 @@ Institutions | Main Campus, City Campus
 Name | Asha Rao
 Email | asha.rao@example.com
 Mobile | 9876543210
-! Main Campus login: asha.rao@example.com. City Campus login: asha.rao+102@example.com.
+! Main Campus login: asha.rao@example.com. City Campus login: asha.rao47@example.com. On the linked login page Asha uses only asha.rao@example.com and selects the institution.
+## Linked Username Mapping
+> Add linked institutions > Add the employee in Employee entry new > ?Did the person have logins before? | Yes: Click Add link and enter both logins > Copy the login page link > Log in with your own username > Select the institution > Its regular login opens
++ Example link
+Field | This institution | Target
+Institution | Main Campus | City Campus
+Colid | 101 | 102
+Username | asha.rao@example.com | asha.rao47@example.com
+Role | Faculty | Faculty
+! Asha enters asha.rao@example.com, selects City Campus and works there as asha.rao47@example.com.
 ## Manage Users
 > Select the role > Find the user > ?What to change? | Password: Tick Edit password and type it | Login: Set Active to Yes or No > Save > Give the new password
 + Upload file
@@ -102,6 +111,23 @@ imran@example.com | | No
 Role | Description
 Librarian | Issues and returns books
 Hostel warden | Manages hostel rooms
+## Role Allocation
+> Open Role allocation > Click Allocate pages > Choose the menu group and pages > Choose or type the roles > Choose Allow or Deny > ?Same pages in the linked institutions? | No: Switch it off > Save > The role is created in all linked institutions > Users log in again
++ Example allocation
+Field | Example
+Menu group | Menu Master
+Pages | Class Entry, Exam duty
+Roles | Dean
+Access | Allow
+Linked institutions | City Campus, North Campus
+! The role Dean is created in Main Campus, City Campus and North Campus, with both pages allowed.
+## User Allocation
+> Select the linked institution > Select the role > Select the user > ?Is the user in the list? | No: Link the username first > Check what will change > Click Assign role > The user logs in again
++ Role changed to HOD
+Login | Institution | Old role | New role
+asha.rao@example.com | Main Campus | Faculty | HOD
+asha.rao47@example.com | City Campus | Faculty | HOD
+! The target role in Linked username mapping also becomes HOD.
 ## Password
 > Enter the current password > Enter the new password > ?Are all points green? | No: Follow the points on the right > Enter it again > Click Change password > Use it at the next login
 ## Admission Category Change
@@ -357,7 +383,7 @@ Mobile | 9000000010
 Name | Regno | Gender | Mobile
 Asha Rao | BCA001 | Female | 9000000001
 Ravi Kumar | BCA002 | Male | 9000000002
-## 4. Combined
+## 4. Subject Entry
 > Click Add course > Choose regulation, program, semester > Enter course and code > Add the components > ?Is a field red? | Yes: Read the message and correct it > Save all
 + Course BCA101 with two components
 Component | Marks | Pass marks | Weightage
@@ -701,6 +727,32 @@ Cheque no | 000123
 ! The record is saved. Her ledger does not change.
 ## 51. Syllabus view
 > Choose the class > Choose the course > Read units and chapters > ?Need a copy? | Yes: Download PDF | No: Search on the page > Syllabus is read
+## 52. Fees type master
+> Click Add fees head > Enter the name > Choose the fee type > ?Do all students pay it? | Yes: Choose Both | No: Choose Male or Female > Save
++ Fees heads
+Fees head | Fee type | Applies to
+Tuition fee | Regular | Both
+Hostel fee | Optional | Female
+Form fee | Income | Both
+! Three cards appear, one for each head.
+## 53. Fees entry
+> Choose year and program > Choose the quota > ?Do semester boxes show? | No: Enter semesters in Program master > Type the amounts > Check the totals > Save fees
++ Regular quota, BAMS
+Fees head | Semester 1 | Semester 2
+Tuition fee | 25,000 | 25,000
+Form fee | 500 | 0
+! Semester 1 total is 25,500 and semester 2 is 25,000.
+## 54. Fees collection
+> Choose the class and student > Fees load from Fees entry > ?Already in the ledger? | No: They are added now | Yes: Nothing is added again > Check the total due > Enter Pay fees and mode > Collect > Print the receipt
++ Part payment by cheque
+Field | Example
+Total due | 25,500
+Pay fees | 10,000
+Payment mode | Cheque
+Cheque no | 123456
+Cheque date | 14-12-2026
+Bank name | Sample Bank
+! 15,500 remains due and the receipt opens.
 @@ hr
 > Add the employee > Set manager and leave > Mark attendance and leave > ?Absent without leave? | Yes: Leave or pay is deducted > Process salary > Pay by bank file > Deposit TDS, PF and ESI
 ## Payroll Dashboard 2

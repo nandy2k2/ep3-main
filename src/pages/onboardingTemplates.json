@@ -6321,5 +6321,233 @@
         "Status": "Active"
       }
     ]
+  },
+  "menufeehead": {
+    "headers": {
+      "Fees head": "feeshead",
+      "Fee type": "feetype",
+      "Applies to": "applies"
+    },
+    "required": [
+      "Fees head",
+      "Fee type",
+      "Applies to"
+    ],
+    "samples": [
+      {
+        "Fees head": "Sample: Tuition fee",
+        "Fee type": "Regular",
+        "Applies to": "Both"
+      },
+      {
+        "Fees head": "Sample: Girls hostel fee",
+        "Fee type": "Optional",
+        "Applies to": "Female"
+      },
+      {
+        "Fees head": "Sample: Form fee",
+        "Fee type": "Income",
+        "Applies to": "Both"
+      }
+    ]
+  },
+  "menufeeentry": {
+    "headers": {
+      "Academic year": "academicyear",
+      "Program code": "programcode",
+      "Quota": "quota",
+      "Fees head": "feeshead",
+      "Semester 1": "sem1",
+      "Semester 2": "sem2",
+      "Semester 3": "sem3",
+      "Semester 4": "sem4",
+      "Semester 5": "sem5",
+      "Semester 6": "sem6",
+      "Semester 7": "sem7",
+      "Semester 8": "sem8",
+      "Semester 9": "sem9",
+      "Semester 10": "sem10",
+      "Semester 11": "sem11",
+      "Semester 12": "sem12"
+    },
+    "required": [
+      "Academic year",
+      "Program code",
+      "Quota",
+      "Fees head",
+      "Semester 1"
+    ],
+    "samples": [
+      {
+        "Academic year": "2026-27",
+        "Program code": "BAMS",
+        "Quota": "Regular",
+        "Fees head": "Sample: Tuition fee",
+        "Semester 1": 25000,
+        "Semester 2": 25000,
+        "Semester 3": 25000,
+        "Semester 4": 25000,
+        "Semester 5": 25000,
+        "Semester 6": 25000,
+        "Semester 7": 25000,
+        "Semester 8": 25000,
+        "Semester 9": "",
+        "Semester 10": "",
+        "Semester 11": "",
+        "Semester 12": ""
+      },
+      {
+        "Academic year": "2026-27",
+        "Program code": "BAMS",
+        "Quota": "Management",
+        "Fees head": "Sample: Tuition fee",
+        "Semester 1": 60000,
+        "Semester 2": 60000,
+        "Semester 3": 60000,
+        "Semester 4": 60000,
+        "Semester 5": 60000,
+        "Semester 6": 60000,
+        "Semester 7": 60000,
+        "Semester 8": 60000,
+        "Semester 9": "",
+        "Semester 10": "",
+        "Semester 11": "",
+        "Semester 12": ""
+      }
+    ]
+  },
+  "menufeepay": {
+    "headers": {
+      "Reg no": "regno",
+      "Academic year": "academicyear",
+      "Semester": "semester",
+      "Quota": "quota",
+      "Date": "date",
+      "Pay fees": "amount",
+      "Payment mode": "mode",
+      "Cheque no": "chequeno",
+      "Cheque date": "chequedate",
+      "Bank name": "bankname"
+    },
+    "required": [
+      "Reg no",
+      "Pay fees",
+      "Payment mode"
+    ],
+    "samples": [
+      {
+        "Reg no": "SAMPLE001",
+        "Academic year": "2026-27",
+        "Semester": "1",
+        "Quota": "Regular",
+        "Date": "15-12-2026",
+        "Pay fees": 10000,
+        "Payment mode": "Cash",
+        "Cheque no": "",
+        "Cheque date": "",
+        "Bank name": ""
+      },
+      {
+        "Reg no": "SAMPLE002",
+        "Academic year": "2026-27",
+        "Semester": "1",
+        "Quota": "Management",
+        "Date": "15-12-2026",
+        "Pay fees": 25000,
+        "Payment mode": "Cheque",
+        "Cheque no": "123456",
+        "Cheque date": "14-12-2026",
+        "Bank name": "Sample Bank"
+      }
+    ]
+  },
+  "linkedusernames": {
+    "headers": {
+      "Username": "username",
+      "Password": "password",
+      "Target institution": "targetinstitution",
+      "Target username": "targetusername",
+      "Target password": "targetpassword"
+    },
+    "required": [
+      "Username",
+      "Password",
+      "Target institution",
+      "Target username",
+      "Target password"
+    ],
+    "samples": [
+      {
+        "Username": "asha@example.com",
+        "Password": "Sample-pass-1",
+        "Target institution": "City Campus",
+        "Target username": "asha47@example.com",
+        "Target password": "Sample-pass-2"
+      },
+      {
+        "Username": "imran@example.com",
+        "Password": "Sample-pass-3",
+        "Target institution": "North Campus",
+        "Target username": "imran82@example.com",
+        "Target password": "Sample-pass-4"
+      }
+    ]
+  },
+  "roleallocation": {
+    "headers": {
+      "Role": "role",
+      "Page address": "path",
+      "Access": "access",
+      "Display group name": "groupname",
+      "Order": "order",
+      "Group order": "grouporder"
+    },
+    "required": [
+      "Role",
+      "Page address",
+      "Access"
+    ],
+    "samples": [
+      {
+        "Role": "Sample Dean",
+        "Page address": "/menu-master/class-entry",
+        "Access": "Allow",
+        "Display group name": "",
+        "Order": 1,
+        "Group order": 2
+      },
+      {
+        "Role": "Sample Dean",
+        "Page address": "/onboarding/exam-duty",
+        "Access": "Deny",
+        "Display group name": "",
+        "Order": "",
+        "Group order": ""
+      }
+    ]
+  },
+  "userallocation": {
+    "headers": {
+      "Username": "username",
+      "Institution": "institution",
+      "Role": "role"
+    },
+    "required": [
+      "Username",
+      "Institution",
+      "Role"
+    ],
+    "samples": [
+      {
+        "Username": "sample.asha@example.com",
+        "Institution": "City Campus",
+        "Role": "HOD"
+      },
+      {
+        "Username": "sample.imran@example.com",
+        "Institution": "North Campus",
+        "Role": "Faculty"
+      }
+    ]
   }
 }

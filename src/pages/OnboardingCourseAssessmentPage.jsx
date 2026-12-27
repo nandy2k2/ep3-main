@@ -1,4 +1,4 @@
-// Onboarding > Combined course assessment (/onboarding/course-assessment): a course and how it is assessed, in one popup.
+// Menu System > Subject Entry (/onboarding/course-assessment): a course and how it is assessed, in one popup.
 // Saves to the regulation course map and the assessment components, like the original Combined Course Assessment page.
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Autocomplete, Box, Button, ButtonBase, Collapse, IconButton, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material';
@@ -120,7 +120,7 @@ const Results = memo(function Results({ rows, view, onOpen, onEdit, onDelete }) 
   if (view === 'list') return <Box sx={{ ...surface, p: 1 }}><SimpleTable height={620} head={['Course', 'Code', 'Course type', 'Program', 'Semester', 'Type', 'Subject', 'Credit', 'Components', 'Internal', 'External', '']} rows={rows.map(c => ({ key: c._id, cells: [<Button size="small" onClick={() => onOpen(c._id)} sx={{ p: 0, minWidth: 0, textAlign: 'left' }}>{c.course}</Button>, c.coursecode, <Pill color={typeColor(c.coursetype)} label={c.coursetype} />, c.program, c.semester, c.type, c.subject, c.credit, c.components.length, sum(c.components, 'Internal'), sum(c.components, 'External'), <><IconButton size="small" aria-label={`Edit ${c.course}`} onClick={() => onEdit(c)}><EditOutlined fontSize="small" /></IconButton><IconButton size="small" color="error" aria-label={`Delete ${c.course}`} onClick={() => onDelete(c)}><DeleteOutline fontSize="small" /></IconButton></>] }))} /></Box>;
   return <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: 2 }}>{rows.map(c => <CourseCard key={c._id} c={c} onOpen={onOpen} onEdit={onEdit} />)}</Box>;
 });
-const HERO = { title: 'Combined course assessment', subtitle: 'Add a course and how it is assessed, together in one place.', hero: 'linear-gradient(120deg, #0e7490, #4f46e5 50%, #7c3aed)', icon: AssignmentTurnedInOutlined };
+const HERO = { title: 'Subject Entry', group: 'Menu System', subtitle: 'Add a course and how it is assessed, together in one place.', hero: 'linear-gradient(120deg, #0e7490, #4f46e5 50%, #7c3aed)', icon: AssignmentTurnedInOutlined };
 function Courses({ year, setYear, options, optionsError, revision, reload }) {
   const [tab, setTab] = useState(''), [program, setProgram] = useState(''), [semester, setSemester] = useState(''), [search, setSearch] = useState(''), [view, setView] = useState('cards'), [open, setOpen] = useState(''), [limit, setLimit] = useState(60);
   const [editing, setEditing] = useState(null), [uploading, setUploading] = useState(false), [deleting, setDeleting] = useState(null), [master, setMaster] = useState(null), [toast, setToast] = useState('');

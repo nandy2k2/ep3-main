@@ -872,8 +872,8 @@ const userManagementSections = [
       "Tick the institutions. The list has your present institution and the ones in Linked institutions.",
       "Enter the name, email and mobile, then the address, city, PIN code, state, country and phone.",
       "Enter a password of at least 8 characters, or click Generate.",
-      "Check the usernames. The first institution gets the email you typed. Every other one gets its own username, such as asha.rao+102@example.com, because one email can be used only once in the software. You can change a username.",
-      "Click Submit. The employee is added in all ticked institutions, or in none if there is an error. Copy the logins and give them to the employee.",
+      "Check the usernames. Your present institution uses the email you typed. Every other one gets the same username with a random 2 digit number, such as asha.rao47@example.com. You can change these. The role is the same everywhere.",
+      "Click Submit. The employee is added in all ticked institutions, or in none if there is an error. Copy the logins and give them to the employee. They are also saved in Settings > Linked username mapping, so the employee can use one username on the linked login page.",
       "For many employees, click Bulk upload and download the template. Write the institutions separated by a semicolon, or write All. A password is made for each row, so download the result."
     ],
     "screens": [
@@ -898,6 +898,52 @@ const userManagementSections = [
       [
         "/linked-institutions",
         "Linked institutions"
+      ]
+    ]
+  },
+  {
+    "title": "Linked Username Mapping (Settings)",
+    "summary": "One username opens the logins of all linked institutions from one login page.",
+    "workflow": [
+      "Add the institutions in Settings > Linked institutions first.",
+      "Add the employee in Menu System > Employee entry new. The links are saved by themselves.",
+      "For people who already have a login in both institutions, open Settings > Linked username mapping and click Add link.",
+      "Enter the username and password of this institution. Then select the target institution and enter the target username and password. Both passwords are checked. The roles come from the accounts.",
+      "For many links, click Bulk upload and use the template.",
+      "Copy the login page link or download its QR code, and give it to your staff.",
+      "On the login page the person enters the username and password, selects the institution and clicks Log in. The regular login of that institution opens."
+    ],
+    "screens": [
+      "Login page box: link, copy, open and QR code.",
+      "Cards or list: username, role and colid, and the target username, role and colid.",
+      "All, Ready and Need attention. Click one to filter."
+    ],
+    "controls": [
+      "Passwords are stored encrypted and are never shown or exported.",
+      "A password changed in Manage users or Password in Menu System is updated here by itself.",
+      "Removing a link does not delete any login.",
+      "After 8 wrong passwords a username is stopped for 15 minutes."
+    ],
+    "troubleshooting": [
+      "Status is Password changed: the target password was changed on another page. Edit the link and enter the new password.",
+      "The username or password is not correct: use the username of your own institution, not the one with the 2 digit number.",
+      "Not linked to this institution: add the link on this page.",
+      "An institution is missing in the dropdown: add it in Linked institutions.",
+      "The login link is not complete: copy the link from this page again. It must end with colid and a number.",
+      "No access message: ask the administrator to allow the page in Menu access."
+    ],
+    "links": [
+      [
+        "/settings-linked-username-mapping",
+        "Linked username mapping"
+      ],
+      [
+        "/linked-institutions",
+        "Linked institutions"
+      ],
+      [
+        "/menu-system/employee-entry",
+        "Employee entry new"
       ]
     ]
   },
@@ -962,6 +1008,96 @@ const userManagementSections = [
       [
         "/user-management-dashboard",
         "User management dashboard"
+      ]
+    ]
+  },
+  {
+    "title": "Role Allocation (Menu System)",
+    "summary": "Give pages to roles. Every role is also created in all linked institutions.",
+    "workflow": [
+      "Add the institutions in Settings > Linked institutions first.",
+      "Open Menu System > Role allocation. Each card is a role with its users, allowed pages and denied pages.",
+      "Click Allocate pages. Choose the menu group and the pages. Select all pages takes the whole group.",
+      "Choose the roles, or type a new role and press Enter. A new role is created here and in all linked institutions.",
+      "Choose Allow or Deny. Display group name, Order and Group order are optional.",
+      "Keep Give the same pages in the linked institutions on, or switch it off to give the pages only here. Then save.",
+      "Click a role card to see its pages. There you can edit or delete one rule, or select several and delete them.",
+      "For roles made earlier, click Create missing roles. The roles and their pages are copied to the linked institutions.",
+      "For many rules, click Bulk upload. Each row has a role, a page address and Allow or Deny."
+    ],
+    "screens": [
+      "Role cards: all, with pages, no pages, and missing somewhere.",
+      "All rules: list with filters for role and menu group, Excel and print."
+    ],
+    "controls": [
+      "One role has only one rule for a page. Saving again changes that rule.",
+      "Copying never changes a page rule that a linked institution already has.",
+      "Deleting a rule here keeps it in the linked institutions unless you switch that on.",
+      "All and Sysadmin see every page, so they cannot be set.",
+      "These are the same rules as in Menu access control."
+    ],
+    "troubleshooting": [
+      "A role is missing in an institution: click Create on its card.",
+      "The new page is not in the user's menu: the user must log in again.",
+      "This page address is not in the menu: copy the address from the Pages sheet of the template.",
+      "You would lose this page yourself: leave out Role allocation when you deny pages to your own role.",
+      "No linked institutions: add them in Settings > Linked institutions."
+    ],
+    "links": [
+      [
+        "/menu-system/role-allocation",
+        "Role allocation"
+      ],
+      [
+        "/menu-system/roles",
+        "Role list"
+      ],
+      [
+        "/linked-institutions",
+        "Linked institutions"
+      ]
+    ]
+  },
+  {
+    "title": "User Allocation (Menu System)",
+    "summary": "Change the role of a user here, in a linked institution and in the Linked username mapping, in one step.",
+    "workflow": [
+      "Link the user first, in Employee entry new or in Linked username mapping.",
+      "Open Menu System > User Allocation and select the linked institution.",
+      "Select the role, then the user. Only users linked to that institution are in the list.",
+      "Check What will change. It shows the old and new role of each login.",
+      "Click Assign role.",
+      "Role changes below shows who changed which role and when, with Excel and print.",
+      "For many users, click Bulk upload. Each row has the username, institution and role."
+    ],
+    "screens": [
+      "Assign a role: institution, role, user and a preview.",
+      "Role changes: history with search."
+    ],
+    "controls": [
+      "Three things change together: the original user, the linked user and the mapping. If one fails, none is changed.",
+      "The user's logins in other linked institutions keep their role. Assign the role there too if needed.",
+      "If the role is not in the chosen institution, it is created there with its pages.",
+      "You cannot change your own role. Only a user with full access can give or change full access."
+    ],
+    "troubleshooting": [
+      "The user is not in the list: link the username in Linked username mapping.",
+      "The user is grey: the reason is written below the name.",
+      "The user still has the old menu: the user must log out and log in again.",
+      "The institution is missing: add it in Settings > Linked institutions."
+    ],
+    "links": [
+      [
+        "/menu-system/user-allocation",
+        "User Allocation"
+      ],
+      [
+        "/settings-linked-username-mapping",
+        "Linked username mapping"
+      ],
+      [
+        "/menu-system/role-allocation",
+        "Role allocation"
       ]
     ]
   },
@@ -1107,7 +1243,7 @@ const academicSections = [
   {"title": "Colour Scheme", "summary": "Choose the colours of the software: top bar and menu, page banners, tables, application forms, lead login, fees receipts and printed documents. Menu: Settings > Colour scheme.", "workflow": ["For matching colours everywhere, click a ready scheme such as Royal blue or Emerald, or Make from two colours. Check the pictures, then click Use everywhere.", "To change one part, click its card. Pick a colour from the square, or type its code like #1d4ed8. The live preview changes at once.", "Click Save and apply. Everyone in your institution gets the new colours when they next open or refresh a page.", "To let a part keep its own colours again, open its card, switch it off and save.", "Starting colours at the top puts everything back as it was."], "useCases": ["Match the admission form and lead login to your college colours before you share the links.", "Print receipts and reports with your own heading colour.", "Make table headings easier to read."], "controls": ["Banners, tables, forms, lead login, receipts and printed documents are off at first, so nothing changes until you switch them on.", "Text that is hard to read on its background is refused. Choose a darker or lighter colour.", "Barcodes, OMR sheets, question papers, hall tickets, admit cards and identity cards keep their fixed format.", "Some PDF files that download directly, without a print window, keep their own colours.", "If you cannot save, ask your administrator to allow Colour scheme in Menu access.", "If printed colours are missing, switch on Background graphics in the print window."], "links": [["/colour-scheme", "Colour scheme"]]},
   {
     title: "Section Master",
-    summary: "Keep the sections of each program and semester. Students can be added only to these sections. Menu: University setup > Section master.",
+    summary: "Keep the sections of each program and semester. Students can be added only to these sections. Menu: University setup > Section master, and its copy Menu Master > Class Entry.",
     workflow: [
       "Each program has a card with its sections by semester. If your present students already have sections, click Add from students, check the list and add them in one step.",
       "Click Add sections. Choose the program (type to search); the program code fills in by itself. Choose one or more semesters.",
@@ -1127,7 +1263,7 @@ const academicSections = [
       "Troubleshooting: a semester is missing. Add it in Semester master and keep it Active.",
       "Troubleshooting: a section is not shown when adding a student. Check that it is Active and belongs to the same program and semester."
     ],
-    links: [["/section-master", "Section master"], ["/programmanagement", "Program master"], ["/semester-master", "Semester master"], ["/user-management-dashboard", "User management dashboard"]]
+    links: [["/section-master", "Section master"], ["/menu-master/class-entry", "Class Entry"], ["/programmanagement", "Program master"], ["/semester-master", "Semester master"], ["/user-management-dashboard", "User management dashboard"]]
   },
   {
     title: "Category Master",

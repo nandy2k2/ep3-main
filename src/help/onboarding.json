@@ -12,7 +12,7 @@
             "Fill the lists first: institutions, departments, designations and roles for employees; programs, regulations and semesters for students; the regulation course map for teacher subjects.",
             "Add the employees, the students and the courses, then give subjects to the teachers.",
             "Grant the pages to other roles in Menu access. Users with role All or Sysadmin can already open them.",
-            "The other pages are used after the students are added: Exam duty, Practical batch new, Fees Assign, Student GR, Student Leave request, Student remark, Student remark report, Material upload, Material download, Homework assign, Check homework, Question paper entry, Question bank entry, View question paper, View question bank, Query, View query, Teacher Registration, Assign mentorship, Social detail, Student Health History, Student counselling and Student meeting."
+            "Subject Entry (earlier Combined course assessment) and Teacher Subject are now in Menu System. Exam duty and Practical batch new are now in Menu Master. The other pages are used after the students are added: Exam duty, Practical batch new, Fees Assign, Student GR, Student Leave request, Student remark, Student remark report, Material upload, Material download, Homework assign, Check homework, Question paper entry, Question bank entry, View question paper, View question bank, Query, View query, Teacher Registration, Assign mentorship, Social detail, Student Health History, Student counselling and Student meeting."
           ]
         }
       ]
@@ -81,12 +81,12 @@
     },
     {
       "id": "onboarding-courses",
-      "title": "4. Combined course assessment",
+      "title": "4. Subject Entry",
       "blocks": [
         {
           "type": "link",
           "path": "/onboarding/course-assessment",
-          "text": "Open Combined course assessment"
+          "text": "Open Subject Entry"
         },
         {
           "type": "paragraph",
@@ -135,7 +135,7 @@
           "items": [
             "Choose the academic year. The cards show teachers with subjects, subjects given, courses without a teacher and teachers above their permitted hours.",
             "Click Give subjects. Choose the program, one or more courses, the teacher and the hours per week. Modules can be chosen when there is one course.",
-            "Course type (Theory or Practical) fills in from the chosen course and cannot be typed. Use the Course type filter to see only theory or only practical subjects. To change it, edit the course in Combined course assessment.",
+            "Course type (Theory or Practical) fills in from the chosen course and cannot be typed. Use the Course type filter to see only theory or only practical subjects. To change it, edit the course in Subject Entry.",
             "If the hours pass the limit of the teacher's designation, a warning appears. Click Save anyway only if it is right.",
             "Click Courses without a teacher to see what is left and give each one a teacher.",
             "Click a teacher to see their subjects. Tick rows to move them to another program or remove them.",
@@ -378,7 +378,7 @@
           "items": [
             "On Material upload, click Upload material and choose the academic year, program and semester.",
             "Choose one or more sections, then the course. The course code fills in by itself.",
-            "Choose the Chapter. The list comes from Syllabus Ayurveda.",
+            "Choose the Chapter. The list comes from Syllabus entry new.",
             "Choose the Material type, add a note if needed, choose up to 20 files and click Upload.",
             "On Material download, choose the same details or type in the search box.",
             "Click Download on a card, or tick several files and click Download at the top."
@@ -392,7 +392,7 @@
           "type": "steps",
           "items": [
             "Click Bulk upload, then Download template. Replace the sample rows and choose the file.",
-            "Enter each file name with its ending, such as unit1.pdf. Copy the chapter exactly from Syllabus Ayurveda.",
+            "Enter each file name with its ending, such as unit1.pdf. Copy the chapter exactly from Syllabus entry new.",
             "Click Choose material files and choose the files named in the sheet, then click Upload."
           ]
         }
@@ -448,7 +448,7 @@
             "Choose the Academic year, Program, Semester and Section. The program code fills in by itself.",
             "Choose the Type. The Attendance date is today; change it if needed. A future date is not allowed.",
             "For Practical you may choose a Batch. The batches come from Practical batch new.",
-            "Choose the Course. The course code fills in by itself. Then choose the Chapter, which comes from Syllabus Ayurveda.",
+            "Choose the Course. The course code fills in by itself. Then choose the Chapter, which comes from Syllabus entry new.",
             "Choose the Faculty and the Time slot, and write the Work done.",
             "All students of the section are shown as present. Untick a student who is absent.",
             "Click Save attendance. The class, section and date stay selected for the next period."
@@ -1426,7 +1426,7 @@
         {
           "type": "steps",
           "items": [
-            "Add the syllabus in Syllabus Ayurveda first.",
+            "Add the syllabus in Syllabus entry new first.",
             "Open Syllabus view from the Menu Utility menu and choose the academic year, program and semester.",
             "Choose the course. Only courses with a syllabus are listed.",
             "Read the units, chapters and reference books, or search for a word.",
@@ -1436,8 +1436,79 @@
       ]
     },
     {
+      "id": "onboarding-mm-feetype",
+      "title": "52. Fees type master",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-master/fees-type",
+          "text": "Open Fees type master"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Menu Master menu and click Add fees head.",
+            "Enter the fees head, such as Tuition fee. Each name can be used once.",
+            "Choose the fee type. Regular and Income fees are added to every student. Optional fees are added only when you choose them in Fees collection.",
+            "Choose who pays it: Male, Female or Both.",
+            "Save. For many heads, click Bulk upload and use the template.",
+            "A head with amounts in Fees entry cannot be deleted. Clear those amounts first."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-mm-feeentry",
+      "title": "53. Fees entry",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-master/fees-entry",
+          "text": "Open Fees entry"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Check the number of semesters of the program in Program master.",
+            "Open Fees entry from the Menu Master menu.",
+            "Choose the academic year and program. The program code fills in.",
+            "Choose the fees quota: Regular, Management or Vacant.",
+            "Type the amount of each fees head for each semester. Press Enter to go down. The arrow button copies semester 1 to all semesters.",
+            "Check the semester totals in the last row and click Save fees.",
+            "Open Saved fees to see, search, download or delete what is saved.",
+            "A later change here is used only for fees not yet in a student's ledger."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-ms-feecollect",
+      "title": "54. Fees collection",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-students/fees-collection",
+          "text": "Open Fees collection"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Menu Students menu. Choose the academic year, program, semester and student.",
+            "The student's fees are loaded from Fees entry by quota and gender. Fees missing in the ledger are added at once, and only once.",
+            "If the quota is not clear, choose which fees apply. If the semester has fees from another page, check them before adding more.",
+            "Add an optional fee if the student takes it.",
+            "Check the total due. Pay fees shows the full amount; type less for a part payment.",
+            "Choose the payment mode. A cheque needs its number, date and bank name.",
+            "Click Collect. The ledger is updated and the receipt opens for print or PDF.",
+            "The money pays the fees in the order shown. Cancel a wrong receipt in Fees dashboard admin > Refund and cancellation.",
+            "Open Collections for receipts between two dates."
+          ]
+        }
+      ]
+    },
+    {
       "id": "onboarding-troubleshooting",
-      "title": "52. Troubleshooting",
+      "title": "55. Troubleshooting",
       "blocks": [
         {
           "type": "table",
@@ -1472,7 +1543,7 @@
             ],
             [
               "Course list is empty on the homework or question pages",
-              "Courses come from Regulation Course Map and Syllabus Ayurveda for that program and semester. The message under the box tells which semesters have courses."
+              "Courses come from Regulation Course Map and Syllabus entry new for that program and semester. The message under the box tells which semesters have courses."
             ],
             [
               "Already has this homework",
@@ -1587,8 +1658,8 @@
               "The user needs the role Faculty and must be active."
             ],
             [
-              "This course has no chapters in Syllabus Ayurveda",
-              "Add the chapters on Syllabus Ayurveda with the same academic year, program code, semester and course code."
+              "This course has no chapters in Syllabus entry new",
+              "Add the chapters on Syllabus entry new with the same academic year, program code, semester and course code."
             ],
             [
               "No sections in Section master",
@@ -1608,7 +1679,7 @@
             ],
             [
               "Course list is empty on Material upload",
-              "Choose the academic year, program and semester first. Courses come from Regulation Course Map and Syllabus Ayurveda for that program code and semester; inactive courses are left out. The message under the box tells you which semesters have courses."
+              "Choose the academic year, program and semester first. Courses come from Regulation Course Map and Syllabus entry new for that program code and semester; inactive courses are left out. The message under the box tells you which semesters have courses."
             ],
             [
               "Courses are from another year",
@@ -1692,7 +1763,27 @@
             ],
             [
               "No course on Syllabus view",
-              "Add the syllabus in Syllabus Ayurveda for the same year, program and semester."
+              "Add the syllabus in Syllabus entry new for the same year, program and semester."
+            ],
+            [
+              "No semester boxes in Fees entry",
+              "Enter the number of semesters of the program in Program master."
+            ],
+            [
+              "No fees for this semester in Fees collection",
+              "Enter the amounts for that year, program, quota and semester in Fees entry."
+            ],
+            [
+              "Fees for girls or boys are not added",
+              "Enter the gender in the student record, then load the student again."
+            ],
+            [
+              "The changed fee does not show in Fees collection",
+              "The old amount is already in the student's ledger. Correct it in the fees pages."
+            ],
+            [
+              "The cheque is post-dated",
+              "Use PDC in Fees dashboard admin until the cheque date."
             ]
           ]
         }

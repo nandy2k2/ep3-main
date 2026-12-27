@@ -1,6 +1,7 @@
+import { movedRule } from './movedPages';
 export function roleMenuPages(catalog, rules, role) {
   const normalizedRole=String(role||'').trim().toLowerCase();
-  const saved = new Map(rules.filter(row=>String(row.role||'').trim().toLowerCase()===normalizedRole).map(row => [row.path, row]));
+  const saved = new Map(rules.map(movedRule).filter(row=>String(row.role||'').trim().toLowerCase()===normalizedRole).map(row => [row.path, row]));
   const pages = new Map();
   for (const group of catalog) for (const page of group.pages) {
     const rule = saved.get(page.path);

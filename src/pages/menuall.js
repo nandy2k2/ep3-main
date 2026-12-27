@@ -67,6 +67,9 @@ import BookIcon from '@mui/icons-material/Book';
 import BrightnessHighIcon from '@mui/icons-material/BrightnessHigh';
 import DomainAddIcon from '@mui/icons-material/DomainAdd';
 import MenuUtilityIcon from '@mui/icons-material/HomeRepairServiceOutlined';
+import MenuMasterIcon from '@mui/icons-material/Style';
+import MenuStudentsIcon from '@mui/icons-material/Backpack';
+import MenuTeacherIcon from '@mui/icons-material/CastForEducation';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import PriceChangeIcon from '@mui/icons-material/PriceChange';
 import PolicyIcon from '@mui/icons-material/Policy';
@@ -173,11 +176,36 @@ export function menuitemsall() {
         </AccordionDetails>
       </Accordion>
       <Accordion>
+        <AccordionSummary expandIcon={<ArrowDropDownIcon />}><MenuMasterIcon sx={{marginRight:1,flexShrink:0}}/><Typography>Menu Master</Typography></AccordionSummary>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/menu-master/fees-type"><ListItemText primary="Fees type master" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-master/fees-entry"><ListItemText primary="Fees entry" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-master/class-entry"><ListItemText primary="Class Entry" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/practical-batch-new"><ListItemText primary="Practical batch new" /></ListItem>
+          <ListItem button component={RouterLink} to="/syllabus-ayurveda"><ListItemText primary="Syllabus entry new" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/exam-duty"><ListItemText primary="Exam duty" /></ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary expandIcon={<ArrowDropDownIcon />}><MenuStudentsIcon sx={{marginRight:1,flexShrink:0}}/><Typography>Menu Students</Typography></AccordionSummary>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/menu-students/fees-collection"><ListItemText primary="Fees collection" /></ListItem>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion>
+        <AccordionSummary expandIcon={<ArrowDropDownIcon />}><MenuTeacherIcon sx={{marginRight:1,flexShrink:0}}/><Typography>Menu Teacher</Typography></AccordionSummary>
+        <AccordionDetails><Typography variant="body2" color="text.secondary">No pages yet</Typography></AccordionDetails>
+      </Accordion>
+      <Accordion>
         <AccordionSummary expandIcon={<ArrowDropDownIcon />}><AdminPanelSettingsIcon sx={{marginRight:1,flexShrink:0}}/><Typography>Menu System</Typography></AccordionSummary>
         <AccordionDetails>
           <ListItem button component={RouterLink} to="/menu-system/employee-entry"><ListItemText primary="Employee entry new" /></ListItem>
           <ListItem button component={RouterLink} to="/menu-system/manage-users"><ListItemText primary="Manage users" /></ListItem>
           <ListItem button component={RouterLink} to="/menu-system/roles"><ListItemText primary="Role list" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-system/role-allocation"><ListItemText primary="Role allocation" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-system/user-allocation"><ListItemText primary="User Allocation" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/course-assessment"><ListItemText primary="Subject Entry" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/teacher-subjects"><ListItemText primary="Teacher Subject" /></ListItem>
           <ListItem button component={RouterLink} to="/menu-system/password"><ListItemText primary="Password" /></ListItem>
           <ListItem button component={RouterLink} to="/menu-system/admission-category-change"><ListItemText primary="Admission Category Change" /></ListItem>
           <ListItem button component={RouterLink} to="/menu-system/db-backup"><ListItemText primary="DB Backup new" /></ListItem>
@@ -891,7 +919,6 @@ export function menuitemsall() {
             </ListItemIcon>
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Passmarks configuration" />}
           </ListItem>
-          <ListItem button component={RouterLink} to="/syllabus-ayurveda"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Syllabus Ayurveda"/>}</ListItem>
           <ListItem button component={RouterLink} to="/syllabus">
             <ListItemIcon>
               <PersonIcon />
@@ -3091,10 +3118,6 @@ export function menuitemsall() {
         <AccordionDetails>{[
           ['/onboarding/employees','Employee onboarding'],
           ['/onboarding/students','Student upload'],
-          ['/onboarding/course-assessment','Combined course assessment'],
-          ['/onboarding/teacher-subjects','Teacher Subject'],
-          ['/onboarding/exam-duty','Exam duty'],
-          ['/onboarding/practical-batch-new','Practical batch new'],
           ['/onboarding/fees-assign','Fees Assign'],
           ['/onboarding/student-gr','Student GR'],
           ['/onboarding/student-leave-request','Student Leave request'],
@@ -11599,6 +11622,7 @@ export function menuitemsall() {
         </AccordionSummary>
         <AccordionDetails>
           <ListItem button component={RouterLink} to="/linked-institutions"><ListItemIcon><BusinessIcon /></ListItemIcon>{open && <ListItemText primary="Linked institutions" />}</ListItem>
+          <ListItem button component={RouterLink} to="/settings-linked-username-mapping"><ListItemIcon><BusinessIcon /></ListItemIcon>{open && <ListItemText primary="Linked username mapping" />}</ListItem>
           <ListItem button component={RouterLink} to="/settings-db-backup"><ListItemIcon><DbBackupIcon /></ListItemIcon>{open && <ListItemText primary="DB backup" />}</ListItem>
           <ListItem button component={RouterLink} to="/settings-access-password"><ListItemIcon><BusinessIcon /></ListItemIcon>{open && <ListItemText primary="Access password" />}</ListItem>
           <ListItem button component={RouterLink} to="/settings-dummy-purchase-new-data"><ListItemIcon><FactCheckOutlinedIcon /></ListItemIcon>{open && <ListItemText primary="Dummy purchase new data" />}</ListItem>

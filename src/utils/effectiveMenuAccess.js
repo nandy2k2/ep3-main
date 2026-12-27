@@ -1,5 +1,6 @@
 import ep1 from "../api/ep1";
 import global1 from "../pages/global1";
+import { movedRule } from "./movedPages";
 
 let cache;
 export function invalidateEffectiveMenu() { cache = null; window.dispatchEvent(new Event('campus-menu-access-updated')); }
@@ -13,7 +14,7 @@ export function loadEffectiveMenu(){
     headers:{Authorization:`Bearer ${global1.token}`}
   }).then(({data})=>{
     entry.pending=false;entry.time=Date.now();
-    return data?.data||[];
+    return (data?.data||[]).map(movedRule);
   }).catch(error=>{
     if(cache===entry)cache=null;
     throw error;

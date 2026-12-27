@@ -956,6 +956,8 @@ import { CertificateIssuePage, CertificateTypePage } from "./pages/MenuCertifica
 import { CircularEntryPage as MenuCircularEntryPage, CircularViewPage, NoticeEntryPage, NoticeViewPage } from "./pages/MenuNoticePages";
 import { AttendanceSmsPage, StudentCommunicationPage } from "./pages/MenuMessagePages";
 import { AttendanceSummaryPage, AutoRollNoPage, StudentPhotoBulkPage } from "./pages/MenuStudentTools";
+import { FeesEntryPage as MenuFeesEntryPage, FeesTypePage as MenuFeesTypePage } from "./pages/MenuFeesMaster";
+import MenuFeesCollectionPage from "./pages/MenuFeesCollection";
 import { AssessmentBillPage, CampusPlacementPage, ScholarshipEntryPage, StudentDocumentPage } from "./pages/MenuCampusRecords";
 import { SyllabusViewPage } from "./pages/SyllabusViewPage";
 import StudentNoticesPage from "./pages/StudentNoticesPage";
@@ -1083,6 +1085,10 @@ import ManageUserAccessPage from "./pages/ManageUserAccessPage";
 import InstitutionLoginPage from "./pages/InstitutionLoginPage";
 import LinkedInstitutionsPage from "./pages/LinkedInstitutionsPage";
 import LinkedInstitutionLoginPage from "./pages/LinkedInstitutionLoginPage";
+import LinkedUsernameLoginPage from "./pages/LinkedUsernameLoginPage";
+import LinkedUsernameMappingPage from "./pages/LinkedUsernameMappingPage";
+import RoleAllocationPage from "./pages/RoleAllocationPage";
+import UserAllocationPage from "./pages/UserAllocationPage";
 import SyllabusAyurvedaPage from "./pages/SyllabusAyurvedaPage";
 import FeeCategoryTransferPage from "./pages/FeeCategoryTransferPage";
 import UserAccessGuard from "./pages/UserAccessGuard";
@@ -4566,6 +4572,8 @@ function App() {
         <Route path="/facultydashboard2" element={<NepLmsFacultyDashboardPage research />} />
         <Route path="/institution-dashboard" element={<InstitutionDashboard />} />
         <Route path="/institution-login" element={<InstitutionLoginPage />} />
+        <Route path="/linked-username-login" element={<LinkedUsernameLoginPage />} />
+        <Route path="/settings-linked-username-mapping" element={<LinkedUsernameMappingPage />} />
         <Route path="/linked-institution-login" element={<LinkedInstitutionLoginPage />} />
         <Route path="/linked-institutions" element={<LinkedInstitutionsPage />} />
         <Route path="/syllabus-ayurveda" element={<SyllabusAyurvedaPage />} />
@@ -4987,6 +4995,9 @@ function App() {
         <Route path="/menu-utility/student-photo-bulk" element={<StudentPhotoBulkPage />} />
         <Route path="/menu-utility/auto-roll-no" element={<AutoRollNoPage />} />
         <Route path="/menu-utility/student-document-upload" element={<StudentDocumentPage />} />
+        <Route path="/menu-master/fees-type" element={<MenuFeesTypePage />} />
+        <Route path="/menu-master/fees-entry" element={<MenuFeesEntryPage />} />
+        <Route path="/menu-students/fees-collection" element={<MenuFeesCollectionPage />} />
         <Route path="/menu-utility/assessment-bill" element={<AssessmentBillPage />} />
         <Route path="/menu-utility/campus-placement" element={<CampusPlacementPage />} />
         <Route path="/menu-utility/scholarship-entry" element={<ScholarshipEntryPage />} />
@@ -5285,6 +5296,9 @@ function App() {
         <Route path="/category-master" element={<CategoryMasterPage />} />
         <Route path="/menu-system/employee-entry" element={<EmployeeEntryNewPage />} />
         <Route path="/menu-system/manage-users" element={<ManageUsersPage />} />
+        <Route path="/menu-system/role-allocation" element={<RoleAllocationPage />} />
+        <Route path="/menu-system/user-allocation" element={<UserAllocationPage />} />
+        <Route path="/menu-master/class-entry" element={<SectionMasterPage group="Menu Master" title="Class Entry" />} />
         <Route path="/menu-system/roles" element={<RoleListNewPage />} />
         <Route path="/menu-system/password" element={<PasswordPage />} />
         <Route path="/menu-system/admission-category-change" element={<AdmissionCategoryChangePage />} />
