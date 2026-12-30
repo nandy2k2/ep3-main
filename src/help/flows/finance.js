@@ -107,7 +107,41 @@ Fee due | 30,000
 Credit used | 10,000
 Paid online | 20,000
 ! The credit is marked as used and cannot be used again.
-%% Problems, screen details and checks :: 58-67
+%% Add a quota or category :: 74-76
+> Open Fees setup > Quotas and categories > ?What is missing? | Quota: Click Add quota | Category: Click Add category > Type the names, separated by commas > Add > Choose it when you assign a fee structure
++ Three new names
+List | Name | Description | In the dropdown
+Quota | Management | Management seats | Yes
+Quota | NRI | | Yes
+Category | EWS | Economically weaker section | Yes
+! Write the name exactly as it is on the student, or the fee will not match.
+%% Assign a structure by admission year :: 68-69
+> Open Fees setup > Assign structure advanced > Assign structure > Choose the structure > Choose admission year and academic year > Choose programs, semesters, categories, quotas > ?Is another structure already used? | Yes: Tick Replace to move them, or leave them > Assign > Check the list
++ Two assignments for BCA semester 3
+Admission year | Academic year | Category | Quota | Structure | Total
+2025-26 | 2026-27 | General | Management | BCA 2025 batch | 60,000
+2024-25 | 2026-27 | General | Management | BCA 2024 batch | 52,000
+! Students of the same semester pay by the year they joined.
+%% Advanced fee collection and cheque receipt :: 70-73
+> Open Counter fee > Advanced fee collection > Find the student and Load fees > ?Does the ledger exist? | Yes: Its balance is shown, collect it > Check the ticked details > Choose the structure if several match > Create ledger > Credit is taken off first > ?Is it paid by cheque? | Yes: Receipt says subject to realisation, and the ledger waits > Collect and give the receipt
++ Matching a student
+Detail | Student | Ticked
+Admission year | 2025-26 | Yes
+Academic year | 2026-27 | Yes
+Program | BCA | Yes
+Semester | 3 | Yes
+Category | General | Yes
+Quota | not set | No
+! With Quota unticked, BCA 2025 batch matches and a ledger of 60,000 is created.
+%% Cheques: receipt, deposit and reconciliation :: 82-87
+> Take the cheque at the fee counter > Receipt says subject to realisation > Cheque waits in Cheques held > Reminder shows on the cheque date > Mark as deposited > ?Did the bank pay it? | No: Mark as Bounced with the reason > ?Do you have the bank statement? | No: Click Accept as realised > Upload the statement and post the matched rows > Student ledger is updated > Final fees receipt is made
++ Three cheques and the bank statement
+Cheque no | Bank | Cheque amount | In the statement | Result
+100201 | State Bank of India | 20,000 | SBI, 20,000 | Matched, posted
+100305 | HDFC Bank | 7,500 | no bank, 7,500 | Check bank, tick if right
+100410 | ICICI Bank | 5,000 | ICICI, 4,500 | Amount differs, not posted
+! SBI and State Bank of India are the same bank for the match. Zeros in front of a cheque number do not matter.
+%% Problems, screen details and checks :: 58-67, 77-81, 88-91
 > Read the message on the screen > ?Is the page missing? | Yes: Ask for it in Menu access > Search the problem below > Correct the record > Load the student again
 ## Fee Configuration And Approval
 > Create fee books, groups and items > Add fee rows or upload Excel > Submit for approval > ?Approved? | No: Correct the row and submit again > Status becomes Active > Check the fee model report
@@ -216,6 +250,15 @@ New employees | 3
 Use existing programs | Not ticked
 New programs | 3
 ! 30 fees are created: 3 fees for each of the 10 students.
+## GST data generator
+> Open the page in Settings > Choose year, institution and state > ?Use your accounting vouchers? | No: Choose Sample figures and entries for each month > Check the GST treatment of each account > Say if the amounts include GST > Generate GST data > ?Did every step finish? | No: Read the message, delete and try again > Open the GST reports and practise > Delete the generated data
++ Hall rent of 11,800 received, amount includes 18% GST
+Item | Amount
+Voucher amount | 11,800
+Taxable value | 10,000
+CGST 9% | 900
+SGST 9% | 900
+! 11,800 x 100 / 118 = 10,000. For a customer in another state it is IGST 1,800.
 
 @@ feeAccounting
 > Create the accounts > Add one test fee > Save the mapping, not enabled > Preview the posting > ?Is the preview right? | No: Correct the accounts or fee row > Enable the mapping > Collect the fee > Reconcile fees and accounts

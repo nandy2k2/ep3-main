@@ -40,7 +40,8 @@ const money = (value) => Number(value || 0).toLocaleString("en-IN", { style: "cu
 const tabConfig = [
   { key: "totalApplications", label: "Total Applications", countLabel: "Applications", amount: false },
   { key: "applicationFeesPaid", label: "Application Fees Paid", countLabel: "Paid Applications", amount: true },
-  { key: "provisionalFeesPaid", label: "Provisional Fees Paid", countLabel: "Paid Provisional Fees", amount: true }
+  { key: "provisionalFeesPaid", label: "Provisional Fees Paid", countLabel: "Paid Provisional Fees", amount: true },
+  { key: "entranceFeesPaid", label: "Entrance Test Fees Paid", countLabel: "Paid Entrance Test Fees", amount: true }
 ];
 
 export default function AdmissionDatewiseSummaryPage() {
@@ -54,6 +55,7 @@ export default function AdmissionDatewiseSummaryPage() {
     totalApplications: [],
     applicationFeesPaid: [],
     provisionalFeesPaid: [],
+    entranceFeesPaid: [],
     totals: {}
   });
   const [loading, setLoading] = useState(false);
@@ -181,22 +183,28 @@ export default function AdmissionDatewiseSummaryPage() {
         </Stack>
 
         <Grid container spacing={1.5} sx={{ mb: 2 }}>
-          <Grid item xs={12} md={4}>
+          <Grid item xs={12} md={3}>
             <Paper variant="outlined" sx={{ p: 1.5, bgcolor: "#eff6ff" }}>
               <Typography variant="caption">Total Applications</Typography>
               <Typography variant="h6" fontWeight={900}>{summary.totals?.applications || 0}</Typography>
             </Paper>
           </Grid>
-          <Grid item xs={12} md={4}>
+          <Grid item xs={12} md={3}>
             <Paper variant="outlined" sx={{ p: 1.5, bgcolor: "#f0fdf4" }}>
               <Typography variant="caption">Application Fee Paid</Typography>
               <Typography variant="h6" fontWeight={900}>{summary.totals?.applicationFeeCount || 0} | {money(summary.totals?.applicationFeeAmount)}</Typography>
             </Paper>
           </Grid>
-          <Grid item xs={12} md={4}>
+          <Grid item xs={12} md={3}>
             <Paper variant="outlined" sx={{ p: 1.5, bgcolor: "#fff7ed" }}>
               <Typography variant="caption">Provisional Fee Paid</Typography>
               <Typography variant="h6" fontWeight={900}>{summary.totals?.provisionalFeeCount || 0} | {money(summary.totals?.provisionalFeeAmount)}</Typography>
+            </Paper>
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <Paper variant="outlined" sx={{ p: 1.5, bgcolor: "#fef2f2" }}>
+              <Typography variant="caption">Entrance Test Fee Paid</Typography>
+              <Typography variant="h6" fontWeight={900}>{summary.totals?.entranceFeeCount || 0} | {money(summary.totals?.entranceFeeAmount)}</Typography>
             </Paper>
           </Grid>
         </Grid>

@@ -6,14 +6,34 @@ export const EDUCATION_PANELS = {
   educationpanelug: { level: 'UG', result: 'result_status_UG', inst: 'University_UG', type: 'marks_type_UG', marks: 'marks_UG', cgpa: 'cgpa_UG', title: 'UG degree', instLabel: 'University' },
   educationpanelpg: { level: 'PG', result: 'result_status_PG', inst: 'University_PG', type: 'marks_type_PG', marks: 'marks_PG', cgpa: 'cgpa_PG', title: 'PG degree', instLabel: 'University' }
 };
-// Address block 2: two addresses with the same inputs, saved in their own columns.
-const addressKeys = p => ({ address: `${p}_address`, country: `${p}_country`, state: `${p}_state`, district: `${p}_district`, pin: `${p}_pin` });
+// Address block 2 and 3: a permanent and a correspondence address, saved in the same columns. Block 3 also asks for
+// the city, so a form shows only one of the two blocks.
+const addressKeys = p => ({ address: `${p}_address`, country: `${p}_country`, state: `${p}_state`, district: `${p}_district`, city: `${p}_city`, pin: `${p}_pin` });
 export const SAME_ADDRESS = 'correspondence_same';
 export const ADDRESS_PARTS = { permanent: { title: 'Permanent address', ...addressKeys('permanent') }, correspondence: { title: 'Correspondence address', ...addressKeys('correspondence') } };
-const ADDRESS_INPUTS = ['address', 'country', 'state', 'district', 'pin'];
+const ADDRESS_INPUTS = ['address', 'country', 'state', 'district', 'city', 'pin'];
+export const ADDRESS_LABELS = { address: 'Address', country: 'Country', state: 'State', district: 'District', city: 'City', pin: 'PIN code' };
+export const isOther = v => /^others?$/i.test(String(v ?? '').trim());
+export const isAddressBlock = type => type === 'addresspanel2' || type === 'addresspanel3';
+export const addressInputs = type => ADDRESS_INPUTS.filter(k => k !== 'city' || type === 'addresspanel3');
 export const ADDRESS_COLUMNS = Object.values(ADDRESS_PARTS).flatMap(c => ADDRESS_INPUTS.map(k => c[k]));
 export const copyPermanent = form => (form[SAME_ADDRESS] === 'Yes' ? { ...form, ...Object.fromEntries(ADDRESS_INPUTS.map(k => [ADDRESS_PARTS.correspondence[k], form[ADDRESS_PARTS.permanent[k]] ?? ''])) } : form);
-export const addressText = (form, part) => ADDRESS_INPUTS.map(k => form[ADDRESS_PARTS[part][k]]).filter(Boolean).join(', ');
+export const addressText = (form, part, type) => addressInputs(type).map(k => form[ADDRESS_PARTS[part][k]]).filter(Boolean).join(', ');
+// Diploma block (type diplomapanel). The server checks the same rules (backend-main/utils/admissionDiplomaBlock.js).
+export const DIPLOMA = 'diplomapanel';
+export const DIPLOMA_LABELS = { diploma_program: 'Diploma program name', diploma_university: 'Name of university', diploma_college: 'Diploma college name', diploma_year: 'Year of passing', diploma_medium: 'Diploma medium', diploma_result_status: 'Status of diploma result', diploma_score_type: 'Diploma score type', diploma_score: 'Diploma score' };
+export const DIPLOMA_COLUMNS = Object.keys(DIPLOMA_LABELS);
+export const DIPLOMA_MEDIUMS = ['English', 'Hindi', 'Gujarati', 'Assamese', 'Bengali', 'Bodo', 'Dogri', 'Kannada', 'Kashmiri', 'Konkani', 'Maithili', 'Malayalam', 'Manipuri', 'Marathi', 'Nepali', 'Odia', 'Punjabi', 'Sanskrit', 'Santali', 'Sindhi', 'Tamil', 'Telugu', 'Urdu'];
+// This year and the 15 years before it; next year too until the result is declared, for applicants in their final year.
+export const diplomaYears = (status, saved, now = new Date()) => {
+  const last = now.getFullYear() + (status === 'Declared' ? 0 : 1), list = Array.from({ length: last - now.getFullYear() + 16 }, (_, i) => String(last - i));
+  return /^\d{4}$/.test(saved || '') && Number(saved) < Number(list[list.length - 1]) ? [...list, String(saved)] : list;
+};
+export const afterDiploma = (form, name, now = new Date()) => {
+  if (name === 'diploma_score_type') return { ...form, diploma_score: '' };
+  if (name !== 'diploma_result_status') return form;
+  return form.diploma_result_status === 'Declared' ? { ...form, diploma_year: Number(form.diploma_year) > now.getFullYear() ? '' : form.diploma_year } : { ...form, diploma_score_type: '', diploma_score: '' };
+};
 export const RESULT_STATUSES = ['Declared', 'Awaited'];
 export const MARKS_TYPES = ['Percentage', 'CGPA', 'Grade'];
 export const GRADES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'D', 'E1', 'E2'];
@@ -69,12 +89,15 @@ export function validatePersonal(form) {
 }
 
 // An optional address may be left blank, but one that is started must be complete.
-function validateAddresses(form, required) {
-  const e = {}, ask = { address: 'Enter the address', country: 'Choose the country', state: 'Choose the state', district: 'Choose the district', pin: 'Enter the PIN code' };
+function validateAddresses(form, required, type) {
+  const inputs = addressInputs(type);
+  const e = {}, ask = { address: 'Enter the address', country: 'Choose the country', state: 'Choose the state', district: 'Choose the district', city: 'Enter the city', pin: 'Enter the PIN code' };
   for (const [part, c] of Object.entries(ADDRESS_PARTS)) {
     if (part === 'correspondence' && form[SAME_ADDRESS] === 'Yes') continue;
-    if (!required && ADDRESS_INPUTS.every(k => blank(form[c[k]]))) continue;
-    for (const k of ADDRESS_INPUTS) if (blank(form[c[k]])) e[c[k]] = ask[k];
+    if (!required && inputs.every(k => blank(form[c[k]]))) continue;
+    for (const k of inputs) if (blank(form[c[k]])) e[c[k]] = ask[k];
+    // Block 3: a place that is not in the list is typed, so “Other” itself is not an answer.
+    if (type === 'addresspanel3') for (const k of ['country', 'state', 'district']) if (!e[c[k]] && (isOther(form[c[k]]) || !/\p{L}/u.test(form[c[k]]))) e[c[k]] = `Type the ${k} name`;
     const india = blank(form[c.country]) || /^india$/i.test(String(form[c.country]).trim());
     if (!e[c.pin] && !(india ? isPin(form[c.pin]) : /^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$/.test(String(form[c.pin]).trim()))) e[c.pin] = india ? 'Enter a 6-digit PIN code' : 'Enter a valid postal code';
     if (String(form[c.address] || '').length > 500) e[c.address] = 'Keep this under 500 characters';
@@ -82,9 +105,26 @@ function validateAddresses(form, required) {
   return e;
 }
 
+function validateDiploma(form, required, now = new Date()) {
+  const e = {}, v = k => String(form[k] ?? '').trim();
+  if (!required && DIPLOMA_COLUMNS.every(k => !v(k))) return e;
+  const ask = { diploma_program: 'Enter the diploma program name', diploma_university: 'Enter the name of the university', diploma_college: 'Enter the diploma college name', diploma_year: 'Choose the year of passing', diploma_medium: 'Choose the diploma medium', diploma_result_status: 'Choose the result status' };
+  for (const [k, m] of Object.entries(ask)) if (!v(k)) e[k] = m;
+  for (const k of ['diploma_program', 'diploma_university', 'diploma_college']) if (v(k).length > 200) e[k] = 'Keep this under 200 characters';
+  const declared = v('diploma_result_status') === 'Declared', last = now.getFullYear() + (declared ? 0 : 1);
+  if (v('diploma_year') && Number(v('diploma_year')) > last) e.diploma_year = `Choose a year up to ${last}`;
+  if (!declared) return e;
+  const type = v('diploma_score_type'), score = v('diploma_score');
+  if (!type) e.diploma_score_type = 'Choose the score type';
+  else if (type === 'Grade') { if (!/^(?=.*[A-Za-z])[A-Za-z0-9+\- ]{1,20}$/.test(score)) e.diploma_score = 'Enter the grade, for example A+'; }
+  else { const max = type === 'CGPA' ? 10 : 100; if (!/^\d{1,3}(\.\d{1,2})?$/.test(score) || Number(score) <= 0 || Number(score) > max) e.diploma_score = `Enter a ${type === 'CGPA' ? 'CGPA' : 'percentage'} between 0 and ${max}, with up to 2 decimals`; }
+  return e;
+}
+
 export function validatePanel(field, form) {
   const e = {}, required = field.isrequired === 'Yes';
-  if (field.type === 'addresspanel2') return validateAddresses(form, required);
+  if (field.type === DIPLOMA) return validateDiploma(form, required);
+  if (isAddressBlock(field.type)) return validateAddresses(form, required, field.type);
   if (field.type === 'addresspanel') {
     const any = ['country_form', 'state_form', 'district_form'].some(k => !blank(form[k]));
     if (required || any) {
@@ -133,7 +173,7 @@ export function validateField(field, value) {
 export function validateSections(sections, form) {
   const e = {};
   for (const s of sections) for (const f of s.fields) {
-    if (f.type === 'addresspanel' || f.type === 'addresspanel2' || EDUCATION_PANELS[f.type]) Object.assign(e, validatePanel(f, form));
+    if (f.type === 'addresspanel' || f.type === DIPLOMA || isAddressBlock(f.type) || EDUCATION_PANELS[f.type]) Object.assign(e, validatePanel(f, form));
     else { const m = validateField(f, form.extraFields?.[f.fieldname]); if (m) e[`x:${f.fieldname}`] = m; }
   }
   return e;
@@ -151,12 +191,41 @@ export const groupPages = (fields = []) => {
   return [...pages.entries()].map(([page, m]) => ({ page, sections: [...m.entries()].map(([section, list]) => ({ section, fields: list })) }));
 };
 
+// Class 10 and Class 12 blocks: when the page also has a "Year of passing" field, Board is shown at the top in that
+// field's place and the year goes inside the block, where Board was. Only the places change, not what is saved.
+// Returns the sections with items: { field, year? } or { field, board: true } for the Board input on its own.
+const LEVEL_WORDS = { '10th': /\b(10|10th|x|xth|tenth|ssc|sslc|matric\w*)\b/, '12th': /\b(12|12th|xii|xiith|twelfth|hsc|puc|intermediate)\b/ };
+const yearLevel = f => {
+  if (f.type && (EDUCATION_PANELS[f.type] || f.type === DIPLOMA)) return '';
+  const key = `${f.fieldname || ''} ${f.label || ''}`.toLowerCase().replace(/[_-]+/g, ' ');
+  if (!/year/.test(key) || !/pass/.test(key)) return '';
+  return Object.keys(LEVEL_WORDS).find(l => LEVEL_WORDS[l].test(key)) || (/\b(ug|pg|iti|phd|mphil)\b|graduat|degree|diploma|bachelor|master|qualifying/.test(key) ? '' : 'any'); // another qualification's year stays where it is
+};
+export function placeBoards(sections = []) {
+  const out = sections.map(s => ({ ...s, items: s.fields.map(field => ({ field })) }));
+  for (const level of Object.keys(LEVEL_WORDS)) {
+    const isPanel = i => !i.board && i.field.type === `educationpanel${level}`;
+    const home = out.find(s => s.items.some(isPanel)); if (!home) continue;
+    const alone = home.items.filter(i => LEVEL_WORDS[EDUCATION_PANELS[i.field.type]?.level]).length === 1; // a plain "Year of passing" belongs to the only block of its section
+    const isYear = i => !i.board && yearLevel(i.field) === level;
+    let from = out.find(s => s.items.some(isYear)), at = from ? from.items.findIndex(isYear) : -1;
+    if (!from && alone) { from = home; at = home.items.findIndex(i => !i.board && yearLevel(i.field) === 'any'); }
+    if (!from || at < 0) continue;
+    const panel = home.items.find(isPanel), year = from.items[at].field, board = { field: panel.field, board: true };
+    const before = from === home ? at < home.items.indexOf(panel) : out.indexOf(from) < out.indexOf(home);
+    if (before) from.items[at] = board;
+    else { from.items.splice(at, 1); home.items.splice(home.items.indexOf(panel), 0, board); }
+    panel.year = year;
+  }
+  return out.filter(s => s.items.length || !s.fields.length);
+}
+
 // Labels of the inputs on a step, sent to the AI check so it judges only this step.
 export function stepLabels(step) {
   if (step.kind === 'core') return ['Academic year', 'Program', 'Name', 'Email', 'Phone'];
   if (step.kind === 'personal') return ['Gender', 'Category', 'EWS', 'PH', 'Minority', 'Date of birth', 'Age'];
   if (step.kind === 'documents') return ['Documents'];
-  if (step.kind === 'page') return step.sections.flatMap(s => s.fields.flatMap(f => (EDUCATION_PANELS[f.type] ? [`${EDUCATION_PANELS[f.type].title} result status`, `${EDUCATION_PANELS[f.type].title} marks`, f.label] : f.type === 'addresspanel2' ? ['Permanent address', 'Correspondence address', f.label] : f.type === 'addresspanel' ? ['Country', 'State', 'District', f.label] : [f.label])));
+  if (step.kind === 'page') return step.sections.flatMap(s => s.fields.flatMap(f => (EDUCATION_PANELS[f.type] ? [`${EDUCATION_PANELS[f.type].title} result status`, `${EDUCATION_PANELS[f.type].title} marks`, f.label] : f.type === DIPLOMA ? [...Object.values(DIPLOMA_LABELS), f.label] : isAddressBlock(f.type) ? ['Permanent address', 'Correspondence address', f.label] : f.type === 'addresspanel' ? ['Country', 'State', 'District', f.label] : [f.label])));
   return [];
 }
 

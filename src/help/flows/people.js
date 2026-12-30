@@ -78,6 +78,14 @@ Password | Click Generate and copy it
 Name | Enrollment No | Program | Program Code | Semester | Section | Quota
 Asha Rao | 2026BBA001 | Bachelor of Business Administration | BBA (automatic) | 1 | A | Management
 Imran Shaikh | 2026BBA002 | Bachelor of Business Administration | BBA (automatic) | 1 | B | Merit
+%% Sort the menu of a role :: 18-20
+> Open the role > Click Menu order > Drag the menu groups > Click a group > Drag its pages > ?Is the order right? | No: Click Undo changes > Save order > Users of the role see the new order
++ Example order for Accounts
+Position | Before | After
+1 | Academics | Fees
+2 | Fees | Reports
+3 | Reports | Academics
+! Sorting never gives or removes a page. Use Access control for that.
 ## Employee Entry New
 > Choose the role and department > Tick the institutions > Enter the details > Enter or generate a password > ?Is a username already used? | Yes: Type another username > Submit > Give the username and login page link to the employee
 + One employee in two institutions
@@ -121,8 +129,20 @@ Roles | Dean
 Access | Allow
 Linked institutions | City Campus, North Campus
 ! The role Dean is created in Main Campus, City Campus and North Campus, with both pages allowed.
+## Change Institution
+> Log in to the new institution > Enter the access password > ?How many users? | One: Find the username and click Transfer user > Download the template > Enter the usernames > Choose the file > ?Any rows with errors? | Yes: Correct them or leave them out > Click Upload > The users log in again
++ Upload file
+Username | Old colid
+asha.rao@example.com |
+imran.khan@example.com | 45
++ Asha after the transfer
+Field | Before | After
+Colid | 45 | 30
+Old colid | | 45
+Access type | | Transfer
+! Asha moves from colid 45 to colid 30. Fees and marks stay in colid 45.
 ## User Allocation
-> Select the linked institution > Select the role > Select the user > ?Is the user in the list? | No: Link the username first > Check what will change > Click Assign role > The user logs in again
+> Select the linked institution > Select the role > Check its pages in the tree below > ?Are the pages right? | No: Tick or untick, then Save access > Select the user > ?Is the user in the list? | No: Link the username first > Check what will change > Click Assign role > The user logs in again
 + Role changed to HOD
 Login | Institution | Old role | New role
 asha.rao@example.com | Main Campus | Faculty | HOD
@@ -235,7 +255,7 @@ About you | Father name | Text | Yes
 Education | Class 12 marks (%) | Number | Yes
 Education | Stream | Dropdown | Yes
 ## Smart Admission Form
-%% How the applicant fills the form :: 1-6
+%% How the applicant fills the form :: 1-8
 > [Applicant] Open the link > Choose year and program > Enter email, mobile, password > ?Already registered? | Yes: Log in and open the draft > Fill About you > Fill each step > Next checks the step
 + Account step
 Field | Example
@@ -245,13 +265,26 @@ Email | asha.rao@example.com
 Mobile | 9000000001
 Date of birth | 14 Mar 2008
 ! On 01 Jun 2026 this applicant is 18, so the 16-year rule is met.
-%% Documents, submit and pay :: 7-11
-> [Applicant] Upload the documents > Open Review and submit > ?Any step needs attention? | Yes: Click Edit and correct it > Submit > Pay the fee > Print the acknowledgement
+%% Documents, submit and pay :: 9-13
+> [Applicant] Upload the documents > Open Review and submit > ?Any step needs attention? | Yes: Click Edit and correct it > Submit > Choose Cashfree, Easebuzz or ICICI > Pay the fee > Print the acknowledgement
 + Documents
 Document | Type | Required
 Photo | JPG or PNG | Yes
 Class 12 marksheet | PDF | Yes
 Caste certificate | PDF | No
+%% Receipts in the form and in lead login :: 14-15
+> [Applicant] Open lead login > Open Payments > See the fees of each application > ?Is the fee paid? | No: Choose the gateway and pay > Click Get receipt > Print or download it
++ Receipt
+Field | Example
+Heading | Application fee receipt
+Application no | APP-1024
+Amount | 500
+%% Emails to applicants :: 16-18
+> Open the form in Form setup > Emails > Choose the sender > Design the message > Choose PDF attachments > Preview and send a test > ?Is it right? | No: Correct it and test again > Save email setup > See Sent emails and Analytics
++ Application fee email
+Part | Example
+Subject | Application fee received: {{applicationno}}
+Applicant sees | Application fee received: APP-1024
 ## Applications, Profiles
 > Open Application Management > Filter the applications > Open a profile > ?Is it complete? | No: Email the applicant > Change the status > Print the profile
 ## Admission-To-Student
@@ -263,10 +296,11 @@ Reg no | BCA20260001
 Program and semester | BCA, 1
 Section | A
 ## Admission Fees
-> Set the application fee > Set the provisional fee > [Applicant] Pay online > ?Payment successful? | No: Try again or see Admission Payments > Print the receipt
+> Open Fees setup > Set the application fee > ?Is there an entrance test? | Yes: Set the entrance test fee > Set the provisional fee > [Applicant] Submit the form > [Applicant] Choose Cashfree, Easebuzz or ICICI > ?Payment confirmed? | No: Try again or see Online payments > Print the receipt
 + Fees of a program
 Fee | Program | Amount | Active
 Application fee | BCA | 500 | Yes
+Entrance test fee | BCA | 1,000 | Yes
 Provisional admission fee | BCA | 5,000 | Yes
 ## Reports, Letters
 > Choose the report or letter > Choose the applicant or dates > ?Is it a cancellation? | Yes: Enter the refund for each item > Generate > Print
@@ -513,7 +547,7 @@ Course | Kriya Sharir
 Exam type | Internal exam
 ! The papers of that course are shown with View and download only.
 ## 21. Query
-> [User] Add query > Choose the user > Type the query > [Other user] Open View query > Send response > [User] Read the response > ?Need more? | Yes: Write again > Mark as closed
+> [User] Open Menu Students, Query > Click Add query > Choose the user > Type the query > [Other user] Open Menu Utility, View query > Send response > [User] Read the response > ?Need more? | Yes: Write again > Mark as closed
 + Query and response
 Field | Example
 User | Meera Nair, Faculty
@@ -753,10 +787,76 @@ Cheque no | 123456
 Cheque date | 14-12-2026
 Bank name | Sample Bank
 ! 15,500 remains due and the receipt opens.
+## 55. Registration
+> Enter the student details > Choose year, program and semester > Choose the fee type > ?Are fees shown? | No: Enter them in Fees entry > Tick optional fees > Check the total > Register and create ledger > Print the slip
++ New BAMS student
+Field | Example
+Student name | Ravi Kumar
+Gender | Male
+Student mobile no | 9876543210
+A/C year | 2026-27
+Program and semester | BAMS, 1
+Fee type | Regular
+Total fees | 25,500
+! The reg no 26BAMS0001 is made and two fees, 25,000 and 500, are in the ledger.
+## 56. Student profile
+> Choose year, program and semester > Open the student > Click Edit details > Change the boxes > ?Any box in red? | Yes: Correct it > Save details > Print the profile
++ Correcting one student
+Field | Before | After
+Mobile | 9000000001 | 9876543210
+Section | A | B
+Quota | Regular | Management
+! The student record shows the new values at once. The reg no 26BAMS0001 does not change.
+## 57. Extra fees payment
+> Open Extra fees payment > ?Is it a student? | No: Type the person's details > Select the student > Press the fee tiles > Check quantity and amount > Choose the payment mode > Collect and generate receipt > Print the receipt
++ ID card and certificate
+Fee | Quantity | Amount each | Total
+Duplicate ID card | 1 | 150 | 150
+Bonafide certificate | 2 | 100 | 200
+Total | | | 350
+! One receipt of 350 opens, and both fees are in the ledger as paid.
+## 58. Daily Sessions
+> Click Add session > Choose the class and student > Enter start and end dates > ?Do the dates overlap? | Yes: Change the dates > Add comments > Save session
++ Practice week
+Field | Example
+Student | Ravi Kumar, 26BAMS0001
+Start date | 07-12-2026
+End date | 11-12-2026
+Comments | Morning practice in the skill lab
+! The session is saved for 5 days.
+## 59. Leave apply
+> [Teacher] Choose the leave type and dates > ?Balance enough and no overlap? | No: Change the dates or type > Write the reason and class plans > Apply for leave > [Approver] Review > ?Approved? | No: The days go back > The leave is approved
++ Two days of casual leave
+Field | Example
+Leave type | Casual Leave
+Dates | 04-01-2027 to 05-01-2027
+Balance before | 8 days
+Balance after | 6 days
+Reason | Family function
+Plan for BAMS101 | Dr. Rao will take the class
+! The leave shows as Applied, and the first approver gets a task.
+## 60. Menu dummy data generator
+> [Admin] Open Settings, Menu dummy data generator > Tick the box and generate > ?Did a step stop? | Yes: Delete and generate again > Click a menu card > Open a page > Choose the DEMO program > Try it with a dummy login > Delete dummy data
++ What one run makes
+Part | Example
+Program | Ayurvedacharya (BAMS) - Menu dummy data
+Students | Aarav Joshi and 7 more
+Teachers | Dr. Anita Deshpande and 2 more
+Fees | 43,500 paid in cash by one student
+Exams | 1 completed exam and 1 practice exam
+! Every menu card shows its pages with the number of dummy records.
 @@ hr
 > Add the employee > Set manager and leave > Mark attendance and leave > ?Absent without leave? | Yes: Leave or pay is deducted > Process salary > Pay by bank file > Deposit TDS, PF and ESI
 ## Payroll Dashboard 2
-> Make a salary structure > Assign it to employees > Choose the month > Add variable salary > Process salary > ?Is the sheet correct? | No: Correct the item and process again > Create NEFT file > Mark as paid
+> Upload the employees > ?Gets a salary here? | No: Keep Applicable for payroll as No > Mark Applicable for payroll Yes > Make a salary structure > Assign it to employees > Choose the month > Add variable salary > Process salary > ?Is the sheet correct? | No: Correct the item and process again > Create NEFT file > Mark as paid
++ Employee upload
+Column | Example
+Employee Name | Asha Rao
+Email (login) | asha.rao@example.com
+Phone | 9876543210
+Department | Physics
+Applicable For Payroll | Yes
+DateOfJoining | 01-07-2024
 + Salary structure on Basic 30,000
 Component | Rule | Amount
 Basic | Fixed | 30,000

@@ -16,12 +16,13 @@ import {
 } from '@mui/icons-material';
 import defaultApi from '../api/ep1';
 import { FieldTheme, inputScope } from './crm2FieldTheme';
+import ApplicantFeePay from './ApplicantFeePay';
+import { formYears } from './admissionFormYears';
 import { BRAND, BRAND2, tint, FormHero, StepRail } from './AdmissionSmartParts';
 import {
-  ADDRESS_COLUMNS, ADDRESS_PARTS, EDUCATION_PANELS, GRADES, MARKS_TYPES, MIN_AGE, RESULT_STATUSES, SAME_ADDRESS, addressText, calculateAge, copyPermanent, documentList, documentsFor, fileProblem, groupPages, isPhoto, latestBirthDate, stepLabels, validateCore, validateDocuments, validatePersonal, validateSections
+  ADDRESS_COLUMNS, ADDRESS_PARTS, DIPLOMA, DIPLOMA_COLUMNS, DIPLOMA_LABELS, DIPLOMA_MEDIUMS, EDUCATION_PANELS, GRADES, MARKS_TYPES, MIN_AGE, RESULT_STATUSES, SAME_ADDRESS, addressInputs, addressText, afterDiploma, calculateAge, copyPermanent, diplomaYears, documentList, documentsFor, fileProblem, groupPages, isAddressBlock, isOther, isPhoto, latestBirthDate, placeBoards, stepLabels, validateCore, validateDocuments, validatePersonal, validateSections
 } from './admissionSmartRules';
 
-const ACADEMIC_YEARS = ['2026-27', '2027-28', '2028-29'];
 const blankSubject = () => ({ subject: '', marks: '' });
 const todayString = () => new Date().toISOString().slice(0, 10);
 const msgOf = (e, fallback) => e?.response?.data?.msg || e?.response?.data?.message || e?.message || fallback;
@@ -34,40 +35,48 @@ const duplicateErrors = e => {
   return Object.fromEntries(fields.map(f => [f, all[f]]));
 };
 const focusFirstError = () => setTimeout(() => { const el = document.querySelector('[data-smart-form] [aria-invalid="true"]'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus?.(); } }, 60);
-const paid = v => /^(paid|success)$/i.test(String(v || ''));
 const card = { p: { xs: 2, md: 2.75 }, borderRadius: '20px', bgcolor: 'var(--campus-skin-card, #fff)', border: '1px solid #e6eaf2', boxShadow: '0 10px 30px rgba(15,23,42,.04)' };
 
 const newForm = () => ({
-  academicyear: ACADEMIC_YEARS[0], name: '', email: '', phone: '', username: '', password: '', confirmpassword: '', address: '', pin: '', gender: '', category: '', ews: 'No', ph: 'No', minority: 'No',
+  academicyear: '', name: '', email: '', phone: '', username: '', password: '', confirmpassword: '', address: '', pin: '', gender: '', category: '', ews: 'No', ph: 'No', minority: 'No',
   dateofbirth: '', dateofapplication: todayString(), age: '', programtype: '', programapplied: '', programcode: '', country_form: '', state_form: '', district_form: '',
-  ...Object.fromEntries(ADDRESS_COLUMNS.map(k => [k, ''])), [SAME_ADDRESS]: 'No',
+  ...Object.fromEntries(ADDRESS_COLUMNS.map(k => [k, ''])), [SAME_ADDRESS]: 'No', ...Object.fromEntries(DIPLOMA_COLUMNS.map(k => [k, ''])),
   tenthsubjectmarks: [blankSubject()], twelvesubjectmarks: [blankSubject()], documents: [], extraFields: {}
 });
 const fromApplication = (a = {}) => {
   const f = { ...newForm(), ...a, tenthsubjectmarks: a.tenthsubjectmarks?.length ? a.tenthsubjectmarks : [blankSubject()], twelvesubjectmarks: a.twelvesubjectmarks?.length ? a.twelvesubjectmarks : [blankSubject()], documents: a.documents || [], extraFields: a.extraFields || {} };
   delete f.confirmpassword;
+  if (/^not specified$/i.test(f.gender || '')) f.gender = ''; // no longer offered
   for (const c of Object.values(EDUCATION_PANELS)) { if (Number(f[c.marks]) === 0) f[c.marks] = ''; if (f[c.cgpa] === 'NA') f[c.cgpa] = ''; }
   return f;
 };
 
 /* ---------- inputs (memoised: a keystroke re-renders only its own field) ---------- */
-const Txt = memo(function Txt({ name, label, value, onChange, error, hint, required, type = 'text', multiline, disabled, span = 1, adornment, inputProps }) {
+// A label too long for its box is written above it, on two lines if needed, instead of being cut.
+const LongLabel = ({ children, required, error }) => <Typography component="div" aria-hidden sx={{ fontSize: '13px !important', fontWeight: 600, lineHeight: 1.35, mb: 0.75, color: error ? '#d32f2f' : '#475569', overflowWrap: 'anywhere' }}>{children}{required && <Box component="span" sx={{ color: '#d32f2f' }}> *</Box>}</Typography>;
+const isLong = label => String(label || '').length > 22;
+const Txt = memo(function Txt({ name, label, value, onChange, error, hint, required, type = 'text', multiline, disabled, wrap = false, span = 1, adornment, inputProps }) {
+  const above = wrap && isLong(label) && !(multiline && String(label).length < 70);
   return <Box sx={{ gridColumn: { xs: '1 / -1', md: span === 3 ? '1 / -1' : `span ${span}` } }}>
-    <TextField fullWidth size="small" name={name} label={label} required={required} type={type} value={value ?? ''} disabled={disabled} multiline={multiline} minRows={multiline ? 2 : undefined}
+    {above && <LongLabel required={required} error={!!error}>{label}</LongLabel>}
+    <TextField fullWidth size="small" name={name} label={above ? undefined : label} required={required} type={type} value={value ?? ''} disabled={disabled} multiline={multiline} minRows={multiline ? 2 : undefined}
       onChange={e => onChange(name, e.target.value)} error={!!error} helperText={error || hint || ' '} InputLabelProps={type === 'date' ? { shrink: true } : undefined}
       InputProps={adornment} inputProps={{ 'aria-label': label, ...inputProps }} />
   </Box>;
 });
-const Sel = memo(function Sel({ name, label, value, options, onChange, error, hint, required, disabled, span = 1, aria = label }) {
+const Sel = memo(function Sel({ name, label, value, options, onChange, error, hint, required, disabled, blank = !required, span = 1, aria = label }) {
+  const above = isLong(label);
   return <Box sx={{ gridColumn: { xs: '1 / -1', md: `span ${span}` } }}>
-    <TextField select fullWidth size="small" name={name} label={label} required={required} value={value ?? ''} disabled={disabled} onChange={e => onChange(name, e.target.value)}
-      error={!!error} helperText={error || hint || ' '} SelectProps={{ MenuProps: { PaperProps: { sx: { maxHeight: 320 } } } }} inputProps={{ 'aria-label': aria }}>
-      {!required && <MenuItem value=""><em>Not selected</em></MenuItem>}
-      {options.map(o => <MenuItem key={o} value={o}>{o}</MenuItem>)}
+    {above && <LongLabel required={required} error={!!error}>{label}</LongLabel>}
+    <TextField select fullWidth size="small" name={name} label={above ? undefined : label} required={required} value={value ?? ''} disabled={disabled} onChange={e => onChange(name, e.target.value)}
+      error={!!error} helperText={error || hint || ' '} SelectProps={{ MenuProps: { PaperProps: { sx: { maxHeight: 320, maxWidth: 'min(560px, calc(100vw - 32px))' } } } }} inputProps={{ 'aria-label': aria }}
+      sx={{ '& .MuiSelect-select.MuiSelect-select': { whiteSpace: 'normal', overflowWrap: 'anywhere', height: 'auto', lineHeight: 1.4 } }}>
+      {blank && <MenuItem value=""><em>Not selected</em></MenuItem>}
+      {options.map(o => <MenuItem key={o} value={o} sx={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>{o}</MenuItem>)}
     </TextField>
   </Box>;
 });
-const Grid3 = ({ children }) => <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' }, columnGap: 2, rowGap: 0.5 }}>{children}</Box>;
+const Grid3 = ({ children }) => <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' }, columnGap: 2, rowGap: 0.5, alignItems: 'end' }}>{children}</Box>;
 const Section = ({ icon: Icon = Description, title, subtitle, children, tone = BRAND }) => <Box sx={card}>
   <Stack direction="row" gap={1.25} alignItems="center" sx={{ mb: 2 }}>
     <Box sx={{ width: 38, height: 38, borderRadius: '12px', display: 'grid', placeItems: 'center', bgcolor: tint(tone, 0.1), color: tone }}><Icon fontSize="small" /></Box>
@@ -107,7 +116,7 @@ export default function AdmissionSmartFormPage({ crmContext = null }) {
       : defaultApi.post(url, data, options))
   } : defaultApi), [crmContext]);
 
-  const [meta, setMeta] = useState({ institution: null, form: null, fields: [], gateways: [], address: [], boards: [], documents: [], criteria: null, loaded: false });
+  const [meta, setMeta] = useState({ institution: null, form: null, fields: [], address: [], boards: [], documents: [], criteria: null, loaded: false });
   const [form, setForm] = useState(newForm);
   const [appId, setAppId] = useState('');
   const [editable, setEditable] = useState(true);
@@ -124,6 +133,7 @@ export default function AdmissionSmartFormPage({ crmContext = null }) {
   const [loginOpen, setLoginOpen] = useState(false);
   const [programs, setPrograms] = useState({ groups: [], loading: false });
   const formRef = useRef(form); formRef.current = form;
+  const { years, defaultYear } = useMemo(() => formYears(meta.form), [meta.form]);
   const level = levelParam || meta.form?.level || '';
 
   /* load form definition and masters */
@@ -133,16 +143,23 @@ export default function AdmissionSmartFormPage({ crmContext = null }) {
     const safe = p => p.then(r => r.data).catch(() => null);
     Promise.all([
       safe(api.get(`/vins?colid=${colid}`)), safe(api.get(`/admission-dynamic/form?colid=${colid}&formid=${encodeURIComponent(formid)}`)),
-      safe(api.get(`/admission-dynamic/fields?colid=${colid}&formid=${encodeURIComponent(formid)}`)), safe(api.get('/api/v2/mastergateway', { params: { colid, status: 'Active' } })),
+      safe(api.get(`/admission-dynamic/fields?colid=${colid}&formid=${encodeURIComponent(formid)}`)),
       safe(api.get('/admission-address-configuration', { params: { colid, isactive: 'Yes' } })), safe(api.get('/admission-board-configuration', { params: { colid, isactive: 'Yes' } })),
       safe(api.get('/admission-validation-criteria', { params: { colid, formid } })), safe(api.get('/admission-form-documents', { params: { colid, formid, status: 'Active' } }))
-    ]).then(([institution, formDef, fields, gw, address, boards, criteria, documents]) => {
+    ]).then(([institution, formDef, fields, address, boards, criteria, documents]) => {
       if (!live) return;
       const crit = (Array.isArray(criteria) ? criteria : []).find(c => c.formid === formid) || (Array.isArray(criteria) ? criteria[0] : null);
-      setMeta({ institution, form: formDef, fields: Array.isArray(fields) ? fields : [], gateways: gw?.data || [], address: Array.isArray(address) ? address : [], boards: Array.isArray(boards) ? boards : [], documents: Array.isArray(documents?.data) ? documents.data : [], criteria: crit && (crit.mandatorycriteria || crit.validationcriteria) ? crit : null, loaded: true });
+      setMeta({ institution, form: formDef, fields: Array.isArray(fields) ? fields : [], address: Array.isArray(address) ? address : [], boards: Array.isArray(boards) ? boards : [], documents: Array.isArray(documents?.data) ? documents.data : [], criteria: crit && (crit.mandatorycriteria || crit.validationcriteria) ? crit : null, loaded: true });
     });
     return () => { live = false; };
   }, [api, colid, formid]);
+
+  /* only the years set for this form are offered; an earlier draft for another year must choose again */
+  useEffect(() => {
+    if (crm || !meta.loaded || !editable || submitted || years.includes(form.academicyear)) return;
+    if (form.academicyear) setToast({ severity: 'warning', text: `Applications for ${form.academicyear} are no longer open on this form. Please choose your program for ${defaultYear}.` });
+    setForm(f => ({ ...f, academicyear: defaultYear, programtype: '', programapplied: '', programcode: '' }));
+  }, [crm, meta.loaded, editable, submitted, years, defaultYear, form.academicyear]);
 
   /* programs for the chosen year (public only) */
   useEffect(() => {
@@ -194,9 +211,10 @@ export default function AdmissionSmartFormPage({ crmContext = null }) {
         if (name === c.result && value === 'Awaited') Object.assign(next, { [c.inst]: '', [c.type]: '', [c.marks]: '', [c.cgpa]: '' });
         if (name === c.type) { next[c.marks] = ''; next[c.cgpa] = ''; }
       }
-      return copyPermanent(next);
+      return copyPermanent(afterDiploma(next, name));
     });
     clearError(name);
+    if (name === 'diploma_score_type' || name === 'diploma_result_status') ['diploma_score_type', 'diploma_score', 'diploma_year'].forEach(clearError);
     if (name === SAME_ADDRESS) Object.values(ADDRESS_PARTS.correspondence).forEach(clearError);
   }, [clearError]);
   const setExtra = useCallback((name, value) => {
@@ -207,13 +225,6 @@ export default function AdmissionSmartFormPage({ crmContext = null }) {
   const pickProgram = useCallback((group, item) => { setForm(prev => ({ ...prev, programtype: group, programapplied: item.program, programcode: item.programcode })); clearError('programcode'); }, [clearError]);
 
   /* load application (CRM, payment return, login) */
-  const fetchFees = useCallback(async app => {
-    const [fee, prov] = await Promise.all([
-      defaultApi.get('/api/v2/applicationfee', { params: { colid, academicyear: app.academicyear, programcode: app.programcode, active: 'Yes' } }).then(r => (r.data?.data || []).find(x => Number(x.amount || 0) > 0) || null).catch(() => null),
-      defaultApi.get('/api/v2/provisionaladmissionfee', { params: { colid, academicyear: app.academicyear, programcode: app.programcode } }).then(r => (r.data?.data || []).find(x => Number(x.amount || 0) > 0) || null).catch(() => null)
-    ]);
-    return { fee, prov };
-  }, [colid]);
   const openApplication = useCallback(async (app, { viaLogin } = {}) => {
     const canEdit = app.applicationstatus === 'Draft' || (crmContext?.allowSubmitted && app.applicationstatus === 'Applied');
     setAppId(String(app._id || ''));
@@ -221,9 +232,9 @@ export default function AdmissionSmartFormPage({ crmContext = null }) {
     setEditable(canEdit);
     setErrors({}); setStepState({}); setAi({});
     if (!canEdit || (app.applicationstatus === 'Applied' && !crmContext)) {
-      setSubmitted({ app, ...(await fetchFees(app)) });
+      setSubmitted({ app });
     } else if (viaLogin) setToast({ severity: 'success', text: 'Welcome back! Your application is loaded — carry on where you left off.' });
-  }, [crmContext, fetchFees]);
+  }, [crmContext]);
 
   useEffect(() => {
     if (!colid || !idParam) return undefined;
@@ -287,7 +298,7 @@ export default function AdmissionSmartFormPage({ crmContext = null }) {
   const criteriaCheck = useCallback(async (s, { scoped = true } = {}) => {
     if (!meta.criteria) return { skipped: true, mandatory: [], other: [] };
     const f = formRef.current;
-    const sig = JSON.stringify(s.kind === 'page' ? [s.key, s.sections.map(x => x.fields.map(fl => (EDUCATION_PANELS[fl.type] ? Object.values(EDUCATION_PANELS[fl.type]).map(k => f[k]) : fl.type === 'addresspanel2' ? ADDRESS_COLUMNS.map(k => f[k]) : fl.type === 'addresspanel' ? [f.country_form, f.state_form, f.district_form] : f.extraFields?.[fl.fieldname])))] : s.kind === 'documents' ? f.documents : payload('Draft'));
+    const sig = JSON.stringify(s.kind === 'page' ? [s.key, s.sections.map(x => x.fields.map(fl => (EDUCATION_PANELS[fl.type] ? Object.values(EDUCATION_PANELS[fl.type]).map(k => f[k]) : fl.type === DIPLOMA ? DIPLOMA_COLUMNS.map(k => f[k]) : isAddressBlock(fl.type) ? ADDRESS_COLUMNS.map(k => f[k]) : fl.type === 'addresspanel' ? [f.country_form, f.state_form, f.district_form] : f.extraFields?.[fl.fieldname])))] : s.kind === 'documents' ? f.documents : payload('Draft'));
     // Only passes are reused; a failed or errored check always runs again so a wrong verdict never traps the applicant.
     if (scoped && ai[s.key]?.sig === sig && !ai[s.key].error && !ai[s.key].mandatory.length) return ai[s.key];
     setAiBusy(true);
@@ -377,8 +388,7 @@ export default function AdmissionSmartFormPage({ crmContext = null }) {
       setAppId(String(app._id || ''));
       setForm(fromApplication(app));
       setEditable(!!crmContext?.allowSubmitted);
-      const fees = await fetchFees(app);
-      setSubmitted({ app: { ...app, paymentstatus: app.paymentstatus || (fees.fee ? 'Pending' : 'Not Required'), provisionalpaymentstatus: app.provisionalpaymentstatus || (fees.prov ? 'Pending' : 'Not Required') }, ...fees, justSubmitted: true });
+      setSubmitted({ app, justSubmitted: true });
     } catch (e) { showSaveError(e, 'Unable to submit the application. Please try again.'); }
     finally { setBusy(''); }
   };
@@ -424,10 +434,10 @@ export default function AdmissionSmartFormPage({ crmContext = null }) {
             {!editable && <Alert severity="info" sx={{ borderRadius: '14px' }}>This application has been submitted and can no longer be changed.</Alert>}
             <AiPanel result={ai[step.key]} busy={aiBusy} />
 
-            {step.kind === 'core' && <CoreStep form={form} errors={errors} crm={crm} programs={programs} onField={setField} onPick={pickProgram} disabled={!editable} isNew={!form._id} onLogin={() => setLoginOpen(true)} />}
+            {step.kind === 'core' && <CoreStep years={years} form={form} errors={errors} crm={crm} programs={programs} onField={setField} onPick={pickProgram} disabled={!editable} isNew={!form._id} onLogin={() => setLoginOpen(true)} />}
             {step.kind === 'personal' && <PersonalStep form={form} errors={errors} onField={setField} disabled={!editable} />}
-            {step.kind === 'page' && step.sections.map(s => <Section key={s.section} title={s.section} icon={Description}>
-              <Grid3>{s.fields.map(f => <CustomField key={f._id || f.fieldname} field={f} form={form} errors={errors} aiIssues={ai[step.key]} onField={setField} onExtra={setExtra} meta={meta} disabled={!editable} />)}</Grid3>
+            {step.kind === 'page' && placeBoards(step.sections).map(s => <Section key={s.section} title={s.section} icon={Description}>
+              <Grid3>{s.items.map(({ field: f, year, board }) => <CustomField key={`${f._id || f.fieldname}${board ? '-board' : ''}`} field={f} year={year} board={board} form={form} errors={errors} aiIssues={ai[step.key]} onField={setField} onExtra={setExtra} meta={meta} disabled={!editable} />)}</Grid3>
             </Section>)}
             {step.kind === 'documents' && <DocumentsStep list={documents} errors={errors} clearError={clearError} form={form} setForm={setForm} colid={colid} formid={formid} disabled={!editable} onMessage={setToast} />}
             {step.kind === 'review' && <ReviewStep steps={steps} form={form} meta={meta} stepState={stepState} onEdit={pickStep} declared={declared} setDeclared={setDeclared} />}
@@ -439,7 +449,7 @@ export default function AdmissionSmartFormPage({ crmContext = null }) {
               {step.kind !== 'review'
                 ? <Button variant="contained" endIcon={aiBusy ? <CircularProgress size={16} color="inherit" /> : <ArrowForward />} disabled={!!busy || aiBusy} onClick={goNext} sx={{ borderRadius: '12px', px: 3, background: `linear-gradient(90deg, ${BRAND}, ${BRAND2})` }}>Next</Button>
                 : editable && (form.applicationstatus === 'Applied'
-                  ? <Button variant="contained" startIcon={<Payments />} disabled={!!busy} onClick={async () => { const s = await saveDraft(); if (s) setSubmitted({ app: s, ...(await fetchFees(s)) }); }} sx={{ borderRadius: '12px', px: 3 }}>Save & view payments</Button>
+                  ? <Button variant="contained" startIcon={<Payments />} disabled={!!busy} onClick={async () => { const s = await saveDraft(); if (s) setSubmitted({ app: s }); }} sx={{ borderRadius: '12px', px: 3 }}>Save & view payments</Button>
                   : <Button variant="contained" color="success" startIcon={busy === 'submit' || aiBusy ? <CircularProgress size={16} color="inherit" /> : <Send />} disabled={!!busy || aiBusy} onClick={submit} sx={{ borderRadius: '12px', px: 3 }}>Submit application</Button>)}
             </Box>
           </Stack>
@@ -453,7 +463,7 @@ export default function AdmissionSmartFormPage({ crmContext = null }) {
 }
 
 /* ---------- steps ---------- */
-function CoreStep({ form, errors, crm, programs, onField, onPick, disabled, isNew, onLogin }) {
+function CoreStep({ years, form, errors, crm, programs, onField, onPick, disabled, isNew, onLogin }) {
   const [search, setSearch] = useState('');
   const [showPw, setShowPw] = useState(false);
   const total = programs.groups.reduce((t, g) => t + g.items.length, 0);
@@ -463,7 +473,7 @@ function CoreStep({ form, errors, crm, programs, onField, onPick, disabled, isNe
       {crm ? <Grid3><Txt name="academicyear" label="Academic year" value={form.academicyear} onChange={onField} disabled /><Txt name="programapplied" label="Program" value={form.programapplied} onChange={onField} disabled span={2} /></Grid3>
         : <>
           <Stack direction={{ xs: 'column', sm: 'row' }} gap={2} sx={{ mb: 1 }}>
-            <Box sx={{ width: { sm: 220 } }}><Sel name="academicyear" label="Academic year" required value={form.academicyear} options={[...new Set([...ACADEMIC_YEARS, form.academicyear].filter(Boolean))]} onChange={onField} error={errors.academicyear} disabled={disabled} span={3} /></Box>
+            <Box sx={{ width: { sm: 220 } }}><Sel name="academicyear" label="Academic year" required value={form.academicyear} options={disabled && form.academicyear ? [form.academicyear] : years} onChange={onField} error={errors.academicyear} disabled={disabled} span={3} /></Box>
             {total > 8 && <TextField size="small" placeholder="Search programs" value={search} onChange={e => setSearch(e.target.value)} sx={{ flex: 1 }} inputProps={{ 'aria-label': 'Search programs' }} InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> }} />}
           </Stack>
           {programs.loading && <LinearProgress sx={{ mb: 1, borderRadius: 2 }} />}
@@ -514,7 +524,7 @@ function PersonalStep({ form, errors, onField, disabled }) {
   return <>
     <Section icon={PersonOutline} title="Personal details">
       <Grid3>
-        <Sel name="gender" label="Gender" value={form.gender} options={['Male', 'Female', 'Not specified']} onChange={onField} disabled={disabled} />
+        <Sel name="gender" label="Gender" value={form.gender} options={['Male', 'Female']} blank={false} onChange={onField} disabled={disabled} />
         <Txt name="dateofbirth" label="Date of birth" required type="date" value={form.dateofbirth} onChange={onField} error={errors.dateofbirth} hint={form.age !== '' && form.age !== undefined && form.age !== null ? `Age ${form.age}` : `At least ${MIN_AGE} years old`} disabled={disabled} inputProps={{ max: latestBirthDate() }} />
         <Txt name="dateofapplication" label="Date of application" type="date" value={form.dateofapplication} onChange={onField} disabled={disabled} />
         <Sel name="category" label="Category" value={form.category} options={['General', 'SC', 'ST', 'OBC']} onChange={onField} disabled={disabled} />
@@ -532,25 +542,38 @@ function aiMessageFor(aiIssues, label) {
   return hit ? hit.comment || 'Does not meet the criteria' : '';
 }
 
-/* One address of Address block 2. Country, state and district come from Address configuration; without it they are typed. */
-const AddressPart = memo(function AddressPart({ part, form, errors, onField, places, required, disabled }) {
-  const c = ADDRESS_PARTS[part], v = k => form[c[k]] || '';
+/* One address of Address block 2 or 3 (3 also asks for the city). Country, state and district come from Address configuration; without it they are typed.
+   In block 3 each list ends with Other: it opens a box to type the place, and the typed name is what is saved. */
+const AddressPart = memo(function AddressPart({ part, type, form, errors, onField, places, required, disabled }) {
+  const c = ADDRESS_PARTS[part], v = k => form[c[k]] || '', city = addressInputs(type).includes('city');
   const list = (key, rows, now) => [...new Set([...rows.map(r => r[key]), now].filter(Boolean))].sort();
   const inCountry = places.filter(r => r.country === v('country')), inState = inCountry.filter(r => r.state === v('state'));
-  const pick = useCallback((name, value) => { onField(name, value); if (name === c.country) onField(c.state, ''); if (name !== c.district) onField(c.district, ''); }, [c, onField]);
-  const place = (k, label, rows, ready) => (places.length
+  const pick = useCallback((name, value) => { onField(name, value); if (name === c.country) onField(c.state, ''); if (name !== c.district) { onField(c.district, ''); if (city) onField(c.city, ''); } }, [c, city, onField]);
+  const [typing, setTyping] = useState({}); // lists where Other is chosen; a saved place that is not in the list counts as Other
+  const typed = (k, label, more) => <Txt name={c[k]} label={label} required={required} value={v(k)} onChange={onField} disabled={disabled} inputProps={{ 'aria-label': `${c.title}: ${label}`, maxLength: 100 }} {...more} />;
+  const withOther = (k, label, rows, ready) => {
+    const names = [...new Set(rows.map(r => r[k]).filter(x => x && !isOther(x)))].sort(), other = (!disabled && typing[k]) ?? (!!v(k) && !names.includes(v(k))), on = other || (disabled && !!v(k) && !names.includes(v(k))), key = c[k];
+    if (ready && !names.length) return typed(k, label, { error: errors[key] && !v(k) ? `Type the ${label.toLowerCase()}` : errors[key] });
+    return <React.Fragment key={k}>
+      <Sel name={key} label={label} aria={`${c.title}: ${label}`} required={required} value={on ? 'Other' : v(k)} options={[...names, 'Other']} disabled={disabled || !ready} error={on ? '' : errors[key]}
+        onChange={(name, value) => { const o = value === 'Other'; setTyping(t => ({ ...(k === 'country' ? {} : k === 'state' ? { country: t.country } : t), [k]: o })); pick(name, o ? '' : value); }} />
+      {on && typed(k, `${label} name`, { required: required || on, hint: `Type your ${label.toLowerCase()}`, error: errors[key] && !v(k) ? `Type your ${label.toLowerCase()}` : errors[key] })}
+    </React.Fragment>;
+  };
+  const place = (k, label, rows, ready) => (city && places.length ? withOther(k, label, rows, ready) : places.length
     ? <Sel name={c[k]} label={label} aria={`${c.title}: ${label}`} required={required} value={v(k)} options={list(k, rows, v(k))} onChange={pick} error={errors[c[k]]} disabled={disabled || !ready} />
     : <Txt name={c[k]} label={label} required={required} value={v(k)} onChange={onField} error={errors[c[k]]} disabled={disabled} inputProps={{ 'aria-label': `${c.title}: ${label}`, maxLength: 100 }} />);
   return <Grid3>
-    <Txt name={c.address} label="Address" required={required} multiline value={v('address')} onChange={onField} error={errors[c.address]} hint="House no, street, area, city" disabled={disabled} span={3} inputProps={{ 'aria-label': c.title, maxLength: 500 }} />
+    <Txt name={c.address} label="Address" required={required} multiline value={v('address')} onChange={onField} error={errors[c.address]} hint={city ? 'House no, street, area' : 'House no, street, area, city'} disabled={disabled} span={3} inputProps={{ 'aria-label': c.title, maxLength: 500 }} />
     {place('country', 'Country', places, true)}{place('state', 'State', inCountry, v('country'))}{place('district', 'District', inState, v('state'))}
+    {city && <Txt name={c.city} label="City" required={required} value={v('city')} onChange={onField} error={errors[c.city]} disabled={disabled} inputProps={{ 'aria-label': `${c.title}: City`, maxLength: 100 }} />}
     <Txt name={c.pin} label="PIN code" required={required} value={v('pin')} onChange={onField} error={errors[c.pin]} disabled={disabled} inputProps={{ 'aria-label': `${c.title}: PIN code`, maxLength: 10 }} />
   </Grid3>;
 });
-function AddressBlock2({ form, errors, onField, places, required, disabled }) {
+function AddressBlock({ type, form, errors, onField, places, required, disabled }) {
   const same = form[SAME_ADDRESS] === 'Yes', box = { gridColumn: '1 / -1', p: 1.75, mb: 1.5, borderRadius: '16px', bgcolor: '#f8fafc', border: '1px solid #eef2f7' };
   const title = (part, icon) => <Stack direction="row" gap={1} alignItems="center" sx={{ mb: 1.5, color: BRAND }}>{icon}<Typography component="div" sx={{ fontWeight: 800, fontSize: '14px !important', color: '#0f172a' }}>{ADDRESS_PARTS[part].title}</Typography></Stack>;
-  const props = { form, errors, onField, places, required };
+  const props = { type, form, errors, onField, places, required };
   return <>
     <Box sx={box}>{title('permanent', <HomeOutlined fontSize="small" />)}<AddressPart part="permanent" {...props} disabled={disabled} /></Box>
     <Box sx={box}>{title('correspondence', <MailOutline fontSize="small" />)}
@@ -559,9 +582,27 @@ function AddressBlock2({ form, errors, onField, places, required, disabled }) {
   </>;
 }
 
-function CustomField({ field, form, errors, aiIssues, onField, onExtra, meta, disabled }) {
+function DiplomaBlock({ field, form, errors, onField, required, disabled }) {
+  const status = form.diploma_result_status, type = form.diploma_score_type, declared = status === 'Declared', L = DIPLOMA_LABELS;
+  const must = required || DIPLOMA_COLUMNS.some(k => form[k]); // once started, the whole block is needed
+  const common = k => ({ name: k, label: L[k], required: must, value: form[k] || '', onChange: onField, error: errors[k], disabled });
+  return <Box sx={{ gridColumn: '1 / -1', p: 1.75, borderRadius: '16px', bgcolor: '#f8fafc', border: '1px solid #eef2f7' }}>
+    <Stack direction="row" gap={1} alignItems="center" sx={{ mb: 1.5, color: BRAND }}><School fontSize="small" /><Typography component="div" sx={{ fontWeight: 800, fontSize: '14px !important', color: '#0f172a' }}>{field.label || 'Diploma'}</Typography></Stack>
+    <Grid3>
+      {['diploma_program', 'diploma_university', 'diploma_college'].map(k => <Txt key={k} {...common(k)} inputProps={{ maxLength: 200 }} />)}
+      <Sel {...common('diploma_year')} blank={!required} options={diplomaYears(status, form.diploma_year)} />
+      <Sel {...common('diploma_medium')} blank={!required} options={DIPLOMA_MEDIUMS} />
+      <Sel {...common('diploma_result_status')} blank={!required} options={RESULT_STATUSES} hint={status === 'Awaited' ? 'The score is not needed until your result is declared' : ''} />
+      {declared && <Sel {...common('diploma_score_type')} options={MARKS_TYPES} />}
+      {declared && type && <Txt {...common('diploma_score')} hint={{ Percentage: 'Out of 100', CGPA: 'Out of 10', Grade: 'For example A+' }[type]} inputProps={{ inputMode: type === 'Grade' ? 'text' : 'decimal', maxLength: 20 }} />}
+    </Grid3>
+  </Box>;
+}
+
+function CustomField({ field, year, board, form, errors, aiIssues, onField, onExtra, meta, disabled }) {
   const required = field.isrequired === 'Yes';
-  if (field.type === 'addresspanel2') return <AddressBlock2 form={form} errors={errors} onField={onField} places={meta.address} required={required} disabled={disabled} />;
+  if (field.type === DIPLOMA) return <DiplomaBlock field={field} form={form} errors={errors} onField={onField} required={required} disabled={disabled} />;
+  if (isAddressBlock(field.type)) return <AddressBlock type={field.type} form={form} errors={errors} onField={onField} places={meta.address} required={required} disabled={disabled} />;
   if (field.type === 'addresspanel') {
     const countries = [...new Set(meta.address.map(r => r.country).filter(Boolean))].sort();
     const states = [...new Set(meta.address.filter(r => r.country === form.country_form).map(r => r.state).filter(Boolean))].sort();
@@ -576,12 +617,16 @@ function CustomField({ field, form, errors, aiIssues, onField, onExtra, meta, di
   if (c) {
     const boards = [...new Set(meta.boards.filter(r => r.level === c.level).map(r => r.board).filter(Boolean))].sort();
     const declared = form[c.result] === 'Declared';
+    // On its own at the top (board) or inside the block; see placeBoards.
+    const must = declared || (!!board && required && form[c.result] !== 'Awaited'), boardLabel = board ? `${c.title} ${c.instLabel.toLowerCase()}` : c.instLabel;
+    const boardInput = boards.length ? <Sel name={c.inst} label={boardLabel} required={must} value={form[c.inst]} options={boards} onChange={onField} error={errors[c.inst]} disabled={disabled} />
+      : <Txt name={c.inst} label={boardLabel} required={must} value={form[c.inst]} onChange={onField} error={errors[c.inst]} disabled={disabled} />;
+    if (board) return boardInput;
     return <Box sx={{ gridColumn: '1 / -1', p: 1.75, borderRadius: '16px', bgcolor: '#f8fafc', border: '1px solid #eef2f7' }}>
       <Typography component="div" sx={{ fontWeight: 800, mb: 1.25, fontSize: '14px !important' }}>{field.label || c.title}</Typography>
       <Grid3>
         <Sel name={c.result} label="Result status" required={required} value={form[c.result]} options={RESULT_STATUSES} onChange={onField} error={errors[c.result]} hint={form[c.result] === 'Awaited' ? 'You can update marks once results are out' : ''} disabled={disabled} />
-        {declared && (boards.length ? <Sel name={c.inst} label={c.instLabel} required value={form[c.inst]} options={boards} onChange={onField} error={errors[c.inst]} disabled={disabled} />
-          : <Txt name={c.inst} label={c.instLabel} required value={form[c.inst]} onChange={onField} error={errors[c.inst]} disabled={disabled} />)}
+        {year ? <CustomField field={year} form={form} errors={errors} aiIssues={aiIssues} onField={onField} onExtra={onExtra} meta={meta} disabled={disabled} /> : declared && boardInput}
         {declared && <Sel name={c.type} label="Marks given as" required value={form[c.type]} options={MARKS_TYPES} onChange={onField} error={errors[c.type]} disabled={disabled} />}
         {declared && form[c.type] === 'Percentage' && <Txt name={c.marks} label="Percentage" required type="number" value={form[c.marks]} onChange={onField} error={errors[c.marks]} disabled={disabled} inputProps={{ min: 0, max: 100, step: 0.01 }} />}
         {declared && form[c.type] === 'CGPA' && <Txt name={c.cgpa} label="CGPA" required type="number" value={form[c.cgpa]} onChange={onField} error={errors[c.cgpa]} disabled={disabled} inputProps={{ min: 0, max: 10, step: 0.01 }} />}
@@ -591,7 +636,7 @@ function CustomField({ field, form, errors, aiIssues, onField, onExtra, meta, di
   }
   const name = `x:${field.fieldname}`, value = form.extraFields?.[field.fieldname] ?? '', aiMsg = aiMessageFor(aiIssues, field.label);
   if (field.type === 'dropdown') return <Sel name={name} label={field.label} required={required} value={value} options={field.options || []} onChange={onExtra} error={errors[name]} hint={aiMsg} disabled={disabled} />;
-  return <Txt name={name} label={field.label} required={required} type={field.type === 'number' || field.type === 'date' ? field.type : 'text'} multiline={field.type === 'textarea'} span={field.type === 'textarea' ? 3 : 1}
+  return <Txt wrap name={name} label={field.label} required={required} type={field.type === 'number' || field.type === 'date' ? field.type : 'text'} multiline={field.type === 'textarea'} span={field.type === 'textarea' ? 3 : 1}
     value={value} onChange={onExtra} error={errors[name] || (aiMsg && aiIssues?.mandatory?.some(i => String(i.field || '').toLowerCase() === String(field.label).toLowerCase()) ? aiMsg : '')} hint={aiMsg} disabled={disabled} />;
 }
 
@@ -643,7 +688,8 @@ function ReviewStep({ steps, form, meta, stepState, onEdit, declared, setDeclare
     if (s.kind === 'personal') return [['Gender', form.gender], ['Date of birth', form.dateofbirth && `${form.dateofbirth}${form.age !== '' ? ` · age ${form.age}` : ''}`], ['Category', form.category], ['EWS / PH / Minority', [form.ews, form.ph, form.minority].join(' / ')]];
     if (s.kind === 'documents') return [['Documents uploaded', (form.documents || []).map(d => d.documenttype).join(', ') || 'None']];
     if (s.kind === 'page') return s.sections.flatMap(sec => sec.fields.flatMap(f => {
-      if (f.type === 'addresspanel2') return Object.keys(ADDRESS_PARTS).map(part => [ADDRESS_PARTS[part].title, addressText(form, part)]);
+      if (f.type === DIPLOMA) return DIPLOMA_COLUMNS.filter(k => form.diploma_result_status === 'Declared' || !k.startsWith('diploma_score')).map(k => [DIPLOMA_LABELS[k], form[k]]);
+      if (isAddressBlock(f.type)) return Object.keys(ADDRESS_PARTS).map(part => [ADDRESS_PARTS[part].title, addressText(form, part, f.type)]);
       if (f.type === 'addresspanel') return [[f.label, [form.district_form, form.state_form, form.country_form].filter(Boolean).join(', ')]];
       const c = EDUCATION_PANELS[f.type];
       if (c) return [[f.label || c.title, form[c.result] === 'Declared' ? [form[c.inst], form[c.type] === 'Percentage' ? `${form[c.marks]}%` : form[c.cgpa]].filter(Boolean).join(' · ') : form[c.result]]];
@@ -677,46 +723,9 @@ function ReviewStep({ steps, form, meta, stepState, onEdit, declared, setDeclare
 
 /* ---------- after submission: acknowledgement + payments ---------- */
 function SuccessView({ data, form, meta, colid, crm, canEdit, onEdit, onRestart }) {
-  const { app, fee, prov, justSubmitted } = data;
-  const gateways = meta.gateways;
-  const [gatewayId, setGatewayId] = useState(() => (gateways.find(g => g.default === 'Yes') || gateways[0])?._id || '');
-  const [paying, setPaying] = useState('');
-  const [error, setError] = useState('');
-  const pay = async kind => {
-    const feeRow = kind === 'Provisional' ? prov : fee, gateway = gateways.find(g => g._id === gatewayId);
-    const amount = Number(feeRow?.amount || feeRow?.feeamount || 0), feeitem = kind === 'Provisional' ? 'Provisional Admission Fee' : 'Application Fee';
-    const applicationid = String(app._id || app.applicationid || ''), name = String(app.name || 'Admission Applicant').trim();
-    if (!amount || !applicationid) { setError(`${feeitem} details are incomplete.`); return; }
-    if (!gateway) { setError('No payment gateway is set up yet. Please contact the admissions office.'); return; }
-    setPaying(kind); setError('');
-    const back = new URL(window.location.href); if (!crm) { back.searchParams.set('applicationid', applicationid); }
-    try {
-      const gname = String(gateway.gatewayname || '').replace(/\s|-/g, '').toLowerCase();
-      if (gateway.type === 'External' && !gname.includes('easebuzz')) {
-        if (!gateway.externallink) throw new Error('The selected gateway has no payment link configured.');
-        const params = new URLSearchParams({ colid: String(colid), applicationid, student: name, name, email: app.email || '', phone: app.phone || '', academicyear: app.academicyear || '', program: app.programapplied || '', programcode: app.programcode || '', feeitem, amount: String(amount), type: 'Admission', paymentfor: kind, gateway: gateway.gatewayname || '', returnurl: gateway.callbackurl || back.href });
-        window.location.assign(`${gateway.externallink}${gateway.externallink.includes('?') ? '&' : '?'}${params}`);
-        return;
-      }
-      const endpoint = gname.includes('icici') ? '/api/v2/icicipayment/initiate' : '/api/v2/easebuzzpayment/initiate';
-      const r = await defaultApi.post(endpoint, { colid, user: name, name, student: name, regno: applicationid, feeitem, amount: String(amount), type: 'Admission', paymentfor: kind, applicationid, description: `${feeitem} for ${app.programapplied || app.programcode || 'Admission'}`, email: app.email || '', phone: app.phone || '', gateway: gateway.gatewayname || '', frontendcallbackurl: back.href });
-      const d = r.data || {}, url = d.data?.paymenturl || d.data?.paymentUrl || d.data?.payment_url || d.paymenturl || d.paymentUrl || d.payment_url || d.url || d.redirectUrl;
-      if (url) window.location.href = url; else throw new Error('The payment page link was not returned.');
-    } catch (e) { setError(msgOf(e, 'Unable to start the payment. Please try again.')); }
-    finally { setPaying(''); }
-  };
-  const feeCard = (kind, row, status) => {
-    if (!row) return null;
-    const done = paid(status);
-    return <Box key={kind} sx={{ ...card, flex: 1, minWidth: 240, borderColor: done ? alpha('#059669', 0.4) : alpha('#f59e0b', 0.4) }}>
-      <Stack direction="row" alignItems="center" gap={1}><Payments sx={{ color: done ? '#059669' : '#d97706' }} /><Typography component="div" sx={{ fontWeight: 800, flex: 1, fontSize: '15px !important' }}>{kind === 'Provisional' ? 'Provisional admission fee' : 'Application fee'}</Typography>
-        <Chip size="small" label={done ? 'Paid' : status || 'Pending'} color={done ? 'success' : 'warning'} sx={{ fontWeight: 700 }} /></Stack>
-      <Typography component="div" sx={{ fontSize: '28px !important', fontWeight: 800, my: 1 }}>₹{Number(row.amount || 0).toLocaleString('en-IN')}</Typography>
-      {done ? <Typography component="div" sx={{ fontSize: '13px !important', color: '#059669' }}>Received{app[kind === 'Provisional' ? 'provisionalpaymentrefno' : 'paymentrefno'] ? ` · ref ${app[kind === 'Provisional' ? 'provisionalpaymentrefno' : 'paymentrefno']}` : ''}</Typography>
-        : <Button fullWidth variant="contained" color="success" disabled={!!paying || !gateways.length} onClick={() => pay(kind)} startIcon={paying === kind ? <CircularProgress size={16} color="inherit" /> : <Payments />} sx={{ borderRadius: '12px', py: 1.1 }}>Pay now</Button>}
-    </Box>;
-  };
-  const pending = [fee && !paid(app.paymentstatus), prov && !paid(app.provisionalpaymentstatus)].some(Boolean);
+  const { app, justSubmitted } = data;
+  const [fees, setFees] = useState([]);
+  const pending = fees.some(f => f.status === 'Pending');
   const details = [['Application number', app.applicationnumber || app._id], ['Name', app.name], ['Email', app.email], ['Mobile', app.phone], ['Academic year', app.academicyear], ['Program', `${app.programapplied || ''} (${app.programcode || ''})`], ['Submitted on', app.updatedAt ? new Date(app.updatedAt).toLocaleString('en-IN') : '—'], ['Status', app.applicationstatus]];
   return <Box sx={{ px: { xs: 1.5, md: 0 }, mt: 3 }}>
     <style>{'@media print { body * { visibility: hidden !important; } #smart-ack, #smart-ack * { visibility: visible !important; } #smart-ack { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; } .smart-no-print { display: none !important; } }'}</style>
@@ -731,13 +740,7 @@ function SuccessView({ data, form, meta, colid, crm, canEdit, onEdit, onRestart 
       </Stack>
       {!crm && justSubmitted && app.leadlogin && <Typography component="div" sx={{ mt: 1.5, color: '#334155' }}>You can also follow your application, documents and payments in the <a href={`/lead-login?colid=${colid}`} style={{ color: '#4f46e5', fontWeight: 700 }}>applicant portal</a>. Log in with {app.email} and the same password.</Typography>}
     </Box>
-    {(fee || prov) && <Box className="smart-no-print" sx={{ mb: 2.5 }}>
-      {error && <Alert severity="error" sx={{ mb: 1.5, borderRadius: '12px' }} onClose={() => setError('')}>{error}</Alert>}
-      {gateways.length > 1 && <TextField select size="small" label="Pay with" value={gatewayId} onChange={e => setGatewayId(e.target.value)} sx={{ mb: 1.5, minWidth: 240, bgcolor: '#fff' }}>{gateways.map(g => <MenuItem key={g._id} value={g._id}>{g.gatewayname}</MenuItem>)}</TextField>}
-      {!gateways.length && pending && <Alert severity="warning" sx={{ mb: 1.5, borderRadius: '12px' }}>Online payment is not set up yet. Please contact the admissions office to pay.</Alert>}
-      <Stack direction={{ xs: 'column', sm: 'row' }} gap={2}>{feeCard('Application', fee, app.paymentstatus)}{feeCard('Provisional', prov, app.provisionalpaymentstatus)}</Stack>
-      {!crm && pending && <Typography component="div" sx={{ mt: 1.5, fontSize: '12.5px !important', color: '#64748b' }}>You can also pay later: open this form again and log in with {form.username || app.email} and your password.</Typography>}
-    </Box>}
+    <Box className="smart-no-print"><ApplicantFeePay colid={colid} applicationid={String(app._id || app.applicationid || '')} onFees={setFees} later={crm ? '' : `You can also pay later: open this form again and log in with ${form.username || app.email} and your password.`} /></Box>
     <Box id="smart-ack" sx={card}>
       <Stack direction="row" gap={2} alignItems="center" sx={{ mb: 2 }}>
         {meta.institution?.logolink && <Box component="img" src={meta.institution.logolink} alt="" sx={{ height: 56, objectFit: 'contain' }} />}
@@ -747,7 +750,7 @@ function SuccessView({ data, form, meta, colid, crm, canEdit, onEdit, onRestart 
       </Stack>
       <Divider sx={{ mb: 2 }} />
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 1.25 }}>
-        {[...details, ...(fee ? [['Application fee', `₹${Number(fee.amount || 0).toLocaleString('en-IN')} · ${app.paymentstatus || 'Pending'}`]] : []), ...(prov ? [['Provisional fee', `₹${Number(prov.amount || 0).toLocaleString('en-IN')} · ${app.provisionalpaymentstatus || 'Pending'}`]] : [])]
+        {[...details, ...fees.map(f => [{ Provisional: 'Provisional admission fee', Entrance: 'Entrance test fee' }[f.kind] || 'Application fee', `₹${Number(f.amount || 0).toLocaleString('en-IN')} · ${f.status === 'Paid' ? `Paid${f.ref ? ` · ref ${f.ref}` : ''}` : f.status === 'Checking' ? 'Being checked' : 'Pending'}`])]
           .map(([l, v]) => <Box key={l} sx={{ p: 1.25, borderRadius: '12px', bgcolor: '#f8fafc' }}><Typography component="div" sx={{ fontSize: '11.5px !important', color: '#64748b' }}>{l}</Typography><Typography component="div" sx={{ fontSize: '14px !important', fontWeight: 700, wordBreak: 'break-word' }}>{v || '—'}</Typography></Box>)}
       </Box>
       {(app.documents || []).length > 0 && <Typography component="div" sx={{ mt: 2, fontSize: '13px !important' }}><b>Documents:</b> {(app.documents || []).map(d => d.documenttype).join(', ')}</Typography>}

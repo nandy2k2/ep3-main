@@ -1,4 +1,4 @@
-import { latestBirthDate, smartRule, stepLabels, validateCore, validateField, validatePanel, validatePersonal, validateSections } from './admissionSmartRules';
+import { afterDiploma, DIPLOMA_MEDIUMS, diplomaYears, latestBirthDate, smartRule, stepLabels, validateCore, validateField, validatePanel, validatePersonal, validateSections } from './admissionSmartRules';
 
 test('core step needs a program, a valid name, email, mobile and (for new applicants) a password', () => {
   expect(validateCore({ academicyear: '2026-27' }, { needPassword: true })).toEqual({ programcode: 'Choose the program you are applying for', name: 'Enter your full name', email: 'Enter your email', phone: 'Enter your mobile number', password: 'Choose a password of at least 6 characters' });
@@ -37,4 +37,28 @@ test('education and address blocks follow result status and marks type', () => {
   const sections = [{ section: 'S', fields: [{ fieldname: 'father', label: 'Father', type: 'text', isrequired: 'Yes' }, p12] }];
   expect(Object.keys(validateSections(sections, { extraFields: {} }))).toEqual(['x:father', 'result_status_12th']);
   expect(stepLabels({ kind: 'page', sections })).toEqual(['Father', 'Class 12 result status', 'Class 12 marks', undefined]);
+});
+
+test('Board goes to the place of Year of passing, and the year into the block', () => {
+  const { placeBoards } = require('./admissionSmartRules');
+  const f = (label, type = 'number') => ({ label, fieldname: label.toLowerCase().replace(/ /g, '_'), type });
+  const show = sections => placeBoards(sections).map(s => s.items.map(i => (i.board ? `Board ${i.field.label}` : i.field.label + (i.year ? ` [${i.year.label}]` : ''))));
+  const c10 = f('Class 10', 'educationpanel10th'), c12 = f('Class 12', 'educationpanel12th'), y10 = f('10th Year of passing'), y12 = f('12th Year of passing');
+  expect(show([{ fields: [y12, c12] }])).toEqual([['Board Class 12', 'Class 12 [12th Year of passing]']]);
+  expect(show([{ fields: [y10, c10, y12, c12] }])).toEqual([['Board Class 10', 'Class 10 [10th Year of passing]', 'Board Class 12', 'Class 12 [12th Year of passing]']]); // each class keeps its own year
+  expect(show([{ fields: [c12, y12] }])).toEqual([['Board Class 12', 'Class 12 [12th Year of passing]']]); // still at the top
+  expect(show([{ fields: [f('Name', 'text'), y12] }, { fields: [c12] }])).toEqual([['Name', 'Board Class 12'], ['Class 12 [12th Year of passing]']]);
+  expect(show([{ fields: [f('Year of passing'), c10] }])).toEqual([['Board Class 10', 'Class 10 [Year of passing]']]);
+  expect(show([{ fields: [f('Year of passing'), c10, c12] }])).toEqual([['Year of passing', 'Class 10', 'Class 12']]); // unclear which class
+  expect(show([{ fields: [c12, f('Graduation year of passing')] }, { fields: [f('Entrance score')] }])).toEqual([['Class 12', 'Graduation year of passing'], ['Entrance score']]);
+});
+
+test('diploma block: years on offer, score only when declared, complete once started', () => {
+  const now = new Date(2026, 5, 1), y = diplomaYears('Declared', '', now); expect([y[0], y[y.length - 1], y.length]).toEqual(['2026', '2011', 16]); expect(diplomaYears('', '', now)[0]).toBe('2027'); expect(diplomaYears('Declared', '2004', now)).toContain('2004');
+  expect(DIPLOMA_MEDIUMS.slice(0, 3)).toEqual(['English', 'Hindi', 'Gujarati']); expect(new Set(DIPLOMA_MEDIUMS).size).toBe(DIPLOMA_MEDIUMS.length);
+  expect(afterDiploma({ diploma_result_status: 'Awaited', diploma_year: '2027', diploma_score_type: 'CGPA', diploma_score: '8' }, 'diploma_result_status', now)).toMatchObject({ diploma_year: '2027', diploma_score_type: '', diploma_score: '' });
+  expect(afterDiploma({ diploma_result_status: 'Declared', diploma_year: '2027' }, 'diploma_result_status', now).diploma_year).toBe(''); expect(afterDiploma({ diploma_score_type: 'Grade', diploma_score: '8' }, 'diploma_score_type').diploma_score).toBe('');
+  const f = isrequired => ({ type: 'diplomapanel', isrequired }), d = { diploma_program: 'Civil', diploma_university: 'GTU', diploma_college: 'GP', diploma_year: '2020', diploma_medium: 'Hindi', diploma_result_status: 'Awaited' };
+  expect(validatePanel(f('No'), {})).toEqual({}); expect(Object.keys(validatePanel(f('Yes'), {}))).toHaveLength(6); expect(Object.keys(validatePanel(f('No'), { diploma_program: 'Civil' }))).toHaveLength(5); expect(validatePanel(f('Yes'), d)).toEqual({});
+  const s = (t, v) => validatePanel(f('Yes'), { ...d, diploma_result_status: 'Declared', diploma_score_type: t, diploma_score: v }); expect(s('', '')).toEqual({ diploma_score_type: 'Choose the score type' }); expect(s('CGPA', '8.4')).toEqual({}); expect(s('CGPA', '84').diploma_score).toMatch(/0 and 10/); expect(s('Percentage', '84')).toEqual({}); expect(s('Grade', 'A+')).toEqual({});
 });

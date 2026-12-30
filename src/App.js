@@ -9,6 +9,7 @@ import { JobOpenings, JobApply, JobOffer, RecruitScore } from './pages/RecruitPu
 import MySalaryTax from './pages/MySalaryTax';
 import FacultyDashboard3 from './pages/FacultyDashboard3';
 import UserManagementDashboard from './pages/UserManagementDashboard';
+import RoleMenuOrderPage from './pages/RoleMenuOrderPage';
 import PharmacyMarksStructuresPage from './pages/PharmacyMarksStructuresPage';
 import Crm2LeadDocApproval from './pages/Crm2LeadDocApproval';
 import Crm2DocApprovalInbox from './pages/Crm2DocApprovalInbox';
@@ -958,6 +959,11 @@ import { AttendanceSmsPage, StudentCommunicationPage } from "./pages/MenuMessage
 import { AttendanceSummaryPage, AutoRollNoPage, StudentPhotoBulkPage } from "./pages/MenuStudentTools";
 import { FeesEntryPage as MenuFeesEntryPage, FeesTypePage as MenuFeesTypePage } from "./pages/MenuFeesMaster";
 import MenuFeesCollectionPage from "./pages/MenuFeesCollection";
+import MenuRegistrationPage from "./pages/MenuRegistration";
+import MenuStudentProfilePage from "./pages/MenuStudentProfile";
+import MenuExtraFeesPage from "./pages/MenuExtraFees";
+import MenuDailySessionsPage from "./pages/MenuDailySessions";
+import MenuLeaveApplyPage from "./pages/MenuLeaveApply";
 import { AssessmentBillPage, CampusPlacementPage, ScholarshipEntryPage, StudentDocumentPage } from "./pages/MenuCampusRecords";
 import { SyllabusViewPage } from "./pages/SyllabusViewPage";
 import StudentNoticesPage from "./pages/StudentNoticesPage";
@@ -1204,6 +1210,8 @@ import ManualLibraryFinePage from "./pages/ManualLibraryFinePage";
 import DummyPurchaseNewDataPage from "./pages/DummyPurchaseNewDataPage";
 import AyurvedaExamDummyDataPage from "./pages/AyurvedaExamDummyDataPage";
 import FinanceDummyDataPage from "./pages/FinanceDummyDataPage";
+import GstDataGeneratorPage from "./pages/GstDataGeneratorPage";
+import MenuDummyDataPage from "./pages/MenuDummyDataPage";
 import InstitutionOverviewDashboardPage from "./pages/InstitutionOverviewDashboardPage";
 import { InstitutionCrudPage, InstitutionReportPage, RegistrarDashboardPage, StatuteApprovalPage, StatuteWorkflowPage, ViceChancellorDashboardPage } from "./pages/InstitutionManagementPages";
 import InstitutionMasterDetailPage from "./pages/InstitutionMasterDetailPages";
@@ -1696,6 +1704,7 @@ import GoogleTranslationConfigurationPage from './pages/GoogleTranslationConfigu
 import TransferNotificationPage from './pages/UserNotifications';
 import Crm2MergeApprovalPage from './pages/Crm2MergeApprovalPage';
 import Crm2LeadFormPage,{PublicCrm2LeadForm} from './pages/Crm2LeadFormPages';
+import Crm2ReadyFormPage from './pages/Crm2ReadyFormPage';
 import InstitutionDashboard from './pages/InstitutionDashboard';
 import RecruitmentInterviewPanelPage from "./pages/RecruitmentInterviewPanelPage";
 import RecruitmentPanelMembersPage from "./pages/RecruitmentPanelMembersPage";
@@ -3090,7 +3099,7 @@ function HomeRouteClass() {
 function AdminNavbarGate() {
   const location = useLocation();
   const embedded = new URLSearchParams(location.search).get("embedded") === "1";
-  return embedded || ["/question-paper-indent-invitation", "/skill-development-payment-link", '/lead-login', '/crm2-campus-queue-screen', '/crm2-lead-pay', '/counter-fee-pay', '/verify-mca-marksheet'].includes(location.pathname) || location.pathname.startsWith('/ai-chat/') ? null : <AdminNavbar />;
+  return embedded || ["/question-paper-indent-invitation", "/skill-development-payment-link", '/lead-login', '/crm2-campus-queue-screen', '/crm2-lead-pay', '/counter-fee-pay', '/verify-mca-marksheet'].includes(location.pathname) || location.pathname.startsWith('/crm2-enquiry/') || location.pathname.startsWith('/ai-chat/') ? null : <AdminNavbar />;
 }
 
 // Settings > Colour scheme: application forms and the lead login have their own colours, so the page decides which apply.
@@ -3370,6 +3379,7 @@ function App() {
         <Route path="/menu-access-control-2" element={<MenuAccessControl2Page />} />
         <Route path="/user-management-dashboard" element={<UserManagementDashboard />} />
         <Route path="/user-management-dashboard/:role" element={<UserManagementDashboard />} />
+        <Route path="/user-management-dashboard/:role/menu-order" element={<RoleMenuOrderPage />} />
         <Route path="/crm2-lead-doc-approval" element={<Crm2LeadDocApproval />} />
         <Route path="/crm2-doc-approvals" element={<Crm2DocApprovalInbox />} />
         <Route path="/pharmacy-marks-structures" element={<PharmacyMarksStructuresPage />} />
@@ -4997,7 +5007,12 @@ function App() {
         <Route path="/menu-utility/student-document-upload" element={<StudentDocumentPage />} />
         <Route path="/menu-master/fees-type" element={<MenuFeesTypePage />} />
         <Route path="/menu-master/fees-entry" element={<MenuFeesEntryPage />} />
+        <Route path="/menu-students/registration" element={<MenuRegistrationPage />} />
         <Route path="/menu-students/fees-collection" element={<MenuFeesCollectionPage />} />
+        <Route path="/menu-students/student-profile" element={<MenuStudentProfilePage />} />
+        <Route path="/menu-students/extra-fees" element={<MenuExtraFeesPage />} />
+        <Route path="/menu-students/daily-sessions" element={<MenuDailySessionsPage />} />
+        <Route path="/menu-teacher/leave-apply" element={<MenuLeaveApplyPage />} />
         <Route path="/menu-utility/assessment-bill" element={<AssessmentBillPage />} />
         <Route path="/menu-utility/campus-placement" element={<CampusPlacementPage />} />
         <Route path="/menu-utility/scholarship-entry" element={<ScholarshipEntryPage />} />
@@ -5366,6 +5381,7 @@ function App() {
         <Route path="/job-offer/:token" element={<JobOffer />} />
         <Route path="/recruitment-score/:token" element={<RecruitScore />} />
         <Route path="/crm2-public-lead-form/:key" element={<PublicCrm2LeadForm />} />
+        <Route path="/crm2-enquiry/:key" element={<Crm2ReadyFormPage />} />
         <Route path="/crm2-performance-report" element={<Crm2LeadFormPage report />} />
         <Route path="/crm2-transfer-lead-approvals" element={<TransferNotificationPage page="requests" />} />
         <Route path="/add-user-notification" element={<TransferNotificationPage page="notify" />} />
@@ -5947,6 +5963,8 @@ function App() {
         <Route path="/settings-dummy-purchase-new-data" element={<DummyPurchaseNewDataPage />} />
         <Route path="/settings-ayurveda-exam-dummy-data" element={<AyurvedaExamDummyDataPage />} />
         <Route path="/settings-finance-dummy-data" element={<FinanceDummyDataPage />} />
+        <Route path="/settings-gst-data-generator" element={<GstDataGeneratorPage />} />
+        <Route path="/settings-menu-dummy-data" element={<MenuDummyDataPage />} />
         <Route path="/crm-admin-dashboard" element={<CrmAdminDashboardPage />} />
         <Route path="/institution-overview" element={<InstitutionOverviewDashboardPage />} />
         <Route path="/vice-chancellor-dashboard" element={<ViceChancellorDashboardPage />} />

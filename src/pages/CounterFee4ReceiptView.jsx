@@ -113,6 +113,7 @@ export default function CounterFee4ReceiptView({ receipt, institution, note }) {
             <Typography><b><UiText text="Programme:"/></b> {receipt.program || "NA"} <UiText text={receipt.programcode ? `(${receipt.programcode})` : ""}/></Typography>
             <Typography><b><UiText text="Section:"/></b> {receipt.section || "NA"}</Typography>
             <Typography><b><UiText text="Academic Year:"/></b> {receipt.academicyear || "NA"}</Typography>
+            {settings?.admissionyear && receipt.admissionyear && <Typography><b>{settings.admissionyear}:</b> {receipt.admissionyear}</Typography>}
             <Typography><b><UiText text="Email:"/></b> {receipt.email || "NA"}</Typography>
           </Grid>
         </Grid>

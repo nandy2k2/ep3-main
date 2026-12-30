@@ -12,7 +12,10 @@
             "Fill the lists first: institutions, departments, designations and roles for employees; programs, regulations and semesters for students; the regulation course map for teacher subjects.",
             "Add the employees, the students and the courses, then give subjects to the teachers.",
             "Grant the pages to other roles in Menu access. Users with role All or Sysadmin can already open them.",
-            "Subject Entry (earlier Combined course assessment) and Teacher Subject are now in Menu System. Exam duty and Practical batch new are now in Menu Master. The other pages are used after the students are added: Exam duty, Practical batch new, Fees Assign, Student GR, Student Leave request, Student remark, Student remark report, Material upload, Material download, Homework assign, Check homework, Question paper entry, Question bank entry, View question paper, View question bank, Query, View query, Teacher Registration, Assign mentorship, Social detail, Student Health History, Student counselling and Student meeting."
+            "Subject Entry (earlier Combined course assessment), Teacher Subject, Exam duty and Practical batch new are in Menu Master.",
+            "Menu Students has Registration, Fees collection, Student upload, Fees Assign, Student GR, Student Leave request, Student remark, Material download, View question paper, View question bank and Query. View query is in Menu Utility.",
+            "Menu Teacher has Homework assign, Check homework, Admin attendance, Question paper entry, Question bank entry, Material upload, Social detail, Student Health History, Student meeting, Student counselling, Assign mentorship, Teacher Registration and Leave apply.",
+            "Onboarding keeps Employee onboarding, Student remark report, Timeslot master and Certificate type master. Admin attendance report is in the Reports menu."
           ]
         }
       ]
@@ -654,8 +657,8 @@
         {
           "type": "steps",
           "items": [
-            "On Query click Add query, choose the user and type the query. The list has all active users except students.",
-            "The user opens View query. A new query shows Waiting for you.",
+            "On Menu Students > Query click Add query, choose the user and type the query. The list has all active users except students.",
+            "The user opens Menu Utility > View query. A new query shows Waiting for you.",
             "The user opens the card, types the response and clicks Send response.",
             "You see the response on Query with the status Answered. Write again if you need more; the query opens again.",
             "Click Mark as closed when the matter is over. A closed query takes no more messages.",
@@ -1191,7 +1194,7 @@
         {
           "type": "steps",
           "items": [
-            "Mark classes in Onboarding > Admin attendance first. Only that attendance is counted.",
+            "Mark classes in Menu Teacher > Admin attendance first. Only that attendance is counted.",
             "Open Attendance summary from the Menu Utility menu and choose the class, start date and end date.",
             "Choose All, Absent or Present, and Theory, Practical or all types.",
             "Choose Summary for one row per student, or Detail for every class.",
@@ -1235,7 +1238,7 @@
         {
           "type": "steps",
           "items": [
-            "Mark the day in Onboarding > Admin attendance first.",
+            "Mark the day in Menu Teacher > Admin attendance first.",
             "Open Attendance SMS from the Menu Utility menu and choose the class and date.",
             "Students with at least one absence are listed and selected.",
             "Click Send email or Send WhatsApp, choose Students, Parents or Both, and choose a template.",
@@ -1507,8 +1510,312 @@
       ]
     },
     {
+      "id": "onboarding-ms-registration",
+      "title": "55. Registration",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-students/registration",
+          "text": "Open Registration"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Menu Students menu. Enter the student name, mobile no and gender. City, address and the parents' mobile numbers are optional.",
+            "Choose the enroll year, A/C year, program and Year/Semester. The program code and the Semester wise or Year wise box fill in.",
+            "Choose the fee type. Each card shows its total and where the fees come from: Fees entry in Menu Master first, or the fee configuration when Fees entry has none.",
+            "If the fees differ by category or regulation, choose it in the box that opens.",
+            "Check the fees on the right. Tick an optional fee if the student takes it. The total changes at once.",
+            "Open Reg no and email only if you want to type them. An empty reg no is made automatically, for example 26BAMS0001.",
+            "Click Register and create ledger. The student and the ledger are saved together.",
+            "Print the slip, or collect the fees. The section is given later in the student record.",
+            "For many students, click Bulk upload. Optional fees are typed by name, separated by commas.",
+            "Registered students shows everyone registered here by date, with fees, paid and balance."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Dropdown",
+              "Where it comes from"
+            ],
+            [
+              "Enroll year, A/C year and program",
+              "Program master, Regulation Course Map, Syllabus entry new and student records"
+            ],
+            [
+              "Year/Semester",
+              "The number of semesters in Program master, and semesters already in use"
+            ],
+            [
+              "Fee type",
+              "Regular, Management and Vacant, and other quotas in the fee configuration of that class"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-ms-profile",
+      "title": "56. Student profile",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-students/student-profile",
+          "text": "Open Student profile"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Menu Students menu. Choose the academic year, program and semester. The program code fills in and all active students of the class are shown.",
+            "Use the cards to see students with details missing, or search by name, reg no or mobile. The list view shows the same students as a table.",
+            "Click a student. The details of the student record are in groups on the left: personal, contact, family, class, subjects, eligibility and login.",
+            "Click Edit details, change the boxes in any group, and click Save details. A group marked Check has a box to correct.",
+            "Click the camera on the photo to change it. This needs an AWS configuration.",
+            "Click Print for the full profile with the institution name and logo.",
+            "For many students, click Bulk upload. Only the reg no is needed; an empty cell keeps the present value."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Dropdown",
+              "Where it comes from"
+            ],
+            [
+              "Program, academic year, semester, regulation",
+              "Program master, Regulation Course Map and the masters in University setup"
+            ],
+            [
+              "Section",
+              "Section master, for the chosen program and semester"
+            ],
+            [
+              "Category",
+              "Category master"
+            ],
+            [
+              "Quota",
+              "Quotas of the fee configuration"
+            ],
+            [
+              "Fee category",
+              "Fee categories already used in the fee structure and student records"
+            ],
+            [
+              "Cannot be changed here",
+              "Reg no, login email and GR no"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-ms-extra",
+      "title": "57. Extra fees payment",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-students/extra-fees",
+          "text": "Open Extra fees payment"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Menu Students menu. Choose From a student, or From a non student for a visitor or an outside person.",
+            "For a student, choose the academic year, program, semester and student. For a non student, type the name, mobile and academic year. The person is added to the student list.",
+            "Press a fee tile to add it, or type any fee name. Press the tile again for one more. Check the quantity and amount.",
+            "Choose the payment mode. Every mode except Cash needs its reference or cheque details.",
+            "Click Collect and generate receipt. The receipt opens for printing or PDF.",
+            "The Receipts tab lists every payment by date. Click a row to open its receipt again.",
+            "For many payments, click Bulk upload. Each row makes its own receipt."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Item",
+              "Where it comes from"
+            ],
+            [
+              "Fee tiles",
+              "Miscellaneous amounts, in the Fees menu"
+            ],
+            [
+              "Fee names",
+              "Those tiles, and names used before"
+            ],
+            [
+              "Students",
+              "Active students of the chosen class"
+            ],
+            [
+              "Where it is saved",
+              "Student ledger as a paid fee, and the Miscellaneous fees report in Fees dashboard admin"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-ms-sessions",
+      "title": "58. Daily Sessions",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-students/daily-sessions",
+          "text": "Open Daily Sessions"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Menu Students menu and click Add session.",
+            "Choose the academic year, program, semester and student. The program code and reg no fill in.",
+            "Enter the start date, end date and comments. The number of days is counted for you.",
+            "Click Save session. The cards show Running, Upcoming and Completed sessions.",
+            "Use the pencil to edit and the bin to delete. For many sessions, click Bulk upload."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Rule",
+              "Meaning"
+            ],
+            [
+              "End date",
+              "On or after the start date, at most 366 days"
+            ],
+            [
+              "Overlap",
+              "A student cannot have two sessions on the same day"
+            ],
+            [
+              "Class",
+              "Comes from the student record"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-mt-leave",
+      "title": "59. Leave apply",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/menu-teacher/leave-apply",
+          "text": "Open Leave apply"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open it from the Menu Teacher menu. The cards show the balance of each leave type.",
+            "Click Apply for leave, or click a balance card to start with that leave type.",
+            "Choose the leave cycle, leave type, from date and to date. The page shows the balance before and after, and warns about an overlap.",
+            "Enter the reason. Add a comment, and a document or its link, if needed.",
+            "If you have classes on those dates, write a plan for each class. Copy to all fills the same plan in every class.",
+            "Click Apply for leave. The days are taken from your balance and the first approver gets a task.",
+            "Follow the approvals on the card. Click View details for comments and your class plans.",
+            "To cancel before any approver acts, click Withdraw. The days go back to your balance.",
+            "For many leaves, click Bulk upload, download the template and fill one row for each leave."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "List or rule",
+              "Where it comes from"
+            ],
+            [
+              "Leave cycle",
+              "Active cycles in HR > Leave Cycle"
+            ],
+            [
+              "Leave type",
+              "Active types for your role in HR > Leave Type"
+            ],
+            [
+              "Balance",
+              "HR > Leave Balance, for the cycle you choose, or your latest balance of that type"
+            ],
+            [
+              "Approvers",
+              "HR > Leave Hierarchy"
+            ],
+            [
+              "Classes",
+              "Your timetable on those dates"
+            ],
+            [
+              "Days",
+              "Every day from the first to the last date, with holidays and Sundays"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-dummy-data",
+      "title": "60. Menu dummy data generator",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/settings-menu-dummy-data",
+          "text": "Open Menu dummy data generator"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Log in with role All or Sysadmin and open Settings > Menu dummy data generator. The cards show which menus will be filled.",
+            "Read Before you start, tick the confirmation box and click Generate dummy data.",
+            "Watch the progress bar. It has 30 steps and usually needs a few minutes. If you leave the page, open it again and click Continue.",
+            "When it reaches 100%, click a menu card. Each page is listed with the number of dummy records and an Open button.",
+            "On the page, choose the program Ayurvedacharya (BAMS) - Menu dummy data. Its program code starts with DEMO.",
+            "To try the pages of teachers and students, log in with a person under Logins to try. Click the eye to see the password.",
+            "If the page says that the role Faculty cannot open some pages, allow them in Menu System > Role allocation.",
+            "When you have finished, click Delete dummy data and type the code shown. All dummy records are deleted, also those you added to the dummy program for practice."
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Good to know",
+              "Details"
+            ],
+            [
+              "Your own data",
+              "Real students, users, fees and exams are not used or changed. No email, SMS or WhatsApp is sent."
+            ],
+            [
+              "Reports",
+              "Until you delete it, dummy receipts are counted in Daily collection report and other fee reports of the institution."
+            ],
+            [
+              "Dropdowns",
+              "Dummy fees heads, exam duty, certificate types and the program show in dropdowns until you delete them."
+            ],
+            [
+              "Numbers",
+              "Dummy receipts and letters take the next numbers. Those numbers are not used again after deleting."
+            ],
+            [
+              "Not filled",
+              "Password, DB backup new and Student Photo upload bulk. Files are small sample PDFs, and message lines are marked not sent."
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "id": "onboarding-troubleshooting",
-      "title": "55. Troubleshooting",
+      "title": "61. Troubleshooting",
       "blocks": [
         {
           "type": "table",
@@ -1516,6 +1823,26 @@
             [
               "What you see",
               "What to do"
+            ],
+            [
+              "Your leave approver is not set",
+              "Ask HR to add your approvers in Leave Hierarchy. You cannot apply before that."
+            ],
+            [
+              "You have no balance of this leave type",
+              "Ask HR to add it in Leave Balance for your email and cycle."
+            ],
+            [
+              "A leave type is missing on Leave apply",
+              "It is not active, or not allowed for your role. HR changes this in Leave Type."
+            ],
+            [
+              "This leave can be taken some days after joining",
+              "HR has set a waiting time for new employees. Choose a later date or another leave type."
+            ],
+            [
+              "Withdraw is not shown on a leave",
+              "An approver has already acted on it. Ask the approver or HR."
             ],
             [
               "No students on a mentorship page",
@@ -1751,7 +2078,7 @@
             ],
             [
               "Attendance summary is empty",
-              "Mark the classes in Onboarding > Admin attendance. Other attendance pages are not counted."
+              "Mark the classes in Menu Teacher > Admin attendance. Other attendance pages are not counted."
             ],
             [
               "Photo or document is not matched",
@@ -1784,6 +2111,58 @@
             [
               "The cheque is post-dated",
               "Use PDC in Fees dashboard admin until the cheque date."
+            ],
+            [
+              "Registration shows No fees for a fee type",
+              "Enter the fees of that A/C year, program, semester and quota in Menu Master > Fees entry, or in the fee configuration."
+            ],
+            [
+              "Registration says the student is already registered",
+              "The same name and mobile is already in the student records. Search the student instead of adding again."
+            ],
+            [
+              "Registration says another student has the same mobile",
+              "If it is a brother or sister, tick This is another student of the family and register again."
+            ],
+            [
+              "A student registered here cannot log in",
+              "Set a password in Menu System > Manage users. The login is shown on the registration slip."
+            ],
+            [
+              "A section is not in the list on Student profile",
+              "Add it in Section master for that program and semester."
+            ],
+            [
+              "This belongs to another student",
+              "The Aadhaar number or ABC ID is saved for the student named in the message. Correct one of them."
+            ],
+            [
+              "Class changed but the fees did not",
+              "Student profile changes only the student record. Use Program transfer to carry fees, or Enrollment change for a whole class."
+            ],
+            [
+              "No fee tiles on Extra fees payment",
+              "Add them in Miscellaneous amounts in the Fees menu, or type the fee name and amount."
+            ],
+            [
+              "The extra fees receipt must be cancelled",
+              "Use Fees dashboard admin, Refund and cancellation, Receipt cancellation."
+            ],
+            [
+              "Already has a session",
+              "The student has another session on one of these dates. Change the dates or edit the old session."
+            ],
+            [
+              "Menu dummy data generator says Dummy data already exists",
+              "One set is allowed for each institution. Delete it first, then generate again."
+            ],
+            [
+              "Menu dummy data generation stopped at a step",
+              "Read the message, click Delete dummy data and generate it again."
+            ],
+            [
+              "A page shows no dummy data",
+              "Choose the program whose code starts with DEMO, this academic year and semester 1. New registrations are in semester 2, and one of them is in semester 3. Pages marked Shows own work only, such as View query, Submit paper and Enter marks, need the login of a dummy teacher."
             ]
           ]
         }

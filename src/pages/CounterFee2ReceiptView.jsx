@@ -89,6 +89,7 @@ export default function CounterFee2ReceiptView({ receipt, institution, note }) {
             <Grid item xs={12} sm={6}><Typography><b><UiText text="Phone:"/></b> {receipt.phone || "NA"}</Typography></Grid>
             <Grid item xs={12} sm={6}><Typography><b><UiText text="Program:"/></b> {receipt.program || "NA"} <UiText text={receipt.programcode ? `(${receipt.programcode})` : ""}/></Typography></Grid>
             <Grid item xs={12} sm={6}><Typography><b><UiText text="Academic Year:"/></b> {receipt.academicyear || "NA"}</Typography></Grid>
+            {settings?.admissionyear && receipt.admissionyear && <Grid item xs={12} sm={6}><Typography><b>{settings.admissionyear}:</b> {receipt.admissionyear}</Typography></Grid>}
             <Grid item xs={12} sm={6}><Typography><b><UiText text="Regulation:"/></b> {receipt.regulation || "NA"}</Typography></Grid>
             <Grid item xs={12} sm={6}><Typography><b><UiText text="Semester:"/></b> {receipt.semester || "NA"} <UiText text={receipt.section ? ` | Section ${receipt.section}` : ""}/></Typography></Grid>
             <Grid item xs={12}><Typography><b><UiText text="Address:"/></b> {receipt.address || "NA"}</Typography></Grid>

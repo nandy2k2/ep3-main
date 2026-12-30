@@ -16,17 +16,19 @@ import {
   round2, structureIssues, useOptions
 } from './PharmacyMarksShared';
 import MarksStructureUpload from './MarksStructureUpload';
+import { ComponentPass, OverallPass } from './PassRuleFields';
+import { partBody, passBody, passErrors, passText } from './passRules';
 
 const key = c => `${c.programcode}|${c.semester}|${c.coursecode}`;
 const blankSub = () => ({ name: '', fullmarks: '', scaledmarks: '', questions: 1 });
 let seq = 0;
 const nextKey = () => `k${++seq}`;
-const draftComp = c => ({ _k: nextKey(), code: c.code || '', name: c.name || '', fullmarks: c.fullmarks ?? '', subcomponents: (c.subcomponents || []).map(x => ({ ...x })),
+const draftComp = c => ({ _k: nextKey(), code: c.code || '', name: c.name || '', fullmarks: c.fullmarks ?? '', trackpass: !!c.trackpass, passmarks: c.passmarks ?? '', subcomponents: (c.subcomponents || []).map(x => ({ ...x })),
   remedial: { maxmarks: c.remedial?.maxmarks ?? '', copied: !!c.remedial?.copied, subcomponents: (c.remedial?.subcomponents || []).map(x => ({ ...x })) } });
-const blankStructure = kind => ({ name: '', description: '', fullmarks: 100, scaledfullmarks: 100, roundoff: false,
+const blankStructure = kind => ({ name: '', description: '', fullmarks: 100, scaledfullmarks: 100, roundoff: false, trackpass: false, passmarks: '', failany: false,
   components: kind === 'general' ? [draftComp({ name: '', fullmarks: '' })] : COMPONENT_CODES.map(code => draftComp({ code, name: code, fullmarks: 0 })) });
 const toDraft = (s, kind) => ({
-  name: s.name, description: s.description || '', fullmarks: s.fullmarks, scaledfullmarks: s.scaledfullmarks, roundoff: !!s.roundoff,
+  name: s.name, description: s.description || '', fullmarks: s.fullmarks, scaledfullmarks: s.scaledfullmarks, roundoff: !!s.roundoff, trackpass: !!s.trackpass, passmarks: s.passmarks ?? '', failany: !!s.failany,
   components: kind === 'general' ? s.components.map(draftComp) : COMPONENT_CODES.map(code => draftComp(s.components.find(x => x.code === code) || { code, name: code, fullmarks: 0 }))
 });
 // The remedial set when "Copy regular to remedial" is ticked: the regular rows, keeping ids of remedial rows with the same name.
@@ -51,7 +53,7 @@ const SubRow = memo(function SubRow({ k, set, label, index, sub, onChange, onRem
   );
 });
 
-const ComponentPanel = memo(function ComponentPanel({ component: c, index, general, onField, onRemedial, onSub, onAddSub, onRemoveSub, onRemove }) {
+const ComponentPanel = memo(function ComponentPanel({ component: c, index, general, passError, onField, onRemedial, onSub, onAddSub, onRemoveSub, onRemove }) {
   const [view, setView] = useState('regular');
   const color = componentColor(c.code || `C${index + 1}`), full = Number(c.fullmarks) || 0;
   const label = general ? c.name || `Component ${index + 1}` : c.code;
@@ -66,6 +68,7 @@ const ComponentPanel = memo(function ComponentPanel({ component: c, index, gener
         <TextField size="small" type="number" label={`Full marks of ${label}`} value={c.fullmarks} onChange={e => onField(c._k, 'fullmarks', e.target.value)} inputProps={{ min: 0, step: 'any', 'aria-label': `Full marks of ${general ? `component ${index + 1}` : c.code}` }} sx={{ width: { sm: 190 } }} />
         {general && <Tooltip title="Remove component"><IconButton aria-label={`Remove component ${index + 1}`} onClick={() => onRemove(c._k)}><Delete /></IconButton></Tooltip>}
       </Stack>
+      <ComponentPass label={label} full={c.fullmarks} track={c.trackpass} passmarks={c.passmarks} error={passError} onTrack={v => onField(c._k, 'trackpass', v)} onMarks={v => onField(c._k, 'passmarks', v)} />
       <Stack direction={{ xs: 'column', sm: 'row' }} gap={1.5} alignItems={{ sm: 'center' }} mt={2}>
         <ToggleButtonGroup size="small" exclusive value={view} onChange={(_, v) => v && setView(v)} aria-label={`${label} sub-component set`}>
           <ToggleButton value="regular" sx={{ px: 2, fontWeight: 700 }}>Regular · {c.subcomponents.length}</ToggleButton>
@@ -101,6 +104,7 @@ export const StructureEditor = memo(function StructureEditor({ initial, kind = '
   const [draft, setDraft] = useState(() => (initial ? toDraft(initial, kind) : blankStructure(kind)));
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
   const issues = useMemo(() => structureIssues({ ...draft, components: draft.components.map(c => ({ ...c, code: c.code || 'C0', remedial: { ...c.remedial, subcomponents: remedialSubs(c) } })) }), [draft]);
+  const [tried, setTried] = useState(false), wrong = useMemo(() => passErrors(draft, c => c._k), [draft]), shown = tried ? wrong : {}, setPass = useCallback(p => setDraft(d => ({ ...d, ...p })), []);
   const setTop = field => e => setDraft(d => ({ ...d, [field]: field === 'roundoff' ? e.target.checked : e.target.value }));
   const mapComp = (k, fn) => setDraft(d => ({ ...d, components: d.components.map(c => (c._k === k ? fn(c) : c)) }));
   const withSet = (c, set, fn) => (set === 'remedial' ? { ...c, remedial: { ...c.remedial, subcomponents: fn(c.remedial.subcomponents) } } : { ...c, subcomponents: fn(c.subcomponents) });
@@ -113,12 +117,13 @@ export const StructureEditor = memo(function StructureEditor({ initial, kind = '
   const onRemove = useCallback(k => setDraft(d => ({ ...d, components: d.components.filter(c => c._k !== k) })), []);
   const addComponent = () => setDraft(d => ({ ...d, components: [...d.components, draftComp({ name: '', fullmarks: '' })] }));
   const save = async e => {
-    e.preventDefault(); setBusy(true); setError('');
+    e.preventDefault(); setTried(true); if (Object.keys(wrong).length) { setError('Correct the pass marks shown in red'); return; }
+    setBusy(true); setError('');
     const num = v => (v === '' || v == null ? v : Number(v));
     const subs = list => list.map(x => ({ ...x, fullmarks: num(x.fullmarks), scaledmarks: num(x.scaledmarks), questions: num(x.questions) }));
     const body = {
-      kind, name: draft.name, description: draft.description, roundoff: draft.roundoff, fullmarks: num(draft.fullmarks), scaledfullmarks: num(draft.scaledfullmarks),
-      components: draft.components.map(c => ({ code: c.code, name: c.name, fullmarks: num(c.fullmarks) || 0, subcomponents: subs(c.subcomponents),
+      kind, name: draft.name, description: draft.description, roundoff: draft.roundoff, fullmarks: num(draft.fullmarks), scaledfullmarks: num(draft.scaledfullmarks), ...passBody(draft), failany: draft.failany,
+      components: draft.components.map(c => ({ code: c.code, name: c.name, fullmarks: num(c.fullmarks) || 0, ...partBody(c), subcomponents: subs(c.subcomponents),
         remedial: { maxmarks: c.remedial.maxmarks === '' || c.remedial.maxmarks == null ? null : Number(c.remedial.maxmarks), copied: c.remedial.copied, subcomponents: subs(remedialSubs(c)) } }))
     };
     try { const r = initial ? await pmSend('put', `/structures/${initial._id}`, body) : await pmSend('post', '/structures', body); onSaved(r.structure, r.message); }
@@ -146,8 +151,9 @@ export const StructureEditor = memo(function StructureEditor({ initial, kind = '
       <Alert severity="info" icon={<Replay />} sx={{ borderRadius: '12px' }}>
         Each component has a <b>Regular</b> and a <b>Remedial</b> sub-component set. Open the Remedial tab of a component to add its remedial set (or tick <b>Copy regular to remedial</b>) and an optional max marks. If Remedial max marks is blank, the actual remedial marks are counted for that component.
       </Alert>
-      {draft.components.map((c, i) => <ComponentPanel key={c._k} component={c} index={i} general={general} onField={onField} onRemedial={onRemedial} onSub={onSub} onAddSub={onAddSub} onRemoveSub={onRemoveSub} onRemove={onRemove} />)}
+      {draft.components.map((c, i) => <ComponentPanel key={c._k} component={c} index={i} general={general} passError={shown[`${c._k}.passmarks`]} onField={onField} onRemedial={onRemedial} onSub={onSub} onAddSub={onAddSub} onRemoveSub={onRemoveSub} onRemove={onRemove} />)}
       {general && <Box><Button startIcon={<Add />} onClick={addComponent} disabled={draft.components.length >= 20} sx={{ borderRadius: '10px' }}>Add component</Button></Box>}
+      <OverallPass d={draft} set={setPass} errors={shown} />
       {issues.length > 0 && <Alert severity="warning" icon={<WarningAmber />}><b>Fix before processing:</b> {issues.join(' · ')}. You can save and finish later.</Alert>}
       <Stack direction="row" justifyContent="flex-end" gap={1}>
         <Button onClick={onCancel} disabled={busy}>Cancel</Button>
@@ -322,6 +328,7 @@ export default function PharmacyMarksStructuresPage({ kind = 'pharmacy' }) {
             <Box sx={cardGrid(320)}>
               <ActionCard icon={Layers} color={accent} title="Components" value={summary.subcomponents} caption={`${plural(summary.components, 'component')} · Regular and Remedial sub-components, questions and scaling`} onClick={() => setDialog({ kind: 'edit' })}>
                 <AllocationBar components={summary.allocation} total={summary.fullmarks} />
+                {passText(detail.structure) && <Typography variant="body2" sx={{ mt: 1.25, fontWeight: 700, color: '#059669' }}>Pass marks: {passText(detail.structure)}</Typography>}
                 <Stack direction="row" gap={0.75} mt={1.5} flexWrap="wrap">{detail.structure.components.map(c => (c.subcomponents || []).map(x => <Chip key={x._id} size="small" variant="outlined" sx={{ borderColor: alpha(componentColor(c.code), 0.5) }} label={`${componentLabel(c)} · ${x.name} · ${x.questions}Q · ${x.fullmarks}→${x.scaledmarks}`} />))}</Stack>
                 {summary.remedialsubcomponents > 0 && (
                   <Stack direction="row" gap={0.75} mt={1} flexWrap="wrap" alignItems="center">
@@ -343,7 +350,7 @@ export default function PharmacyMarksStructuresPage({ kind = 'pharmacy' }) {
           </Stack>
         )}
       </Stack>
-      <Dialog open={!!dialog} onClose={() => setDialog(null)} fullWidth maxWidth={dialog?.kind === 'assign' ? 'md' : 'lg'} scroll="paper">
+      <Dialog open={!!dialog} onClose={() => setDialog(null)} fullWidth maxWidth={dialog?.kind === 'assign' ? 'md' : 'lg'} scroll="paper" sx={{ '& .MuiDialog-container': { pt: '65px', boxSizing: 'border-box' }, '& .MuiDialog-paper': { my: 2, maxHeight: 'calc(100% - 32px)' } }}>
         <DialogTitle component="div" sx={{ fontWeight: 800, fontSize: 20, pr: 7 }}>
           {dialog?.kind === 'new' ? (general ? 'New general marks structure' : 'New marks structure') : dialog?.kind === 'edit' ? `Components · ${detail?.structure.name}` : `Assign ${detail?.structure.name || ''} to courses`}
           <IconButton aria-label="Close" sx={{ position: 'absolute', right: 12, top: 12 }} onClick={() => setDialog(null)}><Close /></IconButton>

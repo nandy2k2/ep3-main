@@ -33,7 +33,7 @@ import global1 from "./global1";
 const preferredFields = [
   "email", "googleemail", "name", "phone", "password", "role", "regno", "regulation", "program", "programcode",
   "academicyear", "admissionyear", "birthdate", "joiningdate", "semester", "section", "gender",
-  "department", "category", "address", "status", "Major", "Minor", "AEC", "SEC", "VAC", "IDC"
+  "department", "category", "address", "status", "oldcolid", "accesstype", "Major", "Minor", "AEC", "SEC", "VAC", "IDC"
 ];
 
 const alwaysRequired = new Set([
@@ -79,7 +79,9 @@ const fieldLabels = {
   academicyear: "academic year",
   admissionyear: "admission year",
   birthdate: "birthdate",
-  joiningdate: "joiningdate"
+  joiningdate: "joiningdate",
+  oldcolid: "old colid",
+  accesstype: "access type"
 };
 
 const customGridField = (fieldname) => `custom_${fieldname}`;
@@ -260,6 +262,12 @@ export default function UserDataUploadPage() {
       const missing = [...alwaysRequired].filter((field) => visibleFields.some((item) => item.field === field) && !form[field]);
       if (missing.length) {
         setError(`Required fields missing: ${missing.join(", ")}`);
+        return;
+      }
+
+      const oldcolid = String(form.oldcolid ?? "").trim();
+      if (oldcolid && (!/^[1-9]\d*$/.test(oldcolid) || Number(oldcolid) === Number(global1.colid))) {
+        setError("Old colid must be a whole number above 0 and different from the present colid");
         return;
       }
 
@@ -480,6 +488,20 @@ export default function UserDataUploadPage() {
               <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>
             ))}
           </TextField>
+        </Grid>
+      );
+    }
+
+    if (field.field === "accesstype") {
+      return (
+        <Grid item xs={12} md={3} key={field.field}>
+          <Autocomplete
+            freeSolo
+            options={["Transfer"]}
+            value={form.accesstype || ""}
+            onInputChange={(_, value) => updateForm("accesstype", value)}
+            renderInput={(params) => <TextField {...params} fullWidth size="small" label="access type" inputProps={{ ...params.inputProps, maxLength: 50 }} />}
+          />
         </Grid>
       );
     }

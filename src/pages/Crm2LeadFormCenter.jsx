@@ -4,8 +4,9 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Autocomplete, Avatar, Box, Breadcrumbs, Button, Card, CardActionArea, Checkbox, Chip, CircularProgress, FormControlLabel, IconButton, Link, Skeleton, Stack, Switch, TextField, Tooltip, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { Add, ArrowForward, ContactPageOutlined, ContentCopy, DeleteOutline, DownloadOutlined, EditOutlined, ForwardToInboxOutlined, HistoryOutlined, KeyOutlined, LoginOutlined, MailOutline, OpenInNew, QrCode2, Send, VisibilityOutlined, WarningAmberRounded } from '@mui/icons-material';
+import { Add, ArrowForward, AutoAwesomeMosaicOutlined, ContactPageOutlined, ContentCopy, DeleteOutline, DownloadOutlined, EditOutlined, ForwardToInboxOutlined, HistoryOutlined, KeyOutlined, LoginOutlined, MailOutline, OpenInNew, QrCode2, Send, VisibilityOutlined, WarningAmberRounded } from '@mui/icons-material';
 import ep1 from '../api/ep1';
+import EmailColoursTile from './EmailColours';
 import { FieldTheme, inputScope } from './crm2FieldTheme';
 import { Empty, Failed, Figure, Heading, Loading, Pill, Popup, REQUIRED, RefreshButton, SaveActions, SearchBox, Tiles, Toast, Toolbar, auth, copyText, fieldLabel, fmt, formLink, plural, primary, surface, useLoad, useQr, useSave } from './Crm2CampusVisitScreens';
 
@@ -67,12 +68,12 @@ export function SenderChoice({ mail, value, onChange }) {
   </Box>;
 }
 function TemplateEditor({ record, others, placeholders, mail, onClose, onSaved }) {
-  const [t, setT] = useState(() => ({ name: '', subject: '', body: '', showcredentials: false, showlogin: false, active: true, mailtype: '', configid: '', ...(record._id ? record : STARTERS['Welcome with login']) }));
+  const [t, setT] = useState(() => ({ name: '', subject: '', body: '', showcredentials: false, showlogin: false, active: true, mailtype: '', configid: '', colours: null, ...(record._id ? record : STARTERS['Welcome with login']) }));
   const [tried, setTried] = useState(false), [preview, setPreview] = useState(null), [note, setNote] = useState(''), [asking, setAsking] = useState(''), subject = useRef(null), body = useRef(null), last = useRef('body');
   const set = patch => { setT(v => ({ ...v, ...patch })); setPreview(null); setNote(''); };
   const lost = !!t.mailtype && !!mail.data && !(mail.data.senders || []).some(s => s.type === t.mailtype && s.id === t.configid);
   const errors = { ...templateErrors(t, others, placeholders), ...(lost ? { sender: 'lost' } : {}) }, blocked = Object.keys(errors).length > 0, show = k => (tried || t[k]) && errors[k];
-  const draft = () => ({ id: t._id, name: t.name, subject: t.subject, body: t.body, showcredentials: t.showcredentials, showlogin: t.showlogin, active: t.active, mailtype: t.mailtype || '', configid: t.configid || '' });
+  const draft = () => ({ id: t._id, name: t.name, subject: t.subject, body: t.body, showcredentials: t.showcredentials, showlogin: t.showlogin, active: t.active, mailtype: t.mailtype || '', configid: t.configid || '', colours: t.colours || null });
   const { busy, error, run } = useSave(() => post('/templates/save', draft()), onSaved);
   const save = () => { setTried(true); if (!blocked) run(); };
   const ask = async (kind, fn) => { setTried(true); if (blocked) return; setAsking(kind); setNote(''); try { fn((await post(`/templates/${kind}`, draft())).data); } catch (e) { setNote({ bad: true, text: e.response?.data?.message || e.message }); } setAsking(''); };
@@ -99,6 +100,7 @@ function TemplateEditor({ record, others, placeholders, mail, onClose, onSaved }
           {option('showlogin', <LoginOutlined sx={{ color: MAIL }} />, 'Include login link', 'A Log in button to the lead portal')}
         </Box>
         {(t.showcredentials || /\{\{\s*password\s*\}\}/i.test(t.body)) && <Alert severity="info">A password is created for each new lead. Someone who already has a password sees “Use your existing password” instead.</Alert>}
+        <EmailColoursTile value={t.colours} note="Saved with the template" onChange={colours => set({ colours })} />
         <FormControlLabel control={<Switch checked={t.active} onChange={e => set({ active: e.target.checked })} />} label="Active: emails are sent from this template" />
       </>}
     </Stack>
@@ -175,12 +177,13 @@ function LeadForms({ onSection }) {
   const test = { '': () => true, on: f => f.active, off: f => !f.active, mail: f => templates.has(f.templateid), none: f => !templates.has(f.templateid) }, count = k => forms.filter(test[k]).length;
   const list = forms.filter(f => test[show](f) && (!q || [f.title, f.source, f.utmsource, templates.get(f.templateid)?.name].some(v => String(v || '').toLowerCase().includes(q))));
   const add = <Button variant="contained" startIcon={<Add />} disabled={!options} onClick={() => setEditing({})} sx={primary(LEAD)}>New lead form</Button>;
+  const ready = <Button startIcon={<AutoAwesomeMosaicOutlined />} onClick={() => onSection('readyforms')}>Predesigned forms</Button>;
   return <Stack spacing={2.5}>
     <Failed error={error} retry={reload} />{loading && !options && <Loading />}
-    {options && !forms.length && <Empty icon={ContactPageOutlined} color={LEAD} title="No lead form yet" text="Create one, then share its link or QR code." action={add} />}
+    {options && !forms.length && <Empty icon={ContactPageOutlined} color={LEAD} title="No lead form yet" text="Create one, then share its link or QR code." action={<Stack direction="row" gap={1} flexWrap="wrap" justifyContent="center">{add}{ready}</Stack>} />}
     {forms.length > 0 && <><Tiles value={show} onChange={setShow} items={[['', 'All forms', forms.length, LEAD], ['on', 'Active', count('on'), OK], ['off', 'Inactive', count('off'), MUTED], ['mail', 'With automatic email', count('mail'), MAIL], ['none', 'No automatic email', count('none'), '#d97706']]} />
       {stuck.length > 0 && <Alert severity="warning" sx={{ borderRadius: '14px' }} action={<Button onClick={() => onSection('emailtemplates')}>Choose sender</Button>}>These templates cannot send emails because they have no working sender: {stuck.map(t => t.name).join(', ')}.</Alert>}
-      <Toolbar><SearchBox label="Search forms" onSearch={setQ} /><Box sx={{ flex: 1 }} /><Button startIcon={<HistoryOutlined />} onClick={() => setLog({})}>Email log</Button><Button startIcon={<MailOutline />} onClick={() => onSection('emailtemplates')}>Email templates</Button><RefreshButton loading={loading} onClick={reload} />{add}</Toolbar>
+      <Toolbar><SearchBox label="Search forms" onSearch={setQ} /><Box sx={{ flex: 1 }} /><Button startIcon={<HistoryOutlined />} onClick={() => setLog({})}>Email log</Button><Button startIcon={<MailOutline />} onClick={() => onSection('emailtemplates')}>Email templates</Button>{ready}<RefreshButton loading={loading} onClick={reload} />{add}</Toolbar>
       <Box sx={grid}>{list.map(f => <LeadFormCard key={f._id} form={f} template={templates.get(f.templateid)} onEdit={setEditing} onLog={setLog} notify={setToast} />)}</Box>
       {!list.length && <Typography color="text.secondary">No form matches.</Typography>}</>}
     {editing && <LeadFormEditor record={editing} options={options} placeholders={mail.data?.placeholders || PLACEHOLDERS} mail={mail} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(); setToast('Lead form saved'); }} />}

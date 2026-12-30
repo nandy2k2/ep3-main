@@ -187,7 +187,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Applications: Open form opens the Smart admission form, a tab-by-tab view that checks each step against the form's validation criteria on Next. The program is locked; Save as draft on any step keeps what is filled in without checking it. After submission the application and provisional fees can be paid."
+          "text": "Applications: Open form opens the Smart admission form, a tab-by-tab view that checks each step against the form's validation criteria on Next. The program is locked; Save as draft on any step keeps what is filled in without checking it. After submission the application fee, entrance test fee (when the program has one) and provisional fee can be paid."
         },
         {
           "type": "paragraph",
@@ -235,17 +235,24 @@
         {
           "type": "steps",
           "items": [
-            "The Payments card shows Collected and Awaiting amounts and the latest payments.",
+            "Open Edit lead > Payments. The first box, Application and admission fees, has one card for the Application fee and one for the Provisional admission fee. A third card, Entrance test fee, appears only when the program has that fee. If the candidate chose more than one program, pick the program at the top.",
+            "The amounts come from Fees dashboard admin > Fees setup (Application fee, Entrance test fee and Provisional admission fee) for that academic year and program, so they cannot be typed here.",
+            "Accept payment: choose Cash, UPI, Card, Cheque, Demand draft, Bank transfer or Other, enter the number and date, and click Save. The receipt opens at once with Print and Download receipt.",
+            "Create QR: choose how long it stays valid. The candidate scans it and pays with any active gateway (Cashfree, Easebuzz or ICICI). Show QR opens it again.",
+            "If the candidate pays in the application form or lead login, the card changes to Paid here and the payment is in the list. A payment taken here also shows as paid to the candidate. Click the refresh icon to check online payments now.",
+            "Cheque: the receipt says subject to realisation and the card shows Being checked. Click Cheque cleared when the bank clears it, or Returned if it bounces. Returned opens the fee again.",
+            "Receipt later: click Receipt on the fee card, or the receipt icon beside any paid payment in the list.",
+            "The Payments card shows Collected and Awaiting amounts and the latest payments. Use Other payments for anything else:",
             "Record payment: enter amount, what it is for, optionally the application, how it was received (Cash, UPI, Card, Cheque, Demand draft, Bank transfer, Other), the date and the reference (needed except for cash). It is saved as Paid with a receipt number.",
             "Create QR / link: enter amount, purpose, optional application and how long the link stays valid (1 to 30 days). A QR code and link are created.",
             "Share the link by WhatsApp or Email, download the QR image, or show the QR on screen for the lead to scan.",
-            "The lead opens the link, sees the amount and purpose and pays by UPI, card or net banking (Cashfree). After paying they see a receipt.",
+            "The lead opens the link, sees the amount and purpose and pays by UPI, card or net banking (Cashfree). After paying they can download the receipt.",
             "Use the refresh icon on a pending payment to check if it was paid, or the cancel icon to stop a link."
           ]
         },
         {
           "type": "paragraph",
-          "text": "When a payment is linked to an application, the amount is added to that application and it is marked paid, so the funnel counts it."
+          "text": "Application fee and provisional admission fee can be paid before the application is submitted. They move to the application when it is submitted for the same year and program. When an Other payment is linked to an application, the amount is added to that application and it is marked paid, so the funnel counts it."
         }
       ]
     },
@@ -259,7 +266,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Applications: Open form opens the Smart admission form, a tab-by-tab view that checks each step against the form's validation criteria on Next and Save. The program is locked; Save keeps the draft. After submission the application and provisional fees can be paid."
+          "text": "Applications: Open form opens the Smart admission form, a tab-by-tab view that checks each step against the form's validation criteria on Next and Save. The program is locked; Save keeps the draft. After submission the application fee, entrance test fee (when the program has one) and provisional fee can be paid."
         },
         {
           "type": "steps",
@@ -535,12 +542,15 @@
         {
           "type": "steps",
           "items": [
-            "Four cards appear first: Application forms, Lead forms and Email templates (section 10b), and Campus visit form. Application forms shows active and inactive forms, fields, documents, criteria and program-years. Campus visit form opens the campus visit dashboard (section 11). Click Application forms for one card per form: fields, pages, required fields, how many mandatory and additional validation rules it has, and how many programs and academic years it is assigned to. Search by form name, ID, level or year.",
+            "Four cards appear first: Application forms, Lead forms and Email templates (section 10b), and Campus visit form. Application forms shows active and inactive forms, fields, documents, criteria and program-years. Campus visit form opens the campus visit dashboard (section 11). Click Application forms for one card per form: fields, pages, required fields, how many mandatory and additional validation rules it has, and how many programs and academic years it is assigned to. The first card, Application number, sets the number format (section 10d), and Email analytics shows how many applicant emails were opened (section 10e). Search by form name, ID, level or year. Open a form to see three boxes: Form & validation, Assigned programs, and Emails (sender, username and password, welcome email, form submitted, application fee and provisional fee emails; steps in Help > Admission help > Smart Admission Form).",
             "Click a form. Two boxes appear: Form & validation (fields, pages, required, rules) and Assigned programs (programs, academic years, program-years). New form opens an empty builder.",
             "Form & validation opens the builder. At the top enter the form title, form ID (new forms only; it cannot be changed later), level and description, and keep Active on.",
-            "Fields tab: drag a field type (Short text, Number, Date, Dropdown, Long text) or a ready-made block (Address, Class 10, Class 12, UG degree, PG degree) from the left onto a section, or click it to add it to the last section. Drag the handle on a field to reorder it or move it to another section.",
+            "Fields tab: drag a field type (Short text, Number, Date, Dropdown, Long text) or a ready-made block (Address, Address block 2 with permanent and correspondence address, Address block 3 which also asks for the city, Class 10, Class 12, Diploma, UG degree, PG degree) from the left onto a section, or click it to add it to the last section. Drag the handle on a field to reorder it or move it to another section.",
             "Click a field to edit it on the right: label, field name (filled in from the label; locked once saved), type, dropdown options (press Enter or separate with commas), Required, Show on the form, and Move to section (also moves it to another page).",
             "Use the page tabs and + Page to split a long form into pages; rename or delete pages and sections. Fields of a deleted page or section move to the one before it.",
+            "Change the order of pages: use the left and right arrows beside Page name. Change the order of sections: use the up and down arrows on a section. For a long form click Arrange: drag pages and sections by the handle or use the arrows, and use Move to page to send a section to another page. Example: to ask for education before family details, move the Education page up. Press Save form to keep the order; applicants then see the pages and sections in that order. Program, About you, Documents and Review stay in their fixed places.",
+            "Academic years: in the Academic years box under the form details, choose or type a year and click Add. Repeat for more years. Click the star on a year to make it the default, then Save form. The first step of the Smart admission form lists only these years, with the default selected. Example: 2027-28 (default) and 2028-29. If no year is added, applicants see only 2027-28.",
+            "Duplicate a form: click Duplicate on a form card, or Duplicate form inside a form. Type the new title (for example PG form 2027), a form ID if you want your own, and the level, then Create copy. Pages, sections, fields, documents, validation criteria and the AI choice are copied as last saved. Assigned programs and applications are not copied. The copy is inactive unless you switch on Active now, so check it, turn Active on and assign programs.",
             "Validation criteria tab: add Mandatory criteria (every rule must pass, or the application fails AI validation) and Additional criteria (checked and reported). Write each rule in plain words; click a suggestion to add it.",
             "Preview tab shows the form page by page as applicants see it. Press Save form. Save stays disabled while a field needs attention (no label, a dropdown with no options, a repeated field name).",
             "Assigned programs: tick one or more academic years, choose programs (searchable, Select all). The summary shows how many program-years will be added, how many already use the form, and how many are skipped because the program is not offered that year. Press Assign form.",
@@ -577,6 +587,145 @@
               "The program-year has more than one form; applicants choose between them."
             ]
           ]
+        }
+      ]
+    },
+    {
+      "id": "crm2-diploma-block",
+      "title": "10c. Diploma block",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Ask applicants about their diploma with one ready-made block. Open CRM 2 Admin Dashboard 2 > Form setup > Application forms, open a form, click Form & validation and add Diploma block from the left."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Diploma block, or drag it onto a section. It can be added once in a form.",
+            "The block asks for Diploma program name, Name of university, Diploma college name, Year of passing, Diploma medium and Status of diploma result. Declared also shows Diploma score type (Percentage, CGPA or Grade) and Diploma score; Awaited hides both. Turn on Required if every applicant must fill it. If it is off, applicants without a diploma can leave the whole block blank, but once they start it they must complete it.",
+            "Year of passing lists this year and the 15 years before it. Next year is also offered until the result is declared, for final-year applicants.",
+            "Diploma medium lists English, Hindi and Gujarati first, then the other Indian languages.",
+            "Save the form and share the Smart admission form link. The answers show on the review page, applicant profile and application reports."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "If the score is not visible, choose Declared and then the Diploma score type. If the block shows as a plain text box, the applicant opened an older form link."
+        }
+      ]
+    },
+    {
+      "id": "crm2-application-number",
+      "title": "10d. Application number",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Give applications your own number, such as APP/2027-28/00001, in place of the long ID. Open CRM 2 Admin Dashboard 2 > Form setup > Application forms and click the Application number card. One format is used by every application form of the institution."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Switch on Use my own application number.",
+            "Click a ready format, or type your own letters in Format and click the chips to add the running number, academic year, year, month, program code or form ID.",
+            "Start again from 1: every academic year, every calendar year, every month or never. The format must contain that year or month, so that a number never comes twice.",
+            "Choose the digits: 5 digits makes 00001.",
+            "Next number: change it only if you already used some numbers, for example on paper. When the number starts again every academic year, choose the academic year first; each year has its own next number.",
+            "Check the example at the top and click Save. The next new application gets this number."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The number is given when the applicant first saves the form, and it never changes. Drafts use a number too, so submitted applications can have gaps. Applications already saved keep the number they have. An application number typed in an Excel upload is kept."
+        },
+        {
+          "type": "paragraph",
+          "text": "Troubleshooting. Still a long ID: the application was saved before the format was switched on. The next number is refused: that number or a higher one is already used with this format, so enter the number shown. The format is refused: keep a letter or a sign such as - or / beside {NO}."
+        }
+      ]
+    },
+    {
+      "id": "crm2-email-design",
+      "title": "10e. Email design, attachments and analytics",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Design the emails applicants get, attach the application form and fees receipt as PDFs, and see who opened them. Open CRM 2 Admin Dashboard 2 > Form setup > Application forms, open a form and click Emails."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose an email on the left: Welcome email, Form submitted, Application fee paid, Provisional admission fee paid or Entrance test fee paid.",
+            "Write the message as in Word: style, font, size, colours, alignment and lists. Ready designs gives a starting message with a table or a banner and button.",
+            "Click a chip under Insert, such as Applicant name or Amount paid, to add a detail that changes for each applicant.",
+            "Link and Button: enter the text and choose a web address, an email address, Lead login or Application form.",
+            "Images: drag a JPG, PNG or GIF of at most 1 MB from the computer into the message. A line shows where it will go. The Image button also takes a web address. Large photos are made smaller.",
+            "Resize an image: click it, then drag a round corner. The width shows while you drag, for example 260 px. S, M, L and Full are quick sizes. Move it: drag the image to another place, or use the up and down arrows. Undo takes back one step.",
+            "Insert table: move over the squares to choose rows and columns, then click. With the cursor in a table, Table options adds or deletes rows and columns, and changes colours, borders and width.",
+            "HTML code shows the code of the message, to paste a design made elsewhere. Scripts and forms are removed.",
+            "Attachments: switch on Application form (after the form is submitted) and Fees receipt (after a payment). The receipt uses the columns, headings and terms of Fees receipt settings.",
+            "Links for the applicant: switch on Log in button (opens the lead login page, to pay and download receipts), Application form button (opens this form), or both. Example: both in the welcome email, only Log in button after a payment.",
+            "Click Preview to see it on a computer or phone and to open the sample PDFs. Send a test to me sends it with the PDFs. Then click Save email setup.",
+            "Same emails for other forms: click Use for other forms. Tick the emails, tick the forms, choose whether the sender goes along, and click Apply. Example: use the welcome and entrance test fee emails of UG admission form for PG and Diploma. Forms that already have emails are marked, and you must tick Replace.",
+            "Analytics (third tab) shows sent, opened, not opened, clicked and not sent for the dates you choose, the time of day applicants open emails, and each email with the time it was first opened. The Email analytics card on Application forms shows all forms together. Excel and PDF are available."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Opens are an estimate. Some mail programs hide images, so an opened email can show as not opened; others load images by themselves. Emails sent before this was added are marked not tracked and are not in the open rate."
+        },
+        {
+          "type": "paragraph",
+          "text": "Troubleshooting. Openings cannot be counted yet: click Save email setup on the live site, or enter the public backend address in Email tracking configuration. An attachment is missing: the reason shows under that email in Sent emails; the email itself is still sent. Question marks in a PDF: PDFs show English letters only, so names typed in Hindi or Gujarati cannot be printed there. A detail is broken by formatting: delete it and insert it again from the chips. The Application form button does not show in the email: click Save email setup once on the live site, so the site address is known. An image can not be made wider: it is already at the full width of the email."
+        }
+      ]
+    },
+    {
+      "id": "crm2-form-pdf-colours",
+      "title": "10f. Colours of the filled form PDF",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Choose the colours of the filled application form that goes with emails as a PDF. Open CRM 2 Admin Dashboard 2 > Form setup > Application forms and click the Form PDF colours card. It also opens from an email: Emails > Attachments > Colours of the form PDF. One set is used by every application form of the institution."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click a ready colour, such as Ocean, Maroon or Black and white. The preview on the right changes at once.",
+            "To use your own colours, click a colour box and pick one, or type its code. Example: section heading #9f1239 with white text.",
+            "You can set eight colours: institution name, form title and top line, section heading, text on section heading, table heading, text on table heading, labels and answers.",
+            "If a text would be hard to read, the reason is shown in red under it. Choose a darker or lighter colour.",
+            "Click Open sample PDF to see a real PDF with your logo and sample answers.",
+            "Click Save colours. Emails sent from now on use them. Original colours brings back the first colours; save afterwards."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Troubleshooting. Save colours is greyed out: correct the colour with the red message. The email has no filled form: open the form > Emails, choose the email and switch on Application form under Attachments. The welcome email cannot have it, because the form is not submitted yet. An old email still has the old colours: a PDF that was already sent does not change. The fees receipt keeps its own colours."
+        }
+      ]
+    },
+    {
+      "id": "crm2-email-colours",
+      "title": "10g. Colours of the emails",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Choose the colours of the email itself: the heading, the message and the buttons. For an application form open CRM 2 Admin Dashboard 2 > Form setup > Application forms > the form > Emails, choose an email and click Change email colours. For a lead form open Form setup > Email templates > the template and click Change email colours."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click a ready colour: Original, Ocean, Emerald, Maroon, Purple, Saffron, Soft blue or Dark. The preview changes at once.",
+            "To use your own colours, click a colour box and pick one, or type its code. Example: heading #7f1d1d to #9f1239 with white text.",
+            "You can set nine colours: left and right side of the heading, heading text, message background, message text, the area around the email, the Log in button, the Application form button and the button text.",
+            "In an application form, tick Use for all five emails of this form if every email should look the same.",
+            "Click Use these colours. Then click Preview, or send a test to yourself.",
+            "Click Save email setup (application form) or Save template (lead form). The colours are not kept until you do this."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Troubleshooting. Use these colours is greyed out: correct the colour with the red message. The colours did not stay: click Save email setup or Save template after choosing them. A word, table or button inside the message kept its old colour: that colour was given in the message editor, so change it there. No coloured heading: switch on Show the coloured heading with the institution name. Other forms still have the old colours: click Use for other forms. The attached PDF has its own colours, see 10f."
         }
       ]
     },
@@ -629,6 +778,41 @@
         {
           "type": "paragraph",
           "text": "Troubleshooting. No email arrives: check that the form has a template, the template is active and has a working sender; then read the reason in the Email log and ask the lead to check spam. No working sender on a template: the chosen entry was switched off, deleted or has no SMTP server or password. Correct it, or choose another sender; the system never switches to another sender by itself. The login link opens the wrong site: it uses the address you were on when you last saved the form, so open the live site and save the form again. A template cannot be deleted: choose another template on the forms that use it first. A form title is refused: another lead form already has that title."
+        }
+      ]
+    },
+    {
+      "id": "crm2-ready-forms",
+      "title": "10h. Predesigned forms",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A predesigned form is an enquiry form whose questions are already made: name, email, mobile, program and place. You choose the academic year and the email. Each response becomes a CRM 2 lead with the chosen program, and the person gets a login. Open CRM 2 Admin Dashboard 2 > Form setup > Predesigned forms, or click Predesigned forms inside Lead forms."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Before you start: Program master needs the programs of the year, each with a level and a type. Address configuration needs the countries, states and districts. The source and UTM source must be in their masters.",
+            "Click New predesigned form. Enter the title. Example: Admission enquiry 2027.",
+            "Choose the Default academic year. Below it you see how many programs of that year the form will offer.",
+            "Choose the source and the UTM source. You can also write a text under the title and a thank you message.",
+            "Open the 2. Email tab. Choose the sender under Send from: an entry of Email Configuration or Email settings, or Automatic.",
+            "Write the subject and design the message. You can add pictures, tables, links and buttons, and insert details such as Name, Program or City with the small buttons.",
+            "Switch on Username and password to add a login box, and Log in button to add a link to the lead login page. Add up to 5 files such as a brochure. Click Change email colours for the colours.",
+            "Click Preview, or Send a test to me. Then click Save form.",
+            "On the card click Copy link, or download the QR code, and share it.",
+            "The person fills in name, email and mobile, clicks the level and the type, and chooses the program. The program code is filled in automatically. Then they choose the country, state and district, and type the city. Other opens a box to type a place that is not in the list.",
+            "Open Responses on the card to see who filled the form, and download it as Excel. Email log shows each email. Send again repeats one that was not sent.",
+            "To make many forms, click Upload Excel, download the template with two sample rows, fill it and upload it. If one row is wrong, nothing is saved."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The login: the username is the email, and the password is random. The password is made even if the email is off; staff can see it on the lead edit screen, Login & access card. A person who is already a lead is not added again: the new program is added to that lead, the old password stays, and the email says Use your existing password. If Counselor program mapping has a counselor for the program, the lead goes to that counselor."
+        },
+        {
+          "type": "paragraph",
+          "text": "Troubleshooting. The academic year is not in the list: Program master has no programs for that year. A program is not on the form: check its year, its program code and that Excluded is not Yes. A program is under Other: it has no level or type in Program master. Country, state and district are text boxes: Address configuration is empty. No email: open Email log and read the reason, usually the sender. No counselor: add the program in Settings > Counselor program mapping. The link says the form is closed: switch on Active in Edit. The form cannot be deleted: it has responses, so switch it off instead. The login link in the email opens the wrong site: open the live site and save the form once."
         }
       ]
     },
@@ -1095,11 +1279,23 @@
             ],
             [
               "Save form is disabled",
-              "Hover the button: a field has no label, a dropdown has no options, two fields share a name, or the title is empty."
+              "Hover the button: a field has no label, a dropdown has no options, two fields share a name, two pages or two sections on one page share a name, or the title is empty."
+            ],
+            [
+              "The new page or section order is not kept",
+              "Press Save form after arranging. An empty page or section is not saved; add a field to it first."
+            ],
+            [
+              "Applicants do not see a duplicated form",
+              "A copy starts inactive and without programs. Open it, turn on Active, press Save form, then assign programs."
+            ],
+            [
+              "Board shows above the Class 10 or Class 12 block",
+              "The page has a year of passing field for that class. Board takes its place and the year moves inside the block. Rename or remove the year field to keep Board inside."
             ],
             [
               "A ready-made block cannot be added",
-              "It is already on the form (each block once)."
+              "It is already on the form (each block once). Address block 2 and Address block 3 save the same address, so a form can show only one: remove one, then add the other."
             ],
             [
               "Field name cannot be changed",

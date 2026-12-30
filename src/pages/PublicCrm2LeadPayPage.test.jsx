@@ -31,3 +31,10 @@ test('a paid link shows the receipt and no pay button; an expired one asks to co
   render(<Page />);
   expect(await screen.findByText(/link is expired/)).toBeInTheDocument();
 });
+
+test('a fee link offers every active gateway and sends only the link token', async () => {
+  ep1.post.mockReset().mockImplementation(async url => (url.endsWith('/verify') ? { data: { data: { ...details, feekind: 'Application' } } } : url.endsWith('/options') ? { data: { fees: [{ kind: 'Application', amount: 1500, status: 'Pending' }], gateways: [{ key: 'cashfree', name: 'Cashfree' }, { key: 'easebuzz', name: 'Easebuzz' }] } } : { data: { settled: true } }));
+  render(<Page />); expect(await screen.findAllByRole('radio')).toHaveLength(2); expect(screen.queryByRole('button', { name: /securely/ })).toBeNull();
+  fireEvent.click(screen.getByRole('radio', { name: 'Easebuzz' })); fireEvent.click(screen.getByRole('button', { name: 'Pay ₹1,500' }));
+  await waitFor(() => expect(ep1.post).toHaveBeenCalledWith('/api/v2/public/applicant-fee/start', expect.objectContaining({ token: TOKEN, kind: 'Application', gateway: 'easebuzz' })));
+});

@@ -26,6 +26,8 @@ import Crm2ProgramsInterested from './Crm2ProgramsInterested';
 import Crm2Education from './Crm2Education';
 import Crm2Applications from './Crm2Applications';
 import LeadPhotoAvatar from './LeadPhotoAvatar';
+import ApplicantFeePay from './ApplicantFeePay';
+import { ReceiptActions } from './FeeReceiptPopup';
 import LeadQueryInbox from './Crm2LeadQueries';
 
 const root = '/api/v2/lead-portal', storage = 'crm2LeadPortalToken';
@@ -535,9 +537,28 @@ function ProgramFees({ api, lead, go, onStarted }) {
   </SectionCard>;
 }
 
-function PaymentsPanel({ api, lead, go, payments, onRefresh, loading }) {
+// Application, entrance test and provisional admission fee of every submitted application, with their receipts.
+function AdmissionFees({ lead, applications, go }) {
+  const [seen, setSeen] = useState({}), sent = useMemo(() => (applications || []).filter(app => app._id && app.applicationstatus && app.applicationstatus !== 'Draft'), [applications]);
+  const drafts = (applications || []).length - sent.length, none = sent.length > 0 && sent.every(app => seen[app._id] === 0);
+  const report = useMemo(() => Object.fromEntries(sent.map(app => [app._id, fees => setSeen(old => (old[app._id] === fees.length ? old : { ...old, [app._id]: fees.length }))])), [sent]);
+  return <SectionCard title="Application and admission fees" subtitle="Pay the fees of your application, such as the application fee and entrance test fee, and download the receipts" icon={AssignmentOutlined}>
+    {applications === null ? <Skeleton variant="rounded" height={150} /> : !sent.length ? <Empty icon={AssignmentOutlined} title={drafts ? 'Submit your application first' : 'No applications yet'} text={drafts ? 'You can pay the fees here as soon as your application is submitted.' : 'Start an application. Its fees will appear here after you submit it.'} action={<Button variant="contained" onClick={() => go('Applications')} sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 800, background: BUTTON_GRADIENT }}>Go to applications</Button>} />
+      : <>{sent.map(app => <ApplicantFeePay key={app._id} colid={lead.colid} applicationid={String(app._id)} onFees={report[app._id]} heading={app.programapplied || app.programcode || 'Application'} note={[app.academicyear, `Application ${app.applicationnumber || app._id}`].filter(Boolean).join(' · ')} />)}
+        {none && <Empty icon={PaymentsOutlined} title="No fee to pay" text="No fee is set for your program." />}</>}
+  </SectionCard>;
+}
+
+function PaymentReceipt({ api, id }) {
+  const [data, setData] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const open = async () => { setBusy(true); setError(''); try { setData((await api.post(`${root}/payments/${id}/receipt`, {})).data.data); } catch (e) { setError(e?.response?.data?.message || 'Unable to open the receipt'); } setBusy(false); };
+  return data ? <ReceiptActions data={data} size="small" options={{ group: false, semester: false, address: false }} /> : <Box><Button size="small" variant="outlined" color="success" disabled={busy} onClick={open} sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700 }}>{busy ? 'Opening…' : 'Get receipt'}</Button>{error && <Typography variant="caption" color="error" component="div">{error}</Typography>}</Box>;
+}
+
+function PaymentsPanel({ api, lead, go, payments, applications, onRefresh, loading }) {
   const list = payments || [];
   return <Stack spacing={3}>
+    <AdmissionFees lead={lead} applications={applications} go={go} />
     <ProgramFees api={api} lead={lead} go={go} onStarted={onRefresh} />
     <SectionCard title="Payment history" subtitle="Receipts and payments requested by the admissions team" icon={PaymentsOutlined}
       action={<Button onClick={onRefresh} startIcon={<Refresh />} disabled={loading} sx={{ textTransform: 'none', fontWeight: 700 }}>Refresh</Button>}>
@@ -559,6 +580,7 @@ function PaymentsPanel({ api, lead, go, payments, onRefresh, loading }) {
               </Box>
               <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexShrink: 0 }}>
                 <Typography sx={{ fontSize: 22, fontWeight: 800, color: INK }}>{rupees(row.amount)}</Typography>
+                {row.status === 'Paid' && <PaymentReceipt api={api} id={row._id} />}
                 {row.paytoken && <Button variant="contained" endIcon={<OpenInNew />} href={`/crm2-lead-pay?token=${encodeURIComponent(row.paytoken)}`}
                   sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 800, background: BUTTON_GRADIENT }}>Pay now</Button>}
               </Stack>
@@ -637,7 +659,7 @@ export default function LeadLoginPortal() {
 
 function LeadPortalApp() {
   const [token, setToken] = useState(readToken);
-  const [lead, setLead] = useState(null), [fields, setFields] = useState([]), [tab, setTab] = useState('Overview');
+  const [lead, setLead] = useState(null), [fields, setFields] = useState([]), [tab, setTab] = useState(() => (new URLSearchParams(window.location.search).get('tab') === 'Payments' ? 'Payments' : 'Overview')); // the payment page comes back here
   const [unreadReplies, setUnreadReplies] = useState(0), [applications, setApplications] = useState(null), [payments, setPayments] = useState(null);
   const [loading, setLoading] = useState(false), [saving, setSaving] = useState(false), [uploading, setUploading] = useState(false), [loadError, setLoadError] = useState('');
   const [dirty, setDirty] = useState(false), [notice, setNotice] = useState(null), [documentType, setDocumentType] = useState(null), [reload, setReload] = useState(0);
@@ -697,7 +719,7 @@ function LeadPortalApp() {
   useEffect(() => {
     if (!leadId) return;
     if (tab === 'Overview') { loadApplications(); loadPayments(); }
-    if (tab === 'Payments') loadPayments();
+    if (tab === 'Payments') { loadApplications(); loadPayments(); }
   }, [leadId, tab, loadApplications, loadPayments]);
   // Approval status of each uploaded document (Lead document approval), reloaded when documents change.
   const [docStatus, setDocStatus] = useState({});
@@ -967,7 +989,7 @@ function LeadPortalApp() {
             <Crm2Applications lead={lead} api={api} portal />
           </SectionCard>}
 
-          {tab === 'Payments' && <PaymentsPanel api={api} lead={lead} go={go} payments={payments} loading={loading} onRefresh={loadPayments} />}
+          {tab === 'Payments' && <PaymentsPanel api={api} lead={lead} go={go} payments={payments} applications={applications} loading={loading} onRefresh={loadPayments} />}
 
           {tab === 'Queries' && <SectionCard title="Queries" subtitle="Ask the admissions team anything and see their replies" icon={ForumOutlined}>
             <LeadQueryInbox api={api} portal onRead={refreshUnread} />

@@ -8,8 +8,11 @@ import { Calculate, Download, PlayArrow, Refresh } from '@mui/icons-material';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import * as XLSX from 'xlsx';
 import MenuPageShell from './MenuPageShell';
+import { RESULT_COLOR, hasPass } from './passRules';
 import { EmptyState, Hero, MODES, byNumber, componentOrder, errorText, isGeneralCode, plural, pmGet, pmSend, useOptions } from './PharmacyMarksShared';
 
+// Pass and fail columns are added only when the structure uses pass marks.
+const passOf = v => (v == null ? '' : v);
 const head = (code, name) => (isGeneralCode(code) ? name || code : code);
 // Column plan from processed rows: every sub-component (by component, set and name) and every component, E M I V (then C1, C2…) order.
 export function resultColumns(rows) {
@@ -22,7 +25,7 @@ export function resultColumns(rows) {
     for (const c of r.components || []) if (!comps.has(c.code)) comps.set(c.code, { code: c.code, name: c.name, fullmarks: c.fullmarks });
   }
   const order = x => componentOrder(x.code) * 2 + (x.set === 'Remedial' ? 1 : 0);
-  return { subs: [...subs.values()].sort((a, b) => order(a) - order(b)), comps: [...comps.values()].sort((a, b) => componentOrder(a.code) - componentOrder(b.code)), remedial: rows.some(r => r.mode === 'Remedial') };
+  return { subs: [...subs.values()].sort((a, b) => order(a) - order(b)), comps: [...comps.values()].sort((a, b) => componentOrder(a.code) - componentOrder(b.code)), remedial: rows.some(r => r.mode === 'Remedial'), pass: hasPass(rows), passcodes: [...new Set(rows.flatMap(r => (r.components || []).filter(c => c.result).map(c => c.code)))] };
 }
 export function flatten(rows, plan, detailed = true) {
   return rows.map(r => {
@@ -35,9 +38,10 @@ export function flatten(rows, plan, detailed = true) {
     for (const c of plan.comps) {
       const x = (r.components || []).find(v => v.code === c.code);
       out[`${head(c.code, c.name)} total (${c.fullmarks})`] = x ? x.obtained : '';
+      if (plan.passcodes?.includes(c.code)) { out[`${head(c.code, c.name)} pass marks`] = passOf(x?.passmarks); out[`${head(c.code, c.name)} result`] = x?.result || ''; }
       if (plan.remedial) out[`${head(c.code, c.name)} from`] = !x ? '' : x.remedial ? `Remedial${x.maxmarks != null && x.actual > x.maxmarks ? ` (${x.actual} capped at ${x.maxmarks})` : ''}` : 'Regular';
     }
-    return { ...out, Set: r.mode || 'Regular', 'Marks obtained': r.obtained, 'Full marks': r.fullmarks, Scaled: r.scaled, 'Scaled full marks': r.scaledfullmarks, 'Final marks': r.final, 'Rounded off': r.roundoff ? 'Yes' : 'No', Status: r.status, Missing: (r.missing || []).join(', ') };
+    return { ...out, Set: r.mode || 'Regular', 'Marks obtained': r.obtained, 'Full marks': r.fullmarks, Scaled: r.scaled, 'Scaled full marks': r.scaledfullmarks, 'Final marks': r.final, 'Rounded off': r.roundoff ? 'Yes' : 'No', ...(plan.pass ? { 'Overall pass marks': passOf(r.passmarks), 'Overall result': r.overallresult || '', 'Pass or fail': r.result || '', 'Failed in': (r.failedin || []).join(', ') } : {}), Status: r.status, Missing: (r.missing || []).join(', ') };
   });
 }
 
@@ -48,6 +52,7 @@ const ResultsGrid = memo(function ResultsGrid({ rows }) {
     const numeric = /raw|scaled|total|Marks obtained|Full marks|^Scaled|Final marks/i.test(k) && !['Rounded off'].includes(k);
     const base = { field: k, headerName: k, width: k === 'Student' || k === 'Course' ? 200 : k === 'Missing' ? 260 : Math.max(110, Math.min(220, k.length * 8)) };
     if (k === 'Status') return { ...base, width: 120, renderCell: p => <Chip size="small" label={p.value} color={p.value === 'Complete' ? 'success' : 'warning'} variant="outlined" /> };
+    if (/ result$|^Pass or fail$/.test(k)) return { ...base, renderCell: p => (p.value ? <Chip size="small" label={p.value} sx={{ fontWeight: 700, color: RESULT_COLOR[p.value], bgcolor: alpha(RESULT_COLOR[p.value], 0.1) }} /> : null) };
     if (k === 'Final marks') return { ...base, type: 'number', renderCell: p => <Typography fontWeight={800} color="primary.main">{p.value}</Typography> };
     return numeric ? { ...base, type: 'number', valueGetter: p => (typeof p.value === 'number' ? p.value : null), renderCell: p => (typeof p.row[k] === 'number' ? p.row[k] : <Typography variant="body2" color="text.secondary">{p.row[k] || '—'}</Typography>) } : base;
   }), [data]);
@@ -88,7 +93,7 @@ export default function PharmacyMarksProcessingPage() {
     <MenuPageShell title="Pharmacy marks processing">
       <Stack gap={3} sx={{ p: { xs: 2, md: 3 }, minWidth: 0 }}>
         <Hero icon={Calculate} color={mode === 'Remedial' ? '#e11d48' : '#2563eb'} title={mode === 'Remedial' ? 'Remedial marks processing' : 'Marks processing'} subtitle={mode === 'Remedial' ? 'For students with remedial marks: remedial components replace regular ones (capped at the remedial max marks, if set), then total and scale' : 'Sub-components → components → total → scaled final, for every student on the examroll'}
-          stats={rows ? [{ label: 'Students', value: rows.length }, { label: 'Complete', value: stats.complete }, { label: 'Incomplete', value: rows.length - stats.complete }] : []} />
+          stats={rows ? [{ label: 'Students', value: rows.length }, { label: 'Complete', value: stats.complete }, { label: 'Incomplete', value: rows.length - stats.complete }, ...(hasPass(rows) ? ['Pass', 'Fail'].map(k => ({ label: k, value: rows.filter(r => r.result === k).length })) : [])] : []} />
         <Card elevation={0} sx={{ p: { xs: 2, md: 2.5 }, borderRadius: '18px', border: '1px solid', borderColor: 'divider' }}>
           <Stack direction={{ xs: 'column', sm: 'row' }} gap={2} alignItems={{ sm: 'center' }} mb={2}>
             <ToggleButtonGroup exclusive size="small" value={mode} onChange={(_, v) => { if (v) { setMode(v); reset(1); } }} aria-label="Regular or remedial processing">

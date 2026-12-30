@@ -68,7 +68,7 @@ const Failed = ({ error, retry }) => error ? <Alert severity="error" sx={{ borde
 const Loading = () => <Stack spacing={2}>{[0, 1, 2].map(i => <Skeleton key={i} variant="rounded" height={130} sx={{ borderRadius: '20px' }} />)}</Stack>;
 const Toast = ({ text, clear }) => <Snackbar open={!!text} autoHideDuration={4500} onClose={clear} message={text} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} />;
 function Popup({ title, note, icon: Icon, color, onClose, children, actions, busy, maxWidth = 'sm' }) {
-  return <Dialog open fullWidth maxWidth={maxWidth} onClose={busy ? undefined : onClose} PaperProps={{ sx: { borderRadius: '22px' } }}>
+  return <Dialog open fullWidth maxWidth={maxWidth} onClose={busy ? undefined : onClose} sx={{ '& .MuiDialog-container': { pt: '65px', boxSizing: 'border-box' } }} PaperProps={{ sx: { borderRadius: '22px', my: 2, maxHeight: 'calc(100% - 32px)' } }}>
     <Stack direction="row" alignItems="center" gap={1.5} sx={{ px: 3, py: 2, background: `linear-gradient(120deg, ${alpha(color, 0.14)}, ${alpha(color, 0.03)})`, borderBottom: '1px solid', borderColor: alpha(color, 0.15) }}>
       <Avatar variant="rounded" sx={{ borderRadius: '14px', width: 44, height: 44, bgcolor: color, color: '#fff' }}><Icon /></Avatar>
       <Box sx={{ flex: 1, minWidth: 0 }}><Heading size={18}>{title}</Heading>{note && <Typography variant="caption" color="text.secondary">{note}</Typography>}</Box>

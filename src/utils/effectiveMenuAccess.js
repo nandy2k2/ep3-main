@@ -14,7 +14,9 @@ export function loadEffectiveMenu(){
     headers:{Authorization:`Bearer ${global1.token}`}
   }).then(({data})=>{
     entry.pending=false;entry.time=Date.now();
-    return (data?.data||[]).map(movedRule);
+    const rules=(data?.data||[]).map(movedRule);
+    if(data?.order?.length)rules.menuOrder=data.order; // arranged in User management dashboard > role > Menu order
+    return rules;
   }).catch(error=>{
     if(cache===entry)cache=null;
     throw error;

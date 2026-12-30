@@ -22,6 +22,7 @@ import QRCode from 'qrcode';
 import ep1 from '../api/ep1';
 import global1 from './global1';
 import MenuPageShell from './MenuPageShell';
+import LeadFeeDesk, { LeadReceipt, candidateReceipt, paymentReceipt } from './Crm2LeadFeeDesk';
 import { RemoteChoice, LeadDocuments, FileUpload, fieldLabel, crmDetailMasters, crmMasterFields, crm2Masters, orderFamilyFields, leadStages } from './Crm2Pages';
 import Crm2Applications from './Crm2Applications';
 import Crm2Interactions from './Crm2Interactions';
@@ -142,7 +143,7 @@ function PaymentForm({ kind, lead, applications, methods, gateway, onDone, onClo
     setBusy(true); setError('');
     try {
       const r = await ep1.post(`${admin}/lead/${lead._id}/payments/${kind === 'manual' ? 'manual' : 'link'}`, { ...scope(), ...f });
-      onDone(r.data.message); if (kind === 'manual') onClose(); else setCreated(r.data.data);
+      onDone(r.data.message, r.data.data); if (kind === 'manual') onClose(); else setCreated(r.data.data);
     } catch (e) { setError(messageOf(e)); } finally { setBusy(false); }
   };
   if (created) return <><DialogContent><QrBox payment={created} lead={lead} /></DialogContent><DialogActions><Button onClick={onClose}>Done</Button></DialogActions></>;
@@ -327,29 +328,34 @@ export const FeePaymentsPanel = memo(function FeePaymentsPanel({ lead }) {
 export const PaymentsPanel = memo(function PaymentsPanel({ lead, full = false }) {
   const [state, setState] = useState({ data: [], applications: [], methods: [], gateway: null, loading: true });
   const [dialog, setDialog] = useState(null), [qr, setQr] = useState(null), [toast, setToast] = useState(null), [busyId, setBusyId] = useState('');
+  const [candidate, setCandidate] = useState([]), [version, setVersion] = useState(0), [receipt, setReceipt] = useState(null);
   const load = useCallback(() => ep1.get(`${admin}/lead/${lead._id}/payments`, { params: scope() }).then(r => setState({ ...r.data, loading: false })).catch(e => { setState(s => ({ ...s, loading: false })); setToast({ s: 'error', t: messageOf(e) }); }), [lead._id]);
   useEffect(() => { load(); }, [load]);
   const act = async (p, what) => {
     if (what === 'cancel' && !window.confirm(`Cancel the ${inr(p.amount)} payment link? The lead will no longer be able to pay with it.`)) return;
     setBusyId(p._id);
-    try { const r = await ep1.post(`${admin}/payments/${p._id}/${what}`, scope()); setToast({ s: r.data.data?.status === 'Paid' ? 'success' : 'info', t: r.data.message }); await load(); }
+    try { const r = await ep1.post(`${admin}/payments/${p._id}/${what}`, scope()); setToast({ s: r.data.data?.status === 'Paid' ? 'success' : 'info', t: r.data.message }); await load(); if (p.feekind) setVersion(v => v + 1); }
     catch (e) { setToast({ s: 'error', t: messageOf(e) }); } finally { setBusyId(''); }
   };
-  const paid = state.data.filter(p => p.status === 'Paid').reduce((s, p) => s + p.amount, 0);
+  // Fees the candidate paid in the application form or lead login are listed with the payments taken here.
+  const all = [...state.data, ...candidate.map(c => ({ ...c, status: 'Paid', mode: 'Candidate' }))].sort((a, b) => new Date(b.paiddate || b.createdAt || 0) - new Date(a.paiddate || a.createdAt || 0));
+  const paid = all.filter(p => p.status === 'Paid').reduce((s, p) => s + p.amount, 0);
   const pending = state.data.filter(p => p.status === 'Pending').reduce((s, p) => s + p.amount, 0);
-  const rows = full ? state.data : state.data.slice(0, 3);
+  const rows = full ? all : all.slice(0, 3);
   return (
     <Box sx={{ ...card('#059669'), background: `linear-gradient(160deg, ${alpha('#059669', 0.07)}, #fff 55%)` }} aria-label="Lead payments">
       <Stack direction="row" alignItems="center" gap={1.25} sx={{ mb: 2 }}>
         <Avatar sx={{ bgcolor: alpha('#059669', 0.14), color: '#047857' }}><Payments /></Avatar>
         <Box sx={{ flex: 1 }}><Typography sx={{ fontWeight: 800, fontSize: '18px !important' }}>Payments</Typography><Typography variant="caption" color="text.secondary">Record a payment or send a QR / link to pay online</Typography></Box>
-        <Tooltip title="Refresh"><IconButton onClick={load}><Refresh /></IconButton></Tooltip>
+        <Tooltip title="Refresh"><IconButton onClick={() => { load(); setVersion(v => v + 1); }}><Refresh /></IconButton></Tooltip>
       </Stack>
       <Stack direction="row" gap={1.5} sx={{ mb: 2 }}>
         {[['Collected', paid, '#059669'], ['Awaiting', pending, '#d97706']].map(([l, v, c]) => (
           <Box key={l} sx={{ flex: 1, p: 1.5, borderRadius: '14px', bgcolor: alpha(c, 0.08) }}><Typography variant="caption" color="text.secondary">{l}</Typography><Typography sx={{ fontWeight: 800, fontSize: '22px !important', color: c }}>{inr(v)}</Typography></Box>
         ))}
       </Stack>
+      <LeadFeeDesk lead={lead} version={version} onLoaded={setCandidate} onChanged={load} onQr={setQr} />
+      <Typography sx={{ fontWeight: 800, mb: 1 }}>Other payments</Typography>
       <Stack direction="row" gap={1} sx={{ mb: 2 }} flexWrap="wrap">
         <Button variant="contained" startIcon={<Receipt />} onClick={() => setDialog('manual')} sx={{ borderRadius: '12px', bgcolor: '#059669', '&:hover': { bgcolor: '#047857' } }}>Record payment</Button>
         <Button variant="outlined" startIcon={<QrCode2 />} onClick={() => setDialog('link')} sx={{ borderRadius: '12px' }} color="success">Create QR / link</Button>
@@ -360,9 +366,10 @@ export const PaymentsPanel = memo(function PaymentsPanel({ lead, full = false })
             <Avatar sx={{ width: 34, height: 34, bgcolor: alpha(STATUS_COLOR[p.status] || '#64748b', 0.12), color: STATUS_COLOR[p.status] }}>{p.status === 'Paid' ? <CheckCircle fontSize="small" /> : p.mode === 'Online' ? <QrCode2 fontSize="small" /> : <Receipt fontSize="small" />}</Avatar>
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography sx={{ fontWeight: 700 }} noWrap>{inr(p.amount)} · {p.purpose}</Typography>
-              <Typography variant="caption" color="text.secondary" component="div" noWrap>{[p.items?.length ? `Lead portal · ${p.items.length} fee item${p.items.length === 1 ? '' : 's'}` : p.mode === 'Online' ? 'Online link' : p.method, p.program, p.receiptno, day(p.paiddate || p.createdAt)].filter(Boolean).join(' · ')}</Typography>
+              <Typography variant="caption" color="text.secondary" component="div" noWrap>{[p.items?.length ? `Lead portal · ${p.items.length} fee item${p.items.length === 1 ? '' : 's'}` : p.mode === 'Candidate' ? `Paid by candidate${p.method ? ` · ${p.method}` : ''}` : p.mode === 'Online' ? 'Online link' : p.method, p.program, p.receiptno, day(p.paiddate || p.createdAt)].filter(Boolean).join(' · ')}</Typography>
             </Box>
             <Chip size="small" label={p.status} sx={{ fontWeight: 700, bgcolor: alpha(STATUS_COLOR[p.status] || '#64748b', 0.12), color: STATUS_COLOR[p.status] }} />
+            {(p.status === 'Paid' || (p.feekind && p.mode === 'Manual' && p.status === 'Pending')) && <Tooltip title="Receipt"><IconButton size="small" color="success" aria-label={`Receipt for ${p.purpose}`} onClick={() => setReceipt(p)}><Receipt fontSize="small" /></IconButton></Tooltip>}
             {p.mode === 'Online' && p.status === 'Pending' && <>
               <Tooltip title="Show QR and link"><IconButton size="small" onClick={() => setQr(p)} aria-label={`Show QR for ${p.purpose}`}><QrCode2 fontSize="small" /></IconButton></Tooltip>
               <Tooltip title="Check if paid"><span><IconButton size="small" disabled={busyId === p._id} onClick={() => act(p, 'check')}><Refresh fontSize="small" /></IconButton></span></Tooltip>
@@ -370,12 +377,13 @@ export const PaymentsPanel = memo(function PaymentsPanel({ lead, full = false })
             </>}
           </Stack>
         ))}
-        {!full && state.data.length > 3 && <Typography variant="caption" color="text.secondary">+ {state.data.length - 3} more in the Payments section</Typography>}
+        {!full && all.length > 3 && <Typography variant="caption" color="text.secondary">+ {all.length - 3} more in the Payments section</Typography>}
       </Stack> : <Typography color="text.secondary" variant="body2">No payments yet.</Typography>}
       <Dialog open={!!dialog} onClose={() => setDialog(null)} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: '18px' } }}>
         <DialogTitle sx={{ fontWeight: 800 }}>{dialog === 'manual' ? 'Record a payment' : 'Collect online with a QR / link'}<Typography variant="body2" color="text.secondary">{lead.name} · {lead.phone}</Typography></DialogTitle>
-        {dialog && <PaymentForm kind={dialog} lead={lead} applications={state.applications} methods={state.methods} gateway={state.gateway} onClose={() => setDialog(null)} onDone={t => { setToast({ s: 'success', t }); load(); }} />}
+        {dialog && <PaymentForm kind={dialog} lead={lead} applications={state.applications} methods={state.methods} gateway={state.gateway} onClose={() => setDialog(null)} onDone={(t, made) => { setToast({ s: 'success', t }); load(); setVersion(v => v + 1); if (made?.status === 'Paid') setReceipt(made); }} />}
       </Dialog>
+      {receipt && <LeadReceipt load={receipt.mode === 'Candidate' ? candidateReceipt(lead._id, receipt) : paymentReceipt(receipt._id)} onClose={() => setReceipt(null)} />}
       <Dialog open={!!qr} onClose={() => setQr(null)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: '18px' } }}>
         <DialogTitle sx={{ fontWeight: 800 }}>Scan to pay</DialogTitle><DialogContent>{qr && <QrBox payment={qr} lead={lead} />}</DialogContent><DialogActions><Button onClick={() => setQr(null)}>Close</Button></DialogActions>
       </Dialog>

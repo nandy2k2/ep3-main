@@ -39,7 +39,7 @@ test('salary arithmetic matches the server', () => {
   expect(componentErrors([{ item: 'HRA', type: 'Earning', basis: 'percent', percent: 10 }]).errors.components).toMatch(/Basic/); expect(inWords(1250075.5)).toBe('Rupees Twelve Lakh Fifty Thousand Seventy Five and Fifty Paise Only');
 });
 test('dashboard cards open the screens and the month can be changed', async () => {
-  open(); fireEvent.click(await screen.findByText('1. Salary structures')); expect(await screen.findByText('Lecturer', { selector: 'div' })).toBeTruthy(); fireEvent.click(btn('Dashboard')); await screen.findByText('6. Employee ledger'); fireEvent.click(btn('Next month')); await waitFor(() => expect(ep1.get.mock.calls.some(c => c[1].params?.period === '2027-01')).toBe(true));
+  open(); fireEvent.click(await screen.findByText('2. Salary structures')); expect(await screen.findByText('Lecturer', { selector: 'div' })).toBeTruthy(); fireEvent.click(btn('Dashboard')); await screen.findByText('7. Employee ledger'); fireEvent.click(btn('Next month')); await waitFor(() => expect(ep1.get.mock.calls.some(c => c[1].params?.period === '2027-01')).toBe(true));
 });
 test('a structure is checked while typing, without drawing the page again', async () => {
   open('structures'); await screen.findByText('Net for a month'); fireEvent.click(await screen.findByRole('button', { name: 'New structure' })); const box = within(screen.getByRole('dialog')); const shell = mockShell; type('Structure name *', 'lecturer', box); type('Amount *', '30000', box); fireEvent.click(btn('PF', box)); expect(box.getByTestId('net').textContent).toBe('₹26,400'); expect(mockShell).toBe(shell);

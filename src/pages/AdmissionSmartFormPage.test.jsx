@@ -21,15 +21,14 @@ beforeEach(() => {
     if (url.startsWith('/vins')) return { data: { institutionname: 'Demo College' } };
     if (url.startsWith('/admission-dynamic/form?')) return { data: { title: 'UG admission 2026', formid: 'ug' } };
     if (url.startsWith('/admission-dynamic/fields?')) return { data: fields };
-    if (url.includes('mastergateway')) return { data: { data: [{ _id: 'g1', gatewayname: 'Easebuzz', default: 'Yes' }] } };
     if (url.includes('validation-criteria')) return { data: [{ formid: 'ug', mandatorycriteria: 'Class 12 aggregate must be at least 50%' }] };
     if (url.includes('program-types')) return { data: ['Undergraduate'] };
     if (url.includes('/admission-dynamic/programs')) return { data: [{ program: 'BBA', programcode: 'BBA' }, { program: 'BCA', programcode: 'BCA' }] };
-    if (url.includes('applicationfee')) return { data: { data: [{ amount: 500 }] } };
     if (url.includes('/api/v2/crm2/applications/application')) return { data: { _id: 'app9', formid: 'ug', name: 'Ravi Kumar', email: 'ravi@x.in', phone: '9876543210', academicyear: '2026-27', programapplied: 'BCA', programcode: 'BCA', applicationstatus: 'Draft', extraFields: { father_name: 'Mr Kumar' } } };
     return { data: [] };
   });
   ep1.post.mockImplementation(async (url, body) => {
+    if (url.endsWith('/applicant-fee/options')) return { data: { fees: [{ kind: 'Application', amount: 500, status: 'Pending' }], gateways: [{ key: 'easebuzz', name: 'Easebuzz' }] } };
     if (url.includes('validate-application-ai')) return { data: aiMode === 'fail' && body.validationscope?.tab === 'Family' ? { validationstatus: 'Fail', criteriaissues: [{ criteriaType: 'Mandatory', tab: 'Family', field: "Father's name", status: 'Fail', comment: 'Enter the full name' }] } : { validationstatus: 'Pass', criteriaissues: [] } };
     if (url.includes('draft-save')) return { data: { ...saved(body), applicationstatus: 'Draft' } };
     if (url.includes('draft-submit')) return { data: { ...saved(body), applicationstatus: 'Applied' } };
@@ -90,8 +89,8 @@ test('public flow: each Next checks the step, criteria block a step, then submit
   expect(submit[1]).toEqual(expect.objectContaining({ id: 'app1', applicationstatus: 'Applied', validationstatus: 'Pass', extraFields: { father_name: 'Mohan Rao' } }));
   const fullCheck = ep1.post.mock.calls.filter(c => c[0].includes('validate-application-ai')).pop();
   expect(fullCheck[1].validationscope).toBeUndefined();
-  expect(screen.getByText('₹500')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Pay now' })).toBeEnabled();
+  expect(await screen.findByText('₹500')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Pay ₹500' })).toBeEnabled();
 });
 
 test('a repeated email or mobile keeps the applicant on the first step, from Next, Save and the step list', async () => {
@@ -125,6 +124,68 @@ test('Address block 2: both addresses, copy checkbox, checks and saved columns',
   const body = ep1.post.mock.calls.filter(c => c[0].includes('draft-save')).pop()[1]; expect(body).toMatchObject({ permanent_state: 'Maharashtra', correspondence_same: 'Yes', correspondence_address: '12 MG Road', correspondence_district: 'Pune', correspondence_pin: '411001' });
   next(); expect(await screen.findAllByText('12 MG Road, India, Maharashtra, Pune, 411001')).toHaveLength(2);
 }, 30000);
+
+test('Address block 3 asks for the city in both addresses; Gender offers Male and Female only', async () => {
+  const get = ep1.get.getMockImplementation();
+  ep1.get.mockImplementation(async (url, opts) => (url.startsWith('/admission-dynamic/fields?') ? { data: [{ _id: 'a3', fieldname: 'address_panel_3', label: 'Address block 3', type: 'addresspanel3', page: 'Address', section: 'Your addresses', isrequired: 'Yes', isactive: 'Yes' }] } : url === '/admission-address-configuration' ? { data: [] } : get(url, opts)));
+  renderPublic(); fireEvent.click(await screen.findByRole('radio', { name: /BBA/ }));
+  type('Full name (as on marksheet)', 'Asha Rao'); type('Email', 'asha@x.in'); type('Mobile number', '9876543210'); type('Password', 'secret1'); type('Confirm password', 'secret1'); next();
+  await screen.findByText('Personal details'); fireEvent.mouseDown(within(document.querySelector('[aria-label="Gender"]').closest('.MuiFormControl-root')).getByRole('combobox')); expect((await screen.findAllByRole('option')).map(o => o.textContent)).toEqual(['Male', 'Female']); fireEvent.click(screen.getByRole('option', { name: 'Female' }));
+  type('Date of birth', '2000-01-01'); next(); await screen.findByText('Same as permanent address'); next(); expect(await screen.findAllByText('Enter the city')).toHaveLength(2);
+  for (const [l, v] of [['Permanent address', '12 MG Road'], ['Permanent address: Country', 'India'], ['Permanent address: State', 'Maharashtra'], ['Permanent address: District', 'Pune'], ['Permanent address: City', 'Baramati'], ['Permanent address: PIN code', '413102']]) type(l, v);
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Same as permanent address' })); expect(screen.getByLabelText('Correspondence address: City')).toHaveValue('Baramati'); expect(screen.getByLabelText('Correspondence address: City')).toBeDisabled();
+  next(); expect(await screen.findByText('Upload your documents')).toBeInTheDocument();
+  expect(ep1.post.mock.calls.filter(c => c[0].includes('draft-save')).pop()[1]).toMatchObject({ gender: 'Female', permanent_city: 'Baramati', correspondence_city: 'Baramati' });
+  next(); expect(await screen.findAllByText('12 MG Road, India, Maharashtra, Pune, Baramati, 413102')).toHaveLength(2);
+}, 30000);
+
+test('Address block 3: Other in a list opens a box, and the typed place is saved', async () => {
+  const get = ep1.get.getMockImplementation(), row = (country, state, district) => ({ country, state, district });
+  ep1.get.mockImplementation(async (url, opts) => (url.startsWith('/admission-dynamic/fields?') ? { data: [{ _id: 'a3', fieldname: 'address_panel_3', label: 'Address block 3', type: 'addresspanel3', page: 'Address', section: 'Your addresses', isrequired: 'Yes', isactive: 'Yes' }] } : url === '/admission-address-configuration' ? { data: [row('India', 'Goa', 'North Goa'), row('Other', 'Other', 'Other')] } : get(url, opts)));
+  renderPublic(); fireEvent.click(await screen.findByRole('radio', { name: /BBA/ }));
+  type('Full name (as on marksheet)', 'Asha Rao'); type('Email', 'asha@x.in'); type('Mobile number', '9876543210'); type('Password', 'secret1'); type('Confirm password', 'secret1'); next();
+  await screen.findByText('Personal details'); type('Date of birth', '2000-01-01'); next(); await screen.findByText('Same as permanent address');
+  const box = l => within(document.querySelector(`[aria-label="${l}"]`).closest('.MuiFormControl-root')).getByRole('combobox'), P = 'Permanent address: ';
+  const choose = async (label, option) => { fireEvent.mouseDown(box(P + label)); fireEvent.click(await screen.findByRole('option', { name: option })); await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument()); };
+  fireEvent.mouseDown(box(`${P}Country`)); expect((await screen.findAllByRole('option')).map(o => o.textContent)).toEqual(['India', 'Other']); fireEvent.click(screen.getByRole('option', { name: 'India' })); await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
+  await choose('State', 'Other'); for (const x of ['G', 'Goa', 'Goalpara']) type(`${P}State name`, x); expect(screen.getByLabelText(`${P}State name`)).toHaveValue('Goalpara'); expect(screen.getByLabelText(`${P}District`)).toHaveValue('');
+  await choose('Country', 'Other'); expect(screen.queryByLabelText(`${P}State name`)).toBeNull(); fireEvent.click(screen.getByRole('checkbox', { name: 'Same as permanent address' })); next(); expect(await screen.findByText('Type your country')).toBeInTheDocument();
+  type(`${P}Country name`, 'Other'); next(); expect(await screen.findByText('Type the country name')).toBeInTheDocument(); type(`${P}Country name`, 'Nepal');
+  for (const [l, v] of [['State', 'Gandaki'], ['District', 'Kaski'], ['City', 'Pokhara'], ['PIN code', '33700']]) type(P + l, v); type('Permanent address', '5 Lake Road'); expect(screen.getByLabelText('Correspondence address: Country name')).toHaveValue('Nepal');
+  next(); expect(await screen.findByText('Upload your documents')).toBeInTheDocument();
+  expect(ep1.post.mock.calls.filter(c => c[0].includes('draft-save')).pop()[1]).toMatchObject({ permanent_country: 'Nepal', permanent_state: 'Gandaki', permanent_district: 'Kaski', correspondence_country: 'Nepal' });
+}, 30000);
+
+test('Class 12 board shows above the block, the year inside it, and long questions are not cut', async () => {
+  const get = ep1.get.getMockImplementation(), long = 'How did you first come to know about our college?', at = { page: 'Education', section: 'Class 12 details', isactive: 'Yes', isrequired: 'Yes' };
+  ep1.get.mockImplementation(async (url, opts) => (url.startsWith('/admission-dynamic/fields?') ? { data: [{ _id: 'y', fieldname: '12th_year_of_passing', label: '12th Year of passing', type: 'number', ...at }, { _id: 'p', fieldname: 'c12', label: 'Class 12', type: 'educationpanel12th', ...at }, { _id: 'd', fieldname: 'how', label: long, type: 'dropdown', options: ['Friend'], ...at }] } : get(url, opts)));
+  renderPublic(); fireEvent.click(await screen.findByRole('radio', { name: /BBA/ }));
+  type('Full name (as on marksheet)', 'Asha Rao'); type('Email', 'asha@x.in'); type('Mobile number', '9876543210'); type('Password', 'secret1'); type('Confirm password', 'secret1'); next();
+  await screen.findByText('Personal details'); type('Date of birth', '2000-01-01'); next();
+  const year = await screen.findByLabelText('12th Year of passing'), board = document.querySelector('[name="board_12th"]'), result = document.querySelector('[name="result_status_12th"]');
+  expect(board.compareDocumentPosition(result) & 4).toBeTruthy(); expect(result.compareDocumentPosition(year) & 4).toBeTruthy(); expect(screen.getAllByLabelText('12th Year of passing')).toHaveLength(1);
+  expect(screen.getByText(long).tagName).toBe('DIV'); // written above the box, not in the cut label
+  fireEvent.change(year, { target: { value: '2022' } }); next(); expect(await screen.findByText('Choose the result status')).toBeInTheDocument();
+}, 30000);
+
+test('Diploma block: the score shows only when the result is declared, and everything is saved and reviewed', async () => {
+  const get = ep1.get.getMockImplementation();
+  ep1.get.mockImplementation(async (url, opts) => (url.startsWith('/admission-dynamic/fields?') ? { data: [{ _id: 'd1', fieldname: 'diploma_details', label: 'Diploma', type: 'diplomapanel', page: 'Education', section: 'Diploma details', isrequired: 'Yes', isactive: 'Yes' }] } : get(url, opts)));
+  renderPublic(); fireEvent.click(await screen.findByRole('radio', { name: /BBA/ }));
+  type('Full name (as on marksheet)', 'Asha Rao'); type('Email', 'asha@x.in'); type('Mobile number', '9876543210'); type('Password', 'secret1'); type('Confirm password', 'secret1'); next();
+  await screen.findByText('Personal details'); type('Date of birth', '2000-01-01'); next(); await screen.findByLabelText('Diploma program name');
+  const box = l => within(document.querySelector(`[aria-label="${l}"]`).closest('.MuiFormControl-root')).getByRole('combobox');
+  const choose = async (label, option) => { fireEvent.mouseDown(box(label)); fireEvent.click(await screen.findByRole('option', { name: option })); await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument()); };
+  next(); expect(await screen.findByText('Enter the diploma program name')).toBeInTheDocument(); expect(screen.queryByLabelText('Diploma score')).toBeNull();
+  type('Diploma program name', 'Civil Engineering'); type('Name of university', 'GTU'); type('Diploma college name', 'Government Polytechnic'); const year = String(new Date().getFullYear() - 3);
+  await choose('Year of passing', year); fireEvent.mouseDown(box('Diploma medium')); expect((await screen.findAllByRole('option')).slice(0, 3).map(o => o.textContent)).toEqual(['English', 'Hindi', 'Gujarati']); fireEvent.click(screen.getByRole('option', { name: 'Gujarati' })); await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
+  await choose('Status of diploma result', 'Declared'); await choose('Diploma score type', 'CGPA'); type('Diploma score', '84'); next(); expect(await screen.findByText(/CGPA between 0 and 10/)).toBeInTheDocument();
+  await choose('Status of diploma result', 'Awaited'); expect(screen.queryByLabelText('Diploma score')).toBeNull(); expect(document.querySelector('[aria-label="Diploma score type"]')).toBeNull();
+  await choose('Status of diploma result', 'Declared'); await choose('Diploma score type', 'CGPA'); expect(screen.getByLabelText('Diploma score')).toHaveValue(''); type('Diploma score', '8.4'); next();
+  expect(await screen.findByText('Upload your documents')).toBeInTheDocument();
+  expect(ep1.post.mock.calls.filter(c => c[0].includes('draft-save')).pop()[1]).toMatchObject({ diploma_program: 'Civil Engineering', diploma_university: 'GTU', diploma_college: 'Government Polytechnic', diploma_year: year, diploma_medium: 'Gujarati', diploma_result_status: 'Declared', diploma_score_type: 'CGPA', diploma_score: '8.4' });
+  next(); expect(await screen.findByText('Government Polytechnic')).toBeInTheDocument(); expect(screen.getByText('8.4')).toBeInTheDocument();
+}, 40000);
 
 test('log in to continue loads the saved draft', async () => {
   renderPublic();
@@ -194,4 +255,13 @@ test('Save as draft is on every step, saves unfinished answers and skips the cri
   type(/Date of birth/, '2000-01-01'); next(); fireEvent.change(await screen.findByLabelText(/Father's name/), { target: { value: 'Mr Rao' } }); expect(screen.getByRole('button', { name: 'Save as draft' })).toBeInTheDocument(); next();
   await screen.findByText('Upload your documents'); expect(screen.getByRole('button', { name: 'Save as draft' })).toBeInTheDocument(); next();
   expect(await screen.findByRole('button', { name: 'Submit application' })).toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Save as draft' })).toBeInTheDocument();
+});
+
+test('the first step offers only the years of the form, with its default selected', async () => {
+  const real = ep1.get.getMockImplementation(); let years = ['2026-27', '2028-29'];
+  ep1.get.mockImplementation(async (url, o) => (url.startsWith('/admission-dynamic/form?') ? { data: { title: 'UG', formid: 'ug', ...(years ? { academicyears: years, defaultacademicyear: '2028-29' } : {}) } } : real(url, o)));
+  const page = () => render(<MemoryRouter initialEntries={['/admission-apply-smart?colid=30&formid=ug']}><AdmissionSmartFormPage /></MemoryRouter>), box = async () => { await screen.findByRole('radio', { name: /BBA/ }); return [...document.querySelectorAll('.MuiSelect-select')].find(b => /^20\d\d-\d\d$/.test(b.textContent)); };
+  const { unmount } = page(); let b = await box(); expect(b).toHaveTextContent('2028-29'); fireEvent.mouseDown(b); expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['2026-27', '2028-29']);
+  expect(ep1.get.mock.calls.some(c => /program-types/.test(c[0]) && !/2028-29/.test(c[0]))).toBe(false); unmount();
+  years = null; page(); b = await box(); expect(b).toHaveTextContent('2027-28'); fireEvent.mouseDown(b); expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['2027-28']);
 });

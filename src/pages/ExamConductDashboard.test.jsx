@@ -61,3 +61,13 @@ test('a course without an exam opens Create exams from any box', async () => {
   ep1.post.mockResolvedValue({ data: { exams: [] } }); show('?view=prepare&session=Odd&type=External');
   fireEvent.click(await screen.findByRole('button', { name: 'Timetable of C2' })); await waitFor(() => expect(ep1.post).toHaveBeenCalledWith(expect.stringContaining('/exams/preview'), expect.objectContaining({ ids: ['C2'] }), expect.anything()));
 });
+test('posting shows one line for a course, the students behind the entries, and lets an exam be left out', async () => {
+  const line = (id, x) => ({ id, ids: [id], course: 'Physics 1', coursecode: 'PHY1', program: 'Commerce', programcode: 'BCOM', semester: '1', semkey: '1', exam: 'Exam 1', examcode: 'E1', regulations: ['2024', '2026'], elective: false, fresh: ['R1', 'R2'], choice: [], students: 2, onroll: 0, repeated: 0, left: '', ...x });
+  const checked = [line('C1', { ids: ['C1', 'C1b'] }), line('X1', { examcode: 'E2', exam: 'Exam 2' }), line('M1', { course: 'Maths', coursecode: 'MAT', fresh: ['R1'] })];
+  ep1.post.mockImplementation(async (url, body) => ({ data: url.endsWith('/roll/check') ? { names: { R1: 'Asha', R2: 'Ravi' }, rows: checked } : { results: [{ id: 'C1', course: 'Physics 1', coursecode: 'PHY1', exam: 'Exam 1', added: 2, onroll: 2, note: '' }] } }));
+  show('?view=prepare&session=Odd&type=External'); fireEvent.click(await screen.findByLabelText('Select all courses of Semester 1')); fireEvent.click(screen.getByRole('button', { name: 'Post students' }));
+  expect(await screen.findByRole('button', { name: 'Post 2 students (5 entries)' })).toBeEnabled(); expect(screen.getByText(/is in 2 exams: Exam 1, Exam 2/)).toBeInTheDocument(); expect(screen.getByText('Where this comes from')).toBeInTheDocument();
+  fireEvent.click(screen.getByLabelText('Exam E2')); expect(screen.queryByText(/is in 2 exams/)).toBeNull(); fireEvent.click(screen.getByLabelText('Select Ravi, R2')); expect(screen.getByRole('button', { name: 'Post 1 student (2 entries)' })).toBeEnabled(); fireEvent.click(screen.getByLabelText('Select all (2)')); expect(screen.getByRole('button', { name: 'Post 2 students (3 entries)' })).toBeEnabled();
+  fireEvent.click(screen.getByLabelText('Students of PHY1 in E1')); fireEvent.click(screen.getByLabelText('Post Asha to PHY1 in E1')); expect(screen.getByText('1 of 2 to add')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Post 2 students (2 entries)' })); await waitFor(() => expect(ep1.post).toHaveBeenLastCalledWith(expect.stringContaining('/roll/add'), expect.objectContaining({ ids: ['C1', 'C1b', 'M1'], students: { C1: ['R2'], M1: ['R1'] } }), expect.anything())); expect(await screen.findByText('2 student entries added.')).toBeInTheDocument();
+});

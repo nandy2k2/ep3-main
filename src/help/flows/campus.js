@@ -357,11 +357,15 @@ Program interested | BCA
 ## 4. Lead
 > Open Login and access > Check the username > ?New password needed? | No: Copy the present one > Generate and save login > Send by WhatsApp or email > [Lead] Log in
 ## 5. Collecting
-> Open Payments of the lead > ?Money already received? | Yes: Click Record payment > Create QR or link > Send it to the lead > [Lead] Pay > Receipt is shown
-+ Payment link
+> Open Payments of the lead > Choose the program > ?Money already received? | Yes: Click Accept payment > Click Create QR > Send it to the lead > [Lead] Pay > Card shows Paid > Download the receipt
++ Fees of one candidate
+Fee | Amount | Paid by | Status
+Application fee | 500 | UPI, recorded here | Paid
+Provisional admission fee | 5,000 | Cheque 123456 | Being checked
++ Other payment link
 Field | Example
 Amount | 500
-Purpose | Application fee
+Purpose | Prospectus
 Valid for | 7 days
 ## 6. Lead
 > [Lead] Log in > Complete the profile > Upload documents > Fill the application > ?Any credit? | Yes: It is taken off the amount > Pay the fee > Download the receipt
@@ -398,6 +402,58 @@ Type | Rule
 Mandatory | Class 12 marks at least 50%
 Mandatory | Name matches the Class 12 marksheet
 Additional | Father name is filled in
+## 10c. Diploma block
+> Add the Diploma block > Program, university and college > Year of passing > Diploma medium > ?Result declared? | No: Awaited, no score is asked > Choose the score type > Enter the score > Review and submit
++ Diploma block
+Field | Declared | Awaited
+Diploma program name | Diploma in Civil Engineering | Diploma in Pharmacy
+Name of university | Gujarat Technological University | Mumbai University
+Diploma college name | Government Polytechnic | City Pharmacy College
+Year of passing | 2024 | 2026
+Diploma medium | Gujarati | English
+Score type and score | CGPA, 8.4 | Not shown
+## 10d.
+> Open Application forms > Click Application number > Switch it on > Choose a ready format or type one > Choose when it starts again > ?Numbers already used? | Yes: Enter the next number > Save > [Applicant] First save gives the next number
++ Formats and the numbers they make
+Format | Starts again | First number
+APP/{AY}/{NO} | Every academic year | APP/2027-28/00001
+{PROGRAM}/{AYS}/{NO} | Every academic year | BCOM/27-28/00001
+ADM-{YYYY}-{NO} | Every calendar year | ADM-2027-00001
+APP-{NO} | Never | APP-00001
+## 10e.
+> Open the form > Emails > Choose an email > Design the message > Drag in images and resize them > Choose the links: Log in, Application form or both > ?Send PDFs with it? | Yes: Switch on Application form or Fees receipt > Preview and send a test > Save email setup > ?Same emails for other forms? | Yes: Click Use for other forms > [Applicant] Pays the fee and gets the email > See who opened it in Analytics
++ Application fee paid: an example
+Part | Example
+Message | Dear Asha Rao, we have received your application fee of ₹500
+Table | Payment reference PAY-4471, payment date 5 Jan 2027
+Attachments | Application form and Fees receipt (PDF)
+Analytics | Sent 40, opened 30 of 40 tracked, open rate 75%
+## 10f.
+> Open Application forms > Click Form PDF colours > Choose a ready colour > ?Want your own colours? | Yes: Click a colour box or type its code > Open sample PDF > ?Easy to read? | No: Correct the colour with the red message > Save colours > [Applicant] Next email has the new colours
++ College colours: an example
+Part | Colour
+Form title and top line | #9f1239 (maroon)
+Section heading | #9f1239 with white text
+Table heading | #78716c with white text
+Labels and answers | #64748b and #0f172a
+## 10g.
+> Open the form > Emails > Choose an email > Click Change email colours > Choose a ready colour > ?Want your own colours? | Yes: Click a colour box or type its code > ?Same for every email? | Yes: Tick Use for all five emails > Use these colours > Preview > Save email setup > [Applicant] Next email has the new colours
++ Maroon email: an example
+Part | Colour
+Heading | #7f1d1d to #9f1239, white text
+Message | #0f172a on white
+Log in button | #9f1239 with white text
+Around the email | #fdf2f4
+## 10h.
+> New predesigned form > Choose the academic year > Choose source and UTM source > Design the email > Send a test to me > Save form > Share the link or QR code > [Applicant] Fills in the form > ?Already a lead? | Yes: Program is added to that lead > Lead and login are made > Email goes out > Check Responses
++ One response: an example
+Question | Answer
+Name | Asha Rao
+Level and type | UG, Degree
+Program and code | Bachelor of Commerce, BCOM (filled automatically)
+Country, state, district | India, Gujarat, Anand
+City | Anand
+Username | The email she typed
 ## 10b.
 > Make an email template > Choose the sender > Send test to me > ?Did it arrive? | No: Check the sender settings > Make a lead form > Link the template > Share the QR code
 + Email template

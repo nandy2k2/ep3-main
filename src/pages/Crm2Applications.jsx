@@ -46,8 +46,8 @@ export default function Crm2Applications({ lead, mode = '', api = ep1, portal = 
     if (saveRef.current && !await saveRef.current()) return;
     setApplication(null); load();
   };
-  const payment = (row, provisional) => {
-    const value = row[provisional ? 'provisionalpaymentstatus' : 'paymentstatus'] || 'Pending';
+  const payment = (row, field = 'paymentstatus') => {
+    const value = row[field] || (field === 'entrancepaymentstatus' ? 'Not Required' : 'Pending');
     return <Localized  fields={["label"]} element={<Chip size="small" label={value} color={/^(paid|success)$/i.test(value) ? 'success' : 'default'} />}/>;
   };
   return <Stack spacing={2} sx={{ width: '100%', p: 2 }}>
@@ -60,8 +60,8 @@ export default function Crm2Applications({ lead, mode = '', api = ep1, portal = 
       <Button disabled={!choice || busy} onClick={create}><UiText text="Open form"/></Button>
     </Stack>}
     <Box sx={{ overflowX: 'auto', '& th, & td': { p: 1.5, textAlign: 'left', borderBottom: '1px solid', borderColor: 'divider' } }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr>{['Application','Academic year','Program','Program code','Status','Application fee payment','Provisional fee payment'].map(title => <th key={title}>{title}</th>)}</tr></thead>
-        <tbody>{rows.map(row => <tr key={row._id}><td><Button startIcon={<OpenInNew />} onClick={() => setApplication(row)}>{row.applicationnumber || row._id}</Button></td><td>{row.academicyear}</td><td>{row.programapplied}</td><td>{row.programcode}</td><td>{row.applicationstatus}</td><td>{payment(row, false)}</td><td>{payment(row, true)}</td></tr>)}</tbody></table>
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr>{['Application','Academic year','Program','Program code','Status','Application fee payment','Entrance test fee payment','Provisional fee payment'].map(title => <th key={title}>{title}</th>)}</tr></thead>
+        <tbody>{rows.map(row => <tr key={row._id}><td><Button startIcon={<OpenInNew />} onClick={() => setApplication(row)}>{row.applicationnumber || row._id}</Button></td><td>{row.academicyear}</td><td>{row.programapplied}</td><td>{row.programcode}</td><td>{row.applicationstatus}</td><td>{payment(row)}</td><td>{payment(row, 'entrancepaymentstatus')}</td><td>{payment(row, 'provisionalpaymentstatus')}</td></tr>)}</tbody></table>
       {!busy && !rows.length && <Typography sx={{ p: 2 }}><UiText text="No applications yet."/></Typography>}
     </Box>
     <Dialog open={Boolean(application)} fullWidth maxWidth="xl" onClose={close} PaperProps={{ sx: { bgcolor: '#f4f6fb', borderRadius: '22px' } }}>

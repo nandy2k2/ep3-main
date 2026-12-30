@@ -22,7 +22,7 @@ import UploadFileIcon from "@mui/icons-material/UploadFile";
 import MenuPageShell from "./MenuPageShell";
 import ep1 from "../api/ep1";
 import global1 from "./global1";
-import { ADDRESS_COLUMNS, SAME_ADDRESS } from './admissionSmartRules';
+import { ADDRESS_COLUMNS, DIPLOMA_COLUMNS, SAME_ADDRESS } from './admissionSmartRules';
 
 const emptyFilter = { field: "", value: "" };
 const normalizeHeader = (value) => String(value || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -34,11 +34,11 @@ const parseNumber = (value) => {
   const parsed = Number(value);
   return Number.isNaN(parsed) ? value : parsed;
 };
-const numberFields = new Set(["age", "marks_12", "marks_10", "marks_UG", "marks_PG", "tenthmarks", "twelvemarks", "externaltheorymarks", "englishmarks", "applicationfeeamount", "paidamount", "provisionalfeeamount", "provisionalpaidamount"]);
+const numberFields = new Set(["age", "marks_12", "marks_10", "marks_UG", "marks_PG", "tenthmarks", "twelvemarks", "externaltheorymarks", "englishmarks", "applicationfeeamount", "paidamount", "provisionalfeeamount", "provisionalpaidamount", "entrancefeeamount", "entrancepaidamount"]);
 const skipGridFields = new Set(["documents", "extraFields", "__v"]);
 const baseFieldOrder = [
   "formid", "applicationid", "applicationnumber", "academicyear", "name", "username", "password", "email", "phone", "regno",
-  "address", "pin", "country_form", "state_form", "district_form", ...ADDRESS_COLUMNS, SAME_ADDRESS, "result_status_12th", "board_12th", "marks_type_12th",
+  "address", "pin", "country_form", "state_form", "district_form", ...ADDRESS_COLUMNS, SAME_ADDRESS, ...DIPLOMA_COLUMNS, "result_status_12th", "board_12th", "marks_type_12th",
   "marks_12", "cgpa_12", "result_status_10th", "board_10th", "marks_type_10th", "marks_10", "cgpa_10", "University_UG",
   "result_status_UG", "marks_type_UG", "marks_UG", "cgpa_UG", "University_PG", "result_status_PG", "marks_type_PG",
   "marks_PG", "cgpa_PG", "gender", "category", "ews", "ph", "minority", "tenthmarks", "twelvemarks",
@@ -46,7 +46,7 @@ const baseFieldOrder = [
   "programtype", "programapplied", "programcode", "applicationstatus", "enrollmentstatus", "applicationcomments",
   "validationstatus", "validationcomments", "applicationfeeamount", "paymentstatus", "paymentrefno", "paidamount",
   "paiddate", "provisionalfeeamount", "provisionalpaymentstatus", "provisionalpaymentrefno", "provisionalpaidamount",
-  "provisionalpaiddate", "user", "createdAt", "updatedAt"
+  "provisionalpaiddate", "entrancefeeamount", "entrancepaymentstatus", "entrancepaymentrefno", "entrancepaidamount", "entrancepaiddate", "user", "createdAt", "updatedAt"
 ];
 
 const baseLabels = {

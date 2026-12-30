@@ -10,7 +10,7 @@ import { AddCategories } from './CategoryMasterPage';
 
 const key = v => String(v ?? '').trim().toLowerCase(), same = (a, b) => key(a) === key(b), natural = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true });
 export const MASTER_FIELDS = ['institution', 'program', 'programcode', 'admissionyear', 'academicyear', 'regulation', 'semester', 'section', 'category'];
-const EMPTY = { institution: 'Add institutions in Institution master first', admissionyear: 'Add programs with an academic year in Program master first', academicyear: 'Add programs with an academic year in Program master first', regulation: 'Add regulations in Regulation master first', semester: 'Add semesters in Semester master first', category: 'Add categories in Category master first' };
+const EMPTY = { institution: 'Add institutions in Institution master first', admissionyear: 'The years did not load. Refresh the page', academicyear: 'The years did not load. Refresh the page', regulation: 'Add regulations in Regulation master first', semester: 'Add semesters in Semester master first', category: 'Add categories in Category master first' };
 const LIST = { institution: 'institutions', admissionyear: 'academicyears', academicyear: 'academicyears', regulation: 'regulations', semester: 'semesters', category: 'categories' };
 export const sectionsOf = (masters, programcode, semester) => (programcode && semester ? (masters?.sections || []).filter(s => same(s.programcode, programcode) && same(s.semester, semester)).map(s => s.section) : []);
 // What changes with one choice: the code follows the program, and the section must belong to the program and semester.

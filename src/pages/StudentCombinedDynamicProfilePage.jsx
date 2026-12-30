@@ -18,7 +18,7 @@ import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import MenuPageShell from "./MenuPageShell";
 import ep1 from "../api/ep1";
 import global1 from "./global1";
-import { ADDRESS_PARTS } from './admissionSmartRules';
+import { DIPLOMA, DIPLOMA_COLUMNS, DIPLOMA_LABELS, ADDRESS_LABELS, ADDRESS_PARTS, addressInputs, isAddressBlock } from './admissionSmartRules';
 
 const hiddenUserFields = new Set(["_id", "__v", "colid", "customFields", "photo", "createdAt", "updatedAt"]);
 const hiddenAdmissionFields = new Set(["_id", "__v", "colid", "documents", "extraFields", "createdAt", "updatedAt"]);
@@ -100,8 +100,12 @@ function buildAdmissionSections(fields = [], application = {}) {
   addSectionRow(map, "Application Summary", fixedAdmissionFields.map(([label, key]) => ({ label, value: application[key], key })));
 
   fields.forEach((field) => {
-    if (field.type === "addresspanel2") {
-      Object.keys(ADDRESS_PARTS).forEach((part) => addSectionRow(map, ADDRESS_PARTS[part].title, ["address", "country", "state", "district", "pin"].map((k) => ({ label: { address: "Address", country: "Country", state: "State", district: "District", pin: "PIN code" }[k], value: application[ADDRESS_PARTS[part][k]], key: `${field._id}-${part}-${k}` }))));
+    if (field.type === DIPLOMA) {
+      addSectionRow(map, field.section || field.page || "Diploma Details", DIPLOMA_COLUMNS.map((k) => ({ label: DIPLOMA_LABELS[k], value: application[k], key: `${field._id}-${k}` })));
+      return;
+    }
+    if (isAddressBlock(field.type)) {
+      Object.keys(ADDRESS_PARTS).forEach((part) => addSectionRow(map, ADDRESS_PARTS[part].title, addressInputs(field.type).map((k) => ({ label: ADDRESS_LABELS[k], value: application[ADDRESS_PARTS[part][k]], key: `${field._id}-${part}-${k}` }))));
       return;
     }
     if (field.type === "addresspanel") {

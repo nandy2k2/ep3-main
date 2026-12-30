@@ -159,7 +159,7 @@ export default function AdmissionPaymentsPage() {
             <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ xs: "stretch", md: "center" }} justifyContent="space-between">
               <Box>
                 <Typography variant="h5" fontWeight={900}>Admission Payments</Typography>
-                <Typography color="text.secondary">View application fee and provisional admission fee payments with dynamic filters.</Typography>
+                <Typography color="text.secondary">View application fee, entrance test fee and provisional admission fee payments with dynamic filters.</Typography>
               </Box>
               <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
                 <Button variant="outlined" startIcon={<Refresh />} onClick={resetFilters} disabled={loading}>Reset</Button>
@@ -222,6 +222,7 @@ export default function AdmissionPaymentsPage() {
             <Chip color="primary" label={`Payment Entries: ${totals.count || rows.length}`} />
             <Chip color="success" label={`Total Paid: ${money(totals.paidamount)}`} />
             <Chip label={`Application Fee: ${totals.applicationFeeCount || 0} | ${money(totals.applicationFeeAmount)}`} />
+            <Chip label={`Entrance Test Fee: ${totals.entranceFeeCount || 0} | ${money(totals.entranceFeeAmount)}`} />
             <Chip label={`Provisional Fee: ${totals.provisionalFeeCount || 0} | ${money(totals.provisionalFeeAmount)}`} />
           </Stack>
 

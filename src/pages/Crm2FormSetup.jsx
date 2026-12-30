@@ -13,8 +13,8 @@ import {
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import {
-  Add, ArrowDropDownCircleOutlined, ArrowForward, CalendarMonthOutlined, CheckCircle, Close, Delete, DescriptionOutlined, DragIndicator, DynamicFormOutlined, EditNote, ErrorOutline,
-  EventOutlined, GppGoodOutlined, HomeOutlined, LibraryAddCheckOutlined, Lock, NotesOutlined, NumbersOutlined, Preview, Rule, Save, School, Search, ShortTextOutlined,
+  Add, ArrowDropDownCircleOutlined, ArrowForward, CalendarMonthOutlined, CheckCircle, Close, ContentCopy, Delete, DescriptionOutlined, DragIndicator, DynamicFormOutlined, EditNote, ErrorOutline,
+  EventOutlined, ForwardToInboxOutlined, GppGoodOutlined, HomeOutlined, LibraryAddCheckOutlined, Lock, NotesOutlined, NumbersOutlined, Preview, Rule, Save, School, Search, ShortTextOutlined, SwapVert,
   ViewAgendaOutlined, WorkspacesOutlined
 } from '@mui/icons-material';
 import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, closestCorners, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core';
@@ -26,9 +26,17 @@ import global1 from './global1';
 import { FieldTheme, inputScope } from './crm2FieldTheme';
 import { CampusVisitCard, CampusVisitDashboard } from './Crm2CampusVisit';
 import { LeadFormCards, LeadFormCenter } from './Crm2LeadFormCenter';
+import { ReadyForms, ReadyFormsCard } from './Crm2ReadyForms';
 import { FormAiChoice, aiProblem, aiToSave } from './Crm2FormAi';
+import FormEmails from './Crm2FormEmails';
+import ApplicationNumberCard from './Crm2ApplicationNumber';
+import PdfColoursCard from './Crm2PdfColours';
+import { EmailAnalyticsCard } from './Crm2EmailAnalytics';
+import { FormYearsBox } from './admissionFormYears';
+import { ArrangeDialog, DuplicateDialog, MoveButtons, freeName, joinSections, movePage, moveSection, sectionProblem } from './Crm2FormTools';
 import { DocumentsEditor, documentProblems, fromDocuments, toDocuments } from './Crm2FormDocuments';
 
+import { placeBoards } from './admissionSmartRules';
 const root = '/api/v2/crm2-form-setup';
 const auth = () => ({ headers: { Authorization: `Bearer ${global1.token}` } });
 const api = { get: (url, params, signal) => ep1.get(root + url, { ...auth(), params, signal }), post: (url, body) => ep1.post(root + url, body, auth()) };
@@ -50,11 +58,15 @@ export const TYPES = {
   textarea: { label: 'Long text', icon: NotesOutlined, hint: 'Paragraph answer' },
   addresspanel: { label: 'Address block', icon: HomeOutlined, hint: 'Country, state, city, address', panel: true },
   addresspanel2: { label: 'Address block 2', icon: HomeOutlined, hint: 'Permanent and correspondence address', panel: true, canRequire: true },
+  addresspanel3: { label: 'Address block 3', icon: HomeOutlined, hint: 'Permanent and correspondence address with city', panel: true, canRequire: true },
   educationpanel10th: { label: 'Class 10 block', icon: School, hint: 'Board, year, marks', panel: true },
   educationpanel12th: { label: 'Class 12 block', icon: School, hint: 'Board, year, marks, subjects', panel: true },
+  diplomapanel: { label: 'Diploma block', icon: School, hint: 'Program, university, college, year, medium, result', panel: true, canRequire: true },
   educationpanelug: { label: 'UG degree block', icon: School, hint: 'University, year, marks', panel: true },
   educationpanelpg: { label: 'PG degree block', icon: School, hint: 'University, year, marks', panel: true }
 };
+// Address block 2 and 3 save into the same columns, so a form shows only one of them.
+const OTHER_BLOCK = { addresspanel2: 'addresspanel3', addresspanel3: 'addresspanel2' };
 const typeOf = t => TYPES[t] || TYPES.text;
 
 /* ---------- builder state: pages > sections > fields ---------- */
@@ -84,6 +96,7 @@ export function problems(pages) {
     if (f.type === 'dropdown' && !f.options.length) list.push('Add at least one option');
     if (n && names.get(n) > 1) list.push(`Field name "${n}" is used twice`);
     if (TYPES[f.type]?.panel && panels.get(f.type) > 1) list.push('This block can be added only once');
+    if (OTHER_BLOCK[f.type] && f.isactive && all.some(x => x.type === OTHER_BLOCK[f.type] && x.isactive)) list.push(`Use Address block 2 or Address block 3, not both. Remove one of them`);
     if (list.length) out.set(f.uid, list);
   }
   return out;
@@ -120,6 +133,7 @@ export const FormSetupCard = memo(function FormSetupCard({ onOpen }) {
   </Card>;
 });
 
+const loadYears = signal => api.get('/programs', undefined, signal).then(r => r.data.years || []);
 /* ---------- level 1 and 2 ---------- */
 const FormSearch = memo(function FormSearch({ onChange }) {
   const [value, setValue] = useState('');
@@ -130,10 +144,10 @@ const FormSearch = memo(function FormSearch({ onChange }) {
 const Stat = ({ n, label, color }) => <Box sx={{ px: 1.25, py: 0.75, borderRadius: '12px', bgcolor: alpha(color, 0.07), textAlign: 'center', minWidth: 64 }}>
   <Typography component="div" sx={{ fontSize: '19px !important', fontWeight: 800, color, lineHeight: 1.2 }}>{fmt(n)}</Typography><Typography variant="caption" color="text.secondary">{label}</Typography></Box>;
 
-function FormCard({ form, onOpen }) {
+function FormCard({ form, onOpen, onDuplicate }) {
   const inactive = form.isactive !== 'Yes';
-  return <Card elevation={0} sx={{ ...cardSx(ACCENT), opacity: inactive ? 0.7 : 1 }}>
-    <CardActionArea onClick={() => onOpen(form.formid)} sx={{ p: 2.25, height: '100%' }} aria-label={`Open form ${form.title}`}>
+  return <Card elevation={0} sx={{ ...cardSx(ACCENT), opacity: inactive ? 0.7 : 1, display: 'flex', flexDirection: 'column' }}>
+    <CardActionArea onClick={() => onOpen(form.formid)} sx={{ p: 2.25, flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start' }} aria-label={`Open form ${form.title}`}>
       <Stack spacing={1.5}>
         <Stack direction="row" gap={1.25} alignItems="flex-start">
           <Avatar variant="rounded" sx={{ borderRadius: '14px', bgcolor: alpha(ACCENT, 0.12), color: ACCENT }}><DynamicFormOutlined /></Avatar>
@@ -155,6 +169,7 @@ function FormCard({ form, onOpen }) {
         </Stack>
       </Stack>
     </CardActionArea>
+    <Stack direction="row" justifyContent="flex-end" sx={{ px: 1.5, py: 0.75, borderTop: '1px solid #eef2f7' }}><Button size="small" startIcon={<ContentCopy />} onClick={() => onDuplicate(form)} aria-label={`Duplicate ${form.title}`} sx={{ borderRadius: '10px' }}>Duplicate</Button></Stack>
   </Card>;
 }
 
@@ -198,7 +213,7 @@ export function FormSetupFlow({ rootCrumb }) {
   const [params, setParams] = useSearchParams();
   const formid = params.get('form') || '', panel = params.get('panel') || '', section = formid ? 'applications' : params.get('section') || '';
   const nav = useCallback(next => { const p = new URLSearchParams(params); for (const k of ['form', 'panel', 'section', 'screen']) p.delete(k); for (const [k, v] of Object.entries(next)) if (v) p.set(k, v); setParams(p); }, [params, setParams]);
-  const [state, setState] = useState({ loading: true, rows: [], summary: null }), [revision, setRevision] = useState(0), [query, setQuery] = useState(''), [toast, setToast] = useState('');
+  const [state, setState] = useState({ loading: true, rows: [], summary: null }), [revision, setRevision] = useState(0), [query, setQuery] = useState(''), [toast, setToast] = useState(''), [copying, setCopying] = useState(null);
   useEffect(() => {
     const c = new AbortController();
     setState(s => ({ ...s, loading: true, error: '' }));
@@ -207,9 +222,11 @@ export function FormSetupFlow({ rootCrumb }) {
   }, [revision]);
   const refresh = useCallback(text => { if (text) setToast(text); setRevision(v => v + 1); }, []);
   const form = state.rows.find(r => r.formid === formid);
+  const duplicate = async draft => { const r = await api.post(`/forms/${encodeURIComponent(copying.formid)}/duplicate`, draft); setCopying(null); refresh(r.data.message); nav({ form: r.data.formid }); };
   const list = useMemo(() => state.rows.filter(r => !query || [r.title, r.formid, r.level, ...(r.years || [])].some(v => String(v || '').toLowerCase().includes(query))), [state.rows, query]);
   const applications = section === 'applications', toApplications = () => nav({ section: 'applications' });
   if (section === 'leadforms' || section === 'emailtemplates') return <LeadFormCenter key={section} section={section} crumbs={[rootCrumb, ['Form setup', () => nav({})]]} onSection={next => nav({ section: next })} />;
+  if (section === 'readyforms') return <ReadyForms crumbs={[rootCrumb, ['Form setup', () => nav({})], ['Lead forms', () => nav({ section: 'leadforms' })]]} />;
   if (section === 'campus') return <CampusVisitDashboard crumbs={[rootCrumb, ['Form setup', () => nav({})]]} screen={params.get('screen') || ''} onScreen={screen => nav({ section: 'campus', screen })} />;
   const crumbs = [rootCrumb, ['Form setup', () => nav({})], ...(applications ? [['Application forms', toApplications]] : []), ...(formid ? [[form?.title || formid, () => nav({ form: formid })]] : [])];
   return <Stack spacing={2.5}>
@@ -225,6 +242,7 @@ export function FormSetupFlow({ rootCrumb }) {
         lines={[[state.summary.forms, 'active forms'], [state.summary.inactive || 0, 'inactive'], [state.summary.fields, 'fields'], [state.rows.reduce((t, r) => t + (r.documents || 0), 0), 'documents'], [state.summary.withcriteria, 'with criteria'], [state.summary.programs, 'program-years'], [state.summary.unassigned, 'not assigned']]}
         names={state.rows.map(r => r.title)} action="Open application forms" onClick={toApplications} />}
       <LeadFormCards onOpen={next => nav({ section: next })} />
+      <ReadyFormsCard onOpen={() => nav({ section: 'readyforms' })} />
       <CampusVisitCard onOpen={() => nav({ section: 'campus' })} />
     </Box>}
     {applications && !formid && state.summary && <>
@@ -234,7 +252,10 @@ export function FormSetupFlow({ rootCrumb }) {
             <Typography component="div" sx={{ fontSize: '26px !important', fontWeight: 800, color }}>{fmt(n)}</Typography><Typography variant="caption" color="text.secondary">{label}</Typography></Box>))}
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(auto-fill, minmax(320px, 1fr))' }, gap: 2 }}>
-        {list.map(f => <FormCard key={f.formid} form={f} onOpen={id => nav({ form: id })} />)}
+        {!query && <ApplicationNumberCard onSaved={setToast} />}
+        {!query && <PdfColoursCard onSaved={setToast} />}
+        {!query && <EmailAnalyticsCard />}
+        {list.map(f => <FormCard key={f.formid} form={f} onOpen={id => nav({ form: id })} onDuplicate={setCopying} />)}
         <Card elevation={0} sx={{ borderRadius: '20px', border: `2px dashed ${alpha(ACCENT, 0.35)}`, bgcolor: alpha(ACCENT, 0.03) }}>
           <CardActionArea onClick={() => nav({ form: 'new', panel: 'builder' })} sx={{ p: 3, height: '100%', minHeight: 200, display: 'grid', placeItems: 'center' }} aria-label="Create a new form">
             <Stack alignItems="center" spacing={1}><Avatar sx={{ bgcolor: alpha(ACCENT, 0.12), color: ACCENT, width: 52, height: 52 }}><Add /></Avatar><Typography sx={{ fontWeight: 800 }}>New form</Typography><Typography variant="caption" color="text.secondary">Build it with drag and drop</Typography></Stack>
@@ -247,31 +268,35 @@ export function FormSetupFlow({ rootCrumb }) {
       <Stack direction="row" alignItems="center" gap={2}>
         <Avatar variant="rounded" sx={{ width: 56, height: 56, borderRadius: '16px', bgcolor: alpha(ACCENT, 0.12), color: ACCENT }}><DynamicFormOutlined /></Avatar>
         <Box sx={{ flex: 1 }}><Typography component="div" sx={{ fontSize: '24px !important', fontWeight: 800 }}>{form.title}</Typography><Typography variant="body2" color="text.secondary">{form.formid}{form.description ? ` · ${form.description}` : ''}</Typography></Box>
+        <Button variant="outlined" startIcon={<ContentCopy />} onClick={() => setCopying(form)} sx={{ borderRadius: '10px' }}>Duplicate form</Button>
         <Chip label={form.isactive === 'Yes' ? 'Active' : 'Inactive'} sx={{ fontWeight: 700, bgcolor: alpha(form.isactive === 'Yes' ? '#059669' : '#64748b', 0.1), color: form.isactive === 'Yes' ? '#059669' : '#64748b' }} />
       </Stack>
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2.5 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(auto-fit, minmax(340px, 1fr))' }, gap: 2.5 }}>
         <BigBox icon={EditNote} color={ACCENT} title="Form & validation" lines={[[form.fields, 'fields'], [form.pages, 'pages'], [form.required, 'required'], [form.documents || 0, 'documents'], [form.mandatory + form.additional, 'validation rules']]} action="Open the form builder" onClick={() => nav({ form: formid, panel: 'builder' })} />
         <BigBox icon={WorkspacesOutlined} color={ASSIGN} title="Assigned programs" lines={[[form.programs, 'programs'], [form.years.length, 'academic years'], [form.assignments, 'program-years']]} action="Assign to programs" onClick={() => nav({ form: formid, panel: 'assign' })} />
+        <BigBox icon={ForwardToInboxOutlined} color="#4f46e5" title="Emails" note="Welcome email, form submitted, application, entrance test and provisional fee paid: sender, design, PDF attachments and who opened them." lines={[[form.emails ?? 'Not set up', form.emails == null ? 'nothing is sent yet' : 'of 5 emails on']]} action="Set up the emails" onClick={() => nav({ form: formid, panel: 'emails' })} />
       </Box>
       <SmartLink form={form} onCopied={() => setToast('Smart admission form link copied')} />
     </>}
     {formid && formid !== 'new' && !form && !state.loading && !state.error && <Alert severity="warning" action={<Button onClick={toApplications}>All forms</Button>}>This form was not found for your institution.</Alert>}
     {panel === 'builder' && (formid === 'new' || form) && <FormBuilder key={formid} formid={formid === 'new' ? '' : formid} onClose={() => nav(formid === 'new' ? { section: 'applications' } : { form: formid })} onSaved={(text, id) => { refresh(text); nav({ form: id }); }} />}
     {panel === 'assign' && form && <AssignDialog key={formid} form={form} onClose={() => nav({ form: formid })} onChanged={refresh} />}
+    {panel === 'emails' && form && <FormEmails key={formid} form={form} onClose={() => nav({ form: formid })} onSaved={text => { refresh(text); nav({ form: formid }); }} />}
+    {copying && <DuplicateDialog form={copying} forms={state.rows} cleanName={cleanName} onCopy={duplicate} onClose={() => setCopying(null)} />}
     <Snackbar open={!!toast} autoHideDuration={4500} onClose={() => setToast('')} message={toast} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} />
   </Stack>;
 }
 
 /* ---------- builder ---------- */
-function PaletteItem({ type, onAdd, used }) {
-  const meta = TYPES[type], disabled = meta.panel && used;
+function PaletteItem({ type, onAdd, used, instead }) {
+  const meta = TYPES[type], disabled = meta.panel && (used || !!instead);
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `new:${type}`, disabled });
   return <Box ref={setNodeRef} {...attributes} {...listeners} role="button" tabIndex={0} aria-label={`Add ${meta.label}`} aria-disabled={disabled}
     onClick={() => !disabled && onAdd(type)} onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !disabled) { e.preventDefault(); onAdd(type); } }}
     sx={{ display: 'flex', gap: 1.25, alignItems: 'center', p: 1.1, borderRadius: '12px', border: '1px solid #e6eaf2', bgcolor: '#fff', cursor: disabled ? 'not-allowed' : 'grab', opacity: disabled ? 0.45 : isDragging ? 0.4 : 1, touchAction: 'none', userSelect: 'none',
       '&:hover': disabled ? {} : { borderColor: alpha(ACCENT, 0.5), boxShadow: `0 6px 16px ${alpha(ACCENT, 0.12)}` } }}>
     <Box sx={{ width: 32, height: 32, borderRadius: '9px', display: 'grid', placeItems: 'center', bgcolor: alpha(meta.panel ? '#7c3aed' : ACCENT, 0.1), color: meta.panel ? '#7c3aed' : ACCENT }}><meta.icon sx={{ fontSize: 18 }} /></Box>
-    <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 700, fontSize: '13.5px !important' }} component="div">{meta.label}</Typography><Typography variant="caption" color="text.secondary" component="div" noWrap>{disabled ? 'Already on the form' : meta.hint}</Typography></Box>
+    <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 700, fontSize: '13.5px !important' }} component="div">{meta.label}</Typography><Typography variant="caption" color="text.secondary" component="div" noWrap>{used && meta.panel ? 'Already on the form' : instead ? `Remove ${instead} first` : meta.hint}</Typography></Box>
   </Box>;
 }
 
@@ -293,13 +318,15 @@ const FieldCard = memo(function FieldCard({ field, selected, issues, onSelect, o
   </Box>;
 });
 
-function SectionBox({ section, selected, issues, onSelect, onRemove, onRename, onDelete, canDelete }) {
+function SectionBox({ section, selected, issues, onSelect, onRemove, onRename, onDelete, onMove, index, count }) {
+  const canDelete = count > 1;
   const { setNodeRef, isOver } = useDroppable({ id: `sec:${section.id}` });
   return <Box role="group" aria-label={`Section ${section.name}`} sx={{ borderRadius: '18px', border: '1px solid', borderColor: isOver ? ACCENT : '#e6eaf2', bgcolor: isOver ? alpha(ACCENT, 0.04) : '#f8fafc', p: 1.75, transition: 'border-color .15s, background .15s' }}>
     <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 1.25 }}>
       <ViewAgendaOutlined sx={{ color: '#64748b' }} fontSize="small" />
       <TextField variant="standard" value={section.name} onChange={e => onRename(e.target.value)} inputProps={{ 'aria-label': 'Section name' }} sx={{ flex: 1, '& input': { fontWeight: 800, fontSize: '15px !important', padding: '2px 0 !important', margin: '0 !important', border: '0 !important' } }} />
       <Chip size="small" label={plural(section.fields.length, 'field')} />
+      {count > 1 && <MoveButtons label={`section ${section.name}`} index={index} count={count} onMove={onMove} />}
       <Tooltip title={canDelete ? 'Delete section (its fields move to the section above)' : 'A page needs at least one section'}><span><IconButton size="small" disabled={!canDelete} onClick={onDelete} aria-label={`Delete section ${section.name}`}><Delete fontSize="small" /></IconButton></span></Tooltip>
     </Stack>
     <SortableContext id={section.id} items={section.fields.map(f => f.uid)} strategy={verticalListSortingStrategy}>
@@ -367,15 +394,17 @@ function PreviewForm({ pages }) {
   const [page, setPage] = useState(0), current = pages[Math.min(page, pages.length - 1)];
   return <Box sx={{ maxWidth: 900, mx: 'auto' }}>
     <Stack direction="row" gap={1} sx={{ mb: 2 }} flexWrap="wrap">{pages.map((p, i) => <Chip key={p.id} label={`${i + 1}. ${p.name}`} onClick={() => setPage(i)} color={i === page ? 'primary' : 'default'} sx={{ fontWeight: 700 }} />)}</Stack>
-    <Stack spacing={2}>{current.sections.map(s => <Box key={s.id} sx={{ p: 2.5, borderRadius: '18px', bgcolor: '#fff', border: '1px solid #e6eaf2' }}>
+    <Stack spacing={2}>{placeBoards(current.sections.map(s => ({ ...s, fields: s.fields.filter(f => f.isactive) }))).map(s => <Box key={s.id} sx={{ p: 2.5, borderRadius: '18px', bgcolor: '#fff', border: '1px solid #e6eaf2' }}>
       <Typography sx={{ fontWeight: 800, mb: 2 }}>{s.name}</Typography>
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 2 }}>
-        {s.fields.filter(f => f.isactive).map(f => {
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 2, alignItems: 'end' }}>
+        {s.items.map(({ field: f, year, board }) => {
           const meta = typeOf(f.type);
-          if (meta.panel) return <Box key={f.uid} sx={{ gridColumn: '1 / -1', p: 2, borderRadius: '14px', border: `1.5px dashed ${alpha('#7c3aed', 0.4)}`, bgcolor: alpha('#7c3aed', 0.03), display: 'flex', gap: 1.5, alignItems: 'center' }}><meta.icon sx={{ color: '#7c3aed' }} /><Box><Typography fontWeight={700}>{f.label}</Typography><Typography variant="caption" color="text.secondary">{meta.hint}</Typography></Box></Box>;
-          return <TextField key={f.uid} size="small" label={f.label} required={f.isrequired} select={f.type === 'dropdown'} value="" multiline={f.type === 'textarea'} minRows={f.type === 'textarea' ? 2 : undefined}
-            type={f.type === 'number' || f.type === 'date' ? f.type : 'text'} InputLabelProps={f.type === 'date' ? { shrink: true } : undefined} sx={f.type === 'textarea' ? { gridColumn: '1 / -1' } : undefined}>
-            {f.type === 'dropdown' ? f.options.map(o => <MenuItem key={o} value={o}>{o}</MenuItem>) : null}</TextField>;
+          if (board) return <TextField key={`${f.uid}-board`} size="small" label={f.type === 'educationpanel10th' ? 'Class 10 board' : 'Class 12 board'} required={f.isrequired} value="" />;
+          if (meta.panel) return <Box key={f.uid} sx={{ gridColumn: '1 / -1', p: 2, borderRadius: '14px', border: `1.5px dashed ${alpha('#7c3aed', 0.4)}`, bgcolor: alpha('#7c3aed', 0.03), display: 'flex', gap: 1.5, alignItems: 'center' }}><meta.icon sx={{ color: '#7c3aed' }} /><Box><Typography fontWeight={700}>{f.label}</Typography><Typography variant="caption" color="text.secondary">{year ? `Result status, ${year.label}, marks` : meta.hint}</Typography></Box></Box>;
+          const above = f.type !== 'textarea' && f.label.length > 22; // long labels go above the box, as on the applicant's form
+          return <Box key={f.uid} sx={f.type === 'textarea' ? { gridColumn: '1 / -1' } : undefined}>{above && <Typography component="div" sx={{ fontSize: '13px !important', fontWeight: 600, mb: 0.75, overflowWrap: 'anywhere' }}>{f.label}{f.isrequired ? ' *' : ''}</Typography>}<TextField fullWidth size="small" label={above ? undefined : f.label} inputProps={{ 'aria-label': f.label }} required={f.isrequired} select={f.type === 'dropdown'} value="" multiline={f.type === 'textarea'} minRows={f.type === 'textarea' ? 2 : undefined}
+            type={f.type === 'number' || f.type === 'date' ? f.type : 'text'} InputLabelProps={f.type === 'date' ? { shrink: true } : undefined}>
+            {f.type === 'dropdown' ? f.options.map(o => <MenuItem key={o} value={o} sx={{ whiteSpace: 'normal' }}>{o}</MenuItem>) : null}</TextField></Box>;
         })}
       </Box>
     </Box>)}</Stack>
@@ -384,16 +413,16 @@ function PreviewForm({ pages }) {
 
 export function FormBuilder({ formid, onClose, onSaved }) {
   const [loading, setLoading] = useState(!!formid), [error, setError] = useState(''), [saving, setSaving] = useState(false);
-  const [meta, setMeta] = useState({ title: '', newformid: '', level: '', description: '', isactive: 'Yes' });
+  const [meta, setMeta] = useState({ title: '', newformid: '', level: '', description: '', isactive: 'Yes', academicyears: [], defaultacademicyear: '' });
   const [pages, setPages] = useState(() => toPages([])), [pageIdx, setPageIdx] = useState(0), [selected, setSelected] = useState(''), [tab, setTab] = useState(0);
-  const [aiChoice, setAiChoice] = useState(null), [mandatory, setMandatory] = useState(['']), [additional, setAdditional] = useState(['']), [docs, setDocs] = useState([]), [removedDocs, setRemovedDocs] = useState([]), [dirty, setDirty] = useState(false), [dragging, setDragging] = useState(null);
+  const [aiChoice, setAiChoice] = useState(null), [mandatory, setMandatory] = useState(['']), [additional, setAdditional] = useState(['']), [docs, setDocs] = useState([]), [removedDocs, setRemovedDocs] = useState([]), [dirty, setDirty] = useState(false), [dragging, setDragging] = useState(null), [arranging, setArranging] = useState(false);
   useEffect(() => {
     if (!formid) return undefined;
     const c = new AbortController();
     api.get(`/forms/${encodeURIComponent(formid)}`, undefined, c.signal).then(r => {
       const { form, fields, criteria, documents } = r.data;
       setDocs(toDocuments(documents)); setRemovedDocs([]);
-      setMeta({ title: form.title || '', newformid: '', level: form.level || '', description: form.description || '', isactive: form.isactive || 'Yes' });
+      setMeta({ title: form.title || '', newformid: '', level: form.level || '', description: form.description || '', isactive: form.isactive || 'Yes', academicyears: form.academicyears || [], defaultacademicyear: form.defaultacademicyear || '' });
       setPages(toPages(fields));
       const split = t => { const l = String(t || '').split(/\n+/).map(x => x.trim()).filter(Boolean); return l.length ? l : ['']; };
       setMandatory(split(criteria.mandatorycriteria)); setAdditional(split(criteria.validationcriteria)); setAiChoice(criteria.ai || null);
@@ -452,17 +481,19 @@ export function FormBuilder({ formid, onClose, onSaved }) {
     if (from && from === to && id !== over.id) mutate(ps => ps.map(p => (p.id !== page.id ? p : { ...p, sections: p.sections.map(s => (s.id !== from ? s : { ...s, fields: arrayMove(s.fields, s.fields.findIndex(f => f.uid === id), s.fields.findIndex(f => f.uid === over.id)) })) })));
   };
 
-  const addPage = () => { mutate(ps => [...ps, { id: uid('p'), name: `Page ${ps.length + 1}`, sections: [{ id: uid('s'), name: 'New section', fields: [] }] }]); setPageIdx(pages.length); };
+  // Reorders and keeps the same page open.
+  const arrange = fn => { const next = fn(pages); if (next === pages) return; mutate(() => next); setPageIdx(Math.max(0, next.findIndex(p => p.id === page.id))); };
+  const addPage = () => { mutate(ps => [...ps, { id: uid('p'), name: freeName(`Page ${ps.length + 1}`, ps.map(p => p.name)), sections: [{ id: uid('s'), name: 'New section', fields: [] }] }]); setPageIdx(pages.length); };
   const renamePage = name => mutate(ps => ps.map(p => (p.id === page.id ? { ...p, name } : p)));
   const deletePage = () => {
     if (pages.length < 2) return;
     const count = page.sections.reduce((t, s) => t + s.fields.length, 0);
     if (count && !window.confirm(`Delete ${page.name}? Its ${plural(count, 'field')} move to the previous page.`)) return;
     const idx = pages.findIndex(p => p.id === page.id), target = idx === 0 ? 1 : idx - 1;
-    mutate(ps => ps.map((p, i) => (i === target ? { ...p, sections: [...p.sections, ...page.sections.filter(s => s.fields.length)] } : p)).filter(p => p.id !== page.id));
+    mutate(ps => ps.map((p, i) => (i === target ? { ...p, sections: joinSections(p.sections, page.sections.filter(s => s.fields.length)) } : p)).filter(p => p.id !== page.id));
     setPageIdx(Math.max(0, target - (target > idx ? 1 : 0)));
   };
-  const addSection = () => mutate(ps => ps.map(p => (p.id === page.id ? { ...p, sections: [...p.sections, { id: uid('s'), name: 'New section', fields: [] }] } : p)));
+  const addSection = () => mutate(ps => ps.map(p => (p.id === page.id ? { ...p, sections: [...p.sections, { id: uid('s'), name: freeName('New section', p.sections.map(s => s.name)), fields: [] }] } : p)));
   const renameSection = (id, name) => mutate(ps => ps.map(p => (p.id !== page.id ? p : { ...p, sections: p.sections.map(s => (s.id === id ? { ...s, name } : s)) })));
   const deleteSection = id => mutate(ps => ps.map(p => {
     if (p.id !== page.id || p.sections.length < 2) return p;
@@ -471,7 +502,7 @@ export function FormBuilder({ formid, onClose, onSaved }) {
   }));
 
   const pageNames = pages.map(p => p.name.trim());
-  const blocking = [!meta.title.trim() && 'Enter the form title', issues.size && `${plural(issues.size, 'field')} need attention`, docIssues.size && `${plural(docIssues.size, 'document')} need attention`, !allFields.length && 'Add at least one field', new Set(pageNames).size !== pageNames.length && 'Two pages have the same name', pageNames.some(n => !n) && 'Every page needs a name', aiProblem(aiChoice)].filter(Boolean);
+  const blocking = [!meta.title.trim() && 'Enter the form title', issues.size && `${plural(issues.size, 'field')} need attention`, docIssues.size && `${plural(docIssues.size, 'document')} need attention`, !allFields.length && 'Add at least one field', new Set(pageNames).size !== pageNames.length && 'Two pages have the same name', pageNames.some(n => !n) && 'Every page needs a name', sectionProblem(pages), aiProblem(aiChoice)].filter(Boolean);
   const save = async () => {
     setSaving(true); setError('');
     try {
@@ -484,16 +515,19 @@ export function FormBuilder({ formid, onClose, onSaved }) {
   const dragField = dragging && !dragging.startsWith('new:') ? allFields.find(f => f.uid === dragging) : null;
   const dragType = dragging?.startsWith('new:') ? dragging.slice(4) : null;
 
-  return <Dialog open fullScreen onClose={close} PaperProps={{ sx: { bgcolor: '#f1f5f9' } }}>
+  // The top menu bar stays above popups, so the builder starts below it and Save form can be clicked.
+  const [belowMenu] = useState(() => Math.max(0, ...[...document.querySelectorAll('header.MuiAppBar-positionFixed')].filter(h => Number(getComputedStyle(h).zIndex) > 1300).map(h => { const r = h.getBoundingClientRect(); return r.top <= 0 ? Math.ceil(r.bottom) : 0; })));
+
+  return <Dialog open fullScreen onClose={close} sx={{ top: belowMenu }} PaperProps={{ sx: { bgcolor: '#f1f5f9' } }}>
     <Box sx={{ px: { xs: 2, md: 3 }, py: 1.5, color: '#fff', background: `linear-gradient(120deg, #0f172a, #0369a1 55%, ${ACCENT})` }}>
-      <Stack direction="row" alignItems="center" gap={1.5}>
+      <Stack direction="row" alignItems="center" gap={1.5} sx={{ flexWrap: { xs: 'wrap', lg: 'nowrap' } }}>
         <Avatar sx={{ bgcolor: 'rgba(255,255,255,.16)' }}><DynamicFormOutlined /></Avatar>
         <Box sx={{ flex: 1, minWidth: 0 }}><Typography component="div" sx={{ fontSize: '19px !important', fontWeight: 800 }} noWrap>{formid ? meta.title || 'Form' : 'New admission form'}</Typography>
-          <Typography variant="caption" sx={{ opacity: 0.85 }}>{plural(allFields.length, 'field')} · {plural(pages.length, 'page')}{dirty ? ' · unsaved changes' : ''}</Typography></Box>
-        <Tabs value={tab} onChange={(_, v) => setTab(v)} textColor="inherit" TabIndicatorProps={{ sx: { bgcolor: '#fff', height: 3, borderRadius: 2 } }} sx={{ '& .MuiTab-root': { textTransform: 'none', fontWeight: 700, color: 'rgba(255,255,255,.75)', minHeight: 44 }, '& .Mui-selected': { color: '#fff !important' } }}>
+          <Typography variant="caption" component="div" noWrap sx={{ opacity: 0.85 }}>{plural(allFields.length, 'field')} · {plural(pages.length, 'page')}{dirty ? ' · unsaved changes' : ''}</Typography></Box>
+        <Tabs value={tab} onChange={(_, v) => setTab(v)} textColor="inherit" variant="scrollable" allowScrollButtonsMobile TabIndicatorProps={{ sx: { bgcolor: '#fff', height: 3, borderRadius: 2 } }} sx={{ order: { xs: 5, lg: 0 }, width: { xs: '100%', lg: 'auto' }, '& .MuiTab-root': { textTransform: 'none', fontWeight: 700, color: 'rgba(255,255,255,.75)', minHeight: 44 }, '& .Mui-selected': { color: '#fff !important' } }}>
           <Tab icon={<EditNote fontSize="small" />} iconPosition="start" label="Fields" /><Tab icon={<DescriptionOutlined fontSize="small" />} iconPosition="start" label={`Documents (${docs.length})`} /><Tab icon={<GppGoodOutlined fontSize="small" />} iconPosition="start" label="Validation criteria" /><Tab icon={<Preview fontSize="small" />} iconPosition="start" label="Preview" />
         </Tabs>
-        <Tooltip title={blocking.join(' · ')} describeChild><span><Button variant="contained" onClick={save} disabled={saving || loading || blocking.length > 0} startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <Save />} sx={{ bgcolor: '#fff', color: '#0369a1', borderRadius: '12px', boxShadow: 'none', '&:hover': { bgcolor: '#e0f2fe' } }}>Save form</Button></span></Tooltip>
+        <Tooltip title={blocking.join(' · ')} describeChild><span><Button variant="contained" onClick={save} disabled={saving || loading || blocking.length > 0} startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <Save />} sx={{ bgcolor: '#fff', color: '#0369a1', borderRadius: '12px', boxShadow: 'none', whiteSpace: 'nowrap', '&:hover': { bgcolor: '#e0f2fe' } }}>Save form</Button></span></Tooltip>
         <IconButton onClick={close} sx={{ color: '#fff' }} aria-label="Close builder"><Close /></IconButton>
       </Stack>
     </Box>
@@ -509,6 +543,7 @@ export function FormBuilder({ formid, onClose, onSaved }) {
           <FormControlLabel control={<Switch checked={meta.isactive === 'Yes'} onChange={e => setMetaField({ isactive: e.target.checked ? 'Yes' : 'No' })} />} label="Active" />
           <TextField size="small" label="Description" value={meta.description} onChange={e => setMetaField({ description: e.target.value })} sx={{ gridColumn: '1 / -1' }} />
         </Box>
+        <FormYearsBox years={meta.academicyears} chosen={meta.defaultacademicyear} onChange={setMetaField} loadYears={loadYears} />
       </Box>
       {tab === 0 && <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
         <Box sx={{ p: { xs: 2, md: 2.5 }, display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '250px minmax(0, 1fr) 320px' }, gap: 2, alignItems: 'start' }}>
@@ -517,7 +552,7 @@ export function FormBuilder({ formid, onClose, onSaved }) {
             <Typography variant="caption" color="text.secondary" component="div" sx={{ mb: 1.5 }}>Drag onto a section, or click to add to the last section.</Typography>
             <Stack spacing={0.75}>{Object.keys(TYPES).filter(t => !TYPES[t].panel).map(t => <PaletteItem key={t} type={t} onAdd={addField} />)}</Stack>
             <Typography sx={{ fontWeight: 800, mt: 2, mb: 1 }}>Ready-made blocks</Typography>
-            <Stack spacing={0.75}>{Object.keys(TYPES).filter(t => TYPES[t].panel).map(t => <PaletteItem key={t} type={t} onAdd={addField} used={usedPanels.has(t)} />)}</Stack>
+            <Stack spacing={0.75}>{Object.keys(TYPES).filter(t => TYPES[t].panel).map(t => <PaletteItem key={t} type={t} onAdd={addField} used={usedPanels.has(t)} instead={allFields.some(f => f.type === OTHER_BLOCK[t] && f.isactive) ? TYPES[OTHER_BLOCK[t]].label : ''} />)}</Stack>
           </Box>
           <Box sx={{ minWidth: 0 }}>
             <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 1.5 }} flexWrap="wrap">
@@ -525,13 +560,15 @@ export function FormBuilder({ formid, onClose, onSaved }) {
                 {pages.map((p, i) => <Tab key={p.id} label={`${i + 1}. ${p.name || 'Untitled'} (${p.sections.reduce((t, s) => t + s.fields.length, 0)})`} />)}
               </Tabs>
               <Button size="small" startIcon={<Add />} onClick={addPage}>Page</Button>
+              <Button size="small" variant="outlined" startIcon={<SwapVert />} onClick={() => setArranging(true)} sx={{ borderRadius: '10px' }}>Arrange</Button>
             </Stack>
             <Stack direction="row" gap={1} alignItems="center" sx={{ mb: 1.5 }}>
               <TextField size="small" label="Page name" value={page.name} onChange={e => renamePage(e.target.value)} sx={{ flex: 1, bgcolor: '#fff', borderRadius: '12px' }} />
+              {pages.length > 1 && <MoveButtons vertical={false} label="page" index={Math.min(pageIdx, pages.length - 1)} count={pages.length} onMove={to => arrange(ps => movePage(ps, page.id, to))} />}
               <Tooltip title={pages.length < 2 ? 'A form needs at least one page' : 'Delete this page'}><span><IconButton disabled={pages.length < 2} onClick={deletePage} aria-label="Delete page"><Delete /></IconButton></span></Tooltip>
             </Stack>
             <Stack spacing={1.75}>
-              {page.sections.map(s => <SectionBox key={s.id} section={s} selected={selected} issues={issues} onSelect={setSelected} onRemove={removeField} onRename={name => renameSection(s.id, name)} onDelete={() => deleteSection(s.id)} canDelete={page.sections.length > 1} />)}
+              {page.sections.map((s, i) => <SectionBox key={s.id} section={s} selected={selected} issues={issues} onSelect={setSelected} onRemove={removeField} onRename={name => renameSection(s.id, name)} onDelete={() => deleteSection(s.id)} index={i} count={page.sections.length} onMove={to => arrange(ps => moveSection(ps, page.id, s.id, to))} />)}
               <Button startIcon={<Add />} onClick={addSection} sx={{ alignSelf: 'flex-start', borderRadius: '12px' }} variant="outlined">Add section</Button>
             </Stack>
           </Box>
@@ -552,6 +589,7 @@ export function FormBuilder({ formid, onClose, onSaved }) {
       </Box>}
       {tab === 3 && <Box sx={{ p: { xs: 2, md: 2.5 } }}><PreviewForm pages={pages} /></Box>}
     </Box></FieldTheme>}
+    {arranging && <ArrangeDialog pages={pages} onChange={arrange} onClose={() => setArranging(false)} />}
   </Dialog>;
 }
 

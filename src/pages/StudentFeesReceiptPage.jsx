@@ -141,6 +141,7 @@ export default function StudentFeesReceiptPage() {
       name: user.name || fromList?.student || firstRow.student || "",
       regno: user.regno || fromList?.regno || firstRow.regno || "",
       programcode: user.programcode || fromList?.programcode || firstRow.programcode || "",
+      admissionyear: user.admissionyear || firstRow.admissionyear || "",
       academicyear: firstRow.academicyear || user.admissionyear || fromList?.academicyear || "",
       regulation: user.regulation || firstRow.regulation || fromList?.regulation || "",
       major: user.Major || firstRow.major || fromList?.major || "",
@@ -330,6 +331,7 @@ export default function StudentFeesReceiptPage() {
           <Grid item xs={6} sm={3}><Typography variant="body2"><b>Reg No:</b> {selectedStudent.regno}</Typography></Grid>
           <Grid item xs={6} sm={4}><Typography variant="body2"><b>Program:</b> {selectedStudent.programcode}</Typography></Grid>
           <Grid item xs={6} sm={4}><Typography variant="body2"><b>Academic Year:</b> {selectedStudent.academicyear}</Typography></Grid>
+          {receiptSettings?.admissionyear && selectedStudent.admissionyear && <Grid item xs={6} sm={4}><Typography variant="body2"><b>{receiptSettings.admissionyear}:</b> {selectedStudent.admissionyear}</Typography></Grid>}
           <Grid item xs={6} sm={4}><Typography variant="body2"><b>Regulation:</b> {selectedStudent.regulation}</Typography></Grid>
           <Grid item xs={6} sm={4}><Typography variant="body2"><b>Major:</b> {selectedStudent.major}</Typography></Grid>
           <Grid item xs={6} sm={4}><Typography variant="body2"><b>Minor:</b> {selectedStudent.minor}</Typography></Grid>

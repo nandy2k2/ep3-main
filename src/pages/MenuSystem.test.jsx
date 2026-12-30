@@ -56,6 +56,6 @@ test('the backup page downloads the ZIP once', async () => {
   URL.createObjectURL = jest.fn(() => 'blob:x'); URL.revokeObjectURL = jest.fn(); ep1.post.mockResolvedValue({ data: new Blob(['zip']), headers: { 'content-disposition': 'attachment; filename="b.zip"' } }); render(<DbBackupNewPage />); fireEvent.click(screen.getByRole('button', { name: 'Download backup' })); expect(await screen.findByText('b.zip')).toBeTruthy(); expect(ep1.post).toHaveBeenCalledTimes(1);
 });
 test('the pages are in Menu System and the templates fit the uploads', () => {
-  expect(getActiveMenuPages().filter(g => g.group === 'Menu System').flatMap(g => g.pages.map(p => p.path)).sort()).toEqual(['employee-entry', 'manage-users', 'roles', 'password', 'admission-category-change', 'db-backup', 'role-allocation', 'user-allocation'].map(p => `/menu-system/${p}`).concat('/onboarding/course-assessment', '/onboarding/teacher-subjects').sort());
+  expect(getActiveMenuPages().filter(g => g.group === 'Menu System').flatMap(g => g.pages.map(p => p.path)).sort()).toEqual(['employee-entry', 'manage-users', 'roles', 'password', 'admission-category-change', 'db-backup', 'role-allocation', 'user-allocation'].map(p => `/menu-system/${p}`).sort());
   for (const k of ['menuemployees', 'menuusers', 'menuroles', 'menuquota']) for (const s of templates[k].samples) expect(Object.keys(s)).toEqual(Object.keys(templates[k].headers));
 });

@@ -1,0 +1,24 @@
+// Advanced fee collection, when the student has no ledger for the semester: choose what must match, choose the structure, create the ledger.
+import React, { memo } from 'react';
+import { Alert, Box, Button, Card, CardActionArea, Chip, LinearProgress, Stack, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
+import { alpha } from '@mui/material/styles';
+import { AutoAwesome, CheckCircle, EventAvailable, RadioButtonUnchecked } from '@mui/icons-material';
+import { inr, niceDate } from './feesDashboardApi';
+import { T, panel } from './FeesReportParts';
+
+const COLOR = '#0f766e';
+const about = a => [`Admission ${a.admissionyear}`, a.academicyear, a.programcode, `Semester ${a.semester}`, a.category, a.quota].join(' · ');
+export default memo(function AdvancedMatchPanel({ plan, match, busy, onMatch, onChoose, onCreate }) {
+  const { fields = [], structures = [], fees = [] } = plan, on = fields.filter(f => f.on).length;
+  return <Box sx={{ ...panel, position: 'relative', overflow: 'hidden' }}>{busy && <LinearProgress sx={{ position: 'absolute', inset: '0 0 auto 0' }} />}
+    <Stack direction="row" gap={1.5} alignItems="flex-start" flexWrap="wrap"><Box sx={{ flex: 1, minWidth: 240 }}><T bold size={19}>No ledger yet for this semester</T><T muted>Choose what must match in Assign structure advanced, check the fees, then create the ledger.</T></Box>{plan.structureid && <Box sx={{ textAlign: 'right' }}><T muted size={12.5}>Total</T><T bold size={26} sx={{ color: COLOR }}>{inr(plan.total)}</T></Box>}</Stack>
+    <Stack direction="row" gap={1} alignItems="center" sx={{ mt: 2.5, mb: 1 }}><T bold size={13} sx={{ color: '#475569' }}>MATCH ON</T><T muted size={13}>{on} of {fields.length} ticked</T>{on < fields.length && <Button size="small" disabled={busy} onClick={() => onMatch(Object.fromEntries(fields.map(f => [f.key, true])))}>Tick all</Button>}</Stack>
+    <Stack direction="row" gap={1} flexWrap="wrap">{fields.map(f => <Chip key={f.key} clickable disabled={busy} aria-pressed={f.on} onClick={() => onMatch({ ...match, [f.key]: !f.on })} icon={f.on ? <CheckCircle /> : <RadioButtonUnchecked />} label={`${f.label}: ${f.value || 'not set'}`} sx={{ fontWeight: 700, border: '1px solid', borderColor: f.on ? COLOR : '#cbd5e1', bgcolor: f.on ? alpha(COLOR, 0.12) : '#fff', color: f.on ? COLOR : '#475569', '& .MuiChip-icon': { color: 'inherit' } }} />)}</Stack>
+    {plan.problem && <Alert severity="warning" sx={{ mt: 2, borderRadius: '14px' }}>{plan.problem}</Alert>}
+    {structures.length > 0 && <><T bold size={13} sx={{ mt: 2.5, mb: 1, color: '#475569' }}>{structures.length > 1 ? `${structures.length} STRUCTURES MATCH. CHOOSE ONE` : 'MATCHING STRUCTURE'}</T>
+      <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>{structures.map(s => { const picked = s.structureid === plan.structureid; return <Card key={s.structureid} elevation={0} sx={{ borderRadius: '16px', border: '2px solid', borderColor: picked ? COLOR : '#e2e8f0', bgcolor: picked ? alpha(COLOR, 0.05) : '#fff' }}><CardActionArea disabled={busy} aria-pressed={picked} aria-label={`Use ${s.name}`} onClick={() => { if (!picked) onChoose(s.structureid); }} sx={{ p: 1.75, height: '100%' }}>
+        <Stack direction="row" gap={1} alignItems="center"><Box sx={{ flex: 1, minWidth: 0 }}><T bold sx={{ overflowWrap: 'anywhere' }}>{s.name}</T></Box>{picked && <CheckCircle sx={{ color: COLOR }} />}</Stack><T bold size={21} sx={{ color: COLOR }}>{inr(s.total)}</T><T muted size={12.5}>{about(s.assignment)}{s.count > 1 ? ` and ${s.count - 1} more` : ''}</T></CardActionArea></Card>; })}</Box></>}
+    {fees.length > 0 && <Box sx={{ mt: 2, overflow: 'auto', border: '1px solid #e2e8f0', borderRadius: '16px' }}><Table size="small"><TableHead><TableRow><TableCell>Fee item</TableCell><TableCell>Fee category</TableCell><TableCell align="right">Amount</TableCell></TableRow></TableHead><TableBody>{fees.map(f => <TableRow key={f._id}><TableCell><T bold>{f.feeitem}</T></TableCell><TableCell>{f.feegroup}</TableCell><TableCell align="right">{inr(f.amount)}</TableCell></TableRow>)}</TableBody></Table></Box>}
+    {fees.length > 0 && <Stack direction={{ xs: 'column', sm: 'row' }} gap={2} alignItems={{ sm: 'center' }} sx={{ mt: 2.5 }}><Stack direction="row" gap={1} alignItems="center" sx={{ flex: 1 }}><EventAvailable sx={{ color: plan.duedate ? COLOR : '#b45309' }} /><T size={13.5}>{plan.duedate ? <>Due date <b>{niceDate(plan.duedate)}</b>, from Fees date setup</> : 'The due date stays empty, because Fees date setup has no dates for this semester.'}</T></Stack>
+      <Button variant="contained" size="large" disabled={busy || !!plan.problem} startIcon={<AutoAwesome />} onClick={onCreate} sx={{ borderRadius: '14px', fontWeight: 800, bgcolor: COLOR, '&:hover': { bgcolor: '#115e59' } }}>Create ledger</Button></Stack>}</Box>;
+});

@@ -42,6 +42,7 @@ import BrightnessHighIcon from '@mui/icons-material/BrightnessHigh';
 import ep1 from '../api/ep1';
 import global1 from './global1';
 import { loadEffectiveMenu } from '../utils/effectiveMenuAccess';
+import { applyMenuOrder, sortMenuGroups } from '../utils/savedMenuOrder';
 import { roleMenuRules } from '../utils/menuPresentation';
 
 
@@ -107,7 +108,7 @@ const hiddenStudentMenuGroups = new Set([
 ]);
 
 const normalizeStudentMenuLabel = (value = '') => String(value).toLowerCase().replace(/\s+/g, ' ').trim();
-const isStudentMenuGroupHidden = (group = '') => hiddenStudentMenuGroups.has(normalizeStudentMenuLabel(group));
+export const isStudentMenuGroupHidden = (group = '') => hiddenStudentMenuGroups.has(normalizeStudentMenuLabel(group));
 const StudentMenuSection = ({ group, children }) => (isStudentMenuGroupHidden(group) ? null : <>{children}</>);
 
 const getGroupIcon = (group = '') => {
@@ -151,6 +152,7 @@ function RenderStudentGroups({ open, groups }) {
 
 function StudentCustomMenuItems({ open }) {
   const [customGroups, setCustomGroups] = useState(null);
+  const [order, setOrder] = useState();
 
   useEffect(() => {
     let mounted = true;
@@ -170,6 +172,7 @@ function StudentCustomMenuItems({ open }) {
         let data = res.data?.custom ? (res.data?.data || []) : null;
         let configured = false;
         const rules = await loadEffectiveMenu().catch(() => []);
+        if (mounted) setOrder(rules.menuOrder);
         if (rules.some(row => String(row.role).toLowerCase() === 'student' && row.configured2)) {
           configured = true;
           const chosen = new Map(roleMenuRules(rules, 'Student').map(row => [row.path, row]));
@@ -192,18 +195,19 @@ function StudentCustomMenuItems({ open }) {
   }, []);
 
   if (customGroups) {
-    return <RenderStudentGroups open={open} groups={customGroups} />;
+    const groups = sortMenuGroups(customGroups.map((g) => ({ name: g.group, pages: g.items || [] })), order).map((g) => ({ group: g.name, items: g.pages }));
+    return <RenderStudentGroups open={open} groups={groups} />;
   }
 
-  return <DefaultStudentListItems open={open} />;
+  return <DefaultStudentListItems open={open} order={order} />;
 }
 
 export function mainListItems({ open }) {
   return <StudentCustomMenuItems open={open} />;
 }
 
-function DefaultStudentListItems({ open }) {
-  return localizeMenu(
+function DefaultStudentListItems({ open, order }) {
+  return localizeMenu(applyMenuOrder(
     <div style={{width: '100%', fontSize:10}}>
       <Accordion>
         <AccordionSummary><AssignmentIcon sx={{marginRight:1}}/>{open&&<Typography sx={{fontSize:14}}>Student leave</Typography>}</AccordionSummary>
@@ -2358,7 +2362,7 @@ function DefaultStudentListItems({ open }) {
         </AccordionDetails>
       </Accordion> */}
     </div>
-  );
+  , order));
 }
 
 export function secondaryListItems({ open }) {

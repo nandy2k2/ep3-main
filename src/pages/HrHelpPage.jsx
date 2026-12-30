@@ -4,14 +4,19 @@ import HelpGuide from "./HelpGuide";
 const modules = [
   {
     title: "Payroll Dashboard 2",
-    summary: "Create salary structures, assign them to many employees, process the monthly salary, pay by NEFT and keep an employee ledger, all on one screen. Menu: Dashboard > Payroll Dashboard 2.",
+    summary: "Manage employees, create salary structures, assign them to many employees, process the monthly salary, pay by NEFT and keep an employee ledger, all on one screen. Menu: Dashboard > Payroll Dashboard 2.",
     links: [
       ["/payroll-dashboard-2", "Payroll Dashboard 2"],
+      ["/payroll-dashboard-2?view=employees", "Manage employees"],
       ["/payroll-dashboard-2?view=process", "Process salary"],
       ["/payroll-dashboard-2?view=sheet", "Salary sheet"],
       ["/payroll-dashboard-2?view=ledger", "Employee ledger"]
     ],
     workflow: [
+      "Manage employees: click Upload employees, choose the role and Applicable for payroll for new people, download the template, fill it and choose the file. Every row is checked before it is saved. Your own file with the same column headings also works.",
+      "The email is the login. A new email adds an employee. An email already here updates that employee, and empty cells keep what is saved. Note the new passwords from Download result, because they are shown only once.",
+      "Click an employee to see the details in groups (Job, Payroll, Bank, Personal, Family, Contact, Identity, Leaving), then click Edit. Only name, email, phone and department are required.",
+      "Applicable for payroll: tick the employees and click Include in payroll or Leave out of payroll. Only employees with Yes come in Assign to employees, Process salary, Tax and PF setup and the other payroll lists.",
       "Salary structures: click New structure and add components as a fixed amount or a percentage of Basic. Only one Basic is allowed.",
       "Assign to employees: tick the employees, click Assign structure, choose the structure and the effective date. Type a Basic only for people whose Basic is different. Add their bank accounts in the last column.",
       "Process salary: choose the month and year. Click an employee to see the fixed salary and add variable salary or unpaid days. To add one item for many people, tick them and click Add variable item.",
@@ -22,7 +27,11 @@ const modules = [
     ],
     businessCases: [
       "Bulk upload: structures, assignments, variable salary, bank accounts and ledger entries each have an Excel template with sample rows.",
-      "Troubleshooting: an employee is missing in Process salary. Assign a salary structure with an effective date on or before the end of that month.",
+      "Troubleshooting: an employee is missing everywhere in payroll. Open Manage employees and set Applicable for payroll to Yes. Salaries already processed always stay in the Salary sheet, NEFT files and ledger.",
+      "Troubleshooting: the dashboard says employees with a salary structure are left out. They were added before Applicable for payroll existed. Click Mark them Yes once.",
+      "Troubleshooting: an upload row says the email is registered in another institution. An email can be used only once in the whole system, so use another email or transfer the person with Change institution.",
+      "Troubleshooting: the account number is wrong after the upload. Excel changes numbers longer than 15 digits. Format the column as text before typing them.",
+      "Troubleshooting: an employee is missing in Process salary but is applicable for payroll. Assign a salary structure with an effective date on or before the end of that month.",
       "Troubleshooting: Cannot process. The reason is under the status, for example salary already generated on another HR page, or deductions more than earnings. Process a month in one place only.",
       "Troubleshooting: a processed salary is wrong. In the Salary sheet, tick it and click Reverse, correct it, then process again. A paid salary, or one in an open NEFT file, cannot be reversed.",
       "Troubleshooting: the bank refuses the file. Compare it with the sample file of your bank. In NEFT files > Bank layouts, copy the layout and change the columns.",

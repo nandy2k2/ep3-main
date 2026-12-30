@@ -314,18 +314,24 @@ export default function DynamicAdmissionFormPage() {
   };
 
   // Permanent and correspondence address with a "same as permanent" checkbox (Smart admission form).
-  const applyAddressBlock2Template = () => {
+  // Block 3 is the same with a city in each address. A form can show one of them.
+  const applyAddressBlockTemplate = (number) => {
     setEditingFieldId("");
     setFieldForm({
-      label: "Address block 2",
-      fieldname: "address_panel_2",
+      label: `Address block ${number}`,
+      fieldname: `address_panel_${number}`,
       page: fieldForm.page || "Page 1",
       section: "Address Details",
-      type: "addresspanel2",
+      type: `addresspanel${number}`,
       options: "",
       isrequired: "Yes",
       order: fieldForm.order || 0
     });
+  };
+
+  const applyDiplomaBlockTemplate = () => {
+    setEditingFieldId("");
+    setFieldForm({ label: "Diploma", fieldname: "diploma_details", page: fieldForm.page || "Page 1", section: "Diploma Details", type: "diplomapanel", options: "", isrequired: "No", order: fieldForm.order || 0 });
   };
 
   const applyEducationPanelTemplate = (level) => {
@@ -769,9 +775,11 @@ export default function DynamicAdmissionFormPage() {
             <Typography variant="h6">Add Custom Field</Typography>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
               <Button variant="outlined" onClick={useAddressPanelTemplate}>Add Address Panel</Button>
-              <Button variant="outlined" onClick={applyAddressBlock2Template}>Add Address Block 2</Button>
+              <Button variant="outlined" onClick={() => applyAddressBlockTemplate(2)}>Add Address Block 2</Button>
+              <Button variant="outlined" onClick={() => applyAddressBlockTemplate(3)}>Add Address Block 3</Button>
               <Button variant="outlined" onClick={() => applyEducationPanelTemplate("10th")}>Add 10th Panel</Button>
               <Button variant="outlined" onClick={() => applyEducationPanelTemplate("12th")}>Add 12th Panel</Button>
+              <Button variant="outlined" onClick={applyDiplomaBlockTemplate}>Add Diploma Block</Button>
               <Button variant="outlined" onClick={() => applyEducationPanelTemplate("UG")}>Add UG Panel</Button>
               <Button variant="outlined" onClick={() => applyEducationPanelTemplate("PG")}>Add PG Panel</Button>
               <Button variant="outlined" onClick={downloadFieldTemplate}>Download Template</Button>
@@ -789,7 +797,7 @@ export default function DynamicAdmissionFormPage() {
             <Grid item xs={12} md={2}><TextField fullWidth label="Section" value={fieldForm.section} onChange={(e) => setFieldForm({ ...fieldForm, section: e.target.value })} /></Grid>
             <Grid item xs={12} md={2}>
               <TextField select fullWidth label="Type" value={fieldForm.type} onChange={(e) => setFieldForm({ ...fieldForm, type: e.target.value })}>
-                {["text", "number", "date", "dropdown", "textarea", "addresspanel", "addresspanel2", "educationpanel10th", "educationpanel12th", "educationpanelug", "educationpanelpg"].map((type) => <MenuItem key={type} value={type}>{type}</MenuItem>)}
+                {["text", "number", "date", "dropdown", "textarea", "addresspanel", "addresspanel2", "addresspanel3", "educationpanel10th", "educationpanel12th", "diplomapanel", "educationpanelug", "educationpanelpg"].map((type) => <MenuItem key={type} value={type}>{type}</MenuItem>)}
               </TextField>
             </Grid>
             <Grid item xs={12} md={3}><TextField fullWidth label="Options comma separated" value={fieldForm.options} onChange={(e) => setFieldForm({ ...fieldForm, options: e.target.value })} /></Grid>
@@ -871,7 +879,7 @@ export default function DynamicAdmissionFormPage() {
             {renderText("pin", "Pin")}
             <Grid item xs={12} md={4}>
               <TextField select fullWidth label="Gender" value={form.gender} onChange={(e) => updateForm("gender", e.target.value)}>
-                {["Male", "Female", "Not specified"].map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
+                {["Male", "Female"].map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
               </TextField>
             </Grid>
             <Grid item xs={12} md={4}>

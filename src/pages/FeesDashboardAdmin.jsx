@@ -22,7 +22,11 @@ import MiscFees, { MISC, miscCrumbs } from './MiscFees';
 import RefundDesk, { REFUND, refundCrumbs } from './RefundDesk';
 import FeeAwardsDesk, { AWARDS, awardCrumbs } from './FeeAwardsDesk';
 import ProgramTransferDesk, { TRANSFER, transferCrumbs } from './ProgramTransferDesk';
+import ChequeDesk, { CHEQUES, ChequePrompt, chequeCrumbs } from './ChequeDesk';
 import PdcDesk, { PDC, PdcPrompt, pdcCrumbs } from './PdcDesk';
+import AdmissionFeesDesk, { ADMISSION_FEES, AdmissionFeeBoxes, admissionFeeCrumbs } from './AdmissionFeesDesk';
+import AssignStructureAdvanced, { ASSIGN_ADVANCED, AdvancedBox, advancedCrumbs } from './AssignStructureAdvanced';
+import FeeDropdowns, { AddButton, AddNames, FEE_LISTS, ListsBox, listCrumbs } from './FeeDropdowns';
 import FeeReceiptSettingsPage from './FeeReceiptSettingsPage';
 import FeesReports, { isReportView, reportCrumbs } from './FeesReports';
 import { FieldTheme, inputScope } from './crm2FieldTheme';
@@ -110,7 +114,15 @@ export function StructureEditor({ open, structure, options, onClose, onSaved }) 
 }
 
 /* ---------- assign dialog ---------- */
-export function AssignDialog({ open, structure, options, year, onClose, onChanged }) {
+export function AssignDialog({ open, structure, options, year, onClose, onChanged, onLists }) {
+  const [adding, setAdding] = useState(''), categoryList = options.categories || CATEGORIES;
+  const closeAdd = useCallback(() => setAdding(''), []);
+  // A new quota or category is added to the list and chosen at once.
+  const added = useCallback(d => {
+    const has = v => d.added.some(a => a.toLowerCase() === v.toLowerCase());
+    onLists?.(d); setAdding(''); setDone('');
+    setForm(f => (adding === 'quota' ? { ...f, quota: d.quotas.find(has) || f.quota } : { ...f, categories: d.categories.filter(c => f.categories.includes(c) || has(c)) }));
+  }, [adding, onLists]);
   const [form, setForm] = useState({ academicyear: year, programs: [], semesters: [], categories: [], quota: null, replace: false });
   const [preview, setPreview] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [done, setDone] = useState('');
   const [rows, setRows] = useState([]), [picked, setPicked] = useState([]), [revision, setRevision] = useState(0);
@@ -188,10 +200,10 @@ export function AssignDialog({ open, structure, options, year, onClose, onChange
                 </Stack>
               </Box>
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, mt: 2.25 }}>
-                <Box><Typography component="div" fontWeight={700}>Category *</Typography>
-                  <Stack direction="row" gap={1} flexWrap="wrap" sx={{ mt: 1 }}>{CATEGORIES.map(c => { const on = form.categories.includes(c); return <Chip key={c} label={c} clickable color={on ? 'secondary' : 'default'} variant={on ? 'filled' : 'outlined'} aria-pressed={on} onClick={() => set({ categories: on ? form.categories.filter(x => x !== c) : CATEGORIES.filter(x => x === c || form.categories.includes(x)) })} />; })}</Stack></Box>
-                <Autocomplete options={options.quotas || []} value={form.quota} onChange={(_, v) => set({ quota: v })} noOptionsText="Add quotas in Quota master first"
-                  renderInput={p => <TextField {...p} label="Quota" required inputProps={{ ...p.inputProps, 'aria-label': 'Quota' }} />} />
+                <Box><Stack direction="row" alignItems="center" gap={1}><Typography component="div" fontWeight={700}>Category *</Typography><AddButton kind="category" onClick={() => setAdding('category')} /></Stack>
+                  <Stack direction="row" gap={1} flexWrap="wrap" sx={{ mt: 1 }}>{categoryList.map(c => { const on = form.categories.includes(c); return <Chip key={c} label={c} clickable color={on ? 'secondary' : 'default'} variant={on ? 'filled' : 'outlined'} aria-pressed={on} onClick={() => set({ categories: on ? form.categories.filter(x => x !== c) : categoryList.filter(x => x === c || form.categories.includes(x)) })} />; })}</Stack></Box>
+                <Stack direction="row" gap={1} alignItems="center"><Autocomplete sx={{ flex: 1 }} options={options.quotas || []} value={form.quota} onChange={(_, v) => set({ quota: v })} noOptionsText="No quota found. Click Add quota."
+                  renderInput={p => <TextField {...p} label="Quota" required inputProps={{ ...p.inputProps, 'aria-label': 'Quota' }} />} /><AddButton kind="quota" onClick={() => setAdding('quota')} /></Stack>
               </Box>
             </Box>
             {preview && !preview.error && (
@@ -232,6 +244,7 @@ export function AssignDialog({ open, structure, options, year, onClose, onChange
           </Stack>
         </DialogContent>
       </Box></FieldTheme>
+      {adding && <AddNames kind={adding} have={adding === 'quota' ? options.quotas : categoryList} onClose={closeAdd} onAdded={added} />}
     </Dialog>
   );
 }
@@ -321,14 +334,16 @@ export default function FeesDashboardAdmin() {
     for (const k of ['year', 'view', 'id', 'program', 'report', 'embedded']) { const v = k === 'embedded' ? params.get('embedded') : all[k]; if (v) p.set(k, v); }
     setParams(p);
   }, [params, setParams, year]);
-  const refresh = useCallback(() => setRevision(v => v + 1), []);
+  const refresh = useCallback(() => setRevision(v => v + 1), []), [optionTurn, setOptionTurn] = useState(0);
+  // After a quota or category is added, the dropdowns show it without reloading the page.
+  const listsChanged = useCallback(() => { refresh(); setOptionTurn(t => t + 1); }, [refresh]), onLists = useCallback(({ quotas, categories }) => { setOptions(o => ({ ...o, quotas, categories })); refresh(); }, [refresh]);
 
   useEffect(() => {
     const c = new AbortController();
     get('/options', {}, c.signal).then(r => { setOptions(r.data); if (!year && r.data.years?.length) setYear(r.data.years[0]); })
       .catch(e => { if (!c.signal.aborted) setError(msg(e, 'Unable to load fee setup')); });
     return () => c.abort();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [optionTurn]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const c = new AbortController(); setBusy(true); setError('');
     Promise.all([get('/summary', year ? { academicyear: year } : {}, c.signal), get('/structures', {}, c.signal), year ? get('/programwise', { academicyear: year }, c.signal) : Promise.resolve({ data: { data: [] } })])
@@ -350,11 +365,11 @@ export default function FeesDashboardAdmin() {
     if (!window.confirm(`Delete fee structure ${structure.name}?`)) return;
     try { await post('/structures/delete', { id: structure._id }); setToast('Structure deleted'); go({ view: 'structures' }); refresh(); } catch (e) { setError(msg(e, 'Unable to delete')); }
   };
-  const COLLECT = ['collect', 'counter', 'ledger', 'ledger-credit', ...MISC], OWN = [...REFUND, ...PDC, ...TRANSFER, ...AWARDS, 'receipt-settings'], credit = summary?.credit;
+  const COLLECT = ['collect', 'counter', 'ledger', 'ledger-credit', 'ledger-advanced', ...MISC], OWN = [...REFUND, ...PDC, ...CHEQUES, ...TRANSFER, ...AWARDS, 'receipt-settings'], credit = summary?.credit;
   const crumbs = [['Fees dashboard', {}], view && !COLLECT.includes(view) && view !== 'dates' && !CREDIT.includes(view) && !OWN.includes(view) && !isReportView(view) && ['Fees setup', { view: 'setup' }],
     view === 'dates' && ['Fees date setup', { view: 'dates' }], COLLECT.includes(view) && ['Fee collection', { view: 'collect' }],
-    COLLECT.includes(view) && view !== 'collect' && ['Counter fee', { view: 'counter' }], view === 'ledger' && ['Fees from ledger', { view: 'ledger' }], view === 'ledger-credit' && ['Counter fee with credit', { view: 'ledger-credit' }],
-    ...creditCrumbs(view), ...miscCrumbs(view), ...refundCrumbs(view), ...pdcCrumbs(view), ...transferCrumbs(view), ...awardCrumbs(view), view === 'receipt-settings' && ['Fees receipt settings', { view }],
+    COLLECT.includes(view) && view !== 'collect' && ['Counter fee', { view: 'counter' }], view === 'ledger' && ['Fees from ledger', { view: 'ledger' }], view === 'ledger-credit' && ['Counter fee with credit', { view: 'ledger-credit' }], view === 'ledger-advanced' && ['Advanced fee collection', { view: 'ledger-advanced' }],
+    ...creditCrumbs(view), ...miscCrumbs(view), ...refundCrumbs(view), ...pdcCrumbs(view), ...chequeCrumbs(view), ...transferCrumbs(view), ...awardCrumbs(view), ...admissionFeeCrumbs(view), ...advancedCrumbs(view), ...listCrumbs(view), view === 'receipt-settings' && ['Fees receipt settings', { view }],
     (view === 'structures' || view === 'structure') && ['Structurewise', { view: 'structures' }], view === 'structure' && structure && [structure.name, { view: 'structure', id }],
     view === 'programs' && ['Programwise', { view: 'programs' }], ...(isReportView(view) ? reportCrumbs(view, params.get('report')) : [])].filter(Boolean);
   const unassigned = programs?.filter(p => !p.assignments).length;
@@ -387,7 +402,7 @@ export default function FeesDashboardAdmin() {
         {error && <Alert severity="error" action={<Button onClick={refresh}>Retry</Button>}>{error}</Alert>}
 
         {!view && summary && <Grid min={340}>
-          <BigBox icon={Settings} color={C.setup} title="Fees setup" text="Fee structures (fee category, fee item, amount) and the programs, semesters, categories and quotas they apply to."
+          <BigBox icon={Settings} color={C.setup} title="Fees setup" text="Fee structures (fee category, fee item, amount) and where they apply, plus the application fee, entrance test fee and provisional admission fee."
             stats={[[fmt(summary.structures), 'structures'], [fmt(summary.active), 'active'], [fmt(summary.programsemesters), 'program-semesters', C.assign], [summary.unassignedprograms ?? '–', 'programs without fees', '#dc2626']]} action="Open fees setup" onClick={() => go({ view: 'setup' })} />
           <BigBox icon={EventAvailable} color="#b45309" title="Fees date setup" text={`When each program-semester of ${year || 'the year'} can pay, and the late fine after the last date.`}
             stats={[[fmt(summary.dates?.total), 'date setups'], [fmt(summary.dates?.open), 'open now', '#16a34a'], [fmt(summary.dates?.fine), 'fine applies', '#dc2626'], [fmt(summary.dates?.missing), 'assigned but no dates', '#64748b']]} action="Open fees date setup" onClick={() => go({ view: 'dates' })} />
@@ -403,6 +418,8 @@ export default function FeesDashboardAdmin() {
             stats={[[fmt(desk.refunds?.waiting?.count), 'refunds waiting', '#b45309'], [inr(desk.refunds?.paid?.amount), 'refunded', '#16a34a'], [fmt(desk.refunds?.cancelled), 'receipts cancelled'], [fmt(desk.admission?.students), 'admissions cancelled']]} action="Open refund and cancellation" onClick={() => go({ view: 'refundcancel' })} />
           <BigBox icon={SwapHoriz} color="#4338ca" title="Program transfer" text="Move a student to another program: carry forward what they paid as credit, close the old fees and load the new ones."
             stats={[[fmt(desk.transfer?.count), 'transfers'], [inr(desk.transfer?.carried), 'carried forward', '#16a34a']]} action="Open program transfer" onClick={() => go({ view: 'transfer' })} />
+          <BigBox icon={LibraryAddCheck} color="#0e7490" title="Cheque reconciliation" text="Cheques taken at the fee counters: deposit reminders, accept by hand, or match them with the bank statement."
+            stats={[[fmt(desk.cheques?.held?.count), 'cheques held'], [inr(desk.cheques?.held?.amount), 'waiting'], [fmt((desk.cheques?.alerts || []).filter(b => ['overdue', 'today'].includes(b.key)).reduce((t, b) => t + b.count, 0)), 'to deposit now', '#dc2626']]} action="Open cheque reconciliation" onClick={() => go({ view: 'cheques' })} />
           <BigBox icon={EventNote} color="#b45309" title="PDC" text="Post-dated cheques: accept them against fees, get alerts before their date, and mark them as realised."
             stats={[[fmt(desk.pdc?.pending?.count), 'pending'], [inr(desk.pdc?.pending?.amount), 'pending amount'], [fmt((desk.pdc?.alerts || []).reduce((t, b) => t + b.count, 0)), 'need attention', '#dc2626']]} action="Open PDC" onClick={() => go({ view: 'pdc' })} />
           <BigBox icon={Tune} color="#c2410c" title="Fees receipt settings" text="Choose the receipt columns and their headings, add terms and conditions, and set the receipt number format."
@@ -414,7 +431,7 @@ export default function FeesDashboardAdmin() {
         {view === 'dates' && <FeesDateSetup options={options} year={year} onChanged={refresh} onToast={setToast} />}
 
         {view === 'collect' && summary && <Grid min={340}>
-          <BigBox icon={Storefront} color="#0f766e" title="Counter fee" text="Collect fees across the counter in cash, UPI, card, NEFT, RTGS or cheque, with a receipt."
+          <BigBox icon={Storefront} color="#0f766e" title="Counter fee" text="Collect fees across the counter in cash, UPI, card, NEFT, RTGS or cheque, with a receipt. A cheque changes the ledger only after it is realised."
             stats={[[fmt(summary.collection?.receipts), 'receipts today'], [inr(summary.collection?.amount), 'collected today', '#16a34a']]} action="Open counter fee" onClick={() => go({ view: 'counter' })} />
         </Grid>}
 
@@ -423,6 +440,8 @@ export default function FeesDashboardAdmin() {
             stats={[[fmt(summary?.dates?.withfines), 'setups with fines', '#b45309'], [fmt(summary?.structures), 'fee structures', C.structure]]} action="Open fees from ledger" onClick={() => go({ view: 'ledger' })} />
           <BigBox icon={AccountBalanceWallet} color="#7c3aed" title="Counter fee with credit" text="The same collection screen, with the student’s credit ledger balance taken off the amount to collect."
             stats={[[inr(credit?.available), 'credit available', '#16a34a'], [inr(credit?.used), 'used so far']]} action="Open counter fee with credit" onClick={() => go({ view: 'ledger-credit' })} />
+          <BigBox icon={AccountTree} color="#0f766e" title="Advanced fee collection" text="Counter fee with credit, where the ledger is created from Assign structure advanced. Choose which details must match. A cheque gets a receipt at once."
+            stats={[[6, 'match fields'], [inr(credit?.available), 'credit available', '#16a34a']]} action="Open advanced fee collection" onClick={() => go({ view: 'ledger-advanced' })} />
           <BigBox icon={Extension} color="#0369a1" title="Miscellaneous fees" text="ID cards, certificates, fines and other fees, from students or from people who are not in the system yet, with a report."
             stats={[[inr(desk.misc?.today), 'collected today', '#16a34a'], [fmt(desk.misc?.count), 'receipts']]} action="Open miscellaneous fees" onClick={() => go({ view: 'misc' })} />
         </Grid>}
@@ -431,12 +450,15 @@ export default function FeesDashboardAdmin() {
         {REFUND.includes(view) && <RefundDesk view={view} go={go} stats={desk.refunds} admission={desk.admission} onChanged={refresh} onToast={setToast} />}
         {AWARDS.includes(view) && <FeeAwardsDesk view={view} year={year} go={go} options={options} stats={desk.awards} onChanged={refresh} onToast={setToast} />}
         {TRANSFER.includes(view) && <ProgramTransferDesk view={view} go={go} options={options} stats={desk.transfer} onChanged={refresh} onToast={setToast} />}
+        {CHEQUES.includes(view) && <ChequeDesk view={view} go={go} stats={desk.cheques} status={id} onChanged={refresh} />}
         {PDC.includes(view) && <PdcDesk view={view} go={go} options={options} stats={desk.pdc} status={id} onChanged={refresh} />}
         {view === 'receipt-settings' && <FeeReceiptSettingsPage embedded />}
+        {!view && <ChequePrompt alerts={desk.cheques?.alerts} go={go} />}
         {!view && <PdcPrompt alerts={desk.pdc?.alerts} go={go} />}
 
         {view === 'ledger' && <FeesFromLedger key="plain" options={options} onPosted={refresh} />}
         {view === 'ledger-credit' && <FeesFromLedger key="credit" options={options} onPosted={refresh} withCredit />}
+        {view === 'ledger-advanced' && <FeesFromLedger key="advanced" options={options} onPosted={refresh} withCredit advanced />}
         {CREDIT.includes(view) && <CreditLedger view={view} go={go} options={options} status={params.get('id') || ''} onChanged={refresh} onToast={setToast} />}
 
         {view === 'setup' && structures && <Grid min={340}>
@@ -444,7 +466,13 @@ export default function FeesDashboardAdmin() {
             stats={[[fmt(structures.length), 'structures'], [fmt(structures.reduce((t, s) => t + s.itemcount, 0)), 'fee items'], [fmt(structures.filter(s => !s.assignments).length), 'not assigned', '#dc2626']]} action="Open structurewise" onClick={() => go({ view: 'structures' })} />
           <BigBox icon={School} color={C.program} title="Programwise" text={`Programs of ${year || 'the academic year'} with the structures assigned to each semester, category and quota.`}
             stats={[[fmt(programs?.length), 'programs'], [fmt(programs?.filter(p => p.assignments).length), 'with fees', '#16a34a'], [fmt(unassigned), 'without fees', '#dc2626']]} action="Open programwise" onClick={() => go({ view: 'programs' })} />
+          <AdvancedBox revision={revision} go={go} />
+          <ListsBox revision={revision} go={go} />
+          <AdmissionFeeBoxes year={year} revision={revision} go={go} />
         </Grid>}
+        {view === FEE_LISTS && <FeeDropdowns onChanged={listsChanged} onToast={setToast} />}
+        {view === ASSIGN_ADVANCED && <AssignStructureAdvanced structureid={id} year={year} go={go} onChanged={refresh} onToast={setToast} />}
+        {ADMISSION_FEES.includes(view) && <AdmissionFeesDesk key={view} view={view} year={year} onChanged={refresh} onToast={setToast} />}
 
         {view === 'structures' && structures && <>
           <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} gap={1.5}>
@@ -485,6 +513,7 @@ export default function FeesDashboardAdmin() {
             <BigBox icon={AccountTree} color={C.assign} title="Assigned programs" label="Assigned programs" text="Academic years, programs, semesters, categories and quotas that use this structure."
               stats={[[structure.programs, 'programs', C.program], [structure.programsemesters, 'program-semesters'], [structure.assignments, 'assignments'], [structure.years.length, 'academic years', '#64748b']]}
               action="Assign to programs" onClick={() => setAssigning(true)} />
+            <AdvancedBox revision={revision} go={go} structure={structure} />
           </Grid>
         </> : <Empty title="Structure not found" text="It may have been deleted." action={<Button onClick={() => go({ view: 'structures' })}>Back to structures</Button>} />)}
 
@@ -495,7 +524,7 @@ export default function FeesDashboardAdmin() {
         </>}
 
         <StructureEditor open={editing !== null} structure={editing?._id ? editing : null} options={options} onClose={() => setEditing(null)} onSaved={onSaved} />
-        <AssignDialog open={assigning} structure={structure} options={options} year={year} onClose={() => setAssigning(false)} onChanged={refresh} />
+        <AssignDialog open={assigning} structure={structure} options={options} year={year} onClose={() => setAssigning(false)} onChanged={refresh} onLists={onLists} />
         {prog && <ProgramDialog program={prog} onClose={() => go({ view: 'programs' })} onOpenStructure={openStructure} onChanged={refresh} />}
         <Snackbar open={!!toast} autoHideDuration={4500} onClose={() => setToast('')} message={toast} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} />
       </Stack>

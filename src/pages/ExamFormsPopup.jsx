@@ -1,7 +1,7 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Autocomplete, Avatar, Box, Button, Card, CardActionArea, Dialog, IconButton, Link, Snackbar, Stack, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
+import { Alert, Autocomplete, Avatar, Box, Button, Card, CardActionArea, Dialog, IconButton, Snackbar, Stack, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { Add, ArticleOutlined, Assignment, AutoAwesome, Close, ContentCopy, DeleteOutline, DescriptionOutlined, Download, Edit, InsertDriveFileOutlined, Link as LinkIcon, PersonOutline, WarningAmber } from '@mui/icons-material';
+import { Add, ArticleOutlined, Assignment, AutoAwesome, Close, ContentCopy, DeleteOutline, Download, Edit, InsertDriveFileOutlined, Link as LinkIcon, WarningAmber } from '@mui/icons-material';
 import { DataGrid } from '@mui/x-data-grid';
 import ep1 from '../api/ep1';
 import global1 from './global1';
@@ -9,13 +9,12 @@ import { FieldTheme, inputScope } from './crm2FieldTheme';
 import { Empty, Failed, Heading, Loading, Pill, Popup, RefreshButton, SaveActions, SearchBox, Tiles, exportExcel, plural, primary, surface } from './Crm2CampusVisitScreens';
 import { ConfirmDelete, problem } from './OnboardingKit';
 import ExamFormBuilder, { ACCENT } from './ExamFormBuilder';
+import { Archived, DeleteSubmissions, SubmissionPopup, day } from './ExamFormArchive';
 import { blank, fromForm, readyMade } from './examFormModel';
 
 const root = '/api/v2/exam-coordinator-dashboard/forms', OK = '#059669', WARN = '#d97706', GREY = '#64748b';
 const apiAt = base => async (path, { params, data, signal } = {}) => (await ep1({ url: base + path, method: data ? 'post' : 'get', params, data, signal, headers: { Authorization: 'Bearer ' + global1.token } })).data;
 const fields = f => (f.tabs || []).reduce((n, t) => n + (t.fields || []).length, 0);
-const day = v => (v ? new Date(v).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
-const safeUrl = v => (/^https?:\/\//i.test(String(v || '')) ? v : undefined);
 
 const FormCard = memo(function FormCard({ form, onOpen, onCopy, onDelete, onRelink }) {
   const active = form.status !== 'Inactive', color = active ? ACCENT : GREY;
@@ -56,32 +55,24 @@ function LinkForms({ forms, exam, onClose, onLink }) {
   </Stack></Popup>;
 }
 
-function SubmissionPopup({ row, labels, onClose }) {
-  const answers = Object.entries(row.data || {}).filter(([, v]) => v !== '' && v != null);
-  const Block = ({ title, children }) => <Box sx={{ ...surface, p: 2 }}><Heading size={15} sx={{ mb: 1.25 }}>{title}</Heading>{children}</Box>;
-  const Pairs = ({ items }) => <Box component="dl" sx={{ m: 0, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.5 }}>{items.map(([l, v]) => <Box key={l}><Typography component="dt" variant="caption" color="text.secondary">{l}</Typography><Typography component="dd" sx={{ m: 0, fontWeight: 700, overflowWrap: 'anywhere' }}>{typeof v === 'object' ? JSON.stringify(v) : String(v || 'Not given')}</Typography></Box>)}</Box>;
-  return <Popup title={row.student} note={`${row.regno} · ${row.formname}`} icon={PersonOutline} color={ACCENT} maxWidth="md" onClose={onClose}><Stack spacing={2}>
-    <Block title="Submission"><Pairs items={[['Status', row.status], ['Submitted on', day(row.createdAt)], ['Semester', row.semester], ['Section', row.section], ['Email', row.email], ['Phone', row.phone], ['Course fees', `₹${row.basefee || 0}`], ['Fine', `₹${row.fineamount || 0}`], ['Total fee', `₹${row.totalfee || 0}`], ['Check result', row.validationstatus]]} /></Block>
-    <Block title="Answers">{answers.length ? <Pairs items={answers.map(([k, v]) => [labels[k] || k, v])} /> : <Typography color="text.secondary">No answers were given.</Typography>}</Block>
-    <Block title={plural((row.courses || []).length, 'course')}><Stack spacing={0.75}>{(row.courses || []).map((c, i) => <Typography key={`${c.coursecode}-${i}`}><b>{c.coursecode}</b> · {c.course} · ₹{c.fee || 0}</Typography>)}</Stack></Block>
-    {(row.documents || []).length > 0 && <Block title="Documents"><Stack spacing={0.75}>{row.documents.map((d, i) => <Stack key={i} direction="row" gap={1} alignItems="center"><DescriptionOutlined sx={{ color: '#0d9488' }} />{safeUrl(d.url) ? <Link href={safeUrl(d.url)} target="_blank" rel="noreferrer">{d.documenttype}</Link> : d.documenttype}</Stack>)}</Stack></Block>}
-  </Stack></Popup>;
-}
-
 const columns = [{ field: 'student', headerName: 'Student', flex: 1, minWidth: 180 }, { field: 'regno', headerName: 'Reg no', width: 140 }, { field: 'formname', headerName: 'Form', flex: 1, minWidth: 160 }, { field: 'semester', headerName: 'Semester', width: 95 }, { field: 'count', headerName: 'Courses', width: 90, type: 'number' }, { field: 'totalfee', headerName: 'Fee (₹)', width: 105, type: 'number' }, { field: 'status', headerName: 'Status', width: 120, renderCell: p => <Pill color={p.value === 'Submitted' ? OK : WARN} label={p.value} /> }, { field: 'date', headerName: 'Date', width: 125 }];
-function Submissions({ api, scope, revision }) {
-  const [state, setState] = useState({ rows: null, labels: {}, error: '' }), [filter, setFilter] = useState('all'), [query, setQuery] = useState(''), [open, setOpen] = useState(null), [again, setAgain] = useState(0);
+function Submissions({ api, scope, revision, onDeleted }) {
+  const [state, setState] = useState({ rows: null, labels: {}, error: '' }), [filter, setFilter] = useState('all'), [query, setQuery] = useState(''), [open, setOpen] = useState(null), [again, setAgain] = useState(0), [picked, setPicked] = useState([]), [removing, setRemoving] = useState(null);
   useEffect(() => { const c = new AbortController(); setState(s => ({ ...s, error: '' })); api('/submissions', { params: scope, signal: c.signal }).then(r => { if (!c.signal.aborted) setState({ rows: r.rows.map(x => ({ ...x, count: (x.courses || []).length, date: day(x.createdAt) })), labels: r.labels, error: '' }); }).catch(e => { if (!c.signal.aborted) setState(s => ({ ...s, error: problem(e).message })); }); return () => c.abort(); }, [api, scope, revision, again]);
   const rows = useMemo(() => (state.rows || []).filter(r => (filter === 'all' || r.status === filter) && (!query || [r.student, r.regno, r.formname, r.email].some(v => String(v || '').toLowerCase().includes(query)))), [state.rows, filter, query]);
+  // Only the rows on screen count, so a filter can never hide a ticked submission that is about to be deleted.
+  const chosen = useMemo(() => { const on = new Set(rows.map(r => r._id)); return picked.filter(id => on.has(id)); }, [rows, picked]);
   if (state.error) return <Failed error={state.error} retry={() => setAgain(v => v + 1)} />;
   if (!state.rows) return <Loading />;
   if (!state.rows.length) return <Empty icon={Assignment} color={ACCENT} title="No student has filled the form yet" text="Submissions appear here as students submit their exam form." />;
   const n = s => state.rows.filter(r => r.status === s).length;
   const download = () => exportExcel('Exam form submissions', rows.map(r => ({ Student: r.student, 'Reg no': r.regno, Form: r.formname, Semester: r.semester, Courses: (r.courses || []).map(c => c.coursecode).join(', '), 'Total fee': r.totalfee, Status: r.status, Date: r.date, ...Object.fromEntries(Object.entries(r.data || {}).map(([k, v]) => [state.labels[r.formid]?.[k] || k, typeof v === 'object' ? JSON.stringify(v) : v])) })));
   return <Stack spacing={2}><Tiles value={filter} onChange={setFilter} items={[['all', 'All', state.rows.length, ACCENT], ['Submitted', 'Submitted', n('Submitted'), OK], ['Draft', 'Drafts', n('Draft'), WARN]]} />
-    <Stack direction="row" flexWrap="wrap" gap={1.5} justifyContent="space-between"><SearchBox label="Search student, reg no or form" onSearch={setQuery} /><Button startIcon={<Download />} disabled={!rows.length} onClick={download}>Excel</Button></Stack>
-    <Box sx={{ ...surface, height: 460, overflow: 'hidden' }}><DataGrid rows={rows} columns={columns} getRowId={r => r._id} onRowClick={p => setOpen(p.row)} disableRowSelectionOnClick pageSizeOptions={[25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25 } } }} sx={{ border: 0, '& .MuiDataGrid-row': { cursor: 'pointer' }, '& .MuiDataGrid-columnHeaders': { bgcolor: '#f8fafc' } }} /></Box>
+    <Stack direction="row" flexWrap="wrap" gap={1.5} justifyContent="space-between"><SearchBox label="Search student, reg no or form" onSearch={setQuery} /><Stack direction="row" gap={1} alignItems="center"><Button startIcon={<Download />} disabled={!rows.length} onClick={download}>Excel</Button><Button variant="contained" startIcon={<DeleteOutline />} disabled={!chosen.length || chosen.length > 200} onClick={() => setRemoving(chosen)} sx={primary('#dc2626')}>{chosen.length ? `Delete selected (${chosen.length})` : 'Delete selected'}</Button></Stack></Stack>
+    {chosen.length > 200 ? <Alert severity="warning">Select up to 200 submissions at a time.</Alert> : !chosen.length && <Typography variant="body2" color="text.secondary">Tick submissions to delete them. Click a row to see its details.</Typography>}
+    <Box sx={{ ...surface, height: 460, overflow: 'hidden' }}><DataGrid rows={rows} columns={columns} getRowId={r => r._id} onRowClick={p => setOpen(p.row)} checkboxSelection rowSelectionModel={chosen} onRowSelectionModelChange={setPicked} disableRowSelectionOnClick pageSizeOptions={[25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25 } } }} sx={{ border: 0, '& .MuiDataGrid-row': { cursor: 'pointer' }, '& .MuiDataGrid-columnHeaders': { bgcolor: '#f8fafc' } }} /></Box>
     {open && <SubmissionPopup row={open} labels={state.labels[open.formid] || {}} onClose={() => setOpen(null)} />}
+    {removing && <DeleteSubmissions api={api} scope={scope} ids={removing} onClose={() => setRemoving(null)} onDone={text => { setRemoving(null); setPicked([]); onDeleted(text); }} />}
   </Stack>;
 }
 
@@ -112,8 +103,8 @@ export default function ExamFormsPopup({ assignmentid, examcode, base = root, ta
     {builder && data ? <ExamFormBuilder key={builder.id || 'new'} initial={builder.initial} isNew={!builder.id} used={Boolean(builder.used)} exam={data.exam} onBack={back} onSave={save} onDirty={setDirty} />
       : <FieldTheme><Box sx={{ ...inputScope, flex: 1, overflow: 'auto', px: { xs: 2, md: 3.5 }, py: 2 }}><Stack spacing={2}>
         <Failed error={error} retry={() => setRevision(v => v + 1)} />{!data && !error && <Loading />}
-        {data && <><Stack direction="row" alignItems="center" justifyContent="space-between"><Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ '& .MuiTab-root': { textTransform: 'none', fontWeight: 700 } }}><Tab value="forms" label={`Forms (${forms.length})`} /><Tab value="submissions" label={`Submissions (${forms.reduce((n, f) => n + f.submissions, 0)})`} /></Tabs><RefreshButton onClick={() => setRevision(v => v + 1)} /></Stack>
-          {tab === 'submissions' ? <Submissions api={api} scope={scope} revision={revision} /> : <>
+        {data && <><Stack direction="row" alignItems="center" justifyContent="space-between"><Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ '& .MuiTab-root': { textTransform: 'none', fontWeight: 700 } }}><Tab value="forms" label={`Forms (${forms.length})`} /><Tab value="submissions" label={`Submissions (${data.totals?.submissions ?? forms.reduce((n, f) => n + f.submissions, 0)})`} /><Tab value="archived" label={`Archived (${data.totals?.archived || 0})`} /></Tabs><RefreshButton onClick={() => setRevision(v => v + 1)} /></Stack>
+          {tab === 'submissions' ? <Submissions api={api} scope={scope} revision={revision} onDeleted={refresh} /> : tab === 'archived' ? <Archived api={api} scope={scope} revision={revision} /> : <>
             {linkable.length > 0 && <Alert severity="warning" icon={<WarningAmber />} sx={{ borderRadius: '16px' }} action={<Button onClick={() => setPopup({ kind: 'link' })}>View and link</Button>}>{plural(linkable.length, 'form')} of this program {linkable.length === 1 ? 'serves' : 'serve'} every exam that has no form of its own. Link one here only if it should be used for this exam alone.</Alert>}
             {active.length > 1 && <Alert severity="info" sx={{ borderRadius: '16px' }}>{active.length} forms are active, so students must choose one. Make the others Inactive to show a single form.</Alert>}
             {forms.length > 0 && <><Tiles value={filter} onChange={setFilter} items={[['all', 'Forms of this exam', forms.length, ACCENT], ['active', 'Active', active.length, OK], ['inactive', 'Inactive', forms.length - active.length, GREY]]} /><Box sx={{ display: 'flex' }}><SearchBox label="Search forms" onSearch={setQuery} /></Box></>}

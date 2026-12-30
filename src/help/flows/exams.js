@@ -1,7 +1,7 @@
 // Format: see ../guideFlows.js
 const text = `
 @@ examination
-> Create the exam > Make the form and set fees > Post students to the exam roll > Timetable, seats and admit cards > [Invigilator] Mark attendance > [Examiner] Enter marks > ?Is the difference too high? | Yes: Send to another examiner > Process the marks > Print marksheets
+> Create the exam > Make the form and set fees > Post students to the exam roll > Timetable, seats and admit cards > [Invigilator] Mark exam attendance > ?Unfair means? | Yes: Flag for UFM with the reason > [Examiner] Enter marks > ?Is the difference too high? | Yes: Send to a third examiner > Process the marks > Print marksheets
 ## Examination Marks
 > Define the assessment components > [Faculty] Enter marks > Process component marks > Process final marks > ?Below the pass marks? | Yes: Grade F, status Fail > Apply grades > Generate the grade card
 + Weightage worked out for one student
@@ -29,7 +29,13 @@ Exam dates | 01 Dec to 15 Dec 2026
 Last date of the form | 10 Nov 2026
 Late fine | 50 per day
 %% Post students, timetable and seat numbers :: 8-9, 11-13
-> Post students to the exam roll > Plan the timetable > ?Any clash shown? | Yes: Change the date or time > Email students who have not paid > Give seat numbers > Make and print barcodes
+> Choose Student database or Exam forms sent > ?Is a course in two exams? | Yes: Untick the exam you don't need > Tick the students to post > Post students to the exam roll > Plan the timetable > ?Any clash shown? | Yes: Change the date or time > Email students who have not paid > Give seat numbers > Make and print barcodes
++ Post students: 7 students, 3 courses, 1 exam
+Course | Students | Already on the roll | Entries to add
+BCA101 Programming in C | 7 | 0 | 7
+BCA102 Mathematics | 7 | 1 | 6
+BCA103 Physics 1 | 7 | 0 | 7
+Total | 7 students | 1 | 20 entries
 + Timetable
 Course | Date | Time
 BCA101 Programming in C | 01 Dec 2026 | 10:00 to 13:00
@@ -38,6 +44,13 @@ BCA102 Mathematics | 03 Dec 2026 | 10:00 to 13:00
 Reg no | Student | Seat no
 BCA001 | Asha Rao | B1001
 BCA002 | Ravi Kumar | B1002
+%% Exam attendance and UFM :: 21-22
+> Click the Exam attendance box > Mark all students Yes > Change the absent ones to No > Save > ?Any unfair means? | Yes: Tick the students and click Flag for UFM > Choose the reason and write the details > Assign the examiners
++ Exam attendance: 60 students
+Student | Attendance | UFM | Marks entry
+Asha Rao | Yes | - | Allowed
+Ravi Kumar | No | - | Not allowed
+Meera Iyer | Yes | Flagged: Impersonation | Allowed
 %% Attendance rule and admit cards :: 10, 19
 > Click the Attendance box > Set the minimum attendance > Click Apply > ?Is a student wrongly left out? | Yes: Tick the student and choose Eligible > Save > Click Admit cards > Choose the format and print
 + Rule: 75% attendance and exam fee paid
@@ -55,12 +68,47 @@ Seats in a row | 5
 Total seats | 30
 ! With every second seat used, 15 students sit in this room.
 ## Marks Entry Dashboard
-> [Exam office] Assign examiners > [Examiner] Enter marks > See the progress > ?Late or not started? | Yes: Reassign or change the dates > Compare the examiners > ?Difference above the limit? | Yes: Assign to another examiner > Choose the final rule > Combine and process
+%% Assign, combine and process :: 1-11
+> [Exam office] Mark exam attendance > Assign examiners > [Examiner] Enter marks > See the progress > ?Late or not started? | Yes: Reassign or change the dates > Compare the examiners > ?Difference above the limit? | Yes: Assign third examiner > Accept the third mark or combine all > Combine and process > Download all marks
 + Two examiners, limit 10 marks
 Student | Examiner 1 | Examiner 2 | Difference | Examiner 3 | Final mark
 Asha Rao | 62 | 66 | 4 | - | 64
 Ravi Kumar | 45 | 60 | 15 | 58 | 59
 ! Asha: average of both. Ravi: above the limit, so the average of the best two, (60 + 58) / 2 = 59.
+%% Pass marks and pass or fail :: 12-15
+> Open General marks structures > Open Components > ?Check pass or fail in a component? | Yes: Write its pass marks > Write the overall pass marks > ?Must one failed component fail the student? | Yes: Switch on fail in any component > Save > Process the marks > See Pass or Fail in Results
++ Internal 12 of 30, Overall 40 of 100, fail in any component on
+Student | Internal | Theory | Total | Result
+Asha Rao | 20 Pass | 42 | 62 | Pass
+Ravi Kumar | 10 Fail | 52 | 62 | Fail (Internal)
+Meera Das | 14 Pass | 24 | 38 | Fail (Overall)
+! With the switch off, Ravi passes, because only the overall marks decide.
+%% Grading and gracing templates :: 16-18
+> Open the Grading card > ?Use the UGC scale? | No: Create a custom scale > Click Create UGC grading > Check the percentages > Apply to all or to chosen courses > Open the Gracing card > Write the rule and its limits > Apply to courses
++ UGC grading
+Grade | From % | Grade point | Result
+O | 90 | 10 | Pass
+A+ | 80 | 9 | Pass
+A | 70 | 8 | Pass
+B+ | 60 | 7 | Pass
+B | 50 | 6 | Pass
+C | 45 | 5 | Pass
+P | 40 | 4 | Pass
+F | 0 | 0 | Fail
++ Gracing template
+Limit | Example
+Most grace in one subject | 5 marks
+Most grace for one student | 10 marks
+Most subjects with grace | 2
+Most failed subjects | 3
+%% Grades, grace and final result :: 19-21
+> Process the marks > Click the Grading box > Give grades > Next: gracing > ?Can anybody get grace? | Yes: Check and give the suggested grace > Next: final result > Make final result > Download Excel or print
++ Pass marks 40, at most 5 grace marks in a subject
+Student | Before | Grace | Final | Result
+Asha Rao | 72, A | - | 72, A | Pass
+Ravi Kumar | 38, F | 2 | 40, P | Pass after grace
+Meera Das | 31, F | - | 31, F | Fail, needs 9
+! Both the marks before grace and after grace are saved and shown in Excel.
 ## Invigilator Dashboard New
 %% Allot invigilators :: 1-6, 13
 > Allot the seats first > Add the invigilators > Open Allot invigilators > ?Allot at random? | No: Drag a person onto each room > Click Suggest invigilators > Check the rooms > Save
@@ -107,6 +155,14 @@ Item | Amount
 4 courses x 300 | 1,200
 Exam fine | 100
 Payable | 1,300
+## Delete and Archive Exam Form Submissions
+> Open the exam > Exam forms > Submissions tab > Tick the students > Delete selected > ?Can it be deleted? | No: Read the reason, for example marks are entered > Enter the reason and delete > ?Is the fee paid? | Yes: The money moves to the credit ledger > Fee and exam roll are reversed > Details move to Archived > [Student] Submits the form again
++ Three students ticked for the exam Sem 1 Nov 2026
+Student | Fee | Paid | Result
+Asha (R101) | 900 | 0 | Deleted: fee 900 and 3 exam roll entries removed
+Bela (R102) | 900 | 900 | Deleted: 900 moved to the credit ledger
+Chitra (R103) | 900 | 900 | Not deleted: marks are entered
+! Asha and Bela are in the Archived tab and can submit again. The credit of Bela can pay the new exam fee. Nothing of Chitra is changed.
 ## Exam Forms of an Exam
 > [Exam office] Open Exam forms of the exam > Create or copy a form > Drag in the fields > Save form > [Student] Open form 2b or 2c > ?Is it a remedial exam? | Yes: 2c takes the supplementary fee of the selected exam > Submit the form
 + Remedial fee in form 2c

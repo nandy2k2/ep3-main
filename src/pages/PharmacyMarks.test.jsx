@@ -343,7 +343,7 @@ test('general marks structure: free component names, add and remove components, 
   await waitFor(() => expect(calls.some(c => c.method === 'post')).toBe(true));
   const body = calls.find(c => c.method === 'post').data;
   expect(body.kind).toBe('general');
-  expect(body.components).toEqual([{ code: '', name: 'Practical', fullmarks: 100, subcomponents: [{ name: 'Experiment', fullmarks: 50, scaledmarks: 100, questions: 4 }], remedial: { maxmarks: null, copied: false, subcomponents: [] } }]);
+  expect(body.components).toEqual([{ code: '', name: 'Practical', fullmarks: 100, trackpass: false, passmarks: null, subcomponents: [{ name: 'Experiment', fullmarks: 50, scaledmarks: 100, questions: 4 }], remedial: { maxmarks: null, copied: false, subcomponents: [] } }]);
 });
 
 test('remedial assignment lists only remedial sub-components; courses of either kind can be chosen on both pages', async () => {

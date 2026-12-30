@@ -171,7 +171,7 @@ export function Output({ name, make, disabled }) {
   </>;
 }
 export function Popup({ open, onClose, title, subtitle, icon, color = '#4f46e5', actions, children, width = 'md' }) {
-  return <Dialog open={open} onClose={onClose} maxWidth={width} fullWidth PaperProps={paper}>
+  return <Dialog open={open} onClose={onClose} maxWidth={width} fullWidth PaperProps={paper} sx={{ '& .MuiDialog-container': { pt: '65px', boxSizing: 'border-box' }, '& .MuiDialog-paper': { my: 2, maxHeight: 'calc(100% - 32px)' } }}>
     <DialogTitle component="div" sx={{ display: 'flex', alignItems: 'center', gap: 1.5, bgcolor: alpha(color, 0.06), borderBottom: '1px solid', borderColor: alpha(color, 0.15) }}>{icon && <Badge icon={icon} color={color} size={42} />}<Box sx={{ flex: 1, minWidth: 0 }}><T bold size={19}>{title}</T>{subtitle && <T muted size={13.5}>{subtitle}</T>}</Box><IconButton aria-label="Close" onClick={onClose}><Close /></IconButton></DialogTitle>
     <DialogContent sx={{ ...inputScope, pt: '20px !important' }}><FieldTheme>{children}</FieldTheme></DialogContent>
     {actions && <DialogActions sx={{ p: 2, borderTop: '1px solid #eef2f7' }}>{actions}</DialogActions>}

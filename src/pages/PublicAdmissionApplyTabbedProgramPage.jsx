@@ -881,7 +881,7 @@ export default function PublicAdmissionApplyTabbedProgramPage() {
                 {renderText("pin", "Pin")}
                 <Grid item xs={12} md={4}>
                   <TextField select fullWidth label="Gender" value={form.gender} onChange={(e) => updateForm("gender", e.target.value)}>
-                    {["Male", "Female", "Not specified"].map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
+                    {["Male", "Female"].map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
                   </TextField>
                 </Grid>
                 <Grid item xs={12} md={4}>

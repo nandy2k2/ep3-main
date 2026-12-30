@@ -1,18 +1,21 @@
 // Fees > Fees receipt settings: the columns and headings of a receipt, the terms printed at its end, and the receipt number format.
+// The receipts of the application, entrance test and provisional admission fee follow these settings, or get their own.
 // Click a card to change it beside a live preview. The drafts live in the popups, so typing does not re-render the page.
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Box, Button, ButtonBase, Chip, CircularProgress, IconButton, LinearProgress, MenuItem, Skeleton, Snackbar, Stack, Switch, TextField } from '@mui/material';
-import { ArrowBackRounded, ArrowDownwardRounded, ArrowUpwardRounded, GavelOutlined, NumbersRounded, ReceiptLongOutlined, RestartAltRounded, SaveOutlined, SchoolOutlined, TableRowsOutlined } from '@mui/icons-material';
+import { ArrowBackRounded, ArrowDownwardRounded, ArrowUpwardRounded, AssignmentTurnedInOutlined, CheckCircleRounded, EventAvailableOutlined, GavelOutlined, HowToRegOutlined, LinkRounded, NumbersRounded, QuizOutlined, RadioButtonUncheckedRounded, ReceiptLongOutlined, RestartAltRounded, SaveOutlined, SchoolOutlined, TableRowsOutlined, TitleRounded, TuneRounded } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import ep1 from '../api/ep1';
 import global1 from './global1';
 import { HeroButton, Page, problem } from './OnboardingKit';
 import { Popup, T } from './FeesReportParts';
 import { COLUMNS, columnsOf, itemsHtml, termsHtml } from './feeReceiptLayout';
-import { receiptHtml } from './feeReceiptPrint';
+import { esc, receiptHtml } from './feeReceiptPrint';
 
 const URL = '/api/v2/fee-receipt-settings', auth = () => ({ headers: { Authorization: `Bearer ${global1.token}` } });
 const KIND = { counter: ['Counter fee receipt', 'Receipts made at the fee counter or by QR payment'], ledger: ['Fees Receipt page', 'Receipts printed for students from the fees ledger'] };
+// The three admission receipts: name, icon, colour, letters of the ready number format and sample amount.
+export const FEES = { application: ['Application fee', AssignmentTurnedInOutlined, '#4f46e5', 'APP', 500], entrance: ['Entrance test fee', QuizOutlined, '#c2410c', 'ENT', 1000], provisional: ['Provisional admission fee', HowToRegOutlined, '#0f766e', 'PRO', 10000] };
 export const RESETS = [['fy', 'Every financial year (1 April)'], ['year', 'Every calendar year (1 January)'], ['month', 'Every month'], ['never', 'Never']];
 const TOKENS = [['NO', 'Running number'], ['FY', 'Financial year'], ['FYS', 'Financial year, short'], ['YYYY', 'Year'], ['YY', 'Year, short'], ['MM', 'Month'], ['AY', 'Academic year of the fee'], ['PROGRAM', 'Program code']];
 const READY = [['RCPT/{FY}/{NO}', 'fy'], ['FEE-{YYYY}-{NO}', 'year'], ['{YY}{MM}-{NO}', 'month'], ['R{NO}', 'never']];
@@ -43,22 +46,25 @@ const starting = kind => COLUMNS[kind].map(([key, label, , show]) => ({ key, lab
 /* ---------- live preview with made-up figures ---------- */
 const ITEMS = [{ feegroup: 'Tuition', feeitem: 'Tuition fee', feecategory: 'General', feetype: 'Regular', feebook: 'Main', academicyear: '2026-27', semester: '1', noofitems: 1, unitamount: 40000, amount: 40000, previouspaid: 10000, previousbalance: 30000, paidamount: 20000, newpaid: 30000, newbalance: 10000, concession: 0, paid: 30000, balance: 10000, paymode: 'UPI', paydetails: 'Ref 4471', paiddate: '2026-07-14' },
   { feegroup: 'Library', feeitem: 'Library fee', feecategory: 'General', feetype: 'Regular', feebook: 'Main', academicyear: '2026-27', semester: '1', noofitems: 1, unitamount: 1500, amount: 1500, previouspaid: 0, previousbalance: 1500, paidamount: 1500, newpaid: 1500, newbalance: 0, concession: 0, paid: 1500, balance: 0, paymode: 'Cash', paydetails: '', paiddate: '2026-07-14' }];
-const SAMPLE = { student: 'Asha Kumar', regno: 'S-101', program: 'Bachelor of Commerce', programcode: 'BCOM', academicyear: '2026-27', semester: '1', section: 'A', paymode: 'UPI', referenceNumber: '4471', paiddate: '2026-07-14', totalpaid: 21500, items: ITEMS };
+const SAMPLE = { admissionyear: '2025-26', student: 'Asha Kumar', regno: 'S-101', program: 'Bachelor of Commerce', programcode: 'BCOM', academicyear: '2026-27', semester: '1', section: 'A', paymode: 'UPI', referenceNumber: '4471', paiddate: '2026-07-14', totalpaid: 21500, items: ITEMS };
 const LEDGER_COLUMNS = [['feegroup', 'Fee Group'], ['feeitem', 'Fee Item'], ['paid', 'Paid'], ['paymode', 'Pay Mode'], ['paydetails', 'Pay Details'], ['paiddate', 'Pay Date']];
-const ledgerHtml = s => `<!doctype html><title>Receipt</title><style>body{font-family:Arial;font-size:12px;color:#0f172a;margin:14px}h2{text-align:center;font-size:17px;margin:4px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #cbd5e1;padding:6px;text-align:left;overflow-wrap:anywhere}th,tfoot td{background:#eef3f7;font-weight:700}.n{text-align:right}</style><h2>Your institution</h2><h2>Fees Receipt</h2><p>Name: <b>Asha Kumar</b> &nbsp; Reg no: <b>S-101</b></p>${itemsHtml(columnsOf(s, 'ledger', LEDGER_COLUMNS), ITEMS, 'paid', 31500)}${termsHtml(s)}`;
+const ledgerHtml = s => `<!doctype html><title>Receipt</title><style>body{font-family:Arial;font-size:12px;color:#0f172a;margin:14px}h2{text-align:center;font-size:17px;margin:4px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #cbd5e1;padding:6px;text-align:left;overflow-wrap:anywhere}th,tfoot td{background:#eef3f7;font-weight:700}.n{text-align:right}</style><h2>Your institution</h2><h2>Fees Receipt</h2><p>Name: <b>Asha Kumar</b> &nbsp; Reg no: <b>S-101</b>${s.admissionyear ? ` &nbsp; ${esc(s.admissionyear)}: <b>2025-26</b>` : ''}</p>${itemsHtml(columnsOf(s, 'ledger', LEDGER_COLUMNS), ITEMS, 'paid', 31500)}${termsHtml(s)}`;
 export const previewHtml = (kind, settings, number) => (kind === 'ledger' ? ledgerHtml(settings) : receiptHtml({ receipt: { ...SAMPLE, transactionid: number || 'CF2-1-1784000000000' }, institution: { institutionname: 'Your institution', address: 'Your address' }, note: '', settings }, { group: true, address: false, semester: true }));
+// An admission receipt with its own heading and one line.
+export const feePreview = (scope, settings, number) => { const [name, , , , amount] = FEES[scope], item = { feegroup: 'Admission', feeitem: name, feecategory: 'Admission', academicyear: '2027-28', noofitems: 1, unitamount: amount, amount, previouspaid: 0, previousbalance: amount, paidamount: amount, newpaid: amount, newbalance: 0 }; return receiptHtml({ receipt: { ...SAMPLE, regno: '', section: '', semester: '', applicationno: 'APP/2027-28/0001', academicyear: '2027-28', admissionyear: '2027-28', heading: settings.heading?.trim() || `${name} receipt`, totalpaid: amount, items: [item], receiptno: number || `${FEES[scope][3]}-1024` }, institution: { institutionname: 'Your institution', address: 'Your address' }, note: '', settings }, { group: false, address: false, semester: false }); };
+const htmlOf = (scope, kind, settings) => (scope ? feePreview(scope, settings) : previewHtml(kind, settings));
 const Preview = memo(function Preview({ html }) {
   const [shown, setShown] = useState(html), box = useRef(null), [scale, setScale] = useState(0.6);
   useEffect(() => { const t = setTimeout(() => setShown(html), 250); return () => clearTimeout(t); }, [html]);
-  useEffect(() => { const fit = () => box.current?.clientWidth && setScale(Math.min(1, box.current.clientWidth / 760)); fit(); window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit); }, []);
+  useEffect(() => { const fit = () => box.current?.clientWidth && setScale(Math.min(1, box.current.clientWidth / 760)); fit(); window.addEventListener('resize', fit); const seen = typeof ResizeObserver === 'function' && box.current ? new ResizeObserver(fit) : null; seen?.observe(box.current); return () => { window.removeEventListener('resize', fit); seen?.disconnect(); }; }, []);
   return <Box sx={{ minWidth: 0, position: { lg: 'sticky' }, top: 0 }}><T bold size={13} muted sx={{ mb: 1 }}>Preview</T><Box sx={{ borderRadius: '16px', border: '1px solid #e2e8f0', p: 1.5, bgcolor: '#fff' }}><Box ref={box} sx={{ overflow: 'hidden', height: 780 * scale }}>
     <iframe title="Receipt preview" sandbox="" srcDoc={shown} style={{ width: 760, height: 780, border: 0, transform: `scale(${scale})`, transformOrigin: '0 0', background: '#fff' }} /></Box></Box></Box>;
 });
 
 /* ---------- popups ---------- */
-function useSaver(part, onSaved, onClose) {
+function useSaver(part, onSaved, onClose, scope) {
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(null);
-  const save = async (value, text) => { setBusy(true); setFailed(null); try { const r = await ep1.post(`${URL}/save`, { part, value }, auth()); onSaved(r.data.data, text); onClose(); } catch (e) { setFailed(problem(e)); setBusy(false); } };
+  const save = async (value, text) => { setBusy(true); setFailed(null); try { const r = await ep1.post(`${URL}/save`, { part, value, ...(scope ? { scope } : {}) }, auth()); onSaved(r.data.data, text); onClose(); } catch (e) { setFailed(problem(e)); } setBusy(false); };
   return { busy, failed, save };
 }
 const Actions = ({ busy, bad, onClose, onSave, extra }) => <>{extra}<Box sx={{ flex: 1 }} /><Button onClick={onClose} disabled={busy}>Cancel</Button><Button variant="contained" startIcon={busy ? <CircularProgress size={16} color="inherit" /> : <SaveOutlined />} disabled={busy || bad} onClick={onSave}>Save</Button></>;
@@ -76,21 +82,21 @@ const ColumnRow = memo(function ColumnRow({ col, error, first, last, onSet, onMo
   </Stack>;
 });
 const COLUMNS_NAME = Object.fromEntries([...COLUMNS.ledger, ...COLUMNS.counter].map(([k, l]) => [k, k === 'sl' ? 'Serial number' : l]));
-function ColumnsPopup({ kind, data, onSaved, onClose }) {
-  const [list, setList] = useState(() => (data[kind].length ? data[kind].map(c => ({ ...c, label: c.label || '' })) : starting(kind))), { busy, failed, save } = useSaver(kind, onSaved, onClose), errors = columnErrors(list), bad = Object.keys(errors).length > 0;
+function ColumnsPopup({ kind, data, scope, onSaved, onClose }) {
+  const [list, setList] = useState(() => (data[kind].length ? data[kind].map(c => ({ ...c, label: c.label || '' })) : starting(kind))), { busy, failed, save } = useSaver(kind, onSaved, onClose, scope), errors = columnErrors(list), bad = Object.keys(errors).length > 0;
   const set = useCallback((key, patch) => setList(l => l.map(c => (c.key === key ? { ...c, ...patch } : c))), []);
   const move = useCallback((key, by) => setList(l => { const i = l.findIndex(c => c.key === key), j = i + by; if (j < 0 || j >= l.length) return l; const n = [...l]; [n[i], n[j]] = [n[j], n[i]]; return n; }), []);
-  const html = useMemo(() => previewHtml(kind, { ...data, terms: data.terms.on ? data.terms : null, [kind]: list }), [kind, data, list]);
-  return <Popup open onClose={busy ? undefined : onClose} width="lg" icon={TableRowsOutlined} color="#4f46e5" title={`${KIND[kind][0]}: columns`} subtitle="Switch a column on or off, type its heading and move it" actions={<Actions busy={busy} bad={bad} onClose={onClose} onSave={() => save(list, 'Columns saved')} extra={data[kind].length > 0 && <Button color="warning" startIcon={<RestartAltRounded />} disabled={busy} onClick={() => save(null, 'The original columns are back')}>Original columns</Button>} />}>
+  const html = useMemo(() => htmlOf(scope, kind, { ...shown(data), terms: data.terms.on ? data.terms : null, [kind]: list }), [kind, data, list, scope]);
+  return <Popup open onClose={busy ? undefined : onClose} width="lg" icon={TableRowsOutlined} color="#4f46e5" title={`${scope ? `${FEES[scope][0]} receipt` : KIND[kind][0]}: columns`} subtitle="Switch a column on or off, type its heading and move it" actions={<Actions busy={busy} bad={bad} onClose={onClose} onSave={() => save(list, 'Columns saved')} extra={data[kind].length > 0 && <Button color="warning" startIcon={<RestartAltRounded />} disabled={busy} onClick={() => save(null, 'The original columns are back')}>Original columns</Button>} />}>
     <Failed failed={failed} />{errors.columns && <Alert severity="warning" sx={{ mb: 2 }}>{errors.columns}</Alert>}
     <Sides><Stack gap={1}>{list.map((c, i) => <ColumnRow key={c.key} col={c} error={errors[c.key] || failed?.errors?.[c.key]} first={!i} last={i === list.length - 1} onSet={set} onMove={move} />)}</Stack><Preview html={html} /></Sides>
   </Popup>;
 }
-function TermsPopup({ data, onSaved, onClose }) {
-  const [d, setD] = useState(() => ({ on: data.terms.on || !data.terms.text, title: data.terms.title || '', text: data.terms.text || '' })), { busy, failed, save } = useSaver('terms', onSaved, onClose), [tried, setTried] = useState(false);
+function TermsPopup({ data, scope, onSaved, onClose }) {
+  const [d, setD] = useState(() => ({ on: data.terms.on || !data.terms.text, title: data.terms.title || '', text: data.terms.text || '' })), { busy, failed, save } = useSaver('terms', onSaved, onClose, scope), [tried, setTried] = useState(false);
   const errors = { ...(d.on && !d.text.trim() ? { text: 'Enter the terms and conditions' } : d.text.length > 4000 ? { text: 'Use at most 4000 letters' } : {}), ...(d.title.trim().length > 80 ? { title: 'Use at most 80 letters' } : {}) };
-  const html = useMemo(() => previewHtml('counter', { ...data, terms: d.on ? d : null }), [data, d]);
-  return <Popup open onClose={busy ? undefined : onClose} width="lg" icon={GavelOutlined} color="#0f766e" title="Terms and conditions" subtitle="Printed at the end of every fees receipt" actions={<Actions busy={busy} onClose={onClose} onSave={() => { setTried(true); if (!Object.keys(errors).length) save(d, 'Terms and conditions saved'); }} />}>
+  const html = useMemo(() => htmlOf(scope, 'counter', { ...shown(data), terms: d.on ? d : null }), [data, d, scope]);
+  return <Popup open onClose={busy ? undefined : onClose} width="lg" icon={GavelOutlined} color="#0f766e" title="Terms and conditions" subtitle={`Printed at the end of every ${scope ? FEES[scope][0].toLowerCase() : 'fees'} receipt`} actions={<Actions busy={busy} onClose={onClose} onSave={() => { setTried(true); if (!Object.keys(errors).length) save(d, 'Terms and conditions saved'); }} />}>
     <Failed failed={failed} /><Sides><Stack gap={2}>
       <Flag on={d.on} onChange={on => setD(x => ({ ...x, on }))} label="Print on receipts" note={d.on ? 'New and old receipts show these terms' : 'The terms are kept but not printed'} />
       <TextField label="Heading" value={d.title} onChange={e => setD(x => ({ ...x, title: e.target.value }))} error={!!errors.title} helperText={errors.title || 'Leave empty for no heading'} />
@@ -98,19 +104,34 @@ function TermsPopup({ data, onSaved, onClose }) {
     </Stack><Preview html={html} /></Sides>
   </Popup>;
 }
-function NumberPopup({ data, onSaved, onClose }) {
-  const n = data.number, [d, setD] = useState(() => ({ on: n.on || !n.format, format: n.format || READY[0][0], digits: n.digits || 5, reset: n.format ? n.reset : 'fy', next: String(data.next[n.format ? n.reset : 'fy']) })), [edited, setEdited] = useState(false), field = useRef(null);
-  const { busy, failed, save } = useSaver('number', onSaved, onClose), errors = numberErrors(d), bad = d.on && Object.keys(errors).length > 0, set = patch => setD(x => ({ ...x, ...patch }));
+// What a preview needs from the saved settings.
+const shown = data => ({ ...data, admissionyear: data.student?.admissionyear ? data.student.label : '' });
+function StudentPopup({ data, scope, onSaved, onClose }) {
+  const [d, setD] = useState(() => ({ admissionyear: !!data.student?.admissionyear, label: data.student?.label || 'Admission year' })), { busy, failed, save } = useSaver('student', onSaved, onClose, scope);
+  const error = d.admissionyear && !d.label.trim() ? 'Enter a heading' : d.label.trim().length > 40 ? 'Use at most 40 letters' : '';
+  const html = useMemo(() => htmlOf(scope, 'counter', { ...data, terms: data.terms.on ? data.terms : null, admissionyear: d.admissionyear ? d.label.trim() : '' }), [data, d, scope]);
+  return <Popup open onClose={busy ? undefined : onClose} width="lg" icon={EventAvailableOutlined} color="#7c3aed" title="Admission year on receipts" subtitle={`Printed beside the student details of every ${scope ? FEES[scope][0].toLowerCase() : 'fees'} receipt`} actions={<Actions busy={busy} bad={!!error} onClose={onClose} onSave={() => save(d, d.admissionyear ? 'The admission year is now printed' : 'The admission year is no longer printed')} />}>
+    <Failed failed={failed} /><Sides><Stack gap={2}>
+      <Flag on={d.admissionyear} onChange={admissionyear => setD(x => ({ ...x, admissionyear }))} label="Print the admission year" note={d.admissionyear ? 'New and old receipts show it' : 'Receipts show only the academic year of the fee'} />
+      <TextField label="Heading" value={d.label} disabled={!d.admissionyear} onChange={e => setD(x => ({ ...x, label: e.target.value }))} error={!!error} helperText={error || 'For example Admission year or Batch'} />
+      <Alert severity="info">{scope ? 'It is the academic year the applicant applied for.' : 'It comes from the admission year saved for the student. If a student has none, the line is left out. On admission fee receipts it is the year applied for.'}</Alert>
+    </Stack><Preview html={html} /></Sides>
+  </Popup>;
+}
+function NumberPopup({ data, scope, onSaved, onClose }) {
+  const ready = scope ? [[`${FEES[scope][3]}/{FY}/{NO}`, 'fy'], [`${FEES[scope][3]}-{YYYY}-{NO}`, 'year'], [`${FEES[scope][3]}{YY}{MM}-{NO}`, 'month'], [`${FEES[scope][3]}{NO}`, 'never']] : READY;
+  const n = data.number, [d, setD] = useState(() => ({ on: n.on || !n.format, format: n.format || ready[0][0], digits: n.digits || 5, reset: n.format ? n.reset : 'fy', next: String(data.next[n.format ? n.reset : 'fy']) })), [edited, setEdited] = useState(false), field = useRef(null);
+  const { busy, failed, save } = useSaver('number', onSaved, onClose, scope), errors = numberErrors(d), bad = d.on && Object.keys(errors).length > 0, set = patch => setD(x => ({ ...x, ...patch }));
   const reset = value => { setEdited(false); set({ reset: value, next: String(data.next[value]) }); };
   const insert = token => { const el = field.current, at = el?.selectionStart ?? d.format.length, end = el?.selectionEnd ?? at; set({ format: `${d.format.slice(0, at)}{${token}}${d.format.slice(end)}` }); };
   const submit = () => save(d.on ? { on: true, format: d.format, digits: Number(d.digits), reset: d.reset, ...(edited ? { next: Number(d.next) } : {}) } : errors.format ? { on: false } : { on: false, format: d.format, digits: Number(d.digits), reset: d.reset }, d.on ? 'Receipt number format saved' : 'The receipt number format is off');
   const err = k => (d.on && (errors[k] || failed?.errors?.[k])) || '';
-  return <Popup open onClose={busy ? undefined : onClose} width="md" icon={NumbersRounded} color="#c2410c" title="Receipt number format" subtitle="Used for new counter fee receipts. Receipts already made keep their number." actions={<Actions busy={busy} bad={bad} onClose={onClose} onSave={submit} />}>
+  return <Popup open onClose={busy ? undefined : onClose} width="md" icon={NumbersRounded} color="#c2410c" title="Receipt number format" subtitle={`Used for new ${scope ? FEES[scope][0].toLowerCase() : 'counter fee'} receipts. Receipts already made keep their number.`} actions={<Actions busy={busy} bad={bad} onClose={onClose} onSave={submit} />}>
     <Failed failed={failed} /><Stack gap={2.25}>
-      <Flag on={d.on} onChange={on => set({ on })} label="Use my own receipt number" note={d.on ? 'Every new receipt gets the next number' : 'The transaction ID is printed as the receipt number'} />
+      <Flag on={d.on} onChange={on => set({ on })} label="Use my own receipt number" note={d.on ? 'Every new receipt gets the next number' : scope ? 'The older kind of number is printed, such as APF-1024' : 'The transaction ID is printed as the receipt number'} />
       {d.on && <>
         <Box sx={{ p: 2.5, borderRadius: '18px', color: '#fff', background: 'linear-gradient(120deg, #9a3412, #ea580c)' }}><T size={12.5} sx={{ opacity: 0.9 }}>Next receipt</T><T bold size={25} sx={{ overflowWrap: 'anywhere' }}>{errors.format || errors.next ? '—' : example(d, Number(d.next))}</T>{!errors.format && !errors.next && <T size={13} sx={{ opacity: 0.9 }}>Then {example(d, Number(d.next) + 1)}</T>}</Box>
-        <Box><T bold size={13} sx={{ mb: 1 }}>Start from a ready format</T><Stack direction="row" gap={1} flexWrap="wrap">{READY.map(([f, r]) => <Chip key={f} label={example({ format: f, digits: d.digits }, 1)} onClick={() => { setEdited(false); set({ format: f, reset: r, next: String(data.next[r]) }); }} color={d.format === f ? 'warning' : 'default'} variant={d.format === f ? 'filled' : 'outlined'} />)}</Stack></Box>
+        <Box><T bold size={13} sx={{ mb: 1 }}>Start from a ready format</T><Stack direction="row" gap={1} flexWrap="wrap">{ready.map(([f, r]) => <Chip key={f} label={example({ format: f, digits: d.digits }, 1)} onClick={() => { setEdited(false); set({ format: f, reset: r, next: String(data.next[r]) }); }} color={d.format === f ? 'warning' : 'default'} variant={d.format === f ? 'filled' : 'outlined'} />)}</Stack></Box>
         <TextField label="Format" value={d.format} inputRef={field} onChange={e => set({ format: e.target.value })} error={!!err('format')} helperText={err('format') || 'Type your own letters, then click below to add a changing part'} />
         <Stack direction="row" gap={1} flexWrap="wrap">{TOKENS.map(([k, l]) => <Chip key={k} size="small" label={`${l} {${k}}`} onClick={() => insert(k)} sx={{ bgcolor: '#fff7ed', color: '#9a3412', fontWeight: 600 }} />)}</Stack>
         <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1.6fr 1fr 1fr' } }}>
@@ -121,6 +142,37 @@ function NumberPopup({ data, onSaved, onClose }) {
         <T muted size={12.5}>The year and month come from the payment date. All programs share one running number.</T>
       </>}
     </Stack>
+  </Popup>;
+}
+
+/* ---------- receipts of the admission fees ---------- */
+const Choice = ({ on, color, title, note, icon: Icon, disabled, onClick }) => <ButtonBase onClick={onClick} disabled={disabled} role="radio" aria-checked={on} aria-label={title} sx={{ p: 2, borderRadius: '18px', textAlign: 'left', justifyContent: 'flex-start', gap: 1.5, border: '2px solid', borderColor: on ? color : '#e2e8f0', bgcolor: on ? `${color}0d` : '#fff', transition: 'all .15s', '&:hover': { borderColor: color } }}><Icon sx={{ color: on ? color : '#94a3b8' }} /><Box sx={{ flex: 1 }}><T bold size={15}>{title}</T><T muted size={12.5}>{note}</T></Box>{on ? <CheckCircleRounded sx={{ color }} /> : <RadioButtonUncheckedRounded sx={{ color: '#cbd5e1' }} />}</ButtonBase>;
+const Row = ({ icon: Icon, title, text, color, onClick }) => <ButtonBase onClick={onClick} aria-label={`Change ${title.toLowerCase()}`} sx={{ width: '100%', p: 1.5, gap: 1.5, borderRadius: '16px', textAlign: 'left', border: '1px solid #e6eaf2', bgcolor: '#fff', '&:hover': { borderColor: color, bgcolor: `${color}08` } }}><Box sx={{ width: 38, height: 38, borderRadius: '12px', display: 'grid', placeItems: 'center', bgcolor: `${color}1a`, color, flexShrink: 0 }}><Icon fontSize="small" /></Box><Box sx={{ flex: 1, minWidth: 0 }}><T bold size={14.5}>{title}</T><T muted size={12.5} sx={{ overflowWrap: 'anywhere' }}>{text}</T></Box><T bold size={13} sx={{ color }}>Change</T></ButtonBase>;
+function HeadingField({ scope, value, color, onSaved }) {
+  const [text, setText] = useState(value), { busy, failed, save } = useSaver('heading', onSaved, () => {}, scope), long = text.trim().length > 60, same = text.trim() === value;
+  useEffect(() => { setText(value); }, [value]);
+  const go = async () => { await save(text.trim(), 'Heading saved'); };
+  return <Stack direction="row" gap={1.5} alignItems="flex-start" sx={{ p: 1.5, borderRadius: '16px', border: '1px solid #e6eaf2' }}><Box sx={{ width: 38, height: 38, borderRadius: '12px', display: 'grid', placeItems: 'center', bgcolor: `${color}1a`, color, flexShrink: 0 }}><TitleRounded fontSize="small" /></Box><TextField size="small" fullWidth label="Heading of the receipt" placeholder={`${FEES[scope][0]} receipt`} value={text} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !same && !long) go(); }} error={long || !!failed} helperText={long ? 'Use at most 60 letters' : failed?.message || `Leave empty for “${FEES[scope][0]} receipt”`} InputLabelProps={{ shrink: true }} /><Button disabled={busy || same || long} onClick={go} sx={{ color, mt: 0.25 }}>{busy ? <CircularProgress size={18} /> : 'Save'}</Button></Stack>;
+}
+const numberText = n => (n.number.on ? `Next receipt ${example(n.number, n.next[n.number.reset])}` : 'Off');
+function FeePopup({ scope, data, onSaved, onClose }) {
+  const [name, Icon, color] = FEES[scope], fee = data.fees[scope], used = fee.own ? fee : data, [open, setOpen] = useState(''), close = useCallback(() => setOpen(''), []), { busy, failed, save } = useSaver('own', onSaved, () => {}, scope);
+  const choose = async own => { if (own === fee.own || busy) return; await save(own, own ? `The ${name.toLowerCase()} receipt now has its own settings` : `The ${name.toLowerCase()} receipt now follows the Fees receipt settings`); };
+  const html = useMemo(() => feePreview(scope, { ...shown(used), heading: fee.own ? fee.heading : '', terms: used.terms.on ? used.terms : null }, used.number.on ? example(used.number, used.next[used.number.reset]) : ''), [scope, used, fee]);
+  const columns = fee.counter.length ? fee.counter.filter(c => c.show).map(c => c.label).join(', ') : 'Original columns', props = { data: fee, scope, onSaved, onClose: close };
+  return <Popup open onClose={onClose} width="lg" icon={Icon} color={color} title={`${name} receipt`} subtitle="Choose what this receipt shows. Changes are saved at once." actions={<><Box sx={{ flex: 1 }} /><Button variant="contained" onClick={onClose} sx={{ bgcolor: color, '&:hover': { bgcolor: color, filter: 'brightness(.92)' } }}>Done</Button></>}>
+    <Failed failed={failed} /><Sides><Stack gap={1.5}>
+      <Stack gap={1.25} role="radiogroup" aria-label="Settings of this receipt"><Choice on={!fee.own} color={color} icon={LinkRounded} title="Use the Fees receipt settings" note="Same columns, terms, admission year and running number as the fees receipt" disabled={busy} onClick={() => choose(false)} /><Choice on={fee.own} color={color} icon={TuneRounded} title="Own settings" note="Its own heading, columns, terms and running number" disabled={busy} onClick={() => choose(true)} /></Stack>
+      {busy && <LinearProgress sx={{ borderRadius: 2 }} />}
+      {fee.own ? <>
+        <HeadingField scope={scope} value={fee.heading} color={color} onSaved={onSaved} />
+        <Row icon={TableRowsOutlined} color={color} title="Columns" text={columns} onClick={() => setOpen('counter')} />
+        <Row icon={GavelOutlined} color={color} title="Terms and conditions" text={fee.terms.on ? fee.terms.text.split('\n')[0].slice(0, 90) : 'Off'} onClick={() => setOpen('terms')} />
+        <Row icon={EventAvailableOutlined} color={color} title="Admission year" text={fee.student.admissionyear ? `Shown as “${fee.student.label}”` : 'Off'} onClick={() => setOpen('student')} />
+        <Row icon={NumbersRounded} color={color} title="Receipt number" text={numberText(fee)} onClick={() => setOpen('number')} />
+      </> : <Alert severity="info" sx={{ borderRadius: '14px' }}>To change this receipt, change the Fees receipt settings, or choose Own settings. Own settings start as a copy.</Alert>}
+    </Stack><Preview html={html} /></Sides>
+    {open === 'counter' && <ColumnsPopup kind="counter" {...props} />}{open === 'terms' && <TermsPopup {...props} />}{open === 'student' && <StudentPopup {...props} />}{open === 'number' && <NumberPopup {...props} />}
   </Popup>;
 }
 
@@ -141,14 +193,18 @@ export default function FeeReceiptSettingsPage({ embedded }) {
   const labels = kind => (data[kind].length ? data[kind].filter(c => c.show).map(c => c.label) : COLUMNS[kind].filter(c => c[3]).map(c => c[1]));
   const body = <>
     {error && <Alert severity="error" action={<Button color="inherit" onClick={load}>Try again</Button>}>{error}</Alert>}
-    {!data && !error && <><LinearProgress sx={{ borderRadius: 2 }} /><Box sx={{ display: 'grid', gap: 2.25, gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' } }}>{[1, 2, 3, 4].map(i => <Skeleton key={i} variant="rounded" height={190} sx={{ borderRadius: '22px' }} />)}</Box></>}
+    {!data && !error && <><LinearProgress sx={{ borderRadius: 2 }} /><Box sx={{ display: 'grid', gap: 2.25, gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' } }}>{[1, 2, 3, 4, 5].map(i => <Skeleton key={i} variant="rounded" height={190} sx={{ borderRadius: '22px' }} />)}</Box></>}
     {data && <Box sx={{ display: 'grid', gap: 2.25, gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' } }}>
       {['counter', 'ledger'].map(k => <Card key={k} id={k} icon={k === 'counter' ? TableRowsOutlined : SchoolOutlined} color={k === 'counter' ? '#4f46e5' : '#0369a1'} title={`${KIND[k][0]}: columns`} note={KIND[k][1]} on={data[k].length > 0} status={data[k].length ? 'Your columns' : 'Original'} onOpen={setOpen}><Chips list={labels(k)} /></Card>)}
       <Card id="terms" icon={GavelOutlined} color="#0f766e" title="Terms and conditions" note="Printed at the end of every receipt" on={data.terms.on} status={data.terms.on ? 'On' : 'Off'} onOpen={setOpen}><T muted size={13.5} sx={{ whiteSpace: 'pre-wrap', maxHeight: 84, overflow: 'hidden' }}>{data.terms.text || 'No terms added yet'}</T></Card>
-      <Card id="number" icon={NumbersRounded} color="#c2410c" title="Receipt number" note="Format and running number of counter receipts" on={data.number.on} status={data.number.on ? 'On' : 'Off'} onOpen={setOpen}>{data.number.on ? <><T muted size={13}>Next receipt</T><T bold size={20} sx={{ overflowWrap: 'anywhere' }}>{example(data.number, data.next[data.number.reset])}</T></> : <T muted size={13.5}>The transaction ID is printed as the receipt number</T>}</Card>
+      <Card id="student" icon={EventAvailableOutlined} color="#7c3aed" title="Admission year" note="Printed beside the student details" on={!!data.student?.admissionyear} status={data.student?.admissionyear ? 'On' : 'Off'} onOpen={setOpen}><T muted size={13.5}>{data.student?.admissionyear ? `Receipts show “${data.student.label}” with the student’s admission year` : 'Receipts show only the academic year of the fee'}</T></Card>
+      <Card id="number" icon={NumbersRounded} color="#c2410c" title="Receipt number" note="Format and running number of new receipts" on={data.number.on} status={data.number.on ? 'On' : 'Off'} onOpen={setOpen}>{data.number.on ? <><T muted size={13}>Next receipt</T><T bold size={20} sx={{ overflowWrap: 'anywhere' }}>{example(data.number, data.next[data.number.reset])}</T></> : <T muted size={13.5}>The transaction ID is printed as the receipt number</T>}</Card>
     </Box>}
+    {data?.fees && <><Box sx={{ mt: 1 }}><T bold size={19}>Receipts of admission fees</T><T muted>Each one uses the settings above, or its own.</T></Box>
+      <Box sx={{ display: 'grid', gap: 2.25, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr', lg: '1fr 1fr 1fr' } }}>{Object.entries(FEES).map(([k, [name, icon, color]]) => { const f = data.fees[k], used = f.own ? f : data; return <Card key={k} id={`fee:${k}`} icon={icon} color={color} title={`${name} receipt`} note={f.own ? f.heading || `${name} receipt` : 'Follows the Fees receipt settings'} on={f.own} status={f.own ? 'Own settings' : 'Shared'} onOpen={setOpen}><Stack gap={0.5}>{[['Terms', used.terms.on ? 'Printed' : 'Off'], ['Admission year', used.student?.admissionyear ? 'Printed' : 'Off'], ['Receipt number', numberText(used)]].map(([l, v]) => <Stack key={l} direction="row" justifyContent="space-between" gap={2}><T muted size={13}>{l}</T><T bold size={13} sx={{ textAlign: 'right', overflowWrap: 'anywhere' }}>{v}</T></Stack>)}</Stack></Card>; })}</Box></>}
     {data?.updatedAt && <T muted size={12.5}>Last changed by {data.updatedby || 'staff'} on {new Date(data.updatedAt).toLocaleString('en-IN')}</T>}
-    {(open === 'counter' || open === 'ledger') && <ColumnsPopup kind={open} data={data} onSaved={saved} onClose={close} />}{open === 'terms' && <TermsPopup data={data} onSaved={saved} onClose={close} />}{open === 'number' && <NumberPopup data={data} onSaved={saved} onClose={close} />}
+    {open.startsWith('fee:') && <FeePopup scope={open.slice(4)} data={data} onSaved={saved} onClose={close} />}
+    {(open === 'counter' || open === 'ledger') && <ColumnsPopup kind={open} data={data} onSaved={saved} onClose={close} />}{open === 'terms' && <TermsPopup data={data} onSaved={saved} onClose={close} />}{open === 'student' && <StudentPopup data={data} onSaved={saved} onClose={close} />}{open === 'number' && <NumberPopup data={data} onSaved={saved} onClose={close} />}
     <Snackbar open={!!toast} autoHideDuration={3500} onClose={() => setToast('')}><Alert severity="success" variant="filled" onClose={() => setToast('')}>{toast}</Alert></Snackbar>
   </>;
   if (embedded) return <Stack gap={2.25}><Box><T bold size={22}>Fees receipt settings</T><T muted>Choose what a fees receipt shows and how it is numbered. Click a card to change it.</T></Box>{body}</Stack>;

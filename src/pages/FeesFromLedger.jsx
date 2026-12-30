@@ -15,6 +15,7 @@ import {
 } from '@mui/icons-material';
 import ep1 from '../api/ep1';
 import LedgerMatchPanel from './LedgerMatchPanel';
+import AdvancedMatchPanel from './AdvancedMatchPanel';
 import global1 from './global1';
 import { FieldTheme, inputScope } from './crm2FieldTheme';
 import CashDenominationEditor from './CashDenominationEditor';
@@ -25,6 +26,8 @@ import { QrList, QrPopup, QrSetup } from './CounterQrPay';
 import { get, post, msg, inr, sortSem, todayIndia, niceDate } from './feesDashboardApi';
 import { tableFix } from './feesDashboardUi';
 
+const ALL_MATCH = { admissionyear: true, academicyear: true, program: true, semester: true, category: true, quota: true };
+
 const COLOR = '#0f766e';
 const MODES = ['Cash', 'UPI', 'Card', 'NEFT', 'RTGS', 'Cheque', 'QR code'];
 export const modeFields = {
@@ -32,7 +35,7 @@ export const modeFields = {
   NEFT: [['utrReference', 'UTR / reference number'], ['senderBankName', 'Sender bank'], ['receiverBankName', 'Receiver bank']],
   RTGS: [['utrReference', 'UTR / reference number'], ['senderBankName', 'Sender bank'], ['receiverBankName', 'Receiver bank']],
   Card: [['cardType', 'Card type'], ['utrReference', 'Reference number'], ['senderBankName', 'Sender bank'], ['receiverBankName', 'Receiver bank']],
-  UPI: [['upiReference', 'UPI transaction reference'], ['bankName', 'Bank name']]
+  UPI: [['upiReference', 'UPI transaction reference'], ['sourceBankName', 'Source bank'], ['receiverBankName', 'Receiver bank']]
 };
 const labels = Object.fromEntries(Object.values(modeFields).flat().concat([['denominations', 'Denomination details']]));
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
@@ -40,6 +43,8 @@ const r2 = v => Math.round(v * 100) / 100;
 // Same payment details text and reference Counter Fee 4a sends.
 export const paymentDetailsText = (mode, d) => Object.keys(d).filter(k => !['chequeNumber', 'utrReference', 'upiReference'].includes(k) && d[k] && ((modeFields[mode] || []).some(([f]) => f === k) || k === 'denominations')).map(k => `${labels[k]}: ${d[k]}`).join('; ');
 export const referenceFor = (mode, d) => (['NEFT', 'RTGS', 'Card'].includes(mode) ? d.utrReference || '' : mode === 'UPI' ? d.upiReference || '' : '');
+// What must be filled before a cheque or UPI payment is saved. A cheque may have a later date: Cheque reconciliation reminds staff to deposit it.
+export const counterErrors = (mode, d) => (mode === 'Cheque' ? { ...(String(d.bankName || '').trim().length < 2 ? { bankName: 'Enter the bank' } : {}), ...(/^\d{6,10}$/.test(String(d.chequeNumber || '').trim()) ? {} : { chequeNumber: 'Enter 6 to 10 digits' }), ...(d.chequeDate ? {} : { chequeDate: 'Choose the cheque date' }) } : mode === 'UPI' && !String(d.upiReference || '').trim() ? { upiReference: 'Enter the UPI reference' } : {});
 const initials = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const box = { p: 2.25, borderRadius: '18px', bgcolor: '#fff', border: '1px solid #e6eaf2', boxShadow: '0 10px 30px rgba(15,23,42,.04)' };
 
@@ -108,11 +113,11 @@ export const StudentFinder = memo(function StudentFinder({ onPick, picked }) {
 
 /* ---------- payment details (own state: typing here does not re-render the fee table) ---------- */
 const PaymentPanel = memo(function PaymentPanel({ rows, total, balance, busy, onAllocate, onPay, onQr, onQrList, qrBusy, programcode, resetKey, credit = 0 }) {
-  const [mode, setMode] = useState('Cash'), [details, setDetails] = useState({}), [remarks, setRemarks] = useState(''), [cash, setCash] = useState(null), [cashError, setCashError] = useState('');
+  const [mode, setMode] = useState('Cash'), [details, setDetails] = useState({}), [remarks, setRemarks] = useState(''), [cash, setCash] = useState(null), [cashError, setCashError] = useState(''), [tried, setTried] = useState(false), wrong = counterErrors(mode, details), errors = tried ? wrong : {};
   useEffect(() => { setCash(null); }, [resetKey]);
   // Editing an amount after confirming cash un-confirms it (same as Counter Fee 4a).
   useEffect(() => { setCash(c => (c !== null && Math.abs(c - total) > 0.001 ? null : c)); }, [total]);
-  useEffect(() => { setDetails({}); setRemarks(''); }, [resetKey]);
+  useEffect(() => { setDetails({}); setRemarks(''); setTried(false); }, [resetKey]);
   const whole = credit > 0 && total <= 0;
   const cashOk = mode !== 'Cash' || (cash !== null && Math.abs(cash - total) < 0.001);
   return (
@@ -125,7 +130,7 @@ const PaymentPanel = memo(function PaymentPanel({ rows, total, balance, busy, on
       {whole && <Alert severity="success">The credit covers the whole amount, so there is nothing more to collect.</Alert>}
       {!whole && <><CounterFeePartialPayment key={`${resetKey}-${balance}`} balance={balance} amount={total} disabled={busy || !rows.length} onApply={onAllocate} />
       <Typography component="div" variant="caption" fontWeight={700} color="text.secondary" sx={{ mt: 2, mb: 0.75 }}>PAYMENT MODE</Typography>
-      <ToggleButtonGroup exclusive value={mode} onChange={(_, v) => { if (v) { setMode(v); setDetails({}); setCash(null); } }} sx={{ flexWrap: 'wrap', gap: 0.75, '& .MuiToggleButton-root': { border: '1px solid #e2e8f0 !important', borderRadius: '10px !important', px: 2, textTransform: 'none', fontWeight: 700 }, '& .Mui-selected': { bgcolor: `${alpha(COLOR, 0.12)} !important`, color: `${COLOR} !important`, borderColor: `${COLOR} !important` } }}>
+      <ToggleButtonGroup exclusive value={mode} onChange={(_, v) => { if (v) { setMode(v); setDetails({}); setCash(null); setTried(false); } }} sx={{ flexWrap: 'wrap', gap: 0.75, '& .MuiToggleButton-root': { border: '1px solid #e2e8f0 !important', borderRadius: '10px !important', px: 2, textTransform: 'none', fontWeight: 700 }, '& .Mui-selected': { bgcolor: `${alpha(COLOR, 0.12)} !important`, color: `${COLOR} !important`, borderColor: `${COLOR} !important` } }}>
         {MODES.map(m => <ToggleButton key={m} value={m}>{m === 'QR code' && <QrCode2 sx={{ fontSize: 18, mr: 0.5 }} />}{m}</ToggleButton>)}
       </ToggleButtonGroup>
       {mode === 'Cash' ? <>
@@ -138,13 +143,13 @@ const PaymentPanel = memo(function PaymentPanel({ rows, total, balance, busy, on
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.5, mt: 2 }}>
           {(modeFields[mode] || []).map(([f, l]) => (f === 'cardType'
             ? <Autocomplete key={f} size="small" options={['Debit', 'Credit']} value={details[f] || null} onChange={(_, v) => setDetails(p => ({ ...p, [f]: v || '' }))} renderInput={p => <TextField {...p} label={l} />} />
-            : <TextField key={f} size="small" label={l} type={f === 'chequeDate' ? 'date' : 'text'} InputLabelProps={f === 'chequeDate' ? { shrink: true } : undefined} value={details[f] || ''} onChange={e => setDetails(p => ({ ...p, [f]: e.target.value }))} inputProps={{ 'aria-label': l }} />))}
+            : <TextField key={f} size="small" label={l} type={f === 'chequeDate' ? 'date' : 'text'} InputLabelProps={f === 'chequeDate' ? { shrink: true } : undefined} value={details[f] || ''} onChange={e => setDetails(p => ({ ...p, [f]: e.target.value }))} error={!!errors[f]} helperText={errors[f]} inputProps={{ 'aria-label': l, maxLength: 100 }} />))}
         </Box>)}
       {mode === 'Cash' && cash !== null && <Alert severity="success" sx={{ mt: 1.5 }}>Cash of {inr(cash)} confirmed</Alert>}
-      {mode === 'Cheque' && <Alert severity="info" sx={{ mt: 1.5 }}>Cheques are recorded as pending; the ledger updates after the cheque is realised.</Alert>}</>}
+      {mode === 'Cheque' && <Alert severity="info" sx={{ mt: 1.5 }}>You get a receipt marked “Subject to realisation”. The cheque waits in Cheque reconciliation, and the student ledger changes only after it is accepted there or found in the bank statement.</Alert>}</>}
       <TextField fullWidth multiline minRows={2} size="small" label="Remarks" value={remarks} onChange={e => setRemarks(e.target.value)} sx={{ mt: 2 }} inputProps={{ 'aria-label': 'Remarks', maxLength: 300 }} />
       {whole ? <Button fullWidth size="large" variant="contained" startIcon={<Receipt />} disabled={busy} onClick={() => onPay({ mode: 'Credit ledger', details: {}, remarks })} sx={{ mt: 2, py: 1.4, borderRadius: '14px', fontWeight: 800, fontSize: 16, background: 'linear-gradient(120deg, #7c3aed, #4f46e5)' }}>{busy ? 'Posting…' : `Use ${inr(credit)} credit & generate receipt`}</Button>
-        : mode === 'QR code' ? <QrSetup programcode={programcode} busy={qrBusy} disabled={busy || !rows.length} total={total} onCreate={o => onQr({ ...o, remarks })} /> : <Button fullWidth size="large" variant="contained" startIcon={<Receipt />} disabled={busy || total <= 0 || !cashOk} onClick={() => onPay({ mode, details, remarks })}
+        : mode === 'QR code' ? <QrSetup programcode={programcode} busy={qrBusy} disabled={busy || !rows.length} total={total} onCreate={o => onQr({ ...o, remarks })} /> : <Button fullWidth size="large" variant="contained" startIcon={<Receipt />} disabled={busy || total <= 0 || !cashOk} onClick={() => { setTried(true); if (!Object.keys(wrong).length) onPay({ mode, details, remarks }); }}
         sx={{ mt: 2, py: 1.4, borderRadius: '14px', fontWeight: 800, fontSize: 16, background: `linear-gradient(120deg, ${COLOR}, #4f46e5)` }}>
         {busy ? 'Posting…' : `Collect ${inr(total)} & generate receipt`}
       </Button>}
@@ -153,19 +158,20 @@ const PaymentPanel = memo(function PaymentPanel({ rows, total, balance, busy, on
   );
 });
 
-export default function FeesFromLedger({ options, onPosted, withCredit = false }) {
+// advanced = the Advanced fee collection screen: the ledger is created from Assign structure advanced.
+export default function FeesFromLedger({ options, onPosted, withCredit = false, advanced = false }) {
   const [student, setStudent] = useState(null), [scope, setScope] = useState({ academicyear: '', programcode: '', semester: '' }), [payday, setPayday] = useState(todayIndia());
   const [data, setData] = useState(null), [busy, setBusy] = useState(false), [paying, setPaying] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [selection, setSelection] = useState([]), [amounts, setAmounts] = useState({}), [receipt, setReceipt] = useState(null), [qr, setQr] = useState(null), [qrBusy, setQrBusy] = useState(false), [qrList, setQrList] = useState(false), [round, setRound] = useState(0);
   const [wallet, setWallet] = useState(null), [creditWish, setCreditWish] = useState(null), [receipts, setReceipts] = useState([]);
 
-  const [plan, setPlan] = useState(null), [match, setMatch] = useState({ gender: true, quota: true });
+  const [plan, setPlan] = useState(null), [match, setMatch] = useState(advanced ? ALL_MATCH : { gender: true, quota: true }), [structure, setStructure] = useState('');
 
   const asked = useRef(0);
   const pick = useCallback(s => {
-    asked.current += 1; setBusy(false); setStudent(s); setData(null); setPlan(null); setError(''); setNotice(''); setWallet(null); setCreditWish(null); setReceipts([]);
+    asked.current += 1; setBusy(false); setStudent(s); setData(null); setPlan(null); setError(''); setNotice(''); setWallet(null); setCreditWish(null); setReceipts([]); setStructure(''); if (advanced) setMatch(ALL_MATCH);
     setScope({ academicyear: s.academicyear || '', programcode: s.programcode || '', semester: String(s.semester || '') });
-  }, []);
+  }, [advanced]);
   const programs = useMemo(() => (options.programs || []).filter(p => p.year === scope.academicyear), [options.programs, scope.academicyear]);
   const program = programs.find(p => String(p.programcode).toLowerCase() === scope.programcode.toLowerCase()) || null;
   const semesters = useMemo(() => {
@@ -174,11 +180,11 @@ export default function FeesFromLedger({ options, onPosted, withCredit = false }
   }, [options, scope, program]);
 
   // match: which extra student details a fee must have when the ledger is created. create: the user confirmed the fees shown.
-  const load = async (keep = false, create = false, rules = match) => {
+  const load = async (keep = false, create = false, rules = match, chosen = structure) => {
     if (!student) return; const turn = ++asked.current;
     setBusy(true); setError(''); if (!keep) { setReceipt(null); setNotice(''); setReceipts([]); }
     try {
-      const [r, w] = await Promise.all([post('/collect/prepare', { studentid: student._id, ...scope, payday, match: rules, create }), withCredit ? get(`/credit/student/${student._id}`) : null]);
+      const [r, w] = await Promise.all([post('/collect/prepare', { studentid: student._id, ...scope, payday, match: rules, create, ...(advanced ? { advanced: true, structureid: chosen } : {}) }), withCredit ? get(`/credit/student/${student._id}`) : null]);
       // Another student was picked meanwhile: this answer is not theirs.
       if (turn !== asked.current) return;
       setWallet(w?.data?.data || null); setCreditWish(null);
@@ -191,9 +197,9 @@ export default function FeesFromLedger({ options, onPosted, withCredit = false }
   };
 
   const now = useRef(null); now.current = load;
-  const rematch = useCallback(m => { setMatch(m); now.current(true, false, m); }, []), createLedger = useCallback(() => now.current(true, true), []);
+  const rematch = useCallback(m => { setMatch(m); setStructure(''); now.current(true, false, m, ''); }, []), choose = useCallback(id => { setStructure(id); now.current(true, false, undefined, id); }, []), createLedger = useCallback(() => now.current(true, true), []);
   // A changed year, program, semester or date makes the fees on offer out of date.
-  useEffect(() => setPlan(null), [scope, payday]);
+  useEffect(() => { setPlan(null); setStructure(''); }, [scope, payday]);
 
   const rows = useMemo(() => data?.rows || [], [data]);
   const picked = useMemo(() => rows.filter(r => selection.includes(r._id)), [rows, selection]);
@@ -213,18 +219,20 @@ export default function FeesFromLedger({ options, onPosted, withCredit = false }
     setPaying(true); setError(''); setReceipts([]);
     try {
       if (credit > 0) {
-        const { data: { data: d } } = await post('/credit/pay', { studentid: student._id, items: items.map(i => ({ id: i.id, amount: i.amountreceived })), credit, paiddate: payday, paymode: mode, reference: referenceFor(mode, details), chequenumber: details.chequeNumber || '', paydetails: paymentDetailsText(mode, details), remarks });
+        const { data: { data: d } } = await post('/credit/pay', { studentid: student._id, items: items.map(i => ({ id: i.id, amount: i.amountreceived })), credit, paiddate: payday, paymode: mode, reference: referenceFor(mode, details), chequenumber: details.chequeNumber || '', paydetails: paymentDetailsText(mode, details), ...(mode === 'Cheque' ? { bankname: details.bankName, chequedate: details.chequeDate } : {}), remarks });
         const made = [d.money && ['Payment receipt', d.money], d.credit && ['Credit receipt', d.credit]].filter(Boolean);
+        if (d.cheque) made.unshift(['Cheque receipt', { transactionid: d.transactionid, amount: r2(items.reduce((t, i) => t + i.amountreceived, 0) - d.creditused) }]);
         setReceipts(made); setReceipt(made[0]?.[1].transactionid || null);
-        setNotice(`${inr(d.creditused)} paid from credit${d.money ? ` and ${inr(d.money.amount)} received` : ''}.${d.cheque ? ' The cheque is recorded as pending; the ledger updates after it is realised.' : ''}`);
+        setNotice(`${inr(d.creditused)} paid from credit${d.money ? ` and ${inr(d.money.amount)} received` : ''}.${d.cheque ? ' The cheque waits in Cheque reconciliation; the ledger updates after it is realised.' : ''}`);
         onPosted?.(); await load(true); return;
       }
       const r = await ep1.post('/api/v2/counterfee2/pay', {
         colid: global1.colid, user: global1.user, name: global1.name, paiddate: payday, paymode: mode,
         referenceNumber: referenceFor(mode, details), chequenumber: details.chequeNumber || '', paydetails: paymentDetailsText(mode, details),
-        remarks, transactionremarks: remarks, feecounter: global1.user, items
+        remarks, transactionremarks: remarks, feecounter: global1.user, items, ...(mode === 'Cheque' ? { checkcheque: true, bankname: details.bankName, chequedate: details.chequeDate } : {})
       });
-      if (r.data.cheque) setNotice(`${r.data.pending || items.length} cheque payment(s) recorded as pending. The ledger updates after the cheque is realised.`);
+      if (r.data.cheque) setReceipt(r.data.transactionid);
+      if (r.data.cheque) setNotice(`Cheque of ${inr(total)} received. It waits in Cheque reconciliation; the ledger updates after it is realised.`);
       else {
         setReceipt(r.data.transactionid);
         setNotice(`Payment posted. Receipt no ${r.data.data?.receiptno || r.data.transactionid}`);
@@ -283,7 +291,9 @@ export default function FeesFromLedger({ options, onPosted, withCredit = false }
           {error && <Alert severity="error" onClose={() => setError('')}>{error}</Alert>}
           {notice && <Alert severity="success" onClose={() => setNotice('')}>{notice}</Alert>}
           {receipts.length > 1 && <Stack direction="row" gap={1} flexWrap="wrap">{receipts.map(([l, r]) => <Button key={l} variant="outlined" startIcon={<Receipt />} onClick={() => setReceipt(r.transactionid)} sx={{ borderRadius: '12px' }}>{l} · {inr(r.amount)}</Button>)}</Stack>}
-          {plan && <LedgerMatchPanel plan={plan} match={match} busy={busy} onMatch={rematch} onCreate={createLedger} />}
+          {plan && advanced && <AdvancedMatchPanel plan={plan} match={match} busy={busy} onMatch={rematch} onChoose={choose} onCreate={createLedger} />}
+          {data?.cheques?.length > 0 && <Alert severity="info" sx={{ borderRadius: '14px' }}><b>Cheques waiting for realisation</b><Stack direction="row" gap={1} flexWrap="wrap" sx={{ mt: 1 }}>{data.cheques.map(c => <Button key={c.transactionid} size="small" variant="outlined" startIcon={<Receipt />} onClick={() => setReceipt(c.transactionid)} sx={{ borderRadius: '10px' }}>Receipt · {c.chequenumber ? `Cheque ${c.chequenumber}` : 'Cheque'} · {inr(c.amount)}</Button>)}</Stack></Alert>}
+          {plan && !advanced && <LedgerMatchPanel plan={plan} match={match} busy={busy} onMatch={rematch} onCreate={createLedger} />}
           {data && <>
             {wallet && <CreditBar wallet={wallet} usable={usable} value={credit} total={total} onChange={setCreditWish} />}
             <Stack spacing={1}>

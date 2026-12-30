@@ -93,6 +93,20 @@ test('the AI that validates the form can be chosen with key and model, and is sa
   expect(ep1.post.mock.calls[0][1].criteria.ai).toEqual({ provider: 'Claude', keyid: K, model: 'claude-b' });
 });
 
+test('Address block 3 replaces Address block 2: a form shows only one of them', async () => {
+  render(<FormBuilder formid="ug_form" onClose={jest.fn()} onSaved={jest.fn()} />); await screen.findByTestId('field-Full name'); const add = n => screen.getByRole('button', { name: `Add Address block ${n}` });
+  fireEvent.click(add(2)); expect(add(3)).toHaveAttribute('aria-disabled', 'true'); expect(screen.getByText('Remove Address block 2 first')).toBeInTheDocument(); fireEvent.click(add(3)); expect(screen.queryByTestId('field-Address 3')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Remove Address 2' })); fireEvent.click(add(3)); expect(screen.getByTestId('field-Address 3')).toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Save form' })).toBeEnabled();
+  const f = (type, isactive) => ({ uid: type, type, label: type, fieldname: type, options: [], isactive }), of = on => problems([{ sections: [{ fields: [f('addresspanel2', on), f('addresspanel3', true)] }] }]);
+  expect(of(false).size).toBe(0); expect(of(true).get('addresspanel3')[0]).toMatch(/not both/);
+});
+
+test('Diploma block is added once and can be required', async () => {
+  render(<FormBuilder formid="ug_form" onClose={jest.fn()} onSaved={jest.fn()} />); await screen.findByTestId('field-Full name');
+  fireEvent.click(screen.getByRole('button', { name: 'Add Diploma block' })); fireEvent.click(screen.getByTestId('field-Diploma')); expect(screen.getByText('Applicants must fill it in')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Add Diploma block' })).toHaveAttribute('aria-disabled', 'true'); expect(screen.getByRole('button', { name: 'Save form' })).toBeEnabled();
+});
+
 test('saved field names are locked and an untitled field blocks saving', async () => {
   render(<FormBuilder formid="ug_form" onClose={jest.fn()} onSaved={jest.fn()} />);
   fireEvent.click(await screen.findByTestId('field-Full name'));

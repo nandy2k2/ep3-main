@@ -181,6 +181,8 @@ export function menuitemsall() {
           <ListItem button component={RouterLink} to="/menu-master/fees-type"><ListItemText primary="Fees type master" /></ListItem>
           <ListItem button component={RouterLink} to="/menu-master/fees-entry"><ListItemText primary="Fees entry" /></ListItem>
           <ListItem button component={RouterLink} to="/menu-master/class-entry"><ListItemText primary="Class Entry" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/course-assessment"><ListItemText primary="Subject Entry" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/teacher-subjects"><ListItemText primary="Teacher Subject" /></ListItem>
           <ListItem button component={RouterLink} to="/onboarding/practical-batch-new"><ListItemText primary="Practical batch new" /></ListItem>
           <ListItem button component={RouterLink} to="/syllabus-ayurveda"><ListItemText primary="Syllabus entry new" /></ListItem>
           <ListItem button component={RouterLink} to="/onboarding/exam-duty"><ListItemText primary="Exam duty" /></ListItem>
@@ -189,12 +191,39 @@ export function menuitemsall() {
       <Accordion>
         <AccordionSummary expandIcon={<ArrowDropDownIcon />}><MenuStudentsIcon sx={{marginRight:1,flexShrink:0}}/><Typography>Menu Students</Typography></AccordionSummary>
         <AccordionDetails>
+          <ListItem button component={RouterLink} to="/menu-students/registration"><ListItemText primary="Registration" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-students/student-profile"><ListItemText primary="Student profile" /></ListItem>
           <ListItem button component={RouterLink} to="/menu-students/fees-collection"><ListItemText primary="Fees collection" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-students/extra-fees"><ListItemText primary="Extra fees payment" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-students/daily-sessions"><ListItemText primary="Daily Sessions" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/query"><ListItemText primary="Query" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/students"><ListItemText primary="Student upload" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/fees-assign"><ListItemText primary="Fees Assign" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/student-gr"><ListItemText primary="Student GR" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/student-leave-request"><ListItemText primary="Student Leave request" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/student-remark"><ListItemText primary="Student remark" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/material-download"><ListItemText primary="Material download" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/question-paper-view"><ListItemText primary="View question paper" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/question-bank-view"><ListItemText primary="View question bank" /></ListItem>
         </AccordionDetails>
       </Accordion>
       <Accordion>
         <AccordionSummary expandIcon={<ArrowDropDownIcon />}><MenuTeacherIcon sx={{marginRight:1,flexShrink:0}}/><Typography>Menu Teacher</Typography></AccordionSummary>
-        <AccordionDetails><Typography variant="body2" color="text.secondary">No pages yet</Typography></AccordionDetails>
+        <AccordionDetails>
+          <ListItem button component={RouterLink} to="/onboarding/homework-assign"><ListItemText primary="Homework assign" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/homework-check"><ListItemText primary="Check homework" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/admin-attendance"><ListItemText primary="Admin attendance" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/question-paper-entry"><ListItemText primary="Question paper entry" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/question-bank-entry"><ListItemText primary="Question bank entry" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/material-upload"><ListItemText primary="Material upload" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/social-detail"><ListItemText primary="Social detail" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/student-health-history"><ListItemText primary="Student Health History" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/student-meeting"><ListItemText primary="Student meeting" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/student-counselling"><ListItemText primary="Student counselling" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/assign-mentorship"><ListItemText primary="Assign mentorship" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/teacher-registration"><ListItemText primary="Teacher Registration" /></ListItem>
+          <ListItem button component={RouterLink} to="/menu-teacher/leave-apply"><ListItemText primary="Leave apply" /></ListItem>
+        </AccordionDetails>
       </Accordion>
       <Accordion>
         <AccordionSummary expandIcon={<ArrowDropDownIcon />}><AdminPanelSettingsIcon sx={{marginRight:1,flexShrink:0}}/><Typography>Menu System</Typography></AccordionSummary>
@@ -204,8 +233,6 @@ export function menuitemsall() {
           <ListItem button component={RouterLink} to="/menu-system/roles"><ListItemText primary="Role list" /></ListItem>
           <ListItem button component={RouterLink} to="/menu-system/role-allocation"><ListItemText primary="Role allocation" /></ListItem>
           <ListItem button component={RouterLink} to="/menu-system/user-allocation"><ListItemText primary="User Allocation" /></ListItem>
-          <ListItem button component={RouterLink} to="/onboarding/course-assessment"><ListItemText primary="Subject Entry" /></ListItem>
-          <ListItem button component={RouterLink} to="/onboarding/teacher-subjects"><ListItemText primary="Teacher Subject" /></ListItem>
           <ListItem button component={RouterLink} to="/menu-system/password"><ListItemText primary="Password" /></ListItem>
           <ListItem button component={RouterLink} to="/menu-system/admission-category-change"><ListItemText primary="Admission Category Change" /></ListItem>
           <ListItem button component={RouterLink} to="/menu-system/db-backup"><ListItemText primary="DB Backup new" /></ListItem>
@@ -233,6 +260,7 @@ export function menuitemsall() {
           <ListItem button component={RouterLink} to="/menu-utility/campus-placement"><ListItemText primary="Campus Placement" /></ListItem>
           <ListItem button component={RouterLink} to="/menu-utility/scholarship-entry"><ListItemText primary="Scholarship entry" /></ListItem>
           <ListItem button component={RouterLink} to="/menu-utility/syllabus-view"><ListItemText primary="Syllabus view" /></ListItem>
+          <ListItem button component={RouterLink} to="/onboarding/query-view"><ListItemText primary="View query" /></ListItem>
         </AccordionDetails>
       </Accordion>
       <Accordion>
@@ -3117,31 +3145,8 @@ export function menuitemsall() {
         <AccordionSummary><OnboardingIcon sx={{mr:1}}/>{open&&<Typography sx={{fontSize:14}}>Onboarding</Typography>}</AccordionSummary>
         <AccordionDetails>{[
           ['/onboarding/employees','Employee onboarding'],
-          ['/onboarding/students','Student upload'],
-          ['/onboarding/fees-assign','Fees Assign'],
-          ['/onboarding/student-gr','Student GR'],
-          ['/onboarding/student-leave-request','Student Leave request'],
-          ['/onboarding/student-remark','Student remark'],
           ['/onboarding/student-remark-report','Student remark report'],
-          ['/onboarding/material-upload','Material upload'],
-          ['/onboarding/material-download','Material download'],
           ['/onboarding/timeslot-master','Timeslot master'],
-          ['/onboarding/admin-attendance','Admin attendance'],
-          ['/onboarding/admin-attendance-report','Admin attendance report'],
-          ['/onboarding/homework-assign','Homework assign'],
-          ['/onboarding/homework-check','Check homework'],
-          ['/onboarding/question-paper-entry','Question paper entry'],
-          ['/onboarding/question-bank-entry','Question bank entry'],
-          ['/onboarding/question-paper-view','View question paper'],
-          ['/onboarding/question-bank-view','View question bank'],
-          ['/onboarding/query','Query'],
-          ['/onboarding/query-view','View query'],
-          ['/onboarding/teacher-registration','Teacher Registration'],
-          ['/onboarding/assign-mentorship','Assign mentorship'],
-          ['/onboarding/social-detail','Social detail'],
-          ['/onboarding/student-health-history','Student Health History'],
-          ['/onboarding/student-counselling','Student counselling'],
-          ['/onboarding/student-meeting','Student meeting'],
           ['/onboarding/certificate-type-master','Certificate type master']
         ].map(([path,title])=><ListItem key={path} button component={RouterLink} to={path}><ListItemIcon><OnboardingIcon/></ListItemIcon>{open&&<ListItemText primary={title} primaryTypographyProps={{fontSize:14,whiteSpace:'normal'}}/>}</ListItem>)}</AccordionDetails>
       </Accordion>
@@ -7488,6 +7493,13 @@ export function menuitemsall() {
             {open && <ListItemText primaryTypographyProps={{ fontSize: '14px' }} primary="Outward report" />}
           </ListItem>
 
+          <ListItem button component={RouterLink} to="/onboarding/admin-attendance-report">
+            <ListItemIcon>
+              <PersonIcon />
+            </ListItemIcon>
+            {open && <ListItemText primaryTypographyProps={{ fontSize: '14px' }} primary="Admin attendance report" />}
+          </ListItem>
+
           <ListItem button component={RouterLink} to="/onboarding/mentor-assignment-report">
             <ListItemIcon>
               <PersonIcon />
@@ -11628,6 +11640,8 @@ export function menuitemsall() {
           <ListItem button component={RouterLink} to="/settings-dummy-purchase-new-data"><ListItemIcon><FactCheckOutlinedIcon /></ListItemIcon>{open && <ListItemText primary="Dummy purchase new data" />}</ListItem>
           <ListItem button component={RouterLink} to="/settings-ayurveda-exam-dummy-data"><ListItemIcon><FactCheckOutlinedIcon /></ListItemIcon>{open && <ListItemText primary="Ayurveda exam dummy data generator" />}</ListItem>
           <ListItem button component={RouterLink} to="/settings-finance-dummy-data"><ListItemIcon><FactCheckOutlinedIcon /></ListItemIcon>{open && <ListItemText primary="Finance dummy data generator" />}</ListItem>
+          <ListItem button component={RouterLink} to="/settings-gst-data-generator"><ListItemIcon><FactCheckOutlinedIcon /></ListItemIcon>{open && <ListItemText primary="GST data generator" />}</ListItem>
+          <ListItem button component={RouterLink} to="/settings-menu-dummy-data"><ListItemIcon><FactCheckOutlinedIcon /></ListItemIcon>{open && <ListItemText primary="Menu dummy data generator" />}</ListItem>
 
 
 

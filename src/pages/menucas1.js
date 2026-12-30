@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { orderMenuTree as originalOrderMenuTree } from './menuOrder';
 import {localizeMenu} from '../localization/menu';
+import { applyMenuOrder, nodeLinks, nodeText } from '../utils/savedMenuOrder';
 import { explicitRolePaths, roleMenuRules as orderedRoleRules } from '../utils/menuPresentation';
 import { styled } from '@mui/material/styles';
 import MuiAccordion from '@mui/material/Accordion';
@@ -52,7 +53,7 @@ import { menuaccounts } from './menuaccounts';
 import { menumanagement } from './menumanagement';
 import { menubudget } from './menubudget';
 
-const orderMenuTree=(tree,rules,role)=>localizeMenu(originalOrderMenuTree(tree,rules,role),rules);
+const orderMenuTree=(tree,rules,role)=>applyMenuOrder(originalOrderMenuTree(tree,rules,role),rules.menuOrder);
 const getlink=()=>{
   return '/eventlistwithcolid/' + global1.colid;
 }
@@ -330,55 +331,10 @@ const filterAllRoleMenuTree = (menuTree, selectedGroup) => {
   return React.cloneElement(menuTree, menuTree.props, accordions);
 };
 
-const MenuCas1FilteredTree = () => {
-  const role = global1.role || '';
+// The menu a role sees, before translation.
+function buildRoleMenu(role, rules, selectedGroup = '') {
   const normalizedRole = normalizeMenuText(role);
-  const [rules, setRules] = useState([]);
-  const [menuLoading,setMenuLoading]=useState(true);
-  const [menuError,setMenuError]=useState(false);
-  const [retry,setRetry]=useState(0);
-
-  useEffect(() => {
-    if(normalizedRole==='sysadmin'){setRules([]);setMenuLoading(false);setMenuError(false);return;}
-    let active=true;
-    let pending=false;
-    setMenuLoading(true);setMenuError(false);
-    const loadRules = async () => {
-      if(pending)return;
-      pending=true;
-      try {
-        const data=await loadEffectiveMenu();
-        if(active){setRules(data);setMenuError(false);}
-      } catch (err) {
-        if(active){setRules([]);setMenuError(true);}
-      } finally {
-        pending=false;
-        if(active)setMenuLoading(false);
-      }
-    };
-
-    loadRules();
-    const timer=setInterval(loadRules,30000);
-    window.addEventListener('focus',loadRules);
-    window.addEventListener('campus-menu-access-updated',loadRules);
-    return ()=>{active=false;clearInterval(timer);window.removeEventListener('focus',loadRules);window.removeEventListener('campus-menu-access-updated',loadRules);};
-  }, [normalizedRole,retry]);
-
-  if(normalizedRole==='sysadmin')return localizeMenu(menuitemsall());
-  if(menuLoading)return <Box role="status" aria-live="polite" sx={{p:2}}>
-    <Typography variant="body2" sx={{mb:1}}>Loading menu…</Typography><LinearProgress/>
-    {Array.from({length:7},(_,index)=><Skeleton key={index} height={42} sx={{mt:1}}/>)}
-  </Box>;
-  if(menuError)return <Box sx={{p:1}}><Alert severity="error">Unable to load menu.</Alert><Button onClick={()=>setRetry(value=>value+1)}>Retry</Button></Box>;
-
   if (normalizedRole === 'all') {
-    const selectedGroup = (() => {
-      try {
-        return localStorage.getItem(allRoleMenuStorageKey) || '';
-      } catch {
-        return '';
-      }
-    })();
     return orderMenuTree(applyUnrestrictedDisplayGroups(filterAllRoleMenuTree(menuitemsall(), selectedGroup), rules, role), rules, role);
   }
 
@@ -424,10 +380,72 @@ const MenuCas1FilteredTree = () => {
     displayGroupsByKey,
     displayGroupsByPath
   ), rules, role);
+}
+
+// Its groups and pages in the order they are drawn, for User management dashboard > role > Menu order.
+export function roleMenuGroups(role, rules) {
+  const groups = new Map();
+  for (const node of flattenChildren(buildRoleMenu(role, rules).props.children)) {
+    const pages = nodeLinks(node), name = nodeText(flattenChildren(node.props?.children)[0]).trim();
+    if (!pages.length || !name) continue;
+    if (!groups.has(name)) groups.set(name, { name, pages: [] });
+    const own = groups.get(name).pages;
+    for (const page of pages) if (!own.some(p => p.path === page.path)) own.push(page);
+  }
+  return [...groups.values()];
+}
+
+const MenuCas1FilteredTree = () => {
+  const role = global1.role || '';
+  const normalizedRole = normalizeMenuText(role);
+  const [rules, setRules] = useState([]);
+  const [menuLoading,setMenuLoading]=useState(true);
+  const [menuError,setMenuError]=useState(false);
+  const [retry,setRetry]=useState(0);
+
+  useEffect(() => {
+    if(normalizedRole==='sysadmin'){setRules([]);setMenuLoading(false);setMenuError(false);return;}
+    let active=true;
+    let pending=false;
+    setMenuLoading(true);setMenuError(false);
+    const loadRules = async () => {
+      if(pending)return;
+      pending=true;
+      try {
+        const data=await loadEffectiveMenu();
+        if(active){setRules(data);setMenuError(false);}
+      } catch (err) {
+        if(active){setRules([]);setMenuError(true);}
+      } finally {
+        pending=false;
+        if(active)setMenuLoading(false);
+      }
+    };
+
+    loadRules();
+    const timer=setInterval(loadRules,30000);
+    window.addEventListener('focus',loadRules);
+    window.addEventListener('campus-menu-access-updated',loadRules);
+    return ()=>{active=false;clearInterval(timer);window.removeEventListener('focus',loadRules);window.removeEventListener('campus-menu-access-updated',loadRules);};
+  }, [normalizedRole,retry]);
+
+  if(normalizedRole==='sysadmin')return localizeMenu(menuitemsall());
+  if(menuLoading)return <Box role="status" aria-live="polite" sx={{p:2}}>
+    <Typography variant="body2" sx={{mb:1}}>Loading menu…</Typography><LinearProgress/>
+    {Array.from({length:7},(_,index)=><Skeleton key={index} height={42} sx={{mt:1}}/>)}
+  </Box>;
+  if(menuError)return <Box sx={{p:1}}><Alert severity="error">Unable to load menu.</Alert><Button onClick={()=>setRetry(value=>value+1)}>Retry</Button></Box>;
+
+  const selectedGroup = (() => {
+    if (normalizedRole !== 'all') return '';
+    try {
+      return localStorage.getItem(allRoleMenuStorageKey) || '';
+    } catch {
+      return '';
+    }
+  })();
+  return localizeMenu(buildRoleMenu(role, rules, selectedGroup), rules);
 };
-
-
-
 
 export function mainListItems({ open }) {
   return (

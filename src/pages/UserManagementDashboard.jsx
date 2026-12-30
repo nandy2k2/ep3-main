@@ -6,7 +6,7 @@ import {
 import { alpha, useTheme } from '@mui/material/styles';
 import {
   Add, AdminPanelSettings, ArrowForward, Autorenew, Close, ContentCopy, ExpandMore, GroupAdd, Groups, Lock, PersonAdd, Refresh, Save, School, Search,
-  Shield, UnfoldLess, UnfoldMore, Visibility, VisibilityOff, Inbox
+  Shield, SwapVert, UnfoldLess, UnfoldMore, Visibility, VisibilityOff, Inbox
 } from '@mui/icons-material';
 import { DataGrid } from '@mui/x-data-grid';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -617,7 +617,7 @@ export default function UserManagementDashboard() {
                 <Typography variant="body2" color="text.secondary">{role.description || `${plural(role.groups.length, isStudent(role.name) ? 'program' : 'department')} · ${plural(role.users, 'user')}`}</Typography>
               </Box>
             </Stack>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0,1fr))' }, gap: 2.5 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0,1fr))', lg: 'repeat(3, minmax(0,1fr))' }, gap: 2.5 }}>
               {appControlled(role.name)
                 ? <BigBox locked icon={AdminPanelSettings} accent={accent} title="Access control" count="All" unit="pages"
                     caption={`${role.name} sees every menu page. This is controlled by the app and cannot be changed here.`} action="Controlled by the app" />
@@ -630,6 +630,10 @@ export default function UserManagementDashboard() {
                       action="Edit menu access" onClick={() => setDialog({ kind: 'access' })} />}
               <BigBox icon={isStudent(role.name) ? School : Groups} accent={accents[(accents.indexOf(accent) + 1) % accents.length]} title="Users" count={role.users.toLocaleString()} unit={role.users === 1 ? 'user' : 'users'}
                 caption={`Across ${plural(role.groups.length, isStudent(role.name) ? 'program' : 'department')}`} action="View and add users" onClick={() => setDialog({ kind: 'users' })} />
+              {/^sysadmin$/i.test(role.name)
+                ? <BigBox locked icon={SwapVert} accent="#0d9488" title="Menu order" count="Standard" unit="" caption="Sysadmin always sees the full standard menu, so there is always one login with nothing moved." action="Standard order" />
+                : <BigBox icon={SwapVert} accent="#0d9488" title="Menu order" count={role.menuorder ? 'Arranged' : 'Standard'} unit=""
+                    caption="Drag and drop to sort the menu groups, and the pages inside each group, for everybody in this role." action="Arrange the menu" onClick={() => go(`${home}/${encodeURIComponent(role.name)}/menu-order`)} />}
             </Box>
             <Card sx={{ borderRadius: '18px', border: '1px solid', borderColor: 'divider', boxShadow: 'none', p: 3 }}>
               <Typography fontWeight={700} sx={{ mb: 2 }}>Users by {isStudent(role.name) ? 'program' : 'department'}</Typography>

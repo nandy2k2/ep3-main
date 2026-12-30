@@ -10,10 +10,10 @@ import { Cancel, card, colors, errorText, Hero, heroButtonSx, inputSx, Modal, Pi
 
 // Settings > Finance dummy data generator (/settings-finance-dummy-data). colid comes from the login token on the server.
 const api = async (path, data) => (await ep1({ url: `/api/v2/finance-dummy-data${path}`, method: data === undefined ? 'get' : 'post', data, headers: { Authorization: 'Bearer ' + global1.token } })).data;
-const box = { ...card(theme.main, false), p: { xs: 2, md: 3 }, mb: 3 };
-const Heading = ({ icon: Icon, children, note, action, color = theme.main }) => <Stack direction="row" alignItems="center" gap={1.5} sx={{ mb: 2 }}><Avatar variant="rounded" sx={{ borderRadius: '12px', bgcolor: alpha(color, 0.1), color }}><Icon /></Avatar><Box sx={{ flex: 1, minWidth: 0 }}><Typography component="div" role="heading" aria-level={2} sx={{ fontSize: 18, fontWeight: 800 }}>{children}</Typography>{note && <Typography variant="body2" color="text.secondary">{note}</Typography>}</Box>{action}</Stack>;
+export const box = { ...card(theme.main, false), p: { xs: 2, md: 3 }, mb: 3 };
+export const Heading = ({ icon: Icon, children, note, action, color = theme.main }) => <Stack direction="row" alignItems="center" gap={1.5} sx={{ mb: 2 }}><Avatar variant="rounded" sx={{ borderRadius: '12px', bgcolor: alpha(color, 0.1), color }}><Icon /></Avatar><Box sx={{ flex: 1, minWidth: 0 }}><Typography component="div" role="heading" aria-level={2} sx={{ fontSize: 18, fontWeight: 800 }}>{children}</Typography>{note && <Typography variant="body2" color="text.secondary">{note}</Typography>}</Box>{action}</Stack>;
 
-const whole = (v, [min, max]) => (/^\d+$/.test(String(v).trim()) && Number(v) >= min && Number(v) <= max ? '' : `Enter a whole number from ${min} to ${max}`);
+export const whole = (v, [min, max]) => (/^\d+$/.test(String(v).trim()) && Number(v) >= min && Number(v) <= max ? '' : `Enter a whole number from ${min} to ${max}`);
 const some = (list, [min, max], word) => (list.length < min || list.length > max ? `Choose ${min} to ${max} ${word}` : '');
 export const needsConfirm = (form, own) => form.existingusers || own.accounts > 0 || own.vouchers > 0;
 export function formErrors(form, info) {
@@ -34,7 +34,7 @@ const Choice = memo(function Choice({ checked, onChange, label, on, off, icon: I
     control={<Checkbox checked={checked} onChange={e => onChange(e.target.checked)} sx={{ p: 0.5, mr: 1, '&.Mui-checked': { color } }} />}
     label={<Stack direction="row" gap={1} alignItems="center"><Box sx={{ flex: 1 }}><Typography sx={{ fontWeight: 800, fontSize: 15 }}>{label}</Typography><Typography variant="body2" color="text.secondary">{checked ? on : off}</Typography></Box><Icon sx={{ color, opacity: 0.8 }} /></Stack>} />;
 });
-const Num = ({ label, value, onChange, error, hint }) => <TextField fullWidth size="small" label={label} value={value} onChange={e => onChange(e.target.value)} inputProps={{ inputMode: 'numeric', maxLength: 2 }} error={!!error} helperText={error || hint} sx={inputSx} />;
+export const Num = ({ label, value, onChange, error, hint }) => <TextField fullWidth size="small" label={label} value={value} onChange={e => onChange(e.target.value)} inputProps={{ inputMode: 'numeric', maxLength: 2 }} error={!!error} helperText={error || hint} sx={inputSx} />;
 const Many = ({ label, options, value, onChange, error, hint, text, onSearch, loading }) => <Autocomplete multiple disableCloseOnSelect limitTags={4} options={options} value={value} onChange={(_, v) => onChange(v)} loading={loading} getOptionLabel={text} isOptionEqualToValue={(a, b) => (a._id || a.programcode) === (b._id || b.programcode)}
   {...(onSearch ? { filterOptions: x => x, onInputChange: (_, v, why) => { if (why === 'input') onSearch(v); } } : {})} renderOption={(p, o, { selected }) => <li {...p} key={o._id || o.programcode}><Checkbox size="small" checked={selected} sx={{ mr: 1 }} />{text(o)}</li>}
   ChipProps={{ size: 'small' }} sx={{ '& .MuiOutlinedInput-root': { height: 'auto !important', minHeight: 42, py: '4px !important' } }} renderInput={p => <TextField {...p} size="small" label={label} error={!!error} helperText={error || hint} sx={inputSx} />} />;
@@ -82,7 +82,7 @@ const Setup = memo(function Setup({ info, busy, onStart }) {
   </>;
 });
 
-function Progress({ steps, run, working }) {
+export function Progress({ steps, run, working }) {
   const n = run.done.length, failed = run.status === 'Failed', percent = Math.round((n / steps.length) * 100);
   return <Box sx={box} aria-live="polite">
     <Heading icon={HourglassEmpty} note={failed ? 'Stopped. Delete the dummy data and generate it again.' : n === steps.length ? 'Every step is finished' : working ? steps[n]?.title : 'Paused. Click Continue to go on.'} action={<Typography sx={{ fontSize: 26, fontWeight: 800, color: failed ? colors.red : theme.main }}>{percent}%</Typography>}>Progress</Heading>

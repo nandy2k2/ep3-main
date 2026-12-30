@@ -13,18 +13,20 @@ export const css = `@page{size:A4;margin:12mm}*{box-sizing:border-box}body{margi
 table{width:100%;border-collapse:collapse;margin-top:14px}th{background:#0f766e;color:#fff;text-align:left;padding:8px;font-size:11.5px}td{padding:8px;border-bottom:1px solid #e2e8f0;overflow-wrap:anywhere}.n{text-align:right;white-space:nowrap}tfoot td{font-weight:700;font-size:14px;background:#f0fdfa;border-bottom:0}
 .words{margin-top:12px;font-weight:700}.pay{margin-top:12px;border:1px solid #cbd5e1;border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;gap:5px 24px}.pay span{color:#64748b}.pay div{overflow-wrap:anywhere}
 .note{margin-top:12px;color:#475569;white-space:pre-wrap}.foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:52px;color:#64748b;font-size:11px}.sign{border-top:1px solid #0f172a;padding-top:5px;color:#0f172a;min-width:180px;text-align:center}
+.hold{border:2px solid #b45309;color:#92400e;background:#fffbeb;border-radius:10px;padding:8px 12px;margin-top:12px;margin-bottom:12px;font-weight:700}
 .void{border:2px solid #b91c1c;color:#b91c1c;border-radius:10px;padding:8px 12px;margin-top:12px;font-weight:700}`;
 export function receiptHtml({ receipt: r, institution = {}, note = '', settings, duplicate }, { group = true, address = true, semester = true } = {}) {
   const line = (l, v, wide) => (v ? `<div${wide ? ' class="wide"' : ''}><span>${l}:</span> <b>${esc(v)}</b></div>` : '');
   const logo = /^(https?:|data:image\/)/i.test(institution?.logolink || '') ? `<img src="${esc(institution.logolink)}" alt="">` : '';
   const body = `<div class="page"><div class="head">${logo}<div><h1>${esc(institution?.institutionname || 'Fee receipt')}</h1>${institution?.address ? `<p>${esc(institution.address)}</p>` : ''}</div></div>
-<div class="title"><h2>FEE RECEIPT</h2><div>Receipt no: <b>${esc(receiptNo(r))}</b><br>Date: <b>${esc(day(r.paiddate))}</b></div></div>
+<div class="title"><h2>${esc((r.heading || 'Fee receipt').toUpperCase())}</h2><div>Receipt no: <b>${esc(receiptNo(r))}</b><br>Date: <b>${esc(day(r.paiddate))}</b></div></div>
+${r.pendingcheque ? '<div class="hold">CHEQUE RECEIVED. Subject to realisation: this receipt is valid only after the cheque is cleared by the bank.</div>' : ''}
 ${duplicate ? `<div class="void">DUPLICATE RECEIPT, copy ${esc(duplicate.copy)}. Issued on ${esc(day(duplicate.date))}${duplicate.by ? ` by ${esc(duplicate.by)}` : ''}</div>` : ''}
 ${r.cancelled ? `<div class="void">CANCELLED${r.cancelreason ? `: ${esc(r.cancelreason)}` : ''}</div>` : ''}
-<div class="who">${line('Student', r.student)}${line('Reg no', r.regno)}${line('Program', [r.program, r.programcode && r.programcode !== r.program && `(${r.programcode})`].filter(Boolean).join(' '))}${line('Academic year', r.academicyear)}${semester ? line('Semester', r.semester) : ''}${line('Section', r.section)}${line('Phone', r.phone)}${line('Email', r.email)}${address ? line('Address', r.address, true) : ''}</div>
+<div class="who">${line('Student', r.student)}${line('Application no', r.applicationno)}${line('Reg no', r.regno)}${line('Program', [r.program, r.programcode && r.programcode !== r.program && `(${r.programcode})`].filter(Boolean).join(' '))}${line('Academic year', r.academicyear)}${settings?.admissionyear ? line(settings.admissionyear, r.admissionyear) : ''}${semester ? line('Semester', r.semester) : ''}${line('Section', r.section)}${line('Phone', r.phone)}${line('Email', r.email)}${address ? line('Address', r.address, true) : ''}</div>
 ${itemsHtml(columnsOf(settings, 'counter', ORIGINAL, group ? [] : ['feegroup']), r.items, 'paidamount', r.totalpaid)}
 <div class="words">${esc(amountInWords(r.totalpaid))}</div>
-<div class="pay">${line('Payment mode', MODE[r.paymode] || r.paymode)}${line('Reference no', r.referenceNumber || r.chequenumber)}${line('Collected by', r.collectedbyname)}${line('Details', r.paydetails)}${line('Remarks', r.transactionremarks || r.remarks)}</div>
+<div class="pay">${line('Payment mode', MODE[r.paymode] || r.paymode)}${line('Reference no', r.referenceNumber || r.chequenumber)}${r.pendingcheque ? `${line('Cheque no', r.chequenumber)}${line('Bank', r.bankname)}${line('Cheque date', day(r.chequedate))}` : ''}${line('Collected by', r.collectedbyname)}${line('Details', r.paydetails)}${line('Remarks', r.transactionremarks || r.remarks)}</div>
 ${note ? `<div class="note">${esc(note)}</div>` : ''}
 <div class="foot"><div>Computer generated receipt</div><div class="sign">Authorised signatory</div></div>${termsHtml(settings)}</div>`;
   return `<!doctype html><html><head><meta charset="utf-8"><title>Receipt ${esc(receiptNo(r))}</title><style>${css}</style></head><body>${body}</body></html>`;
