@@ -25,8 +25,8 @@ export async function openBlob(load) {
 }
 
 /* ---------- printed papers ---------- */
-const pairs = list => `<table><tbody>${list.map(([k, v]) => `<tr><th style="width:44%">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>`, sign = (...n) => `<div class="sign">${n.map(x => `<span>${esc(x)}</span>`).join('')}</div>`;
-const amounts = t => pairs([...t.lines.map(([l, v]) => [l, money(v)]), ['Taxable income', money(t.taxable)], ['Tax on this income', money(t.slab)], ['Rebate', money(-t.rebate)], ['Surcharge', money(t.surcharge)], ['Cess 4%', money(t.cess)], ['Tax for the year', money(t.total)]]);
+export const pairs = list => `<table><tbody>${list.map(([k, v]) => `<tr><th style="width:44%">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>`, sign = (...n) => `<div class="sign">${n.map(x => `<span>${esc(x)}</span>`).join('')}</div>`;
+export const amounts = t => pairs([...t.lines.map(([l, v]) => [l, money(v)]), ['Taxable income', money(t.taxable)], ['Tax on this income', money(t.slab)], ['Rebate', money(-t.rebate)], ['Surcharge', money(t.surcharge)], ['Cess 4%', money(t.cess)], ['Tax for the year', money(t.total)]]);
 export function claimPaper({ d, person, claims, forms, institution, taxyear, proofs = [] }) {
   const rent = d.rents || [], months = r => { const [a, b] = [r.from, r.to].map(x => Number(x.slice(0, 4)) * 12 + Number(x.slice(5))); return b - a + 1; };
   return printPage(`${forms.claim} ${person.employee}`, `${letterhead(institution)}<h2>${esc(forms.claim)}${forms.oldclaim ? ` (earlier Form ${esc(forms.oldclaim)})` : ''}: statement of claims by the employee, section ${esc(forms.section)}</h2>${pairs([['Name', person.employee], ['Designation', person.designation || ''], ['PAN', person.pan || ''], ['Tax year', taxyear], ['Tax regime chosen', REGIME[d.regime][0]]])}

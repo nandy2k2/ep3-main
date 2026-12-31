@@ -6,6 +6,7 @@ import { ReadyForms } from './Crm2ReadyForms';
 import Crm2ReadyFormPage from './Crm2ReadyFormPage';
 import { FormSetupFlow } from './Crm2FormSetup';
 import { DESIGNS, SHEET, blankPerson, formErrors, personErrors, readRows, sampleRows, settle } from './readyFormRules';
+import { FORM_ORIGINAL, FORM_SCHEMES, formColourErrors, pageColours, toSave } from './readyFormColours';
 import { emailErrors } from './Crm2FormEmails';
 
 jest.mock('../api/ep1', () => { const fn = jest.fn(); fn.get = jest.fn(); fn.post = jest.fn(); return fn; });
@@ -72,3 +73,15 @@ test('the public form goes level, type, program, then place with Other, and send
   expect(last()[1]).toEqual(expect.objectContaining({ level: 'UG', type: 'Degree', programcode: 'BCA', country: 'India', state: 'Goa', district: 'North Goa', city: 'Panaji', captchaid: 'x2', captchaanswer: '23' })); expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/lead-login?colid=30');
 });
 test('a closed form is explained', async () => { ep1.get.mockRejectedValue({ response: { status: 404 } }); render(<MemoryRouter initialEntries={['/crm2-enquiry/x']}><Routes><Route path="/crm2-enquiry/:key" element={<Crm2ReadyFormPage />} /></Routes></MemoryRouter>); expect(await screen.findByText(/This form is closed/)).toBeInTheDocument(); });
+
+test('form colours: ready sets are readable, the preview changes, bad colours stop the save', async () => {
+  for (const [name, c] of FORM_SCHEMES) { expect([name, formColourErrors(c)]).toEqual([name, {}]); } expect(toSave(FORM_ORIGINAL)).toBeNull(); expect(pageColours({ ...FORM_ORIGINAL, text: '#ffffff' })).toBeNull();
+  const card = await staff(); fireEvent.click(card.getByRole('button', { name: 'Edit Enquiry' })); fireEvent.click(screen.getByRole('tab', { name: '3. Colours' })); fireEvent.click(screen.getByRole('button', { name: 'Maroon' })); await waitFor(() => expect(screen.getByTestId('form-sample')).toHaveStyle('background-color: #fdf2f4'));
+  fireEvent.change(screen.getByLabelText('Text code'), { target: { value: '#eeeeee' } }); expect(screen.getByText('Hard to see on: box background')).toBeInTheDocument(); fireEvent.click(screen.getByRole('button', { name: 'Save form' })); expect(ep1.post).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Ocean' })); fireEvent.click(screen.getByRole('button', { name: 'Save form' })); await waitFor(() => expect(ep1.post).toHaveBeenCalled()); expect(last()[1].colours).toEqual(FORM_SCHEMES[1][1]);
+});
+test('the public page uses the colours of the form', async () => {
+  ep1.get.mockResolvedValue({ data: { ...view, colours: FORM_SCHEMES[3][1] } }); const { container } = render(<MemoryRouter initialEntries={['/crm2-enquiry/x']}><Routes><Route path="/crm2-enquiry/:key" element={<Crm2ReadyFormPage />} /></Routes></MemoryRouter>); await screen.findByText('Ask us');
+  // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+  expect(getComputedStyle(container.querySelector('[data-enquiry]')).getPropertyValue('--campus-skin-main')).toBe('#9f1239');
+});

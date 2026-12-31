@@ -9,9 +9,9 @@ export const BRAND = 'var(--campus-skin-main, #4f46e5)';
 export const BRAND2 = 'var(--campus-skin-main, #7c3aed)';
 export const tint = (colour, amount) => `color-mix(in srgb, ${colour} ${Math.round(amount * 100)}%, transparent)`;
 
-export const FormHero = memo(function FormHero({ institution, form, applicationNo, status, compact }) {
-  return <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: { xs: 0, md: '26px' }, color: '#fff', px: { xs: 2.5, md: 4 }, py: compact ? 2 : { xs: 3, md: 4 },
-    background: `radial-gradient(1000px 300px at 0% 0%, ${alpha('#22d3ee', 0.35)}, transparent 60%), radial-gradient(800px 300px at 100% 0%, ${alpha('#f472b6', 0.35)}, transparent 60%), linear-gradient(120deg, #1e1b4b, #4f46e5 55%, #7c3aed)` }}>
+export const FormHero = memo(function FormHero({ institution, form, applicationNo, status, compact, band, ink }) {
+  return <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: { xs: 0, md: '26px' }, color: ink || '#fff', px: { xs: 2.5, md: 4 }, py: compact ? 2 : { xs: 3, md: 4 },
+    background: band || `radial-gradient(1000px 300px at 0% 0%, ${alpha('#22d3ee', 0.35)}, transparent 60%), radial-gradient(800px 300px at 100% 0%, ${alpha('#f472b6', 0.35)}, transparent 60%), linear-gradient(120deg, #1e1b4b, #4f46e5 55%, #7c3aed)` }}>
     <Stack direction="row" gap={2} alignItems="center">
       {institution?.logolink
         ? <Box component="img" src={institution.logolink} alt="Institution logo" sx={{ width: compact ? 44 : 64, height: compact ? 44 : 64, objectFit: 'contain', borderRadius: '16px', bgcolor: '#fff', p: 0.75 }} />

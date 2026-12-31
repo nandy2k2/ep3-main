@@ -2209,6 +2209,7 @@ const admissionSections = [
       "Wrong or missing academic year on step 1: open CRM 2 Admin Dashboard 2 > Form setup > the form > Form & validation and check the Academic years box. If it is empty, applicants see only 2027-28.",
       "Applications for a year are no longer open on this form: that year was removed after the applicant started. They choose a program for a year that is offered; add the year back if they should keep it.",
       "No programs on step 1: no programs are set up for that academic year (and level). Check program setup or choose another year.",
+      "Step 1 shows too many or too few programs: open the form in CRM 2 Admin Dashboard 2 > Form setup > Form & validation and check Programs to show. All programs lists every program of the year; Only linked programs lists only the programs assigned to the form for that year.",
       "Criteria check skipped: the form has no validation criteria, or it uses the default AI and no Gemini key is active in AI configuration. Field checks still run.",
       "Criteria check could not run: open the form's Validation criteria tab; the reason of the last failure is shown there (key refused, no credit, wrong model). Correct the key or model, click Test, then Save form.",
       "Next keeps showing a criteria problem: fix the answer named in the red box; the check runs again on the next Next.",

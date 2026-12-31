@@ -32,7 +32,8 @@ import FormEmails from './Crm2FormEmails';
 import ApplicationNumberCard from './Crm2ApplicationNumber';
 import PdfColoursCard from './Crm2PdfColours';
 import { EmailAnalyticsCard } from './Crm2EmailAnalytics';
-import { FormYearsBox } from './admissionFormYears';
+import { FormYearsBox, formYears } from './admissionFormYears';
+import { FormProgramsBox } from './admissionFormPrograms';
 import { ArrangeDialog, DuplicateDialog, MoveButtons, freeName, joinSections, movePage, moveSection, sectionProblem } from './Crm2FormTools';
 import { DocumentsEditor, documentProblems, fromDocuments, toDocuments } from './Crm2FormDocuments';
 
@@ -268,6 +269,7 @@ export function FormSetupFlow({ rootCrumb }) {
       <Stack direction="row" alignItems="center" gap={2}>
         <Avatar variant="rounded" sx={{ width: 56, height: 56, borderRadius: '16px', bgcolor: alpha(ACCENT, 0.12), color: ACCENT }}><DynamicFormOutlined /></Avatar>
         <Box sx={{ flex: 1 }}><Typography component="div" sx={{ fontSize: '24px !important', fontWeight: 800 }}>{form.title}</Typography><Typography variant="body2" color="text.secondary">{form.formid}{form.description ? ` · ${form.description}` : ''}</Typography></Box>
+        {form.programchoice === 'Linked' && <Chip icon={<School />} label="Shows only linked programs" sx={{ fontWeight: 700, bgcolor: alpha(ASSIGN, 0.1), color: ASSIGN, '& .MuiChip-icon': { color: ASSIGN } }} />}
         <Button variant="outlined" startIcon={<ContentCopy />} onClick={() => setCopying(form)} sx={{ borderRadius: '10px' }}>Duplicate form</Button>
         <Chip label={form.isactive === 'Yes' ? 'Active' : 'Inactive'} sx={{ fontWeight: 700, bgcolor: alpha(form.isactive === 'Yes' ? '#059669' : '#64748b', 0.1), color: form.isactive === 'Yes' ? '#059669' : '#64748b' }} />
       </Stack>
@@ -413,7 +415,7 @@ function PreviewForm({ pages }) {
 
 export function FormBuilder({ formid, onClose, onSaved }) {
   const [loading, setLoading] = useState(!!formid), [error, setError] = useState(''), [saving, setSaving] = useState(false);
-  const [meta, setMeta] = useState({ title: '', newformid: '', level: '', description: '', isactive: 'Yes', academicyears: [], defaultacademicyear: '' });
+  const [meta, setMeta] = useState({ title: '', newformid: '', level: '', description: '', isactive: 'Yes', academicyears: [], defaultacademicyear: '', programchoice: 'All' }), [linking, setLinking] = useState(false), [linkRevision, setLinkRevision] = useState(0);
   const [pages, setPages] = useState(() => toPages([])), [pageIdx, setPageIdx] = useState(0), [selected, setSelected] = useState(''), [tab, setTab] = useState(0);
   const [aiChoice, setAiChoice] = useState(null), [mandatory, setMandatory] = useState(['']), [additional, setAdditional] = useState(['']), [docs, setDocs] = useState([]), [removedDocs, setRemovedDocs] = useState([]), [dirty, setDirty] = useState(false), [dragging, setDragging] = useState(null), [arranging, setArranging] = useState(false);
   useEffect(() => {
@@ -422,7 +424,7 @@ export function FormBuilder({ formid, onClose, onSaved }) {
     api.get(`/forms/${encodeURIComponent(formid)}`, undefined, c.signal).then(r => {
       const { form, fields, criteria, documents } = r.data;
       setDocs(toDocuments(documents)); setRemovedDocs([]);
-      setMeta({ title: form.title || '', newformid: '', level: form.level || '', description: form.description || '', isactive: form.isactive || 'Yes', academicyears: form.academicyears || [], defaultacademicyear: form.defaultacademicyear || '' });
+      setMeta({ title: form.title || '', newformid: '', level: form.level || '', description: form.description || '', isactive: form.isactive || 'Yes', academicyears: form.academicyears || [], defaultacademicyear: form.defaultacademicyear || '', programchoice: form.programchoice === 'Linked' ? 'Linked' : 'All' });
       setPages(toPages(fields));
       const split = t => { const l = String(t || '').split(/\n+/).map(x => x.trim()).filter(Boolean); return l.length ? l : ['']; };
       setMandatory(split(criteria.mandatorycriteria)); setAdditional(split(criteria.validationcriteria)); setAiChoice(criteria.ai || null);
@@ -511,7 +513,10 @@ export function FormBuilder({ formid, onClose, onSaved }) {
     } catch (e) { setError(msg(e, 'Unable to save the form')); } finally { setSaving(false); }
   };
   const close = () => { if (dirty && !window.confirm('Close without saving your changes?')) return; onClose(); };
-  const setMetaField = patch => { setMeta(m => ({ ...m, ...patch })); setDirty(true); };
+  const setMetaField = useCallback(patch => { setMeta(m => ({ ...m, ...patch })); setDirty(true); }, []), openLinks = useCallback(() => setLinking(true), []);
+  const offered = useMemo(() => formYears({ academicyears: meta.academicyears }).years, [meta.academicyears]);
+  // Read again after programs are linked or removed.
+  const loadLinked = useCallback(signal => api.get(`/forms/${encodeURIComponent(formid)}/linked-programs`, { revision: linkRevision }, signal).then(r => r.data.rows || []), [formid, linkRevision]);
   const dragField = dragging && !dragging.startsWith('new:') ? allFields.find(f => f.uid === dragging) : null;
   const dragType = dragging?.startsWith('new:') ? dragging.slice(4) : null;
 
@@ -544,6 +549,8 @@ export function FormBuilder({ formid, onClose, onSaved }) {
           <TextField size="small" label="Description" value={meta.description} onChange={e => setMetaField({ description: e.target.value })} sx={{ gridColumn: '1 / -1' }} />
         </Box>
         <FormYearsBox years={meta.academicyears} chosen={meta.defaultacademicyear} onChange={setMetaField} loadYears={loadYears} />
+        <FormProgramsBox value={meta.programchoice} onChange={setMetaField} years={offered} saved={!!formid} load={loadLinked} onAssign={openLinks} />
+        {linking && <AssignDialog form={{ formid, title: meta.title }} onClose={() => { setLinking(false); setLinkRevision(v => v + 1); }} onChanged={() => {}} />}
       </Box>
       {tab === 0 && <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
         <Box sx={{ p: { xs: 2, md: 2.5 }, display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '250px minmax(0, 1fr) 320px' }, gap: 2, alignItems: 'start' }}>

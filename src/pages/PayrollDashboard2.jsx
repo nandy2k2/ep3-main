@@ -2,7 +2,7 @@
 import React, { useCallback, useState } from 'react';
 import { Alert, Avatar, Box, Button, ButtonBase, IconButton, MenuItem, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { AccountBalanceOutlined, ArrowBack, AssignmentIndOutlined, CalculateOutlined, ChevronLeft, ChevronRight, DescriptionOutlined, FactCheckOutlined, GroupsOutlined, HistoryOutlined, LayersOutlined, MenuBookOutlined, PaymentsOutlined, SavingsOutlined, TableChartOutlined, TuneOutlined } from '@mui/icons-material';
+import { AccountBalanceOutlined, ArrowBack, AssignmentIndOutlined, CalculateOutlined, ChevronLeft, ChevronRight, DescriptionOutlined, FactCheckOutlined, GroupsOutlined, HistoryOutlined, LayersOutlined, MenuBookOutlined, PaymentsOutlined, ReceiptLongOutlined, SavingsOutlined, TableChartOutlined, TuneOutlined } from '@mui/icons-material';
 import { useSearchParams } from 'react-router-dom';
 import { HeroButton, Page } from './OnboardingKit';
 import { Failed, Heading, Loading, Popup, Toast, plural, primary, surface } from './Crm2CampusVisitScreens';
@@ -12,20 +12,22 @@ import { Process } from './PayrollProcess';
 import { NeftFiles, SalarySheet } from './PayrollSheet';
 import EmployeeLedger from './PayrollLedger';
 import { Declarations, Filing, StatutoryLedgers, TaxSetup } from './PayrollTax';
+import EmployeeTax from './PayrollEmployeeTax';
 import { Bars, C, Grid, Kpis, MonthChart, monthLabel, post, short, todayIndia, useAction, useData } from './payrollKit';
 
 const VIEWS = {
   employees: ['Manage employees', 'Details, Excel upload and who comes in payroll', GroupsOutlined, '#0891b2'],
-  structures: ['Salary structures', 'Earnings and deductions for each kind of post', LayersOutlined, C.blue],
-  assign: ['Assign to employees', 'Give a salary structure to many employees at once', AssignmentIndOutlined, C.violet],
-  process: ['Process salary', 'Fixed salary, variable salary and unpaid days', CalculateOutlined, '#0369a1', true],
+  structures: ['Salary structures', 'CTC and in hand for each kind of post', LayersOutlined, C.blue],
+  assign: ['Assign to employees', 'Give a structure or components to many employees', AssignmentIndOutlined, C.violet],
+  process: ['Process salary', 'Leave without pay, deductions, variable and fixed salary', CalculateOutlined, '#0369a1', true],
   sheet: ['Salary sheet', 'The full sheet of the month, payments and salary slips', TableChartOutlined, C.green, true],
   neft: ['NEFT files', 'Bank files and NEFT forms for each employee', AccountBalanceOutlined, C.teal],
   ledger: ['Employee ledger', 'Every item with due date, pay date and balance', MenuBookOutlined, C.pink],
-  taxsetup: ['Tax and PF setup', 'Rates, PAN, UAN and ESI numbers', TuneOutlined, C.violet],
+  taxsetup: ['Tax and PF setup', 'Rates, professional tax, PAN, UAN and ESI numbers', TuneOutlined, C.violet],
   declarations: ['Tax declarations', 'Regime, deductions and proofs to approve', FactCheckOutlined, C.amber],
-  statutory: ['TDS, PF and ESI ledgers', 'What to deposit each month, and challans', SavingsOutlined, C.red],
-  filing: ['Filing documents', 'ECR, ESI file, TDS statement and yearly working', DescriptionOutlined, C.teal]
+  statutory: ['TDS, PF, ESI and PT ledgers', 'What to deposit each month, and challans', SavingsOutlined, C.red],
+  filing: ['Filing documents', 'ECR, ESI file, professional tax, TDS statement and yearly working', DescriptionOutlined, C.teal],
+  employeetax: ['Employee tax', 'Tax deducted till date and the tax computation', ReceiptLongOutlined, C.blue]
 };
 const HERO = 'linear-gradient(120deg, #0f172a, #1e3a8a 45%, #2563eb 80%, #0891b2)';
 const shift = (p, n) => { const d = new Date(`${p}-15T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 7); };
@@ -46,7 +48,7 @@ function Waiting({ n, open, done }) {
 }
 function Home({ period, open, setPeriod, revision, retry }) {
   const { data: d, error } = useData('/summary', { period }, revision); if (error) return <Failed error={error} retry={retry} />; if (!d) return <Loading />;
-  const tax = d.tax || { ready: false, waiting: 0, due: {}, overdue: 0 }, owed = Object.values(tax.due).reduce((t, x) => t + x, 0), left = Math.max(0, d.assigned - d.processed), facts = { employees: [`${d.employees} / ${d.staff ?? d.employees}`, 'employees are applicable for payroll', d.undecided ? `${d.undecided} not decided` : ''], structures: [d.structures, 'structures', d.structures ? '' : 'Start here'], assign: [`${d.assigned} / ${d.employees}`, 'employees have a structure', d.employees > d.assigned ? `${d.employees - d.assigned} without a structure` : ''], process: [`${d.processed} / ${Math.max(d.assigned, d.processed)}`, `processed for ${d.label}`, left ? `${left} still to process` : ''], sheet: [short(d.net), `net salary for ${d.label}`, d.net - d.paid > 0.004 ? `${short(d.net - d.paid)} still to pay` : ''], neft: [d.neft.open, 'files waiting for the bank', d.nobank ? `${plural(d.nobank, 'employee')} without a bank account` : ''], ledger: [short(d.ledger.balance), `balance in ${plural(d.ledger.entries, 'entry', 'entries')}`, d.ledger.overdue > 0.004 ? `${short(d.ledger.overdue)} overdue` : ''], taxsetup: [tax.ready ? 'On' : 'Off', 'automatic TDS, PF and ESI', tax.ready ? '' : 'Save the settings first'], declarations: [tax.waiting, 'declarations to approve', ''], statutory: [short(owed), 'still to deposit', tax.overdue > 0.004 ? `${short(tax.overdue)} past the due date` : ''], filing: ['PF, ESI, TDS', 'returns for each month and quarter', ''] };
+  const tax = d.tax || { ready: false, waiting: 0, due: {}, overdue: 0 }, owed = Object.values(tax.due).reduce((t, x) => t + x, 0), left = Math.max(0, d.assigned - d.processed), facts = { employees: [`${d.employees} / ${d.staff ?? d.employees}`, 'employees are applicable for payroll', d.undecided ? `${d.undecided} not decided` : ''], structures: [d.structures, 'structures', d.structures ? '' : 'Start here'], assign: [`${d.assigned} / ${d.employees}`, 'employees have a salary', d.employees > d.assigned ? `${d.employees - d.assigned} without a salary` : ''], process: [`${d.processed} / ${Math.max(d.assigned, d.processed)}`, `processed for ${d.label}`, left ? `${left} still to process` : ''], sheet: [short(d.net), `net salary for ${d.label}`, d.net - d.paid > 0.004 ? `${short(d.net - d.paid)} still to pay` : ''], neft: [d.neft.open, 'files waiting for the bank', d.nobank ? `${plural(d.nobank, 'employee')} without a bank account` : ''], ledger: [short(d.ledger.balance), `balance in ${plural(d.ledger.entries, 'entry', 'entries')}`, d.ledger.overdue > 0.004 ? `${short(d.ledger.overdue)} overdue` : ''], taxsetup: [tax.ready ? 'On' : 'Off', 'automatic TDS, PF and ESI', !tax.ready ? 'Save the settings first' : tax.pt === '' ? 'Professional tax is off' : ''], declarations: [tax.waiting, 'declarations to approve', ''], statutory: [short(owed), 'still to deposit', tax.overdue > 0.004 ? `${short(tax.overdue)} past the due date` : ''], filing: ['PF, ESI, PT, TDS', 'returns for each month and quarter', ''], employeetax: [short(tax.deducted || 0), `TDS in processed salaries${tax.taxyear ? `, ${tax.taxyear}` : ''}`, ''] };
   return <Stack spacing={2.5}>{(d.waiting > 0 || (d.undecided > 0 && !d.employees)) && <Waiting n={d.waiting} open={() => open('employees')} done={retry} />}<Kpis items={[['Earnings', short(d.gross), C.green, d.label], ['Deductions', short(d.deductions), C.red, d.label], ['Net salary', short(d.net), C.blue, plural(d.processed, 'employee')], ['Paid', short(d.paid), C.teal, d.label]]} />
     <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: 2 }}>{Object.entries(VIEWS).map(([k, [title, note, Icon, color]], i) => { const [value, text, warn] = facts[k]; return <ButtonBase key={k} onClick={() => open(k)} sx={{ ...surface, p: 2.5, display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start', textAlign: 'left', position: 'relative', overflow: 'hidden', transition: 'all .16s', '&:hover, &:focus-visible': { transform: 'translateY(-4px)', boxShadow: `0 20px 40px ${alpha(color, 0.2)}`, borderColor: alpha(color, 0.5) } }}>
       <Box sx={{ position: 'absolute', right: -34, top: -34, width: 120, height: 120, borderRadius: '50%', bgcolor: alpha(color, 0.07) }} /><Stack direction="row" gap={1.5} alignItems="center"><Avatar variant="rounded" sx={{ width: 48, height: 48, borderRadius: '15px', color: '#fff', background: `linear-gradient(135deg, ${color}, ${alpha(color, 0.7)})` }}><Icon /></Avatar><Box sx={{ minWidth: 0 }}><Heading size={17}>{i + 1}. {title}</Heading><Typography variant="body2" color="text.secondary">{note}</Typography></Box></Stack>
@@ -56,7 +58,7 @@ function Home({ period, open, setPeriod, revision, retry }) {
 export default function PayrollDashboard2() {
   const [params, setParams] = useSearchParams(), view = VIEWS[params.get('view')] ? params.get('view') : '', period = /^20\d\d-(0[1-9]|1[0-2])$/.test(params.get('month') || '') ? params.get('month') : todayIndia().slice(0, 7), [revision, setRevision] = useState(0), [toast, setToast] = useState(''), [start, setStart] = useState(null), [log, setLog] = useState(false);
   const go = (v, p = period) => { setParams({ ...(v ? { view: v } : {}), month: p }); window.scrollTo?.(0, 0); }, changed = useCallback(message => { if (message) setToast(message); setRevision(n => n + 1); }, []), info = VIEWS[view], common = { changed, revision };
-  return <><Page group={view ? 'Payroll dashboard 2' : 'Dashboard'} title={info ? info[0] : 'Payroll dashboard 2'} subtitle={info ? (info[4] ? monthLabel(period) : info[1]) : 'Salary structures, monthly salary, bank payments, TDS, PF, ESI and filing documents'} icon={info ? info[2] : PaymentsOutlined} hero={HERO} actions={<Stack direction="row" gap={1} alignItems="center" flexWrap="wrap">{(!view || info[4]) && <MonthPicker period={period} onChange={p => go(view, p)} />}{view ? <HeroButton startIcon={<ArrowBack />} onClick={() => { setStart(null); go(''); }}>Dashboard</HeroButton> : <Tooltip title="Change log"><IconButton aria-label="Change log" onClick={() => setLog(true)} sx={{ color: '#fff' }}><HistoryOutlined /></IconButton></Tooltip>}</Stack>}>
+  return <><Page group={view ? 'Payroll dashboard 2' : 'Dashboard'} title={info ? info[0] : 'Payroll dashboard 2'} subtitle={info ? (info[4] ? monthLabel(period) : info[1]) : 'Salary structures, monthly salary, bank payments, TDS, PF, ESI, professional tax and filing documents'} icon={info ? info[2] : PaymentsOutlined} hero={HERO} actions={<Stack direction="row" gap={1} alignItems="center" flexWrap="wrap">{(!view || info[4]) && <MonthPicker period={period} onChange={p => go(view, p)} />}{view ? <HeroButton startIcon={<ArrowBack />} onClick={() => { setStart(null); go(''); }}>Dashboard</HeroButton> : <Tooltip title="Change log"><IconButton aria-label="Change log" onClick={() => setLog(true)} sx={{ color: '#fff' }}><HistoryOutlined /></IconButton></Tooltip>}</Stack>}>
     <Stack spacing={2}>
       {!view && <Home period={period} open={go} setPeriod={p => go('sheet', p)} revision={revision} retry={m => changed(typeof m === 'string' ? m : '')} />}
       {view === 'employees' && <Employees {...common} />}
@@ -66,6 +68,6 @@ export default function PayrollDashboard2() {
       {view === 'sheet' && <SalarySheet {...common} period={period} onNeft={() => go('neft')} onProcess={() => go('process')} />}
       {view === 'neft' && <NeftFiles {...common} onSheet={() => go('sheet')} />}
       {view === 'ledger' && <EmployeeLedger {...common} />}
-      {view === 'taxsetup' && <TaxSetup {...common} />}{view === 'declarations' && <Declarations {...common} />}{view === 'statutory' && <StatutoryLedgers {...common} />}{view === 'filing' && <Filing {...common} />}
+      {view === 'taxsetup' && <TaxSetup {...common} />}{view === 'declarations' && <Declarations {...common} />}{view === 'statutory' && <StatutoryLedgers {...common} />}{view === 'filing' && <Filing {...common} />}{view === 'employeetax' && <EmployeeTax {...common} onProcess={() => go('process')} />}
     </Stack></Page>{log && <ChangeLog onClose={() => setLog(false)} />}<Toast text={toast} clear={() => setToast('')} /></>;
 }

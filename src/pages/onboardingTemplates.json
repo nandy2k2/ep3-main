@@ -1626,6 +1626,16 @@
         "Group": "Statutory deductions",
         "Amount": 200,
         "Percent of Basic": ""
+      },
+      {
+        "Structure": "Sample Assistant Professor",
+        "Designation": "Assistant Professor",
+        "Description": "Monthly salary",
+        "Component": "Employer PF",
+        "Type": "Employer contribution",
+        "Group": "Employer contributions",
+        "Amount": "",
+        "Percent of Basic": 12
       }
     ]
   },
@@ -1831,6 +1841,7 @@
       "Pension": "eps",
       "Voluntary PF %": "vpf",
       "ESI": "esi",
+      "Professional tax": "pt",
       "Disability": "disability",
       "Paid earlier: Earnings": "openinggross",
       "Paid earlier: Basic and DA": "openingbasic",
@@ -1855,6 +1866,7 @@
         "Pension": "Auto",
         "Voluntary PF %": "0",
         "ESI": "Auto",
+        "Professional tax": "Auto",
         "Disability": "No",
         "Paid earlier: Earnings": "560000",
         "Paid earlier: Basic and DA": "400000",
@@ -1875,6 +1887,7 @@
         "Pension": "Auto",
         "Voluntary PF %": "5",
         "ESI": "Auto",
+        "Professional tax": "Auto",
         "Disability": "No",
         "Paid earlier: Earnings": "",
         "Paid earlier: Basic and DA": "",
@@ -7612,6 +7625,127 @@
         "Last Working Day": "",
         "Reason For Leaving": "",
         "Other Centres Associated With": ""
+      }
+    ]
+  },
+  "paycomponents": {
+    "headers": {
+      "Email": "email",
+      "Component": "component",
+      "Type": "type",
+      "Group": "group",
+      "Amount": "amount",
+      "Percent of Basic": "percent",
+      "Effective date": "effectivedate"
+    },
+    "required": [
+      "Email",
+      "Component",
+      "Type",
+      "Effective date"
+    ],
+    "samples": [
+      {
+        "Email": "asha.rao@example.com",
+        "Component": "Basic",
+        "Type": "Earning",
+        "Group": "Basic pay",
+        "Amount": 45000,
+        "Percent of Basic": "",
+        "Effective date": "01/04/2026"
+      },
+      {
+        "Email": "asha.rao@example.com",
+        "Component": "HRA",
+        "Type": "Earning",
+        "Group": "Allowances",
+        "Amount": "",
+        "Percent of Basic": 24,
+        "Effective date": "01/04/2026"
+      },
+      {
+        "Email": "asha.rao@example.com",
+        "Component": "PF",
+        "Type": "Deduction",
+        "Group": "Statutory deductions",
+        "Amount": "",
+        "Percent of Basic": 12,
+        "Effective date": "01/04/2026"
+      },
+      {
+        "Email": "asha.rao@example.com",
+        "Component": "Employer PF",
+        "Type": "Employer contribution",
+        "Group": "Employer contributions",
+        "Amount": "",
+        "Percent of Basic": 12,
+        "Effective date": "01/04/2026"
+      },
+      {
+        "Email": "imran.shaikh@example.com",
+        "Component": "Special allowance",
+        "Type": "Earning",
+        "Group": "Allowances",
+        "Amount": 3000,
+        "Percent of Basic": "",
+        "Effective date": "01/04/2026"
+      }
+    ]
+  },
+  "payunpaid": {
+    "headers": {
+      "Email": "email",
+      "Unpaid days": "days"
+    },
+    "required": [
+      "Email",
+      "Unpaid days"
+    ],
+    "samples": [
+      {
+        "Email": "asha.rao@example.com",
+        "Unpaid days": 2
+      },
+      {
+        "Email": "imran.shaikh@example.com",
+        "Unpaid days": 1.5
+      }
+    ]
+  },
+  "paydeductions": {
+    "headers": {
+      "Email": "email",
+      "Item": "item",
+      "Group": "group",
+      "Amount": "amount",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Email",
+      "Item",
+      "Amount"
+    ],
+    "samples": [
+      {
+        "Email": "asha.rao@example.com",
+        "Item": "Advance recovery",
+        "Group": "Recoveries",
+        "Amount": 2000,
+        "Remarks": "Part 1 of 3"
+      },
+      {
+        "Email": "imran.shaikh@example.com",
+        "Item": "Fine",
+        "Group": "Other deductions",
+        "Amount": 500,
+        "Remarks": "Late submission"
+      },
+      {
+        "Email": "leela.roy@example.com",
+        "Item": "Professional tax",
+        "Group": "Statutory deductions",
+        "Amount": 1250,
+        "Remarks": "Half year"
       }
     ]
   }

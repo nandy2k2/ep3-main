@@ -445,7 +445,7 @@ Message | #0f172a on white
 Log in button | #9f1239 with white text
 Around the email | #fdf2f4
 ## 10h.
-> New predesigned form > Choose the academic year > Choose source and UTM source > Design the email > Send a test to me > Save form > Share the link or QR code > [Applicant] Fills in the form > ?Already a lead? | Yes: Program is added to that lead > Lead and login are made > Email goes out > Check Responses
+> New predesigned form > Choose the academic year > Choose source and UTM source > Design the email > Choose the form colours > Send a test to me > Save form > Share the link or QR code > [Applicant] Fills in the form > ?Already a lead? | Yes: Program is added to that lead > Lead and login are made > Email goes out > Check Responses
 + One response: an example
 Question | Answer
 Name | Asha Rao
@@ -454,6 +454,14 @@ Program and code | Bachelor of Commerce, BCOM (filled automatically)
 Country, state, district | India, Gujarat, Anand
 City | Anand
 Username | The email she typed
+## 10i.
+> Open the form > Form & validation > Programs to show > ?Show every program? | Yes: Choose All programs > Choose Only linked programs > Link or remove programs > Check the list for each year > ?Yellow message? | Yes: Link a program or correct Program master > Save form > [Applicant] First step shows only these programs
++ UG form for 2027-28: an example
+Program | Linked to the form | Applicant sees it
+BCA | Yes | Yes
+B.Com | Yes | Yes
+BBA | No | No
+B.Sc | Yes, but not in Program master for 2027-28 | No
 ## 10b.
 > Make an email template > Choose the sender > Send test to me > ?Did it arrive? | No: Check the sender settings > Make a lead form > Link the template > Share the QR code
 + Email template

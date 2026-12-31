@@ -134,7 +134,9 @@ export default function AdmissionSmartFormPage({ crmContext = null }) {
   const [programs, setPrograms] = useState({ groups: [], loading: false });
   const formRef = useRef(form); formRef.current = form;
   const { years, defaultYear } = useMemo(() => formYears(meta.form), [meta.form]);
-  const level = levelParam || meta.form?.level || '';
+  // A form that offers only its linked programs shows all of them, whatever their level.
+  const linkedOnly = meta.form?.programchoice === 'Linked';
+  const level = linkedOnly ? '' : levelParam || meta.form?.level || '';
 
   /* load form definition and masters */
   useEffect(() => {
@@ -169,14 +171,14 @@ export default function AdmissionSmartFormPage({ crmContext = null }) {
     setPrograms(p => ({ ...p, loading: true }));
     (async () => {
       try {
-        const types = (await api.get(`/admission-dynamic/program-types?colid=${colid}&year=${encodeURIComponent(form.academicyear)}${lv}`)).data || [];
-        const groups = await Promise.all(types.map(async type => ({ type, items: ((await api.get(`/admission-dynamic/programs?colid=${colid}&year=${encodeURIComponent(form.academicyear)}&type=${encodeURIComponent(type)}${lv}`)).data || [])
+        const types = (await api.get(`/admission-dynamic/program-types?colid=${colid}&formid=${encodeURIComponent(formid)}&year=${encodeURIComponent(form.academicyear)}${lv}`)).data || [];
+        const groups = await Promise.all(types.map(async type => ({ type, items: ((await api.get(`/admission-dynamic/programs?colid=${colid}&formid=${encodeURIComponent(formid)}&year=${encodeURIComponent(form.academicyear)}&type=${encodeURIComponent(type)}${lv}`)).data || [])
           .map(p => ({ program: p.program || p.name || '', programcode: p.programcode || '', order: Number(p.Order ?? p.order ?? 0) || 0 })).sort((a, b) => a.order - b.order || a.program.localeCompare(b.program)) })));
         if (live) setPrograms({ groups: groups.filter(g => g.items.length), loading: false });
       } catch { if (live) setPrograms({ groups: [], loading: false }); }
     })();
     return () => { live = false; };
-  }, [api, colid, crm, form.academicyear, level]);
+  }, [api, colid, formid, crm, form.academicyear, level]);
 
   /* steps */
   const pages = useMemo(() => groupPages(meta.fields), [meta.fields]);
@@ -477,6 +479,7 @@ function CoreStep({ years, form, errors, crm, programs, onField, onPick, disable
             {total > 8 && <TextField size="small" placeholder="Search programs" value={search} onChange={e => setSearch(e.target.value)} sx={{ flex: 1 }} inputProps={{ 'aria-label': 'Search programs' }} InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> }} />}
           </Stack>
           {programs.loading && <LinearProgress sx={{ mb: 1, borderRadius: 2 }} />}
+          {!programs.loading && form.programcode && !programs.groups.some(g => g.items.some(i => i.programcode === form.programcode)) && <Alert severity="info" sx={{ mb: 1.5, borderRadius: '12px' }}>Your program: <b>{form.programapplied || form.programcode}</b>. It is not in the list below any more, but you can still complete this application.</Alert>}
           {!programs.loading && !total && <Alert severity="warning" sx={{ borderRadius: '12px' }}>No programs are open for {form.academicyear} yet.</Alert>}
           {errors.programcode && <Typography role="alert" sx={{ color: '#dc2626', fontWeight: 600, mb: 1, fontSize: '13px !important' }}>{errors.programcode}</Typography>}
           <Stack spacing={2} role="radiogroup" aria-label="Program">

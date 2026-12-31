@@ -848,7 +848,7 @@ Exams | 1 completed exam and 1 practice exam
 @@ hr
 > Add the employee > Set manager and leave > Mark attendance and leave > ?Absent without leave? | Yes: Leave or pay is deducted > Process salary > Pay by bank file > Deposit TDS, PF and ESI
 ## Payroll Dashboard 2
-> Upload the employees > ?Gets a salary here? | No: Keep Applicable for payroll as No > Mark Applicable for payroll Yes > Make a salary structure > Assign it to employees > Choose the month > Add variable salary > Process salary > ?Is the sheet correct? | No: Correct the item and process again > Create NEFT file > Mark as paid
+> Upload the employees > ?Gets a salary here? | No: Keep Applicable for payroll as No > Mark Applicable for payroll Yes > Make a salary structure > ?Same pay for many? | No: Assign components to the employee > Assign the structure > Choose the month > Enter leave without pay and deductions > Add variable pay > Process salary > ?Is the sheet correct? | No: Correct the item and process again > Create NEFT file > Mark as paid
 + Employee upload
 Column | Example
 Employee Name | Asha Rao
@@ -863,15 +863,49 @@ Basic | Fixed | 30,000
 HRA | 40% of Basic | 12,000
 Conveyance | Fixed | 2,000
 Total | | 44,000
++ Leave without pay and deductions of a month
+Employee | What | Entered | Taken from salary
+Asha Rao | Leave without pay | 2 days of 30 | 2,933.33
+Ravi Das | Advance recovery | 1,500 | 1,500
+Meera Iyer | Fine | 200 | 200
++ CTC and in hand of the same salary
+Part | In CTC | In hand
+Earnings 44,000 | Yes | Yes
+Employer PF 3,600 | Yes | No
+Employee PF 3,600 | Inside the earnings | Taken away
+Total | 47,600 | 40,400
++ One month in bulk
+Employee | Unpaid days | Variable pay | Deduction
+Asha Rao | 0 | Bonus 2,000 | None
+Imran Shaikh | 1.5 | None | Fine 500
 ! With an extra 3,000 for exam duty as a variable item, that month's gross is 47,000.
 ## Income Tax
-> [Admin] Set the rates and codes > [Employee] Choose the tax regime > Upload the proofs > [Admin] Check the proofs > ?Correct? | No: Send back with a remark > Process salary with TDS > Record the deposit > Mark as filed
+> [Admin] Set the rates and codes > Choose the state and slabs for professional tax > [Employee] Choose the tax regime > Upload the proofs > [Admin] Check the proofs > ?Correct? | No: Send back with a remark > Process salary with TDS > See the tax till date in Employee tax > Record the deposit > Mark as filed
 + Declaration
 Field | Example
 Regime | Old
 Provident fund (80C) | 43,200
 Rent paid in the year | 1,20,000
 Proofs | 2 PDF files
++ Employee tax, new regime, salary 1,50,000 a month
+Step | Amount
+Salary of the year | 18,00,000
+Standard deduction | -75,000
+Taxable income | 17,25,000
+Tax by slab | 1,45,000
+Cess 4% | 5,800
+Tax for the year | 1,50,800
+Deducted in 8 months | 1,00,533
++ Professional tax by slab (example, check your state)
+Earnings of the month | Every month | February
+Up to 24,999 | 0 | 0
+25,000 and more | 200 | 300
++ In hand of one employee
+Part | Amount
+Earnings | 44,000
+Employee PF | 3,600
+Professional tax | 200
+In hand | 40,200
 ## User Management
 > Create fields and layout > Add the employees > [Employee] Complete the profile > [Approver] Review > ?Approved? | No: Employee corrects it > Print the profile
 ## Organization Hierarchy

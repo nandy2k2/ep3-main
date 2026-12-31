@@ -41,21 +41,34 @@ export function useAction(done) {
 export const isBasic = n => /^basic\b/i.test(String(n || '').trim());
 export const amountOf = v => { const t = String(v ?? '').replace(/,/g, '').trim(); return t === '' ? NaN : Number(t); };
 export const totals = list => { const add = t => round(list.filter(c => c.type === t).reduce((s, c) => s + (Number(c.amount) || 0), 0)), gross = add('Earning'), deductions = add('Deduction'); return { gross, deductions, net: round(gross - deductions) }; };
+// Employer contributions: part of CTC, not paid in hand and not deducted.
+export const shareTotal = e => (Array.isArray(e) ? round(e.reduce((s, c) => s + (Number(c.amount) || 0), 0)) : Number(e) || 0);
+export const ctcOf = list => { const employer = shareTotal(list.filter(c => c.type === 'Employer')); return { employer, ctc: round(totals(list).gross + employer) }; };
+export const sharesFor = (fixed, unpaiddays, days) => fixed.filter(c => c.type === 'Employer' && c.amount > 0).map(c => ({ item: c.item, amount: c.percent && unpaiddays > 0 ? round(c.amount * (days - unpaiddays) / days) : c.amount }));
 export function withBasic(list, basic) { const own = list.find(c => isBasic(c.item)), base = basic === undefined || basic === '' ? Number(own?.amount) || 0 : Number(basic) || 0; return list.map(c => ({ ...c, amount: c === own ? round(base) : Number(c.percent) ? round(base * c.percent / 100) : Number(c.amount) || 0 })); }
 export function compute(fixed, variable, unpaiddays, days) {
-  const earn = totals(fixed).gross, lossofpay = unpaiddays > 0 ? round(earn * unpaiddays / days) : 0, lines = [...fixed.filter(c => c.amount > 0), ...(lossofpay ? [{ item: 'Loss of pay', type: 'Deduction', amount: lossofpay }] : []), ...variable.map(v => ({ ...v, amount: amountOf(v.amount) || 0 }))];
-  return { ...totals(lines), lossofpay };
+  const earn = totals(fixed).gross, lossofpay = unpaiddays > 0 ? round(earn * unpaiddays / days) : 0, lines = [...fixed.filter(c => c.amount > 0 && c.type !== 'Employer'), ...(lossofpay ? [{ item: 'Loss of pay', type: 'Deduction', amount: lossofpay }] : []), ...variable.map(v => ({ ...v, amount: amountOf(v.amount) || 0 }))];
+  const t = totals(lines), employer = sharesFor(fixed, unpaiddays, days); return { ...t, lossofpay, employer, ctc: round(t.gross - lossofpay + shareTotal(employer)) };
 }
+// Professional tax, the same as services/professionalTax.js. s: the saved settings, who: { gender, exempt, period }.
+export const isPt = v => /prof(ession(al)?)? ?tax|\bp ?tax\b|^pt$/.test(plainKey(v).replace(/[._]/g, ''));
+export const ptSlab = s => !!s?.pt && s.ptmode !== 'Typed';
+export function ptFor(wage, s, { gender, exempt, period } = {}) {
+  if (!ptSlab(s) || exempt || !(wage > 0)) return 0; const who = /^(f|w)/i.test(gender || '') ? 'Women' : 'Men', n = Math.ceil(round(wage)), slab = (s.ptslabs || []).filter(r => (r.who === 'All' || r.who === who) && r.from <= n).sort((a, b) => b.from - a.from)[0]; if (!slab) return 0;
+  return s.ptmonth && String(period || '').slice(5) === s.ptmonth && slab.special !== '' && slab.special !== undefined ? slab.special : slab.amount;
+}
+export function withPt(list, s, who) { if (!ptSlab(s)) return list; const rest = list.filter(c => !(c.type === 'Deduction' && isPt(c.item))), amount = ptFor(rest.reduce((t, c) => t + (c.type === 'Earning' && c.group !== 'Reimbursements' ? Number(c.amount) || 0 : 0), 0), s, who); return amount > 0 ? [...rest, { item: 'Professional tax', type: 'Deduction', group: 'Statutory deductions', amount, auto: true }] : rest; }
+export const ptIn = lines => round((lines || []).filter(l => l.type === 'Deduction' && isPt(l.item)).reduce((t, l) => t + (Number(l.amount) || 0), 0));
 const MAX = 99999999;
-export function componentErrors(rows) {
+export function componentErrors(rows, pt, who) {
   const e = {}, seen = new Set(); if (!rows.length) e.components = 'Add at least one salary component';
   rows.forEach((r, i) => { const k = plainKey(r.item), n = amountOf(r.amount), p = amountOf(r.percent); if (!k) e[`${i}.item`] = 'Enter the component'; else if (seen.has(k)) e[`${i}.item`] = 'Already in the list'; seen.add(k);
-    if (r.basis === 'percent') { if (isBasic(r.item)) e[`${i}.percent`] = 'Basic needs an amount'; else if (!(p > 0 && p <= 200)) e[`${i}.percent`] = 'Enter 0.01 to 200'; } else if (!(n >= 0 && n <= MAX)) e[`${i}.amount`] = 'Enter the amount'; if (isBasic(r.item) && r.type === 'Deduction') e[`${i}.type`] = 'Basic is an earning'; });
-  const list = withBasic(rows.map(r => ({ ...r, percent: r.basis === 'percent' ? amountOf(r.percent) : 0, amount: amountOf(r.amount) || 0 }))), t = totals(list);
+    if (r.basis === 'percent') { if (isBasic(r.item)) e[`${i}.percent`] = 'Basic needs an amount'; else if (!(p > 0 && p <= 200)) e[`${i}.percent`] = 'Enter 0.01 to 200'; } else if (!(n >= 0 && n <= MAX)) e[`${i}.amount`] = 'Enter the amount'; if (isBasic(r.item) && r.type !== 'Earning') e[`${i}.type`] = 'Basic is an earning'; });
+  const list = withBasic(rows.map(r => ({ ...r, percent: r.basis === 'percent' ? amountOf(r.percent) : 0, amount: amountOf(r.amount) || 0 }))), t = totals(withPt(list, pt, who));
   if (!e.components) { if (rows.some(r => r.basis === 'percent') && !list.some(c => isBasic(c.item) && c.amount > 0)) e.components = 'Add a Basic component with an amount first'; else if (rows.filter(r => isBasic(r.item)).length > 1) e.components = 'Only one Basic component is allowed'; else if (!Object.keys(e).length && !(t.gross > 0)) e.components = 'The earnings must be more than zero'; else if (t.net < 0) e.components = 'The deductions are more than the earnings'; }
-  return { errors: e, totals: t, list };
+  return { errors: e, totals: { ...t, ...ctcOf(list) }, list };
 }
-export function variableErrors(rows, fixed) { const e = {}, used = new Set(fixed.filter(c => c.amount > 0).map(c => plainKey(c.item))), seen = new Set(); rows.forEach((r, i) => { const k = plainKey(r.item), n = amountOf(r.amount); if (!k) e[`${i}.item`] = 'Enter the item'; else if (used.has(k)) e[`${i}.item`] = 'Already in the fixed salary'; else if (seen.has(k)) e[`${i}.item`] = 'Already added'; else if (k === 'loss of pay') e[`${i}.item`] = 'Use Unpaid days'; seen.add(k); if (!(n > 0 && n <= MAX)) e[`${i}.amount`] = 'Enter an amount above 0'; }); return e; }
+export function variableErrors(rows, fixed) { const e = {}, used = new Set(fixed.filter(c => c.amount > 0 && c.type !== 'Employer').map(c => plainKey(c.item))), seen = new Set(); rows.forEach((r, i) => { const k = plainKey(r.item), n = amountOf(r.amount); if (!k) e[`${i}.item`] = 'Enter the item'; else if (used.has(k)) e[`${i}.item`] = 'Already in the fixed salary'; else if (seen.has(k)) e[`${i}.item`] = 'Already added'; else if (k === 'loss of pay') e[`${i}.item`] = 'Use Unpaid days'; seen.add(k); if (!(n > 0 && n <= MAX)) e[`${i}.amount`] = 'Enter an amount above 0'; }); return e; }
 export function accountErrors(v) { const e = {}, n = String(v.accountnumber || '').replace(/[\s-]/g, ''); if (!String(v.accountholdername || '').trim()) e.accountholdername = 'Enter the name on the account'; if (!String(v.bankname || '').trim()) e.bankname = 'Enter the bank name'; if (!/^[A-Za-z0-9]{6,20}$/.test(n) || !/\d{4}/.test(n) || /^0+$/.test(n)) e.accountnumber = 'Enter 6 to 20 digits'; if (!/^[A-Za-z]{4}0[A-Za-z0-9]{6}$/.test(String(v.ifsccode || '').replace(/\s/g, ''))) e.ifsccode = 'IFSC has 11 characters, like HDFC0001234'; return e; }
 
 /* ---------- pieces ---------- */
@@ -63,9 +76,11 @@ export const Money = ({ value, color, size = 14, bold = true }) => <Typography c
 export function Kpis({ items }) {
   return <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: `repeat(${items.length}, 1fr)` }, gap: 1.5 }}>{items.map(([label, value, color, note]) => <Box key={label} sx={{ ...surface, p: 2, position: 'relative', overflow: 'hidden' }}><Box sx={{ position: 'absolute', inset: '0 auto 0 0', width: 5, bgcolor: color }} /><Typography variant="body2" sx={{ color: C.slate, fontWeight: 600 }}>{label}</Typography><Typography component="div" sx={{ fontSize: '22px !important', fontWeight: 800, color: '#0f172a', lineHeight: 1.25, overflowWrap: 'anywhere' }}>{value}</Typography>{note && <Typography variant="caption" color="text.secondary">{note}</Typography>}</Box>)}</Box>;
 }
-export function NetBox({ t, label = 'Net salary' }) {
+// CTC, what the institution pays, what is earned, what is cut, and what is paid in hand.
+export function NetBox({ t, label = 'In hand', yearly }) {
+  const ctc = t.ctc !== undefined && t.ctc !== null, parts = [...(ctc ? [['CTC', t.ctc, yearly ? `${money(round(t.ctc * 12))} a year` : ''], ['Employer contributions', shareTotal(t.employer), 'not paid in hand']] : []), ['Earnings', t.gross, ''], ['Deductions', t.deductions, '']];
   return <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} gap={2} sx={{ p: 2, borderRadius: '18px', color: '#fff', background: 'linear-gradient(120deg, #1e3a8a, #2563eb 60%, #0891b2)' }}>
-    {[['Earnings', t.gross], ['Deductions', t.deductions]].map(([l, v]) => <Box key={l} sx={{ flex: 1 }}><Typography sx={{ fontSize: 12.5, opacity: 0.85 }}>{l}</Typography><Typography component="div" sx={{ fontSize: '18px !important', fontWeight: 700 }}>{money(v)}</Typography></Box>)}
+    {parts.map(([l, v, note]) => <Box key={l} sx={{ flex: 1 }}><Typography sx={{ fontSize: 12.5, opacity: 0.85 }}>{l}</Typography><Typography component="div" sx={{ fontSize: '18px !important', fontWeight: 700 }}>{money(v)}</Typography>{note && <Typography component="div" sx={{ fontSize: '11.5px !important', opacity: 0.85 }}>{note}</Typography>}</Box>)}
     <Box sx={{ textAlign: { sm: 'right' } }}><Typography sx={{ fontSize: 12.5, opacity: 0.85 }}>{label}</Typography><Typography component="div" data-testid="net" sx={{ fontSize: '26px !important', fontWeight: 800, lineHeight: 1.1 }}>{money(t.net)}</Typography></Box></Stack>;
 }
 // The app's own table style centres cells and draws dark lines, so both are set here.
@@ -123,14 +138,17 @@ export const Output = ({ name, rows, doc, disabled }) => { const [html, setHtml]
 
 /* ---------- Excel uploads ---------- */
 const UPLOAD = {
-  structures: { kind: 'paystructures', title: 'Upload salary structures', note: 'One row for each component. Rows with the same structure name make one structure.', columns: ['structure', 'component', 'type', 'amount', 'percent'] },
+  structures: { kind: 'paystructures', title: 'Upload salary structures', note: 'One row for each component. Type is Earning, Deduction or Employer contribution (part of CTC only). Rows with the same structure name make one structure.', columns: ['structure', 'component', 'type', 'amount', 'percent'] },
+  components: { kind: 'paycomponents', title: 'Upload salary components of employees', note: 'One row for each employee and component. Only these components change; the rest of the salary stays. A percent of Basic needs a Basic, saved before or in this file.', columns: ['email', 'employee', 'component', 'type', 'amount', 'percent', 'effectivedate', 'net'] },
+  unpaid: { kind: 'payunpaid', title: 'Upload leave without pay', note: 'One row for each employee, in full or half days. 0 removes the unpaid days.', columns: ['email', 'employee', 'days'] },
+  deductions: { kind: 'paydeductions', title: 'Upload deductions', note: 'One row for each employee and deduction. If the employee already has this item, the amount is replaced.', columns: ['email', 'employee', 'item', 'amount', 'remarks'] },
   assign: { kind: 'payassign', title: 'Upload salary assignments', note: 'Leave Basic empty to use the Basic of the structure.', columns: ['email', 'employee', 'structure', 'effectivedate', 'basic', 'net'] },
   variable: { kind: 'payvariable', title: 'Upload variable salary', note: 'One row for each employee and item. For the item Unpaid days, enter the number of days in Amount.', columns: ['email', 'employee', 'item', 'type', 'amount', 'remarks'] },
   banks: { kind: 'paybanks', title: 'Upload employee bank accounts', note: 'In Excel, keep the Account number column as text so that zeros at the start are not lost.', columns: ['email', 'employee', 'accountholdername', 'bankname', 'accountnumber', 'ifsccode'] },
   taxpeople: { kind: 'paytaxpeople', title: 'Upload employee tax details', note: 'Empty cells keep what is already saved. Paid earlier means the salary of this tax year that was not processed in Payroll dashboard 2.', columns: ['email', 'employee', 'pan', 'uan', 'esinumber', 'dob', 'openinggross', 'openingtds'] },
   ledger: { kind: 'payledger', title: 'Upload ledger entries', note: 'For amounts outside the monthly salary, such as an advance.', columns: ['email', 'employee', 'date', 'item', 'type', 'amount', 'duedate'] }
 };
-const NAMES = { employee: 'Employee', net: 'Net salary' };
+const NAMES = { employee: 'Employee', net: 'In hand' };
 export function Upload({ kind, body, lists, onClose, onDone }) {
   const u = UPLOAD[kind], t = templates[u.kind], columns = u.columns.map(k => [k, NAMES[k] || Object.keys(t.headers).find(h => t.headers[h] === k)]);
   const check = useCallback(async file => post(`/upload/${kind}/check`, { ...body, rows: await readUpload(u.kind, file) }), [kind, body, u.kind]);

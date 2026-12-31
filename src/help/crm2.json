@@ -799,6 +799,7 @@
             "Open the 2. Email tab. Choose the sender under Send from: an entry of Email Configuration or Email settings, or Automatic.",
             "Write the subject and design the message. You can add pictures, tables, links and buttons, and insert details such as Name, Program or City with the small buttons.",
             "Switch on Username and password to add a login box, and Log in button to add a link to the lead login page. Add up to 5 files such as a brochure. Click Change email colours for the colours.",
+            "Open the 3. Colours tab for the look of the form. Pick a ready set such as Ocean, Emerald, Maroon or Dark, or choose your own colours for the heading, page, card, text and button. The sample changes as you choose.",
             "Click Preview, or Send a test to me. Then click Save form.",
             "On the card click Copy link, or download the QR code, and share it.",
             "The person fills in name, email and mobile, clicks the level and the type, and chooses the program. The program code is filled in automatically. Then they choose the country, state and district, and type the city. Other opens a box to type a place that is not in the list.",
@@ -812,7 +813,37 @@
         },
         {
           "type": "paragraph",
-          "text": "Troubleshooting. The academic year is not in the list: Program master has no programs for that year. A program is not on the form: check its year, its program code and that Excluded is not Yes. A program is under Other: it has no level or type in Program master. Country, state and district are text boxes: Address configuration is empty. No email: open Email log and read the reason, usually the sender. No counselor: add the program in Settings > Counselor program mapping. The link says the form is closed: switch on Active in Edit. The form cannot be deleted: it has responses, so switch it off instead. The login link in the email opens the wrong site: open the live site and save the form once."
+          "text": "Troubleshooting. The academic year is not in the list: Program master has no programs for that year. A program is not on the form: check its year, its program code and that Excluded is not Yes. A program is under Other: it has no level or type in Program master. Country, state and district are text boxes: Address configuration is empty. No email: open Email log and read the reason, usually the sender. No counselor: add the program in Settings > Counselor program mapping. The link says the form is closed: switch on Active in Edit. The form cannot be deleted: it has responses, so switch it off instead. The colours cannot be saved: the text is hard to read on its background, so choose a darker or lighter colour where the red message is. The shared form shows the old colours: save the form, then refresh the page. The login link in the email opens the wrong site: open the live site and save the form once."
+        }
+      ]
+    },
+    {
+      "id": "crm2-form-programs",
+      "title": "10i. Programs shown on an application form",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "You decide which programs an applicant can choose in the first step of an application form. All programs shows every program in Program master for the academic year and the level of the form. Only linked programs shows just the programs assigned to that form. A form where nothing was chosen shows all programs."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open CRM 2 Admin Dashboard 2 > Form setup > Application forms and click the form.",
+            "Click Form & validation. Find the Programs to show box under Academic years.",
+            "Click Only linked programs. The box lists the linked programs for each academic year of the form.",
+            "To add or remove programs, click Link or remove programs. Tick the academic year, choose the programs and click Assign form. Close the popup; the list is updated.",
+            "Read any yellow message. It names a year with no linked program, or a program that will not show and why.",
+            "Click Save form.",
+            "Open the applicant link and check the first step."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Good to know. A program is linked for one academic year, so link it again for the next year. With Only linked programs the level of the form is not used: a linked PG program shows on a UG form. The choice works for every applicant link of the form, and an application for a program that is not linked is refused. Applicants who already started keep their program, even if you remove the link later. A copied form keeps the choice but not the programs, so assign programs to the copy."
+        },
+        {
+          "type": "paragraph",
+          "text": "Troubleshooting. Applicants still see all programs: choose Only linked programs, click Save form, and refresh the applicant page. No programs show: link at least one program for the academic year the applicant chose. One linked program is missing: it must be in Program master for the same academic year and have a type there. A new form shows no linked programs: save the form first, then assign programs to it."
         }
       ]
     },

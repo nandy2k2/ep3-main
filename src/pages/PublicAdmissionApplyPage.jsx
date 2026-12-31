@@ -162,13 +162,13 @@ export default function PublicAdmissionApplyPage() {
 
   const loadProgramTypes = async (year) => {
     const levelPart = admissionLevel ? `&level=${encodeURIComponent(admissionLevel)}` : "";
-    const res = await ep1.get(`/admission-dynamic/program-types?colid=${colid}&year=${encodeURIComponent(year)}${levelPart}`);
+    const res = await ep1.get(`/admission-dynamic/program-types?colid=${colid}&formid=${encodeURIComponent(formid)}&year=${encodeURIComponent(year)}${levelPart}`);
     setProgramTypes(res.data || []);
   };
 
   const loadPrograms = async (year, type) => {
     const levelPart = admissionLevel ? `&level=${encodeURIComponent(admissionLevel)}` : "";
-    const res = await ep1.get(`/admission-dynamic/programs?colid=${colid}&year=${encodeURIComponent(year)}&type=${encodeURIComponent(type)}${levelPart}`);
+    const res = await ep1.get(`/admission-dynamic/programs?colid=${colid}&formid=${encodeURIComponent(formid)}&year=${encodeURIComponent(year)}&type=${encodeURIComponent(type)}${levelPart}`);
     setPrograms(res.data || []);
   };
 

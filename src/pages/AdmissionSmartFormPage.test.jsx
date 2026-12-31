@@ -265,3 +265,12 @@ test('the first step offers only the years of the form, with its default selecte
   expect(ep1.get.mock.calls.some(c => /program-types/.test(c[0]) && !/2028-29/.test(c[0]))).toBe(false); unmount();
   years = null; page(); b = await box(); expect(b).toHaveTextContent('2027-28'); fireEvent.mouseDown(b); expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['2027-28']);
 });
+
+test('a form with only linked programs asks for them without a level, and says so when a started program is gone', async () => {
+  const real = ep1.get.getMockImplementation(); let choice = 'Linked', none = false;
+  ep1.get.mockImplementation(async (url, o) => (url.startsWith('/admission-dynamic/form?') ? { data: { title: 'UG', formid: 'ug', level: 'UG', programchoice: choice } } : none && /program-types/.test(url) ? { data: [] } : real(url, o)));
+  const open = () => render(<MemoryRouter initialEntries={['/admission-apply-smart?colid=30&formid=ug&level=UG']}><AdmissionSmartFormPage /></MemoryRouter>), asked = () => ep1.get.mock.calls.map(c => c[0]).filter(u => /program-types|dynamic\/programs/.test(u));
+  let view = open(); await screen.findByRole('radio', { name: /BBA/ }); await waitFor(() => expect(asked().at(-1)).not.toMatch(/level=/)); expect(asked().every(u => /formid=ug/.test(u))).toBe(true); view.unmount();
+  none = true; view = open(); expect(await screen.findByText(/No programs are open for 2027-28/)).toBeInTheDocument(); view.unmount();
+  none = false; choice = 'All'; ep1.get.mockClear(); open(); await screen.findByRole('radio', { name: /BBA/ }); expect(asked().at(-1)).toMatch(/level=UG/);
+});

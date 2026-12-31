@@ -320,7 +320,7 @@ export default function PublicAdmissionAiPhDocumentsPage() {
 
   const loadLevels = async () => {
     try {
-      const res = await ep1.get(`/admission-dynamic/program-levels?colid=${colid}`);
+      const res = await ep1.get(`/admission-dynamic/program-levels?colid=${colid}&formid=${encodeURIComponent(formid)}`);
       setLevelOptions(res.data || []);
     } catch (err) {
       setLevelOptions([]);
@@ -411,14 +411,14 @@ export default function PublicAdmissionAiPhDocumentsPage() {
 
   const loadProgramTypes = async (year) => {
     const levelPart = admissionLevel ? `&level=${encodeURIComponent(admissionLevel)}` : "";
-    const res = await ep1.get(`/admission-dynamic/program-types?colid=${colid}&year=${encodeURIComponent(year)}${levelPart}`);
+    const res = await ep1.get(`/admission-dynamic/program-types?colid=${colid}&formid=${encodeURIComponent(formid)}&year=${encodeURIComponent(year)}${levelPart}`);
     setProgramTypes(res.data || []);
   };
 
   const loadProgramsByType = async (year, types) => {
     const levelPart = admissionLevel ? `&level=${encodeURIComponent(admissionLevel)}` : "";
     const responses = await Promise.all(types.map(async (type) => {
-      const res = await ep1.get(`/admission-dynamic/programs?colid=${colid}&year=${encodeURIComponent(year)}&type=${encodeURIComponent(type)}${levelPart}`);
+      const res = await ep1.get(`/admission-dynamic/programs?colid=${colid}&formid=${encodeURIComponent(formid)}&year=${encodeURIComponent(year)}&type=${encodeURIComponent(type)}${levelPart}`);
       return [type, sortProgramsByOrder(res.data || [])];
     }));
     const sortedResponses = [...responses].sort((a, b) => {
