@@ -3,6 +3,9 @@ export const text = v => String(v ?? '').trim(), low = v => text(v).toLowerCase(
 export const isOther = v => /^others?$/i.test(text(v));
 export const uniq = a => [...new Set(a.filter(Boolean))];
 export const blankPerson = { name: '', email: '', phone: '', level: '', type: '', programcode: '', country: '', state: '', district: '', city: '' };
+// Sections of the form in the usual order. A form keeps its own order; a missing section goes to the end.
+export const SECTIONS = [['details', 'Your details', 'Name, email and mobile number'], ['program', 'Program', 'Level, type, program and code'], ['place', 'Where you live', 'Country, state, district and city']];
+export const sectionsOf = v => { const all = SECTIONS.map(s => s[0]), own = uniq(Array.isArray(v) ? v : []).filter(k => all.includes(k)); return [...own, ...all.filter(k => !own.includes(k))]; };
 // Level, then the types of that level, then the programs of both.
 export const levelsOf = programs => uniq(programs.map(p => p.level));
 export const typesOf = (programs, level) => uniq(programs.filter(p => p.level === level).map(p => p.type));

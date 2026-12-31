@@ -1,0 +1,73 @@
+// Enrollment > Letter templates, and the provisional admission letter that is printed from them.
+import React, { useMemo, useRef, useState } from 'react';
+import { Alert, Box, Button, Checkbox, Chip, FormControlLabel, IconButton, MenuItem, Skeleton, Stack, Switch, TextField, Tooltip, Typography } from '@mui/material';
+import { alpha } from '@mui/material/styles';
+import { Add, ContentCopyOutlined, DeleteOutline, DescriptionOutlined, EditOutlined, PrintOutlined, VisibilityOutlined } from '@mui/icons-material';
+import { ConfirmDelete } from './OnboardingKit';
+import { PrintPreview, esc, letterhead, printPage, useAction } from './payrollKit';
+import { Failed, Heading, Loading, Pill, Popup, SaveActions, Toast, primary, surface, useLoad } from './Crm2CampusVisitScreens';
+import { C, SectionHead, grid } from './Crm2SettingsKit';
+import { API, COLOR, rupees, send } from './Crm2EnrollKit';
+
+const MONEY = ['totalfee', 'concession', 'paid', 'balance', 'credit'];
+export const SAMPLE = { institution: { institutionname: 'Your institution', address: 'Address of the institution' }, rows: [{ _id: 's', photo: '', values: { student: 'Asha Sharma', regno: '27BCOM0001', applicationno: 'APP-0001', letterno: 'PAL/27BCOM0001', date: '01/06/2027', program: 'Bachelor of Commerce', programcode: 'BCOM', academicyear: '2027-28', admissionyear: '2027-28', semester: '1', section: 'A', department: 'Commerce', regulation: '2027', category: 'General', quota: 'Regular', gender: 'Female', dob: '05/05/2009', fathername: 'Ramesh Sharma', mothername: 'Sunita Sharma', guardianname: '', email: 'asha@example.com', phone: '9800000001', address: '12 College Road, Pune', username: 'asha@example.com', totalfee: 52000, concession: 5000, paid: 0, balance: 47000, credit: 5000 }, fees: [{ feeitem: 'Tuition fee', feegroup: 'Academic', amount: 50000, concession: 5000, paid: 0, balance: 45000, duedate: '30/06/2027' }, { feeitem: 'Library fee', feegroup: 'Academic', amount: 2000, concession: 0, paid: 0, balance: 2000, duedate: '30/06/2027' }] }] };
+const STYLE = '<style>.lt{display:flex;justify-content:space-between;gap:16px;margin:6px 0 14px}.lt h2{font-size:17px;text-align:center;flex:1;text-transform:uppercase;letter-spacing:.04em}.ph{width:88px;height:108px;object-fit:cover;border:1px solid #cbd5e1}.meta{display:flex;justify-content:space-between;color:#334155}.txt{white-space:pre-line;font-size:13px;line-height:1.7;margin:12px 0}.d th{width:21%}.d td{width:29%}.fn{white-space:pre-line;color:#475569}.sg{margin-top:60px;text-align:right;break-inside:avoid}.sg span{display:inline-block;border-top:1px solid #0f172a;padding-top:4px;min-width:190px;text-align:center}</style>';
+// labels: [[field, label]]. Every value is escaped, because names and addresses are typed by applicants.
+export function letterDoc(tpl, data, labels, opt = {}) {
+  const name = Object.fromEntries(labels), fields = opt.fields || tpl.fields, withFees = opt.feestructure ?? tpl.feestructure, shown = (v, f) => (MONEY.includes(f) ? rupees(v[f]) : String(v[f] ?? ''));
+  const one = r => {
+    const v = r.values, list = fields.filter(f => name[f] && shown(v, f) !== ''), rows = []; for (let i = 0; i < list.length; i += 2) rows.push(list.slice(i, i + 2));
+    const sum = f => r.fees.reduce((a, x) => a + Math.round(x[f] * 100), 0) / 100;
+    return `<div class="page">${letterhead(data.institution)}<div class="meta"><span>Letter no: ${esc(v.letterno)}</span><span>Date: ${esc(v.date)}</span></div><div class="lt"><h2>${esc(tpl.title)}</h2>${opt.photo && /^https?:\/\//i.test(r.photo) ? `<img class="ph" src="${esc(r.photo)}" alt="">` : ''}</div>
+<div class="txt">${esc(tpl.body).replace(/\{\{\s*([a-z]+)\s*\}\}/g, (_, f) => `<b>${esc(shown(v, f))}</b>`)}</div>
+${rows.length ? `<table class="d"><tbody>${rows.map(p => `<tr>${p.map(f => `<th>${esc(name[f])}</th><td>${esc(shown(v, f))}</td>`).join('')}${p.length < 2 ? '<th></th><td></td>' : ''}</tr>`).join('')}</tbody></table>` : ''}
+${withFees ? `<h2>Fee structure</h2>${r.fees.length ? `<table><thead><tr><th>Fee</th><th class="n">Amount</th><th class="n">Concession</th><th class="n">Paid</th><th class="n">Balance</th><th>Due date</th></tr></thead><tbody>${r.fees.map(f => `<tr><td>${esc(f.feeitem)}</td>${['amount', 'concession', 'paid', 'balance'].map(k => `<td class="n">${rupees(f[k])}</td>`).join('')}<td>${esc(f.duedate)}</td></tr>`).join('')}<tr class="sum"><td>Total</td>${['amount', 'concession', 'paid', 'balance'].map(k => `<td class="n">${rupees(sum(k))}</td>`).join('')}<td></td></tr></tbody></table>` : '<p>No fees have been added for this semester.</p>'}` : ''}
+${withFees && tpl.feenote ? `<p class="fn">${esc(tpl.feenote)}</p>` : ''}<div class="sg"><span>${esc(tpl.signatory)}</span></div>${tpl.footer ? `<p class="fn">${esc(tpl.footer)}</p>` : ''}</div>`;
+  };
+  return printPage(tpl.title, STYLE + data.rows.map(one).join(''));
+}
+const Ticks = ({ fields, value, onChange }) => <Stack direction="row" gap={0.75} flexWrap="wrap" role="group" aria-label="Details in the letter">{fields.map(([f, l]) => { const on = value.includes(f); return <Chip key={f} label={l} clickable aria-pressed={on} onClick={() => onChange(on ? value.filter(x => x !== f) : [...value, f])} sx={{ fontWeight: 600, bgcolor: on ? COLOR : '#f1f5f9', color: on ? '#fff' : '#475569', '&:hover': { bgcolor: on ? COLOR : '#e2e8f0' } }} />; })}</Stack>;
+
+// Choose the template, the details and the fee structure, then print one letter or many.
+export function LetterPopup({ ids, name, onClose }) {
+  const { data: list, error } = useLoad(`${API}/letters`, {}, 0), all = useMemo(() => (list ? [...list.rows, ...list.ready] : []), [list]), [id, setId] = useState(''), tpl = all.find(x => x._id === id) || all[0], [draft, setDraft] = useState({}), [doc, setDoc] = useState(''), { busy, error: bad, run } = useAction(setDoc);
+  const fields = draft.fields || tpl?.fields || [], fee = draft.feestructure ?? tpl?.feestructure ?? false, photo = draft.photo ?? true;
+  if (doc) return <PrintPreview doc={doc} onClose={() => setDoc('')} />;
+  return <Popup title="Provisional admission letter" note={name || `${ids.length} students`} icon={DescriptionOutlined} color={COLOR} maxWidth="md" busy={busy} onClose={onClose} actions={<><Button disabled={busy} onClick={onClose}>Close</Button><Button variant="contained" startIcon={<PrintOutlined />} disabled={busy || !tpl} onClick={() => run(async () => letterDoc(tpl, await send('/letters/print', { ids }), list.fields, { fields, feestructure: fee, photo }))} sx={primary(COLOR)}>{busy ? 'Preparing' : 'Preview and print'}</Button></>}><Stack spacing={2}>
+    {(error || bad) && <Alert severity="error">{error || bad.message}</Alert>}{!list && !error && <Skeleton variant="rounded" height={180} />}
+    {tpl && <><TextField select size="small" label="Template" value={tpl._id} onChange={e => { setId(e.target.value); setDraft({}); }}>{all.map(x => <MenuItem key={x._id} value={x._id}>{x.name}{x.ready ? ' (ready made)' : x.isdefault ? ' (default)' : ''}</MenuItem>)}</TextField>
+      <Box><Heading size={15} sx={{ mb: 1 }}>Details to include</Heading><Ticks fields={list.fields} value={fields} onChange={v => setDraft(d => ({ ...d, fields: v }))} /></Box>
+      <Stack direction="row" flexWrap="wrap" gap={2}><FormControlLabel control={<Switch checked={fee} onChange={e => setDraft(d => ({ ...d, feestructure: e.target.checked }))} />} label="Include the fee structure" /><FormControlLabel control={<Switch checked={photo} onChange={e => setDraft(d => ({ ...d, photo: e.target.checked }))} />} label="Include the photo" /></Stack>
+      <Typography variant="body2" color="text.secondary">Changes here are only for this print. To change them for good, edit the template. Details that are empty are left out.</Typography></>}
+  </Stack></Popup>;
+}
+
+const BLANK = { name: '', title: 'Provisional admission letter', body: '', fields: ['regno', 'program', 'academicyear', 'semester'], feestructure: false, feenote: '', signatory: 'Registrar', footer: '', isdefault: false };
+export function letterErrors(v, labels) {
+  const e = {}, n = s => String(s || '').trim().length, bad = [...v.body.matchAll(/\{\{\s*([^}]*?)\s*\}\}/g)].map(m => m[1]).find(k => !labels.some(l => l[0] === k));
+  if (n(v.name) < 2) e.name = 'Write a name'; if (n(v.title) < 3) e.title = 'Write the heading'; if (n(v.body) < 20) e.body = 'Write the letter (at least 20 letters)'; else if (bad !== undefined) e.body = `{{${bad}}} is not a detail that can be filled in`; if (!n(v.signatory)) e.signatory = 'Write who signs the letter'; return e;
+}
+function TemplateEditor({ start, fields, onClose, onDone }) {
+  const [v, setV] = useState(start), [tried, setTried] = useState(false), body = useRef(null), { busy, error, run, clear } = useAction(onDone), checks = letterErrors(v, fields), errors = { ...(tried ? checks : {}), ...error?.errors }, set = p => { setV(o => ({ ...o, ...p })); clear(); };
+  const insert = f => { const el = body.current, at = el ? el.selectionStart : v.body.length, to = el ? el.selectionEnd : at, word = `{{${f}}}`; set({ body: v.body.slice(0, at) + word + v.body.slice(to) }); setTimeout(() => { el?.focus(); el?.setSelectionRange(at + word.length, at + word.length); }, 0); };
+  const text = (f, label, p = {}) => <TextField size="small" fullWidth label={label} value={v[f]} onChange={e => set({ [f]: e.target.value })} error={!!errors[f]} helperText={errors[f]} {...p} />, doc = useMemo(() => letterDoc(v, SAMPLE, fields), [v, fields]);
+  return <Popup title={v._id ? 'Edit template' : 'New letter template'} note="The preview uses sample details" icon={DescriptionOutlined} color={COLOR} maxWidth="lg" busy={busy} onClose={onClose} actions={<SaveActions busy={busy} onClose={onClose} color={COLOR} label="Save template" onSave={() => { setTried(true); if (!Object.keys(checks).length) run(() => send('/letters/save', { ...v, id: v._id })); }} />}><Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3 }}>
+    <Stack spacing={2} sx={{ minWidth: 0 }}>{error && <Alert severity="error">{error.message}</Alert>}{text('name', 'Template name')}{text('title', 'Heading of the letter')}{text('body', 'Letter', { multiline: true, minRows: 8, inputRef: body })}
+      <Box><Typography variant="body2" sx={{ fontWeight: 700, mb: 0.75 }}>Click to add a detail to the letter</Typography><Stack direction="row" gap={0.5} flexWrap="wrap" sx={{ maxHeight: 118, overflow: 'auto' }}>{fields.map(([f, l]) => <Chip key={f} size="small" icon={<Add />} label={l} onClick={() => insert(f)} />)}</Stack></Box>
+      <Box><Typography variant="body2" sx={{ fontWeight: 700, mb: 0.75 }}>Details in the table below the letter</Typography><Ticks fields={fields} value={v.fields} onChange={x => set({ fields: x })} /></Box>
+      <FormControlLabel control={<Switch checked={v.feestructure} onChange={e => set({ feestructure: e.target.checked })} />} label="Include the fee structure" />{v.feestructure && text('feenote', 'Note under the fees', { multiline: true })}
+      {text('signatory', 'Signed by')}{text('footer', 'Footer', { multiline: true })}<FormControlLabel control={<Checkbox checked={v.isdefault} onChange={e => set({ isdefault: e.target.checked })} />} label="Use this template first" /></Stack>
+    <Box sx={{ bgcolor: '#e2e8f0', p: 1.25, borderRadius: '14px', minWidth: 0 }}><Box component="iframe" title="Letter preview" srcDoc={doc} sandbox="" sx={{ width: '100%', height: '100%', minHeight: 520, border: 0, bgcolor: '#fff', borderRadius: '8px', display: 'block' }} /></Box>
+  </Box></Popup>;
+}
+export function LetterTemplates({ onChanged }) {
+  const [revision, setRevision] = useState(0), { data, error } = useLoad(`${API}/letters`, {}, revision), [edit, setEdit] = useState(null), [del, setDel] = useState(null), [doc, setDoc] = useState(''), [toast, setToast] = useState(''), done = m => { setEdit(null); setDel(null); setToast(typeof m === 'string' ? m : m?.message || 'Saved'); setRevision(x => x + 1); onChanged(); };
+  const copy = r => setEdit({ ...BLANK, ...r, _id: undefined, ready: undefined, isdefault: false, name: `${r.name} copy` }), all = data ? [...data.rows, ...data.ready] : [];
+  return <Stack spacing={2.5}><SectionHead icon={DescriptionOutlined} color={C.pink} title="Letter templates" text="The provisional admission letter. Use a ready made one, or copy it and make it yours."><Button variant="contained" startIcon={<Add />} disabled={!data} onClick={() => setEdit(BLANK)} sx={primary(C.pink)}>New template</Button></SectionHead>
+    <Failed error={error} retry={() => setRevision(x => x + 1)} />{!data && !error && <Loading />}
+    <Box sx={grid(300)}>{all.map(r => <Stack key={r._id} gap={1.25} sx={{ ...surface, p: 2.25, borderTop: `4px solid ${r.ready ? C.slate : C.pink}` }}><Stack direction="row" gap={1} alignItems="center"><Heading size={17} sx={{ flex: 1 }}>{r.name}</Heading><Pill color={r.ready ? C.slate : r.isdefault ? C.green : C.pink} label={r.ready ? 'Ready made' : r.isdefault ? 'Used first' : 'Yours'} /></Stack>
+      <Typography variant="body2" color="text.secondary" sx={{ display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden', p: 1.25, bgcolor: alpha(C.pink, 0.04), borderRadius: '12px' }}>{r.body}</Typography><Stack direction="row" gap={0.75} flexWrap="wrap"><Pill color={C.blue} label={`${r.fields.length} details`} /><Pill color={r.feestructure ? C.green : C.slate} label={r.feestructure ? 'With fee structure' : 'Without fees'} /></Stack>
+      <Stack direction="row" sx={{ mt: 'auto' }}><Button size="small" startIcon={<VisibilityOutlined />} onClick={() => setDoc(letterDoc(r, SAMPLE, data.fields))}>Preview</Button><Box sx={{ flex: 1 }} /><Tooltip title="Copy"><IconButton aria-label={`Copy ${r.name}`} onClick={() => copy(r)}><ContentCopyOutlined fontSize="small" /></IconButton></Tooltip>{!r.ready && <><Tooltip title="Edit"><IconButton aria-label={`Edit ${r.name}`} onClick={() => setEdit({ ...BLANK, ...r })}><EditOutlined fontSize="small" /></IconButton></Tooltip><Tooltip title="Delete"><IconButton aria-label={`Delete ${r.name}`} onClick={() => setDel(r)}><DeleteOutline fontSize="small" /></IconButton></Tooltip></>}</Stack></Stack>)}</Box>
+    {edit && <TemplateEditor start={edit} fields={data.fields} onClose={() => setEdit(null)} onDone={done} />}{del && <ConfirmDelete title={`Delete ${del.name}?`} text="Letters already printed do not change." action={() => send('/letters/delete', { id: del._id })} onClose={() => setDel(null)} onDone={done} />}
+    <PrintPreview doc={doc} onClose={() => setDoc('')} /><Toast text={toast} clear={() => setToast('')} /></Stack>;
+}

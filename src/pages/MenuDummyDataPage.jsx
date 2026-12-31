@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { Alert, Avatar, Box, Button, ButtonBase, Checkbox, FormControlLabel, IconButton, Skeleton, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { ArrowForward, AssessmentOutlined, AutoAwesomeOutlined, BiotechOutlined, BuildOutlined, CoPresentOutlined, ContentCopyOutlined, DeleteOutline, EventNoteOutlined, FactCheckOutlined, GradingOutlined, LoginOutlined, MenuBookOutlined, OpenInNew, PlayArrowRounded, SchoolOutlined, SettingsOutlined, StorageOutlined, TuneOutlined, VisibilityOffOutlined, VisibilityOutlined, WorkspacePremiumOutlined } from '@mui/icons-material';
+import { ArrowForward, AssessmentOutlined, AutoAwesomeOutlined, BlockOutlined, BiotechOutlined, BuildOutlined, CoPresentOutlined, ContentCopyOutlined, DeleteOutline, EventNoteOutlined, FactCheckOutlined, GradingOutlined, LoginOutlined, MenuBookOutlined, OpenInNew, PlayArrowRounded, ReplayOutlined, SchoolOutlined, SettingsOutlined, StorageOutlined, TuneOutlined, VisibilityOffOutlined, VisibilityOutlined, WorkspacePremiumOutlined } from '@mui/icons-material';
 import ep1 from '../api/ep1';
 import global1 from './global1';
 import MenuPageShell from './MenuPageShell';
@@ -82,6 +82,34 @@ function Logins({ logins }) {
   </Box>;
 }
 
+// Tick the first step to repeat. Later steps use what it makes, so they are ticked with it.
+function RepeatDialog({ run, steps, onClose, onRepeat }) {
+  const [from, setFrom] = useState(run.resume ?? null), [touched, setTouched] = useState(false), points = new Set(run.points || [0]), some = steps.some((_, i) => i <= run.step && !points.has(i));
+  const go = () => { setTouched(true); if (from !== null) onRepeat(from); };
+  return <Modal title="Repeat steps" subtitle="Choose the first step to do again" onClose={onClose} maxWidth="md" actions={<><Cancel onClick={onClose} /><Button variant="contained" startIcon={<ReplayOutlined />} onClick={go} sx={solidSx}>{from === null ? 'Repeat steps' : `Repeat from step ${from + 1}`}</Button></>}>
+    <Alert severity="info" sx={{ mb: 2, borderRadius: '12px' }}>Each step uses the records of the steps before it. When you tick a step, the steps after it are done again too. Their dummy records are removed first, also those you added for practice. Your own records are not touched.</Alert>
+    {some && <Alert severity="warning" sx={{ mb: 2, borderRadius: '12px' }}>The steps in grey were done before restore points were added, so they can only be repeated from step 1.</Alert>}
+    {touched && from === null && <Typography role="alert" variant="body2" sx={{ color: colors.red, mb: 1 }}>Tick a step</Typography>}
+    <Box role="group" aria-label="Steps to repeat" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 1 }}>{steps.map((s, i) => { const on = from !== null && i >= from, can = points.has(i); return <ButtonBase key={s.title} role="checkbox" aria-checked={on} aria-label={`Step ${i + 1}: ${s.title}`} disabled={!can} onClick={() => setFrom(i === from ? null : i)} sx={{ p: 1.25, gap: 1.25, justifyContent: 'flex-start', textAlign: 'left', borderRadius: '12px', border: '1.5px solid', borderColor: on ? colors.blue : '#e2e8f0', bgcolor: on ? alpha(colors.blue, 0.06) : '#fff', opacity: can || on ? 1 : 0.5, '&:hover': { borderColor: colors.blue } }}>
+      <Checkbox checked={on} disabled={!can} tabIndex={-1} size="small" sx={{ p: 0, pointerEvents: 'none' }} inputProps={{ 'aria-hidden': true, tabIndex: -1 }} /><Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 700, fontSize: 14 }}>{i + 1}. {s.title}</Typography><Typography variant="caption" component="div" color="text.secondary">{i === from ? 'Starts here' : i < run.done.length ? 'Done before' : 'Not finished yet'}</Typography></Box></ButtonBase>; })}</Box>
+  </Modal>;
+}
+
+// What happened to a run that is not going on, and what can be done about it.
+function Halt({ run, steps, working, aborting, onAbort, onResume, onRepeat }) {
+  const name = steps[run.step]?.title, place = `step ${run.step + 1} of ${steps.length}${name ? `, ${name}` : ''}`, stuck = run.busy === 'stuck', busy = run.busy === 'busy', failed = run.status === 'Failed', color = failed ? colors.red : stuck ? colors.amber : colors.blue, again = run.resume !== run.step;
+  if (run.status === 'Completed' || (working && !busy)) return null;
+  const title = stuck ? 'A step was interrupted' : busy ? 'A step is running' : failed ? 'A step failed' : 'The run is paused';
+  const text = stuck ? `The server stopped during ${place}. Resume removes the half-finished records of this step and does it again.` : busy ? `Now at ${place}. You can wait, or abort it and go on later.` : failed ? `It stopped at ${place}. ${run.error}` : `It stopped before ${place}.`;
+  return <Box role="status" sx={{ ...card(color, false), p: 2.5, mb: 3 }}><Stack direction={{ xs: 'column', md: 'row' }} gap={2} alignItems={{ md: 'center' }}>
+    <Avatar variant="rounded" sx={{ width: 46, height: 46, borderRadius: '13px', bgcolor: alpha(color, 0.12), color }}>{stuck || failed ? <BlockOutlined /> : <PlayArrowRounded />}</Avatar>
+    <Box sx={{ flex: 1, minWidth: 0 }}><Typography sx={{ fontWeight: 800, fontSize: 17 }}>{title}</Typography><Typography variant="body2" color="text.secondary">{text}</Typography>
+      {!busy && again && !stuck && <Typography variant="body2" sx={{ mt: 0.5, fontWeight: 600 }}>This run was started before restore points were added, so it has to start again from step 1.</Typography>}{!busy && run.unsure && <Typography variant="body2" sx={{ mt: 0.5, fontWeight: 600 }}>This run was started before restore points were added. If the step fails again, repeat from step 1.</Typography>}</Box>
+    <Stack direction="row" gap={1} flexWrap="wrap">{(busy || stuck) && <Button variant="outlined" color={stuck ? 'inherit' : 'error'} startIcon={<BlockOutlined />} disabled={aborting} onClick={onAbort} sx={{ borderRadius: '10px', fontWeight: 700 }}>{aborting ? 'Aborting…' : 'Abort step'}</Button>}
+      {!busy && <><Button variant="outlined" startIcon={<ReplayOutlined />} disabled={aborting} onClick={onRepeat} sx={{ borderRadius: '10px', fontWeight: 700 }}>Choose steps</Button><Button variant="contained" startIcon={<PlayArrowRounded />} disabled={aborting} onClick={onResume} sx={solidSx}>{stuck ? 'Abort and resume' : again ? 'Start from step 1' : 'Resume'}</Button></>}</Stack>
+  </Stack></Box>;
+}
+
 function DeleteDialog({ run, onClose, onDone }) {
   const [typed, setTyped] = useState(''), [touched, setTouched] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), bad = typed.trim() !== run.tag;
   const go = async () => { setTouched(true); if (bad) return; setBusy(true); setError(''); try { onDone((await api(`/${run._id}/delete`, { confirm: run.tag })).deleted); } catch (err) { setError(errorText(err)); setBusy(false); } };
@@ -93,21 +121,30 @@ function DeleteDialog({ run, onClose, onDone }) {
 }
 
 export function MenuDummyData() {
-  const [info, setInfo] = useState(null), [run, setRun] = useState(null), [working, setWorking] = useState(false), [removing, setRemoving] = useState(false), [group, setGroup] = useState(null), [error, setError] = useState(''), [notice, setNotice] = useState(''), alive = useRef(true);
+  const [info, setInfo] = useState(null), [run, setRun] = useState(null), [working, setWorking] = useState(false), [removing, setRemoving] = useState(false), [repeating, setRepeating] = useState(false), [aborting, setAborting] = useState(false), [group, setGroup] = useState(null), [error, setError] = useState(''), [notice, setNotice] = useState(''), alive = useRef(true);
   const load = useCallback(async () => { setError(''); try { const d = await api('/'); if (alive.current) { setInfo(d); setRun(d.run); } } catch (err) { if (alive.current) setError(errorText(err)); } }, []);
   useEffect(() => { alive.current = true; load(); return () => { alive.current = false; }; }, [load]);
+  const refresh = useCallback(async () => { try { const d = await api('/'); if (alive.current) setRun(d.run); } catch { /* the first message stays */ } }, []);
   // One request per step, so the progress bar shows what is really finished.
-  const drive = useCallback(async current => { setWorking(true); setError(''); try { while (alive.current && current.status === 'Running') { current = (await api(`/${current._id}/next`, {})).run; if (alive.current) setRun(current); } } catch (err) { if (alive.current) setError(errorText(err)); } if (alive.current) setWorking(false); }, []);
+  const drive = useCallback(async current => { setWorking(true); setError(''); try { while (alive.current && current.status === 'Running') { current = (await api(`/${current._id}/next`, {})).run; if (alive.current) setRun(current); } } catch (err) { if (alive.current) { setError(errorText(err)); await refresh(); } } if (alive.current) setWorking(false); }, [refresh]);
+  // A step that runs elsewhere, or that went on after the connection broke: look again until it ends or is found to be cut off.
+  const watch = !working && run?.busy === 'busy';
+  useEffect(() => { if (!watch) return undefined; const t = setInterval(refresh, 3000); return () => clearInterval(t); }, [watch, refresh]);
+  const abort = useCallback(async () => { setAborting(true); setError(''); try { const { run: r } = await api(`/${run._id}/abort`, {}); if (alive.current) setRun(r); return r; } catch (err) { if (alive.current) setError(errorText(err)); return null; } finally { if (alive.current) setAborting(false); } }, [run]);
+  const repeat = async (step, now = run) => { setNotice(''); setRepeating(false); setWorking(true); setError(''); let next; try { next = (await api(`/${now._id}/repeat`, { step })).run; } catch (err) { setError(errorText(err)); await refresh(); setWorking(false); return; } setRun(next); await drive(next); };
+  const resume = async () => { const now = run.busy === 'stuck' ? await abort() : run; if (!now) return; if (now.status === 'Running') await drive(now); else await repeat(now.resume ?? 0, now); };
+  const choose = async () => { if (run.busy !== 'stuck' || await abort()) setRepeating(true); };
   const generate = async () => { setNotice(''); setError(''); setWorking(true); let started; try { started = (await api('/start', {})).run; } catch (err) { setError(errorText(err)); setWorking(false); return; } setRun(started); window.scrollTo?.(0, 0); await drive(started); };
   const r = run?.status === 'Completed' && run.result;
   return <>
     <Hero eyebrow="Settings" title="Menu dummy data generator" subtitle="Sample data for Menu System, Master, Students, Teacher, Utility, every Ayurveda exam menu and Reports" icon={AutoAwesomeOutlined}
-      action={run && !working && <Stack direction="row" gap={1} flexWrap="wrap">{run.status === 'Running' && <Button sx={heroButtonSx} startIcon={<PlayArrowRounded />} onClick={() => drive(run)}>Continue</Button>}<Button sx={heroButtonSx} startIcon={<DeleteOutline />} onClick={() => setRemoving(true)}>Delete dummy data</Button></Stack>} />
-    {error && <Alert severity="error" sx={{ mb: 2, borderRadius: '12px' }} action={!info && <Button color="inherit" onClick={load}>Try again</Button>}>{error}</Alert>}
+      action={run && working && !r ? <Button sx={heroButtonSx} startIcon={<BlockOutlined />} disabled={aborting} onClick={abort}>{aborting ? 'Stopping after the last record…' : 'Abort'}</Button> : run && <Stack direction="row" gap={1} flexWrap="wrap">{r && <Button sx={heroButtonSx} startIcon={<ReplayOutlined />} onClick={choose}>Repeat steps</Button>}<Button sx={heroButtonSx} startIcon={<DeleteOutline />} disabled={run.busy === 'busy'} onClick={() => setRemoving(true)}>Delete dummy data</Button></Stack>} />
+    {error && <Alert severity="error" sx={{ mb: 2, borderRadius: '12px' }} action={(!info || (run && !working)) && <Button color="inherit" onClick={load}>{info ? 'Check again' : 'Try again'}</Button>}>{error}</Alert>}
     {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '12px' }} onClose={() => setNotice('')}>{notice}</Alert>}
     {!info && !error && <><Skeleton variant="rounded" height={90} sx={{ mb: 3, borderRadius: '16px' }} /><Skeleton variant="rounded" height={320} sx={{ borderRadius: '16px' }} /></>}
     {info && !run && <Setup info={info} busy={working} onStart={generate} />}
     {info && run && <>
+      <Halt run={run} steps={info.steps} working={working} aborting={aborting} onAbort={abort} onResume={resume} onRepeat={choose} />
       {r && <>
         <Tiles tiles={[{ label: 'Menus filled', value: r.groups.length, color: colors.blue, icon: MenuBookOutlined }, { label: 'Pages with data', value: r.groups.reduce((t, g) => t + g.pages.filter(p => p.count).length, 0), color: colors.violet, icon: FactCheckOutlined }, { label: 'Marksheets', value: r.marksheets.length, color: colors.green, icon: WorkspacePremiumOutlined }, { label: 'Records created', value: (r.counts.reduce((t, c) => t + c.count, 0) + r.examrecords).toLocaleString('en-IN'), color: colors.amber, icon: StorageOutlined }]} />
         <Heading icon={MenuBookOutlined} note={`Click a menu to see its pages. Program: ${run.program.program} (${run.program.programcode})`}>Menus with dummy data</Heading>
@@ -115,10 +152,11 @@ export function MenuDummyData() {
         <Logins logins={run.logins || []} />
         <Marksheets run={run} />
       </>}
-      <Progress steps={info.steps} run={run} working={working} />
+      <Progress steps={info.steps} run={run} working={working} note={working || r ? '' : `Stopped at step ${run.step + 1}`} />
       {r && <Box sx={box}><Heading icon={StorageOutlined} note={`Everything is marked ${run.tag}. Generated by ${run.createdBy}.`}>What was created</Heading><Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(3, 1fr)' }, columnGap: 4 }}>{[...r.counts, { label: 'Exam records', count: r.examrecords }].map(c => <Stack key={c.label} direction="row" justifyContent="space-between" sx={{ py: 0.9, borderBottom: '1px solid', borderColor: 'divider' }}><Typography variant="body2">{c.label}</Typography><Typography variant="body2" sx={{ fontWeight: 800 }}>{c.count}</Typography></Stack>)}</Box></Box>}
     </>}
     {group && <Pages group={group} program={run.program} onClose={() => setGroup(null)} />}
+    {repeating && <RepeatDialog run={run} steps={info.steps} onClose={() => setRepeating(false)} onRepeat={step => repeat(step)} />}
     {removing && <DeleteDialog run={run} onClose={() => setRemoving(false)} onDone={n => { setRemoving(false); setRun(null); setInfo(null); setNotice(`Dummy data deleted (${n} records).`); load(); }} />}
   </>;
 }

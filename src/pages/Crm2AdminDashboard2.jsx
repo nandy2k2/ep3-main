@@ -22,6 +22,7 @@ import { FormSetupCard, FormSetupFlow } from './Crm2FormSetup';
 import { MyDocsCard, MyDocsFlow } from './Crm2CounselorDocs';
 import { MyCounterCard, MyCounterFlow } from './Crm2MyCounter';
 import { SettingsCard, SettingsFlow } from './Crm2Settings';
+import { EnrollmentCard, EnrollmentFlow } from './Crm2Enrollment';
 import { WalkinCard, WalkinFlow } from './Crm2WalkinLeads';
 import { AiAgentsCard, AiAgentsFlow } from './Crm2AiAgents';
 
@@ -417,7 +418,7 @@ export default function Crm2AdminDashboard2({ counselor = false }) {
   const mode = counselor ? 'my' : '';
   const [params, setParams] = useSearchParams();
   const year = params.get('year') || '', stage = params.get('stage') || '', dimKey = params.get('dim') || '', groupKey = params.get('group'), view = params.get('view') || '';
-  const special = view === 'docapproval' || (!counselor && ['forms', 'walkins', 'agents', 'settings'].includes(view)) || (counselor && view === 'counter');
+  const special = view === 'docapproval' || (!counselor && ['forms', 'walkins', 'agents', 'settings', 'enrollment'].includes(view)) || (counselor && view === 'counter');
   const [years, setYears] = useState([]), [data, setData] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [revision, setRevision] = useState(0);
   const [adding, setAdding] = useState(false);
 
@@ -496,6 +497,7 @@ export default function Crm2AdminDashboard2({ counselor = false }) {
         {!counselor && view === 'walkins' && <WalkinFlow rootCrumb={['Lead funnel', () => go({})]} onOpenLead={onOpen} revision={revision} />}
         {!counselor && view === 'agents' && <AiAgentsFlow rootCrumb={['Lead funnel', () => go({})]} />}
         {!counselor && view === 'settings' && <SettingsFlow rootCrumb={['Lead funnel', () => go({})]} />}
+        {!counselor && view === 'enrollment' && <EnrollmentFlow rootCrumb={['Lead funnel', () => go({})]} />}
         {!special && <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
           <Breadcrumbs sx={{ flex: 1 }}>
             {crumbs.map(([label, next], i) => (i < crumbs.length - 1
@@ -515,6 +517,7 @@ export default function Crm2AdminDashboard2({ counselor = false }) {
           : <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: '1fr 1fr' }, gap: 2 }}><DocApprovalCard onOpen={() => go({ view: 'docapproval' })} /><FormSetupCard onOpen={() => go({ view: 'forms' })} /></Box>)}
         {/* Walk-in leads and counters do not depend on the academic year, so these cards show even before a year is loaded. */}
         {!special && !counselor && !stageInfo && <WalkinCard revision={revision} onOpen={() => go({ view: 'walkins' })} />}
+        {!special && !counselor && !stageInfo && <EnrollmentCard revision={revision} onOpen={() => go({ view: 'enrollment' })} />}
         {!special && !counselor && !stageInfo && <AiAgentsCard revision={revision} onOpen={() => go({ view: 'agents' })} />}
         {!special && !counselor && !stageInfo && <SettingsCard revision={revision} onOpen={() => go({ view: 'settings' })} />}
         {!special && counselor && !stageInfo && <MyCounterCard onOpen={() => go({ view: 'counter' })} />}

@@ -22,6 +22,7 @@ import CashDenominationEditor from './CashDenominationEditor';
 import CounterFeePartialPayment, { allocatePartialPayment } from './CounterFeePartialPayment';
 import FeeReceiptPopup from './FeeReceiptPopup';
 import CreditBar from './CreditBar';
+import FeeAccountsNote from './FeeAccountsNote';
 import { QrList, QrPopup, QrSetup } from './CounterQrPay';
 import { get, post, msg, inr, sortSem, todayIndia, niceDate } from './feesDashboardApi';
 import { tableFix } from './feesDashboardUi';
@@ -165,11 +166,13 @@ export default function FeesFromLedger({ options, onPosted, withCredit = false, 
   const [selection, setSelection] = useState([]), [amounts, setAmounts] = useState({}), [receipt, setReceipt] = useState(null), [qr, setQr] = useState(null), [qrBusy, setQrBusy] = useState(false), [qrList, setQrList] = useState(false), [round, setRound] = useState(0);
   const [wallet, setWallet] = useState(null), [creditWish, setCreditWish] = useState(null), [receipts, setReceipts] = useState([]);
 
+  const [books, setBooks] = useState(null); // accounting entries of the last payment (advanced only)
+  const paidFor = useRef(null); // the payment whose entries are awaited
   const [plan, setPlan] = useState(null), [match, setMatch] = useState(advanced ? ALL_MATCH : { gender: true, quota: true }), [structure, setStructure] = useState('');
 
   const asked = useRef(0);
   const pick = useCallback(s => {
-    asked.current += 1; setBusy(false); setStudent(s); setData(null); setPlan(null); setError(''); setNotice(''); setWallet(null); setCreditWish(null); setReceipts([]); setStructure(''); if (advanced) setMatch(ALL_MATCH);
+    asked.current += 1; setBusy(false); setStudent(s); setData(null); setPlan(null); setError(''); setNotice(''); setWallet(null); setCreditWish(null); setReceipts([]); setBooks(null); paidFor.current = null; setStructure(''); if (advanced) setMatch(ALL_MATCH);
     setScope({ academicyear: s.academicyear || '', programcode: s.programcode || '', semester: String(s.semester || '') });
   }, [advanced]);
   const programs = useMemo(() => (options.programs || []).filter(p => p.year === scope.academicyear), [options.programs, scope.academicyear]);
@@ -213,29 +216,38 @@ export default function FeesFromLedger({ options, onPosted, withCredit = false, 
 
   const allocateRest = useCallback(amount => allocate(r2(amount + credit)), [allocate, credit]);
 
+  // The payment is already saved, so a problem with the accounts is only shown, never treated as a failed payment.
+  const account = useCallback(async transactionid => {
+    const mine = {}; paidFor.current = mine; setBooks({ busy: true }); let out;
+    try { out = (await post('/accounts/post', { transactionid })).data; } catch (e) { out = { problem: msg(e, 'The entries could not be saved.') }; }
+    if (paidFor.current === mine) setBooks(out);
+  }, []);
+
   const pay = useCallback(async ({ mode, details, remarks }) => {
     const items = picked.map(r => ({ id: r._id, amountreceived: num(amounts[r._id]) })).filter(i => i.amountreceived > 0);
     if (!items.length) { setError('Select fee items and enter the amount received'); return; }
-    setPaying(true); setError(''); setReceipts([]);
+    setPaying(true); setError(''); setReceipts([]); setBooks(null);
     try {
       if (credit > 0) {
-        const { data: { data: d } } = await post('/credit/pay', { studentid: student._id, items: items.map(i => ({ id: i.id, amount: i.amountreceived })), credit, paiddate: payday, paymode: mode, reference: referenceFor(mode, details), chequenumber: details.chequeNumber || '', paydetails: paymentDetailsText(mode, details), ...(mode === 'Cheque' ? { bankname: details.bankName, chequedate: details.chequeDate } : {}), remarks });
+        const { data: { data: d } } = await post('/credit/pay', { studentid: student._id, items: items.map(i => ({ id: i.id, amount: i.amountreceived })), credit, paiddate: payday, paymode: mode, reference: referenceFor(mode, details), chequenumber: details.chequeNumber || '', paydetails: paymentDetailsText(mode, details), ...(mode === 'Cheque' ? { bankname: details.bankName, chequedate: details.chequeDate } : {}), ...(advanced ? { accounts: true } : {}), remarks });
         const made = [d.money && ['Payment receipt', d.money], d.credit && ['Credit receipt', d.credit]].filter(Boolean);
         if (d.cheque) made.unshift(['Cheque receipt', { transactionid: d.transactionid, amount: r2(items.reduce((t, i) => t + i.amountreceived, 0) - d.creditused) }]);
         setReceipts(made); setReceipt(made[0]?.[1].transactionid || null);
         setNotice(`${inr(d.creditused)} paid from credit${d.money ? ` and ${inr(d.money.amount)} received` : ''}.${d.cheque ? ' The cheque waits in Cheque reconciliation; the ledger updates after it is realised.' : ''}`);
+        if (advanced && (d.money || d.credit)) account((d.money || d.credit).transactionid); // the credit part is posted with it
         onPosted?.(); await load(true); return;
       }
       const r = await ep1.post('/api/v2/counterfee2/pay', {
         colid: global1.colid, user: global1.user, name: global1.name, paiddate: payday, paymode: mode,
         referenceNumber: referenceFor(mode, details), chequenumber: details.chequeNumber || '', paydetails: paymentDetailsText(mode, details),
-        remarks, transactionremarks: remarks, feecounter: global1.user, items, ...(mode === 'Cheque' ? { checkcheque: true, bankname: details.bankName, chequedate: details.chequeDate } : {})
+        remarks, transactionremarks: remarks, feecounter: global1.user, items, ...(advanced ? { accounts: true } : {}), ...(mode === 'Cheque' ? { checkcheque: true, bankname: details.bankName, chequedate: details.chequeDate } : {})
       });
       if (r.data.cheque) setReceipt(r.data.transactionid);
       if (r.data.cheque) setNotice(`Cheque of ${inr(total)} received. It waits in Cheque reconciliation; the ledger updates after it is realised.`);
       else {
         setReceipt(r.data.transactionid);
         setNotice(`Payment posted. Receipt no ${r.data.data?.receiptno || r.data.transactionid}`);
+        if (advanced) account(r.data.transactionid);
       }
       onPosted?.();
       await load(true);
@@ -246,13 +258,13 @@ export default function FeesFromLedger({ options, onPosted, withCredit = false, 
     const items = picked.map(r => ({ id: r._id, amount: num(amounts[r._id]) })).filter(i => i.amount > 0);
     if (!items.length) { setError('Select fee items and enter the amount to receive'); return; }
     setQrBusy(true); setError('');
-    try { setQr((await post('/qr/create', { studentid: student._id, items, ...(credit > 0 ? { credit } : {}), gateway, minutes, remarks, origin: window.location.origin })).data.data); }
+    try { setQr((await post('/qr/create', { studentid: student._id, items, ...(credit > 0 ? { credit } : {}), ...(advanced ? { accounts: true } : {}), gateway, minutes, remarks, origin: window.location.origin })).data.data); }
     catch (e) { const old = e?.response?.data?.existing; if (old) { setNotice(''); setQr(old); } setError(msg(e, 'Unable to create the QR code')); } finally { setQrBusy(false); }
-  }, [picked, amounts, student, credit]);
+  }, [picked, amounts, student, credit, advanced]);
   const openList = useCallback(() => setQrList(true), []);
   // The student on screen may have changed since the QR code was made, so always reload through the latest load().
   const latest = useRef(null); latest.current = load;
-  const qrPaid = useCallback(id => { setQr(null); setError(''); setReceipt(id); setNotice(`QR payment received. Receipt ${id}`); onPosted?.(); if (data) latest.current(true); }, [data, onPosted]);
+  const qrPaid = useCallback(id => { setQr(null); setError(''); setReceipt(id); setNotice(`QR payment received. Receipt ${id}`); if (advanced) account(id); onPosted?.(); if (data) latest.current(true); }, [data, onPosted, advanced, account]);
 
   const fine = data?.fine;
   return (
@@ -278,7 +290,7 @@ export default function FeesFromLedger({ options, onPosted, withCredit = false, 
                 </Stack>
               </Stack>
             </Box>
-            <Box sx={{ p: 2.25, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '150px minmax(180px, 1fr) 150px 165px auto' }, gap: 1.5, alignItems: 'center' }}>
+            <Box sx={{ p: 2.25, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 1.5, alignItems: 'center' }}>
               <Autocomplete size="small" disableClearable options={options.years || []} value={scope.academicyear || null} onChange={(_, v) => setScope(s => ({ ...s, academicyear: v }))} renderInput={p => <TextField {...p} label="Academic year" inputProps={{ ...p.inputProps, 'aria-label': 'Collection academic year' }} />} />
               <Autocomplete size="small" options={programs} value={program} getOptionLabel={p => `${p.program} (${p.programcode})`} isOptionEqualToValue={(a, b) => a.programcode === b.programcode}
                 onChange={(_, v) => setScope(s => ({ ...s, programcode: v?.programcode || '' }))} noOptionsText="No programs for this year" renderInput={p => <TextField {...p} label="Program" inputProps={{ ...p.inputProps, 'aria-label': 'Collection program' }} />} />
@@ -290,6 +302,7 @@ export default function FeesFromLedger({ options, onPosted, withCredit = false, 
           </Box>}
           {error && <Alert severity="error" onClose={() => setError('')}>{error}</Alert>}
           {notice && <Alert severity="success" onClose={() => setNotice('')}>{notice}</Alert>}
+          {advanced && <FeeAccountsNote books={books} onClose={() => setBooks(null)} />}
           {receipts.length > 1 && <Stack direction="row" gap={1} flexWrap="wrap">{receipts.map(([l, r]) => <Button key={l} variant="outlined" startIcon={<Receipt />} onClick={() => setReceipt(r.transactionid)} sx={{ borderRadius: '12px' }}>{l} · {inr(r.amount)}</Button>)}</Stack>}
           {plan && advanced && <AdvancedMatchPanel plan={plan} match={match} busy={busy} onMatch={rematch} onChoose={choose} onCreate={createLedger} />}
           {data?.cheques?.length > 0 && <Alert severity="info" sx={{ borderRadius: '14px' }}><b>Cheques waiting for realisation</b><Stack direction="row" gap={1} flexWrap="wrap" sx={{ mt: 1 }}>{data.cheques.map(c => <Button key={c.transactionid} size="small" variant="outlined" startIcon={<Receipt />} onClick={() => setReceipt(c.transactionid)} sx={{ borderRadius: '10px' }}>Receipt · {c.chequenumber ? `Cheque ${c.chequenumber}` : 'Cheque'} · {inr(c.amount)}</Button>)}</Stack></Alert>}

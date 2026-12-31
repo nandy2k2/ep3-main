@@ -82,10 +82,10 @@ const Setup = memo(function Setup({ info, busy, onStart }) {
   </>;
 });
 
-export function Progress({ steps, run, working }) {
+export function Progress({ steps, run, working, note }) {
   const n = run.done.length, failed = run.status === 'Failed', percent = Math.round((n / steps.length) * 100);
   return <Box sx={box} aria-live="polite">
-    <Heading icon={HourglassEmpty} note={failed ? 'Stopped. Delete the dummy data and generate it again.' : n === steps.length ? 'Every step is finished' : working ? steps[n]?.title : 'Paused. Click Continue to go on.'} action={<Typography sx={{ fontSize: 26, fontWeight: 800, color: failed ? colors.red : theme.main }}>{percent}%</Typography>}>Progress</Heading>
+    <Heading icon={HourglassEmpty} note={note || failed ? note || 'Stopped. Delete the dummy data and generate it again.' : n === steps.length ? 'Every step is finished' : working ? steps[n]?.title : 'Paused. Click Continue to go on.'} action={<Typography sx={{ fontSize: 26, fontWeight: 800, color: failed ? colors.red : theme.main }}>{percent}%</Typography>}>Progress</Heading>
     <LinearProgress variant="determinate" value={percent} aria-label="Progress" sx={{ height: 10, borderRadius: 5, mb: 2.5, bgcolor: alpha(theme.main, 0.1), '& .MuiLinearProgress-bar': { borderRadius: 5, background: failed ? colors.red : theme.hero } }} />
     {failed && <Alert severity="error" sx={{ mb: 2, borderRadius: '12px' }}>{run.error}</Alert>}
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, columnGap: 3, rowGap: 0.5 }}>{steps.map((s, i) => { const done = run.done[i], now = i === n && working, bad = i === n && failed; return <Stack key={s.title} direction="row" gap={1.25} sx={{ py: 1, opacity: done || now || bad ? 1 : 0.5 }}>

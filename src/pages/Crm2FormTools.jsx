@@ -44,11 +44,11 @@ export const MoveButtons = ({ label, index, count, onMove, vertical = true }) =>
 </>;
 
 /* ---------- arrange popup ---------- */
-function useOrderSensors() { return useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })); }
-function Handle({ sortable, label }) {
+export function useOrderSensors() { return useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })); }
+export function Handle({ sortable, label }) {
   return <IconButton size="small" {...sortable.attributes} {...sortable.listeners} aria-label={`Drag ${label}`} sx={{ cursor: 'grab', color: '#94a3b8', touchAction: 'none' }}><DragIndicator fontSize="small" /></IconButton>;
 }
-const styleOf = s => ({ transform: CSS.Translate.toString(s.transform), transition: s.transition, opacity: s.isDragging ? 0.6 : 1, zIndex: s.isDragging ? 2 : undefined, position: 'relative' });
+export const styleOf = s => ({ transform: CSS.Translate.toString(s.transform), transition: s.transition, opacity: s.isDragging ? 0.6 : 1, zIndex: s.isDragging ? 2 : undefined, position: 'relative' });
 
 const SectionRow = memo(function SectionRow({ section, index, count, page, targets, onChange }) {
   const sortable = useSortable({ id: section.id }), name = sectionName(section);

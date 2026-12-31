@@ -27,6 +27,7 @@ import PdcDesk, { PDC, PdcPrompt, pdcCrumbs } from './PdcDesk';
 import AdmissionFeesDesk, { ADMISSION_FEES, AdmissionFeeBoxes, admissionFeeCrumbs } from './AdmissionFeesDesk';
 import AssignStructureAdvanced, { ASSIGN_ADVANCED, AdvancedBox, advancedCrumbs } from './AssignStructureAdvanced';
 import FeeDropdowns, { AddButton, AddNames, FEE_LISTS, ListsBox, listCrumbs } from './FeeDropdowns';
+import FeeLedgerMapping, { LEDGER_MAP, LedgerMapBox, ledgerCrumbs } from './FeeLedgerMapping';
 import FeeReceiptSettingsPage from './FeeReceiptSettingsPage';
 import FeesReports, { isReportView, reportCrumbs } from './FeesReports';
 import { FieldTheme, inputScope } from './crm2FieldTheme';
@@ -365,11 +366,11 @@ export default function FeesDashboardAdmin() {
     if (!window.confirm(`Delete fee structure ${structure.name}?`)) return;
     try { await post('/structures/delete', { id: structure._id }); setToast('Structure deleted'); go({ view: 'structures' }); refresh(); } catch (e) { setError(msg(e, 'Unable to delete')); }
   };
-  const COLLECT = ['collect', 'counter', 'ledger', 'ledger-credit', 'ledger-advanced', ...MISC], OWN = [...REFUND, ...PDC, ...CHEQUES, ...TRANSFER, ...AWARDS, 'receipt-settings'], credit = summary?.credit;
+  const COLLECT = ['collect', 'counter', 'ledger', 'ledger-credit', 'ledger-advanced', ...MISC], OWN = [...LEDGER_MAP, ...REFUND, ...PDC, ...CHEQUES, ...TRANSFER, ...AWARDS, 'receipt-settings'], credit = summary?.credit;
   const crumbs = [['Fees dashboard', {}], view && !COLLECT.includes(view) && view !== 'dates' && !CREDIT.includes(view) && !OWN.includes(view) && !isReportView(view) && ['Fees setup', { view: 'setup' }],
     view === 'dates' && ['Fees date setup', { view: 'dates' }], COLLECT.includes(view) && ['Fee collection', { view: 'collect' }],
     COLLECT.includes(view) && view !== 'collect' && ['Counter fee', { view: 'counter' }], view === 'ledger' && ['Fees from ledger', { view: 'ledger' }], view === 'ledger-credit' && ['Counter fee with credit', { view: 'ledger-credit' }], view === 'ledger-advanced' && ['Advanced fee collection', { view: 'ledger-advanced' }],
-    ...creditCrumbs(view), ...miscCrumbs(view), ...refundCrumbs(view), ...pdcCrumbs(view), ...chequeCrumbs(view), ...transferCrumbs(view), ...awardCrumbs(view), ...admissionFeeCrumbs(view), ...advancedCrumbs(view), ...listCrumbs(view), view === 'receipt-settings' && ['Fees receipt settings', { view }],
+    ...creditCrumbs(view), ...miscCrumbs(view), ...refundCrumbs(view), ...pdcCrumbs(view), ...chequeCrumbs(view), ...transferCrumbs(view), ...awardCrumbs(view), ...admissionFeeCrumbs(view), ...advancedCrumbs(view), ...listCrumbs(view), ...ledgerCrumbs(view, id), view === 'receipt-settings' && ['Fees receipt settings', { view }],
     (view === 'structures' || view === 'structure') && ['Structurewise', { view: 'structures' }], view === 'structure' && structure && [structure.name, { view: 'structure', id }],
     view === 'programs' && ['Programwise', { view: 'programs' }], ...(isReportView(view) ? reportCrumbs(view, params.get('report')) : [])].filter(Boolean);
   const unassigned = programs?.filter(p => !p.assignments).length;
@@ -422,6 +423,7 @@ export default function FeesDashboardAdmin() {
             stats={[[fmt(desk.cheques?.held?.count), 'cheques held'], [inr(desk.cheques?.held?.amount), 'waiting'], [fmt((desk.cheques?.alerts || []).filter(b => ['overdue', 'today'].includes(b.key)).reduce((t, b) => t + b.count, 0)), 'to deposit now', '#dc2626']]} action="Open cheque reconciliation" onClick={() => go({ view: 'cheques' })} />
           <BigBox icon={EventNote} color="#b45309" title="PDC" text="Post-dated cheques: accept them against fees, get alerts before their date, and mark them as realised."
             stats={[[fmt(desk.pdc?.pending?.count), 'pending'], [inr(desk.pdc?.pending?.amount), 'pending amount'], [fmt((desk.pdc?.alerts || []).reduce((t, b) => t + b.count, 0)), 'need attention', '#dc2626']]} action="Open PDC" onClick={() => go({ view: 'pdc' })} />
+          <LedgerMapBox revision={revision} go={go} />
           <BigBox icon={Tune} color="#c2410c" title="Fees receipt settings" text="Choose the receipt columns and their headings, add terms and conditions, and set the receipt number format."
             stats={[[4, 'settings'], [fmt(summary.collection?.receipts), 'receipts today', '#0f766e']]} action="Open receipt settings" onClick={() => go({ view: 'receipt-settings' })} />
         </Grid>}
@@ -470,6 +472,7 @@ export default function FeesDashboardAdmin() {
           <ListsBox revision={revision} go={go} />
           <AdmissionFeeBoxes year={year} revision={revision} go={go} />
         </Grid>}
+        {LEDGER_MAP.includes(view) && <FeeLedgerMapping key={view} view={view} id={id} go={go} onToast={setToast} />}
         {view === FEE_LISTS && <FeeDropdowns onChanged={listsChanged} onToast={setToast} />}
         {view === ASSIGN_ADVANCED && <AssignStructureAdvanced structureid={id} year={year} go={go} onChanged={refresh} onToast={setToast} />}
         {ADMISSION_FEES.includes(view) && <AdmissionFeesDesk key={view} view={view} year={year} onChanged={refresh} onToast={setToast} />}

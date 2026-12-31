@@ -5,7 +5,7 @@ import {
 } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import {
-  Add, AdminPanelSettings, ArrowForward, Autorenew, Close, ContentCopy, ExpandMore, GroupAdd, Groups, Lock, PersonAdd, Refresh, Save, School, Search,
+  Add, AdminPanelSettings, ArrowForward, Autorenew, Category, Close, ContentCopy, ExpandMore, GroupAdd, Groups, Lock, PersonAdd, Refresh, Save, School, Search,
   Shield, SwapVert, UnfoldLess, UnfoldMore, Visibility, VisibilityOff, Inbox
 } from '@mui/icons-material';
 import { DataGrid } from '@mui/x-data-grid';
@@ -132,6 +132,24 @@ const AddRoleCard = ({ onClick }) => (
     </CardActionArea>
   </Card>
 );
+
+// The lists used while adding users: institutions, departments, programs, sections, quotas and so on.
+const MASTERS = ['Institutions', 'Faculties', 'Departments', 'Designations', 'Programs', 'Regulations', 'Semesters', 'Sections', 'Categories', 'Quotas'];
+const MastersCard = memo(function MastersCard({ onOpen }) {
+  return (
+    <Card sx={{ height: '100%', borderRadius: '18px', color: '#fff', position: 'relative', overflow: 'hidden', background: 'linear-gradient(135deg, #1e1b4b, #4338ca 55%, #0891b2)', boxShadow: '0 10px 26px rgba(67,56,202,.28)', transition: 'transform .18s ease, box-shadow .18s ease', '&:hover': { transform: 'translateY(-3px)', boxShadow: '0 18px 36px rgba(67,56,202,.38)' } }}>
+      <Box sx={{ position: 'absolute', right: -50, top: -50, width: 160, height: 160, borderRadius: '50%', bgcolor: 'rgba(255,255,255,.08)' }} />
+      <CardActionArea onClick={onOpen} aria-label="Open masters" sx={areaSx}>
+        <Stack direction="row" gap={1.5} alignItems="center">
+          <Avatar variant="rounded" sx={{ width: 44, height: 44, borderRadius: '12px', bgcolor: 'rgba(255,255,255,.18)', color: '#fff' }}><Category /></Avatar>
+          <Box><Typography sx={{ fontSize: '18px !important', fontWeight: 800, color: '#fff' }}>Masters</Typography><Typography variant="body2" sx={{ opacity: 0.85, color: '#fff' }}>Lists used when you add users</Typography></Box>
+        </Stack>
+        <Stack direction="row" gap={0.75} flexWrap="wrap" sx={{ mt: 2 }}>{MASTERS.map(m => <Chip key={m} size="small" label={m} sx={{ bgcolor: 'rgba(255,255,255,.16)', color: '#fff', fontWeight: 600 }} />)}</Stack>
+        <Open color="#fff">Open masters</Open>
+      </CardActionArea>
+    </Card>
+  );
+});
 
 /* ---------- access control popup ---------- */
 
@@ -550,6 +568,7 @@ export default function UserManagementDashboard() {
 
   const reload = useCallback(() => setRevision(v => v + 1), []);
   const openRole = useCallback(name => go(home + '/' + encodeURIComponent(name)), [go]);
+  const openMasters = useCallback(() => go('/user-management-masters'), [go]);
   const role = roleParam && roles?.find(r => r.name.toLowerCase() === roleParam.toLowerCase());
   const accent = role ? accentFor(role.name) : theme.palette.primary.main;
   const totals = useMemo(() => roles && { roles: roles.length, users: roles.reduce((s, r) => s + r.users, 0), staff: roles.filter(r => !isStudent(r.name)).reduce((s, r) => s + r.users, 0) }, [roles]);
@@ -603,6 +622,7 @@ export default function UserManagementDashboard() {
 
         {!roleParam && (!roles ? !error && <Grid>{[0, 1, 2, 3].map(i => <Skeleton key={i} variant="rounded" height={260} sx={{ borderRadius: '18px' }} />)}</Grid> : (
           <Grid>
+            <MastersCard onOpen={openMasters} />
             {roles.map(r => <RoleCard key={r.name} role={r} onOpen={openRole} />)}
             <AddRoleCard onClick={() => setDialog({ kind: 'role' })} />
           </Grid>

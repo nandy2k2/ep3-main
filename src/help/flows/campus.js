@@ -429,13 +429,17 @@ Table | Payment reference PAY-4471, payment date 5 Jan 2027
 Attachments | Application form and Fees receipt (PDF)
 Analytics | Sent 40, opened 30 of 40 tracked, open rate 75%
 ## 10f.
-> Open Application forms > Click Form PDF colours > Choose a ready colour > ?Want your own colours? | Yes: Click a colour box or type its code > Open sample PDF > ?Easy to read? | No: Correct the colour with the red message > Save colours > [Applicant] Next email has the new colours
+> Open Application forms > Click Form and receipt design > Choose Application form or Fees receipt > Receipt: choose the logo and its position > Receipt: type the header and footer > Choose a ready colour > ?Want your own colours? | Yes: Click a colour box or type its code > Open sample PDF > ?Easy to read? | No: Correct the colour with the red message > Save design > [Applicant] Next email has the new design
 + College colours: an example
 Part | Colour
 Form title and top line | #9f1239 (maroon)
 Section heading | #9f1239 with white text
 Table heading | #78716c with white text
 Labels and answers | #64748b and #0f172a
+Receipt: heading, table and total | #9f1239 (maroon)
+Receipt: logo | Logo link, Centre, Large
+Receipt: header | Phone 020 1234567, www.college.edu
+Receipt: footer | Fees once paid are not refunded
 ## 10g.
 > Open the form > Emails > Choose an email > Click Change email colours > Choose a ready colour > ?Want your own colours? | Yes: Click a colour box or type its code > ?Same for every email? | Yes: Tick Use for all five emails > Use these colours > Preview > Save email setup > [Applicant] Next email has the new colours
 + Maroon email: an example
@@ -445,7 +449,7 @@ Message | #0f172a on white
 Log in button | #9f1239 with white text
 Around the email | #fdf2f4
 ## 10h.
-> New predesigned form > Choose the academic year > Choose source and UTM source > Design the email > Choose the form colours > Send a test to me > Save form > Share the link or QR code > [Applicant] Fills in the form > ?Already a lead? | Yes: Program is added to that lead > Lead and login are made > Email goes out > Check Responses
+> New predesigned form > Choose the academic year > Choose source and UTM source > Drag the sections into order > Design the email > Choose the form colours > Send a test to me > Save form > Share the link or QR code > [Applicant] Fills in the form > ?Already a lead? | Yes: Program is added to that lead > Lead and login are made > Email goes out > Check Responses
 + One response: an example
 Question | Answer
 Name | Asha Rao
@@ -462,6 +466,17 @@ BCA | Yes | Yes
 B.Com | Yes | Yes
 BBA | No | No
 B.Sc | Yes, but not in Program master for 2027-28 | No
+## 10j.
+> Reg no setup > Add a rule for each program > Convert lead to student > Find the lead > ?Same program? | No: Choose a different program > Reg no and password > Tick lead and application data > Scholarship and concession > Check the fees > Enroll student > ?All steps done? | No: Correct the reason and Try again > Print the admission letter
++ Asha Rao joins B.Com: an example
+Step | Example
+Reg no format | {YY}{PROGRAM}{NO}, 4 digits
+Reg no | 27BCOM0001
+Provisional fee paid | ₹5,000, now in the credit ledger
+Student ledger | Tuition ₹50,000 and Library ₹2,000
+Merit scholarship | ₹3,000 added to the credit ledger
+Staff child concession | 10% of Tuition, so ₹5,000 less
+Still to pay | ₹47,000, or ₹39,000 after using the credit
 ## 10b.
 > Make an email template > Choose the sender > Send test to me > ?Did it arrive? | No: Check the sender settings > Make a lead form > Link the template > Share the QR code
 + Email template

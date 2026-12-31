@@ -144,7 +144,24 @@ const feesSections = [
       "Problem: A statement row says Not found: the cheque number is not in Cheques held. Compare it with the cheque and use Correct details if it was typed wrongly. A post-dated cheque is marked as realised in the PDC report instead.",
       "Problem: A statement row says Amount differs or Several match: open Cheques held, find the cheque number, check it with the student and accept the right one by hand.",
       "Problem: A cheque was accepted by mistake: cancel its fees receipt in Refund and cancellation > Receipt cancellation. The ledger goes back and the cheque waits again in Cheques held.",
-      "Problem: The fee was already paid when the cheque cleared: the amount above the balance goes to the credit ledger of the student, to be used for another fee."
+      "Problem: The fee was already paid when the cheque cleared: the amount above the balance goes to the credit ledger of the student, to be used for another fee.",
+      "Ledger mapping (?view=ledger-mapping, a card on the first screen): sends each fee payment to two accounting ledgers. The ledger of the payment mode is debited and the ledger of the fee head is credited. The ledgers are the Chart of accounts of Financial Accounting Dashboard.",
+      "Map ledgers > All programs: choose the ledger of each fee head and each payment mode once. They are used for every program that has no ledger of its own. Click + beside a line to add a new ledger. Click Save mapping.",
+      "Map ledgers > open a program: choose a ledger only where this program is different. An empty line uses the one of All programs. Copy to other programs copies the saved mapping. Mode for one fee head is for a case such as hostel fee by UPI going to the hostel bank account.",
+      "Not mapped: shows program by program which fee heads and payment modes have no ledger. Tick many, click Choose the ledger, and save it for these programs or for all programs. Excel and Print preview are above the list.",
+      "Upload from Excel (Map ledgers): one row for each fee head or payment mode, with the ledger code. The template has sample rows. Write All programs, or leave Program Code empty, for every program.",
+      "Analyse and post: choose the financial year, dates and, if needed, programs and payment modes, then click Analyse. Payments shows each payment with its debit and credit ledger. Entries shows the vouchers, Ledger totals the sum for each ledger, and Not mapped what is still missing. Click Post and confirm.",
+      "Posting history: every posting with its voucher numbers. Undo removes the latest one, for example after a wrong mapping. The vouchers also show in the reports of Financial Accounting Dashboard.",
+      "Problem: A payment says Not mapped: click Map under the Not mapped tab, choose the ledger and save. The payments are analysed again.",
+      "Problem: A payment says Check: read the note. Usually the amount, concession, paid and balance of the fee do not agree, or the paid date is missing. Correct the fee in the student ledger and analyse again.",
+      "Problem: The mapping was changed but an old part payment still uses the first ledger: a fee keeps its first ledger once it is posted. Undo that posting first, then post again.",
+      "Problem: The credit ledger shown is a receivable ledger and not the mapped one: this fee was already charged in Financial Accounting Dashboard > Fees mapping, so the payment clears the receivable. A payment is never posted twice, whichever screen is used.",
+      "Accounting entries at the time of payment: in Advanced fee collection the payment is added to the accounting ledgers at once when its ledgers are mapped. The ledger of the payment mode is debited and the ledger of the fee head is credited.",
+      "Which mapping is used: Ledger mapping of Fees dashboard admin comes first. A fee not mapped there uses the fees mapping of Financial Accounting Dashboard. If neither has it, the payment is still saved and the screen says which fee was not added.",
+      "After you collect, a box on the screen shows the voucher number and its ledgers. The voucher also has the student and the receipt number, and is listed in Ledger mapping > Posting history as Advanced fee collection.",
+      "QR payment: the entry is made when the payment is received. Cheque: the entry is made when the cheque is realised in Cheque reconciliation. Credit used for a fee needs a ledger for the payment mode Credit ledger.",
+      "Problem: The box says Not added to the accounts. Map the fee head or payment mode in Ledger mapping, then open Analyse and post, choose the date and post it. A payment is never posted twice.",
+      "Problem: A receipt was cancelled after its entry was made. Open Analyse and post for that date: the entry that takes it back is listed there."
     ],
     screens: [
       "Header: academic year selector and totals (structures, programs with fees, program-semesters, programs without fees).",
@@ -885,7 +902,13 @@ const userManagementSections = [
       "If the file has a quota that is not in the list, those rows show an error. Click the quota to add it, then choose the file again.",
       "To sort the menu of a role, open the role and click Menu order. Drag a menu group by its handle. You can also use the arrows, click the number to type a position, or sort A to Z.",
       "Click a menu group to see its pages on the right, and drag them in the same way. Pages stay inside their own group.",
-      "Click Save order. Everybody with this role in your institution sees the new order within about 30 seconds; students see it when they open or refresh a page. Use standard order goes back to the original order."
+      "Click Save order. Everybody with this role in your institution sees the new order within about 30 seconds; students see it when they open or refresh a page. Use standard order goes back to the original order.",
+      "Masters (/user-management-masters): click the Masters card, the first card on the dashboard. It keeps the lists you choose from when you add users: institutions, faculties, departments, designations, programs, regulations, semesters, sections, categories and quotas. Each list is a card.",
+      "Fill the lists from card 1 to card 10, because some use the ones before them. A department needs its institution and faculty. A section needs its program and semester.",
+      "Click a list, then Add. For short lists type several names with a comma after each. For sections choose the program, tick one or more semesters and type the sections, for example A, B. Two semesters and two sections make 4 entries.",
+      "Bulk upload in every list: download the template, replace the sample rows with your own and choose the file. Every row is checked first, and rows with errors are left out. The other sheets of the template show the names you can use.",
+      "A yellow box appears when your present users have a name that is not in the list. Click Check and add, untick wrong spellings, and add the rest together.",
+      "Click a card in a list to change it. Use the List view to make many entries active, not active or delete them together. Excel and Print preview are above the list."
     ],
     screens: [
       "Role cards: role name, user count and access summary. All and Sysadmin show All pages with a lock - their access is controlled by the app.",
@@ -914,6 +937,10 @@ const userManagementSections = [
       "Only All or Sysadmin users can edit an All or Sysadmin user or give those roles. You cannot change your own role or deactivate yourself. A student cannot be moved to a staff role here."
     ],
     troubleshooting: [
+      "Masters: an entry cannot be deleted or its name changed. Users or another list use it; the card shows how many. Make it Not active, so it is no longer offered.",
+      "Masters: a dropdown is empty. Add the name in its own list first, for example the institution before the department, and check that it is Active.",
+      "Masters: 'This is already added'. Capital and small letters are treated as the same. Programs are kept once for each academic year.",
+      "Masters: upload rows show an error because they are sample rows. Replace every row that begins with Sample.",
       "Page not in the menu: grant /user-management-dashboard in Menu access for your role.",
       "Student card missing: it appears once at least one student exists in the institution.",
       "Admission year and academic year always list the current year and the 4 years before it, plus every year in Program master. The current year changes in June. Troubleshooting: an older or future year is missing. Add a program with that academic year in Program master, then open the form again.",
@@ -930,7 +957,7 @@ const userManagementSections = [
       "Role or Status cannot be changed: it is your own account, or the user is a student (their role is fixed).",
       "A field you expected is not in any tab: open the Other tab; fields that are empty there are hidden."
     ],
-    links: [["/user-management-dashboard", "User management dashboard"], ["/mbuser", "User management"], ["/studentmenumanagement", "Student menu management"]]
+    links: [["/user-management-dashboard", "User management dashboard"], ["/user-management-masters", "Masters"], ["/mbuser", "User management"], ["/studentmenumanagement", "Student menu management"]]
   },
   {
     "title": "Employee Entry New (Menu System)",

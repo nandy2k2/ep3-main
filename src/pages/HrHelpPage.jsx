@@ -10,7 +10,9 @@ const modules = [
       ["/payroll-dashboard-2?view=employees", "Manage employees"],
       ["/payroll-dashboard-2?view=process", "Process salary"],
       ["/payroll-dashboard-2?view=sheet", "Salary sheet"],
-      ["/payroll-dashboard-2?view=ledger", "Employee ledger"]
+      ["/payroll-dashboard-2?view=freeze", "Salary freeze and adjustment"],
+      ["/payroll-dashboard-2?view=ledger", "Employee ledger"],
+      ["/payroll-dashboard-2?view=ledgermap", "Map ledgers"]
     ],
     workflow: [
       "Manage employees: click Upload employees, choose the role and Applicable for payroll for new people, download the template, fill it and choose the file. Every row is checked before it is saved. Your own file with the same column headings also works.",
@@ -28,11 +30,19 @@ const modules = [
       "For many employees at once: tick them and click Variable pay, Deduction or Leave without pay. Type one value for everyone, or a different value next to a name. 0 removes it. Or click Bulk upload and choose Variable salary, Leave without pay or Deductions; each has its own template.",
       "Tick the employees and click Process salary. Every item is added to the employee ledger with its due date and balance.",
       "Salary sheet: check the totals, with in hand, employer contributions and CTC, print salary slips, then tick employees and click Create NEFT file. Choose the account to pay from and the bank.",
+      "Salary freeze and adjustment card: choose the month and click Freeze salary sheet after the sheet is approved. Salaries of a frozen month cannot be processed, reversed or changed. Payments and NEFT files still work. To open the month again, click Unfreeze and enter the freeze password and a reason.",
+      "Adjust salary (same card): click Adjust next to an employee, type the new amount of an item or add an item, and give a reason. If the month is open, no password is asked. If it is frozen, the freeze password is needed. The change is added to the salary sheet, salary slip and employee ledger. TDS, PF, ESI and professional tax cannot be adjusted.",
+      "Reverse paid salary (same card): choose the employee, the paid month, the items and amounts, and the later month. The amount is posted there as a deduction, for example Basic reversal Nov 2026. Process that month as usual. While its status is Waiting you can remove it.",
+      "Upload Excel is in both parts, each with its own template. In adjustments, New amount is the full new amount, not the difference. The History part shows every freeze, change and wrong password.",
+      "Map ledgers card: choose the accounting ledger of every salary item. Earnings go to an expenditure ledger, deductions to a payable ledger, and net salary to a salary payable ledger. An employer contribution needs two: the cost ledger and the payable ledger.",
+      "In Map ledgers click + to add a new ledger, or tick several items of one type and click Use one ledger for all. Bulk upload has a template; its other sheets list your salary items and ledgers. Click Save mapping. The mapping does not post salaries to the accounts.",
       "NEFT files: download the bank file, or print one NEFT form for each employee and a bank letter. After the bank confirms, click Mark as paid and tick any returned payment.",
       "Employee ledger: see each item by date with group, amount, due date, pay date and balance. Add other amounts, such as an advance, with Add entry."
     ],
     businessCases: [
       "Bulk upload: structures, structures given, components of employees, variable salary, leave without pay, deductions, bank accounts and ledger entries each have an Excel template with sample rows.",
+      "Troubleshooting: a ledger is not in the list of Map ledgers. Only ledgers that fit the item are shown, and they must be active in the Chart of accounts of Financial Accounting Dashboard.",
+      "Troubleshooting: an adjustment or reversal is not in Map ledgers. It uses the ledger of its own item, for example Basic adjustment uses the ledger of Basic.",
       "Troubleshooting: an employee is not in the list of Assign to employees. Set Applicable for payroll to Yes, give a salary structure for this month, and check that the salary is not already processed. Reverse a processed salary in the Salary sheet to change it.",
       "Troubleshooting: an employee is missing everywhere in payroll. Open Manage employees and set Applicable for payroll to Yes. Salaries already processed always stay in the Salary sheet, NEFT files and ledger.",
       "Troubleshooting: the dashboard says employees with a salary structure are left out. They were added before Applicable for payroll existed. Click Mark them Yes once.",

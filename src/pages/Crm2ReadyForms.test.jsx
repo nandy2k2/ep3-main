@@ -8,6 +8,7 @@ import { FormSetupFlow } from './Crm2FormSetup';
 import { DESIGNS, SHEET, blankPerson, formErrors, personErrors, readRows, sampleRows, settle } from './readyFormRules';
 import { FORM_ORIGINAL, FORM_SCHEMES, formColourErrors, pageColours, toSave } from './readyFormColours';
 import { emailErrors } from './Crm2FormEmails';
+import { moved } from './ReadyFormSections';
 
 jest.mock('../api/ep1', () => { const fn = jest.fn(); fn.get = jest.fn(); fn.post = jest.fn(); return fn; });
 jest.mock('./global1', () => ({ colid: 30, token: 't', user: 'admin@x' }));
@@ -84,4 +85,14 @@ test('the public page uses the colours of the form', async () => {
   ep1.get.mockResolvedValue({ data: { ...view, colours: FORM_SCHEMES[3][1] } }); const { container } = render(<MemoryRouter initialEntries={['/crm2-enquiry/x']}><Routes><Route path="/crm2-enquiry/:key" element={<Crm2ReadyFormPage />} /></Routes></MemoryRouter>); await screen.findByText('Ask us');
   // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
   expect(getComputedStyle(container.querySelector('[data-enquiry]')).getPropertyValue('--campus-skin-main')).toBe('#9f1239');
+});
+test('staff change the order of the sections; the sample follows and it is saved', async () => {
+  const card = await staff(); fireEvent.click(card.getByRole('button', { name: 'Edit Enquiry' })); expect(screen.getByRole('button', { name: 'Usual order' })).toBeDisabled(); expect(screen.getByRole('button', { name: 'Drag section Program' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Move section Program up' })); expect(screen.getAllByTestId(/^section-/).map(x => x.dataset.testid)).toEqual(['section-program', 'section-details', 'section-place']);
+  fireEvent.click(screen.getByRole('tab', { name: '3. Colours' })); expect(screen.getByTestId('form-sample')).toHaveTextContent(/1\. Program.*2\. Your details.*3\. Where you live/); fireEvent.click(screen.getByRole('button', { name: 'Save form' })); await waitFor(() => expect(ep1.post).toHaveBeenCalled()); expect(last()[1].sections).toEqual(['program', 'details', 'place']);
+  expect(moved(['a', 'b', 'c'], 2, 0)).toEqual(['c', 'a', 'b']); const same = ['a', 'b']; expect(moved(same, 0, -1)).toBe(same);
+});
+test('the public page shows the sections in the order of the form', async () => {
+  ep1.get.mockResolvedValue({ data: { ...view, sections: ['place', 'program', 'details'] } }); render(<MemoryRouter initialEntries={['/crm2-enquiry/x']}><Routes><Route path="/crm2-enquiry/:key" element={<Crm2ReadyFormPage />} /></Routes></MemoryRouter>); await screen.findByText('Ask us');
+  expect(screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual(['1. Where you live', '2. Program', '3. Your details']); fireEvent.click(screen.getByRole('button', { name: 'Submit enquiry' })); expect(screen.getByText('Enter your name')).toBeInTheDocument();
 });

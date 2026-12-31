@@ -681,26 +681,31 @@
     },
     {
       "id": "crm2-form-pdf-colours",
-      "title": "10f. Colours of the filled form PDF",
+      "title": "10f. Design of the form and fees receipt PDFs",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Choose the colours of the filled application form that goes with emails as a PDF. Open CRM 2 Admin Dashboard 2 > Form setup > Application forms and click the Form PDF colours card. It also opens from an email: Emails > Attachments > Colours of the form PDF. One set is used by every application form of the institution."
+          "text": "Choose the look of the two PDFs that go with emails: the filled application form and the fees receipt. Both have their own colours. The receipt also has a logo, a header and a footer. Open CRM 2 Admin Dashboard 2 > Form setup > Application forms and click the Form and receipt design card. It also opens from an email: Emails > choose an email > Attachments > Colours of the form PDF or Logo, header, footer and colours of the receipt. Each PDF has its own colours, used by every application form of the institution."
         },
         {
           "type": "steps",
           "items": [
+            "Choose the tab: Application form or Fees receipt.",
             "Click a ready colour, such as Ocean, Maroon or Black and white. The preview on the right changes at once.",
             "To use your own colours, click a colour box and pick one, or type its code. Example: section heading #9f1239 with white text.",
-            "You can set eight colours: institution name, form title and top line, section heading, text on section heading, table heading, text on table heading, labels and answers.",
+            "For the application form you can set eight colours: institution name, form title and top line, section heading, text on section heading, table heading, text on table heading, labels and answers.",
+            "For the fees receipt you can set seven colours: institution name, receipt heading and top line, table heading, text on table heading, total paid, labels and notes, and details.",
+            "Logo of the receipt: in the Fees receipt tab, Logo, header and footer box, choose Institution logo, Logo link or No logo. For Logo link paste the direct https:// link of a PNG or JPG picture.",
+            "Choose the Logo position: Left, Centre or Right, and the size: Small, Medium or Large. Switch off Show the institution name and address if the logo already has the name.",
+            "Type the Header text (under the name) and the Footer text (at the bottom of every page), up to 4 lines each. Example header: Phone 020 1234567, www.college.edu. Example footer: Fees once paid are not refunded.",
             "If a text would be hard to read, the reason is shown in red under it. Choose a darker or lighter colour.",
-            "Click Open sample PDF to see a real PDF with your logo and sample answers.",
-            "Click Save colours. Emails sent from now on use them. Original colours brings back the first colours; save afterwards."
+            "Click Open sample PDF to see a real PDF with your logo and sample details. The sample receipt has the columns, note and terms from Fees receipt settings.",
+            "Click Save design. Changes in both tabs are saved together. Emails sent from now on use them. Original colours brings back the first colours; save afterwards."
           ]
         },
         {
           "type": "paragraph",
-          "text": "Troubleshooting. Save colours is greyed out: correct the colour with the red message. The email has no filled form: open the form > Emails, choose the email and switch on Application form under Attachments. The welcome email cannot have it, because the form is not submitted yet. An old email still has the old colours: a PDF that was already sent does not change. The fees receipt keeps its own colours."
+          "text": "Troubleshooting. Save design is greyed out: correct the field or colour with the red message; the tab that needs correction is shown in red. The logo link is refused: it must open the picture itself, not a page, and anyone must be able to open it without a login. A Google Drive share link opens a page, so it does not work. The logo is missing on a receipt: the picture could not be opened when the email was sent, so the institution name was printed. Header or footer is refused: the PDF can print English letters only. The email has no fees receipt: choose the Application fee paid, Provisional fee paid or Entrance test fee paid email and switch on Fees receipt under Attachments. The email has no filled form: open the form > Emails, choose the email and switch on Application form under Attachments. The welcome email cannot have it, because the form is not submitted yet. An old email still has the old colours: a PDF that was already sent does not change. These colours are for the receipt attached to emails. Receipts printed or downloaded on the screen use Settings > Colour scheme."
         }
       ]
     },
@@ -796,6 +801,7 @@
             "Click New predesigned form. Enter the title. Example: Admission enquiry 2027.",
             "Choose the Default academic year. Below it you see how many programs of that year the form will offer.",
             "Choose the source and the UTM source. You can also write a text under the title and a thank you message.",
+            "Set the Order of the sections: drag a section by its handle, or use the arrows. Example: put Program first, then Your details, then Where you live. The small sum and Submit always stay at the end.",
             "Open the 2. Email tab. Choose the sender under Send from: an entry of Email Configuration or Email settings, or Automatic.",
             "Write the subject and design the message. You can add pictures, tables, links and buttons, and insert details such as Name, Program or City with the small buttons.",
             "Switch on Username and password to add a login box, and Log in button to add a link to the lead login page. Add up to 5 files such as a brochure. Click Change email colours for the colours.",
@@ -813,7 +819,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Troubleshooting. The academic year is not in the list: Program master has no programs for that year. A program is not on the form: check its year, its program code and that Excluded is not Yes. A program is under Other: it has no level or type in Program master. Country, state and district are text boxes: Address configuration is empty. No email: open Email log and read the reason, usually the sender. No counselor: add the program in Settings > Counselor program mapping. The link says the form is closed: switch on Active in Edit. The form cannot be deleted: it has responses, so switch it off instead. The colours cannot be saved: the text is hard to read on its background, so choose a darker or lighter colour where the red message is. The shared form shows the old colours: save the form, then refresh the page. The login link in the email opens the wrong site: open the live site and save the form once."
+          "text": "Troubleshooting. The academic year is not in the list: Program master has no programs for that year. A program is not on the form: check its year, its program code and that Excluded is not Yes. A program is under Other: it has no level or type in Program master. Country, state and district are text boxes: Address configuration is empty. No email: open Email log and read the reason, usually the sender. No counselor: add the program in Settings > Counselor program mapping. The link says the form is closed: switch on Active in Edit. The form cannot be deleted: it has responses, so switch it off instead. The colours cannot be saved: the text is hard to read on its background, so choose a darker or lighter colour where the red message is. The shared form shows the old colours or the old order: save the form, then refresh the page. The login link in the email opens the wrong site: open the live site and save the form once."
         }
       ]
     },
@@ -844,6 +850,44 @@
         {
           "type": "paragraph",
           "text": "Troubleshooting. Applicants still see all programs: choose Only linked programs, click Save form, and refresh the applicant page. No programs show: link at least one program for the academic year the applicant chose. One linked program is missing: it must be in Program master for the same academic year and have a type there. A new form shows no linked programs: save the form first, then assign programs to it."
+        }
+      ]
+    },
+    {
+      "id": "crm2-enrollment",
+      "title": "10j. Enrollment",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Enrollment makes a lead a student. It creates the reg no and login, copies the details and documents you choose, moves the provisional fee to the credit ledger, creates the student ledger, gives scholarships and concessions, and prints the provisional admission letter. Open CRM 2 Admin Dashboard 2 and click the Enrollment card."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Set the reg no format once. Click Reg no setup > Add rule. Choose the academic year and the programs, build the format, and check the sample. Click Save rule.",
+            "Click Convert lead to student. Search by name, email, mobile or reg no. Use Add filter for any other detail, such as city or counselor.",
+            "Click Enroll on the lead.",
+            "Program: keep the program the student chose, or choose A different program. Then choose the semester, section, category, quota and gender. These decide the fees.",
+            "Reg no and login: generate the reg no and password, or type your own. The email is the username.",
+            "Lead data: only filled details are listed. Untick what you do not want to copy. Tick the documents to copy.",
+            "Application data: choose the application and do the same. The same detail can be ticked in only one of the two.",
+            "Scholarship and concession: tick the ones to give. Click Add concession for one that is only for this student, with a reason.",
+            "Fees and confirm: check the fees, the credit and the total. Click Enroll student.",
+            "Copy the login. The password is shown only once.",
+            "Click Admission letter. Choose the template and details, switch the fee structure on or off, then click Preview and print."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Many students together. Click Enroll from Excel and download the template. Only Lead Email is required. An empty program means the first choice of the student, and an empty reg no or password is generated. Every row is checked before anything is saved. Download the result, because the passwords are shown only once."
+        },
+        {
+          "type": "paragraph",
+          "text": "Good to know. The closest reg no rule is used: program and year first, then the program for every year, then all programs. The next number is one more than the highest already used. Fees the lead already paid stay paid in the student ledger. A provisional fee stays as credit until you use it while collecting fees in Fees dashboard admin. A scholarship goes to the credit ledger; a concession reduces the fee. The lead stays in CRM 2 and is marked as enrolled."
+        },
+        {
+          "type": "paragraph",
+          "text": "Troubleshooting. Student shows To finish: open the student in Enrolled students, read the message, correct it and click Try again; nothing is added twice. No fee structure matches: add the fees in Fees dashboard admin for that program, year, semester, category, quota and gender. Another user already has this email: type a different email. A program cannot be chosen: add it to Program master for that academic year. A scholarship is missing: it must be active and fit the program, year, category and gender."
         }
       ]
     },

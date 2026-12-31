@@ -9,6 +9,7 @@ import { JobOpenings, JobApply, JobOffer, RecruitScore } from './pages/RecruitPu
 import MySalaryTax from './pages/MySalaryTax';
 import FacultyDashboard3 from './pages/FacultyDashboard3';
 import UserManagementDashboard from './pages/UserManagementDashboard';
+import UserMastersPage from './pages/UserMastersPage';
 import RoleMenuOrderPage from './pages/RoleMenuOrderPage';
 import PharmacyMarksStructuresPage from './pages/PharmacyMarksStructuresPage';
 import Crm2LeadDocApproval from './pages/Crm2LeadDocApproval';
@@ -3378,6 +3379,7 @@ function App() {
         <Route path="/menuaccesscontrol" element={<MenuAccessControlPage />} />
         <Route path="/menu-access-control-2" element={<MenuAccessControl2Page />} />
         <Route path="/user-management-dashboard" element={<UserManagementDashboard />} />
+        <Route path="/user-management-masters" element={<UserMastersPage />} />
         <Route path="/user-management-dashboard/:role" element={<UserManagementDashboard />} />
         <Route path="/user-management-dashboard/:role/menu-order" element={<RoleMenuOrderPage />} />
         <Route path="/crm2-lead-doc-approval" element={<Crm2LeadDocApproval />} />

@@ -86,6 +86,19 @@ Position | Before | After
 2 | Fees | Reports
 3 | Reports | Academics
 ! Sorting never gives or removes a page. Use Access control for that.
+%% Masters: lists used when adding users :: 21-26
+> Open the Masters card > Add institutions and faculties > Add departments and designations > Add programs and semesters > Add sections, categories and quotas > ?Many entries? | Yes: Use Bulk upload with the template > ?Is a yellow box shown? | Yes: Check and add names from present users > Add users with the dropdowns
++ Sections of one program
+Program | Semester | Sections typed | Entries made
+BCA | 1 | A, B | 2
+BCA | 3 | A, B | 2
+MBA | 1 | A | 1
++ Which list needs which
+List | Needs first
+Department | Institution, Faculty
+Program | Institution, Faculty, Department (if given)
+Section | Program, Semester
+! An entry that users have cannot be deleted. Make it Not active instead.
 ## Employee Entry New
 > Choose the role and department > Tick the institutions > Enter the details > Enter or generate a password > ?Is a username already used? | Yes: Type another username > Submit > Give the username and login page link to the employee
 + One employee in two institutions
@@ -836,7 +849,7 @@ Reason | Family function
 Plan for BAMS101 | Dr. Rao will take the class
 ! The leave shows as Applied, and the first approver gets a task.
 ## 60. Menu dummy data generator
-> [Admin] Open Settings, Menu dummy data generator > Tick the box and generate > ?Did a step stop? | Yes: Delete and generate again > Click a menu card > Open a page > Choose the DEMO program > Try it with a dummy login > Delete dummy data
+> [Admin] Open Settings, Menu dummy data generator > Tick the box and generate > ?Did a step stop? | Yes: Click Abort and resume > ?Same step fails again? | Yes: Choose steps and repeat from an earlier one > Click a menu card > Open a page > Choose the DEMO program > Try it with a dummy login > Delete dummy data
 + What one run makes
 Part | Example
 Program | Ayurvedacharya (BAMS) - Menu dummy data
@@ -848,7 +861,7 @@ Exams | 1 completed exam and 1 practice exam
 @@ hr
 > Add the employee > Set manager and leave > Mark attendance and leave > ?Absent without leave? | Yes: Leave or pay is deducted > Process salary > Pay by bank file > Deposit TDS, PF and ESI
 ## Payroll Dashboard 2
-> Upload the employees > ?Gets a salary here? | No: Keep Applicable for payroll as No > Mark Applicable for payroll Yes > Make a salary structure > ?Same pay for many? | No: Assign components to the employee > Assign the structure > Choose the month > Enter leave without pay and deductions > Add variable pay > Process salary > ?Is the sheet correct? | No: Correct the item and process again > Create NEFT file > Mark as paid
+> Upload the employees > ?Gets a salary here? | No: Keep Applicable for payroll as No > Mark Applicable for payroll Yes > Make a salary structure > ?Same pay for many? | No: Assign components to the employee > Assign the structure > Choose the month > Enter leave without pay and deductions > Add variable pay > Process salary > ?Is the sheet correct? | No: Correct the item and process again > Freeze the salary sheet > ?Amount wrong after freezing? | Yes: Adjust it with the freeze password > Create NEFT file > Mark as paid
 + Employee upload
 Column | Example
 Employee Name | Asha Rao
@@ -878,6 +891,21 @@ Total | 47,600 | 40,400
 Employee | Unpaid days | Variable pay | Deduction
 Asha Rao | 0 | Bonus 2,000 | None
 Imran Shaikh | 1.5 | None | Fine 500
++ Adjust a processed salary, Nov 2026
+Employee | Item | Processed as | New amount | In hand changes by
+Asha Rao | Basic | 30,000 | 32,000 | +2,000
+Imran Shaikh | Fine | 500 | 0 | +500
+Leela Roy | Exam duty (new item) | 0 | 1,500 | +1,500
++ Reverse paid salary
+Employee | Paid month | Item | Reversed | Deducted in | Shown there as
+Asha Rao | Nov 2026 | HRA | 4,000 | Dec 2026 | HRA reversal Nov 2026
+Imran Shaikh | Nov 2026 | Overtime | 1,200 | Dec 2026 | Overtime reversal Nov 2026
++ Ledger of each salary item
+Type | Salary item | Ledger | Payable ledger
+Earning | Basic | Salary expense |
+Deduction | PF | PF payable |
+Employer contribution | Employer PF | PF expense | PF payable
+Net salary | Net salary payable | Salary payable |
 ! With an extra 3,000 for exam duty as a variable item, that month's gross is 47,000.
 ## Income Tax
 > [Admin] Set the rates and codes > Choose the state and slabs for professional tax > [Employee] Choose the tax regime > Upload the proofs > [Admin] Check the proofs > ?Correct? | No: Send back with a remark > Process salary with TDS > See the tax till date in Employee tax > Record the deposit > Mark as filed

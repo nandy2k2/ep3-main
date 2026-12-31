@@ -138,17 +138,20 @@ export const Output = ({ name, rows, doc, disabled }) => { const [html, setHtml]
 
 /* ---------- Excel uploads ---------- */
 const UPLOAD = {
+  ledgermap: { kind: 'payledgermap', title: 'Upload ledger mapping', note: 'One row for each salary item. The template lists your items and ledgers on its other sheets. Payable ledger code is only for employer contributions.', columns: ['type', 'item', 'account', 'due'] },
   structures: { kind: 'paystructures', title: 'Upload salary structures', note: 'One row for each component. Type is Earning, Deduction or Employer contribution (part of CTC only). Rows with the same structure name make one structure.', columns: ['structure', 'component', 'type', 'amount', 'percent'] },
   components: { kind: 'paycomponents', title: 'Upload salary components of employees', note: 'One row for each employee and component. Only these components change; the rest of the salary stays. A percent of Basic needs a Basic, saved before or in this file.', columns: ['email', 'employee', 'component', 'type', 'amount', 'percent', 'effectivedate', 'net'] },
   unpaid: { kind: 'payunpaid', title: 'Upload leave without pay', note: 'One row for each employee, in full or half days. 0 removes the unpaid days.', columns: ['email', 'employee', 'days'] },
   deductions: { kind: 'paydeductions', title: 'Upload deductions', note: 'One row for each employee and deduction. If the employee already has this item, the amount is replaced.', columns: ['email', 'employee', 'item', 'amount', 'remarks'] },
+  adjustments: { kind: 'payadjust', title: 'Upload salary adjustments', note: 'One row for each employee and item of the chosen month. Amount is the new amount, not the difference. An item that is not in the salary is added.', columns: ['email', 'employee', 'item', 'type', 'now', 'amount', 'net'] },
+  reversals: { kind: 'payreverse', title: 'Upload reversals of paid salary', note: 'One row for each employee and paid item. Months are written as YYYY-MM, like 2026-11.', columns: ['email', 'employee', 'from', 'item', 'amount', 'to'] },
   assign: { kind: 'payassign', title: 'Upload salary assignments', note: 'Leave Basic empty to use the Basic of the structure.', columns: ['email', 'employee', 'structure', 'effectivedate', 'basic', 'net'] },
   variable: { kind: 'payvariable', title: 'Upload variable salary', note: 'One row for each employee and item. For the item Unpaid days, enter the number of days in Amount.', columns: ['email', 'employee', 'item', 'type', 'amount', 'remarks'] },
   banks: { kind: 'paybanks', title: 'Upload employee bank accounts', note: 'In Excel, keep the Account number column as text so that zeros at the start are not lost.', columns: ['email', 'employee', 'accountholdername', 'bankname', 'accountnumber', 'ifsccode'] },
   taxpeople: { kind: 'paytaxpeople', title: 'Upload employee tax details', note: 'Empty cells keep what is already saved. Paid earlier means the salary of this tax year that was not processed in Payroll dashboard 2.', columns: ['email', 'employee', 'pan', 'uan', 'esinumber', 'dob', 'openinggross', 'openingtds'] },
   ledger: { kind: 'payledger', title: 'Upload ledger entries', note: 'For amounts outside the monthly salary, such as an advance.', columns: ['email', 'employee', 'date', 'item', 'type', 'amount', 'duedate'] }
 };
-const NAMES = { employee: 'Employee', net: 'In hand' };
+const NAMES = { employee: 'Employee', net: 'In hand', now: 'Amount now' };
 export function Upload({ kind, body, lists, onClose, onDone }) {
   const u = UPLOAD[kind], t = templates[u.kind], columns = u.columns.map(k => [k, NAMES[k] || Object.keys(t.headers).find(h => t.headers[h] === k)]);
   const check = useCallback(async file => post(`/upload/${kind}/check`, { ...body, rows: await readUpload(u.kind, file) }), [kind, body, u.kind]);

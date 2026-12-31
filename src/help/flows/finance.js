@@ -141,7 +141,29 @@ Cheque no | Bank | Cheque amount | In the statement | Result
 100305 | HDFC Bank | 7,500 | no bank, 7,500 | Check bank, tick if right
 100410 | ICICI Bank | 5,000 | ICICI, 4,500 | Amount differs, not posted
 ! SBI and State Bank of India are the same bank for the match. Zeros in front of a cheque number do not matter.
-%% Problems, screen details and checks :: 58-67, 77-81, 88-91
+%% Ledger mapping: send payments to the accounts :: 92-98
+> Open Ledger mapping > Map ledgers > Set All programs once > Open a program that is different > Save mapping > Open Not mapped > ?Is anything missing? | Yes: Tick them and choose the ledger > Open Analyse and post > Choose the dates and Analyse > ?Are the entries right? | No: Correct the mapping and analyse again > Post now > See Posting history
++ Mapping
+Type | Program | Fee head or mode | Ledger
+Fee head | All programs | Tuition fee | Tuition income
+Fee head | BCA | Laboratory fee | BCA lab income
+Payment mode | All programs | UPI | State Bank account
+Payment mode | All programs | Cash | Cash in hand
++ BCA student pays 25,000 tuition by UPI and 2,000 lab fee in cash
+Ledger | Debit | Credit
+State Bank account | 25,000 |
+Cash in hand | 2,000 |
+Tuition income | | 25,000
+BCA lab income | | 2,000
+! Debit and credit are both 27,000. One voucher is made for each day and payment ledger.
+%% Accounting entries at the time of payment :: 103-108
+> Collect in Advanced fee collection > ?Is it a cheque? | Yes: The entry waits until the cheque is realised > ?In Ledger mapping? | No: Financial Accounting mapping is tried > ?Is a ledger found? | No: Map it, then use Analyse and post > Voucher is made > Voucher number shows on the screen
++ BCA student pays 25,000 tuition by UPI
+Ledger | Debit | Credit
+State Bank account | 25,000 |
+Tuition income | | 25,000
+! The receipt number and student name are written in the voucher.
+%% Problems, screen details and checks :: 58-67, 77-81, 88-91, 99-102
 > Read the message on the screen > ?Is the page missing? | Yes: Ask for it in Menu access > Search the problem below > Correct the record > Load the student again
 ## Fee Configuration And Approval
 > Create fee books, groups and items > Add fee rows or upload Excel > Submit for approval > ?Approved? | No: Correct the row and submit again > Status becomes Active > Check the fee model report

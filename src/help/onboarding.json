@@ -1774,7 +1774,10 @@
           "items": [
             "Log in with role All or Sysadmin and open Settings > Menu dummy data generator. The cards show which menus will be filled.",
             "Read Before you start, tick the confirmation box and click Generate dummy data.",
-            "Watch the progress bar. It has 30 steps and usually needs a few minutes. If you leave the page, open it again and click Continue.",
+            "Watch the progress bar. It has 30 steps and usually needs a few minutes. If you leave the page, open it again and click Resume.",
+            "To stop on the way, click Abort. The step ends after its last record, and you can go on later with Resume.",
+            "If the server was restarted, the page says A step was interrupted. Click Abort and resume: the half-finished records of that step are removed and the step is done again.",
+            "To do steps again, click Choose steps, or Repeat steps when the run is finished. Tick the first step; the steps after it are ticked too, because they use its records. Then click Repeat from step.",
             "When it reaches 100%, click a menu card. Each page is listed with the number of dummy records and an Open button.",
             "On the page, choose the program Ayurvedacharya (BAMS) - Menu dummy data. Its program code starts with DEMO.",
             "To try the pages of teachers and students, log in with a person under Logins to try. Click the eye to see the password.",
@@ -2158,7 +2161,19 @@
             ],
             [
               "Menu dummy data generation stopped at a step",
-              "Read the message, click Delete dummy data and generate it again."
+              "Read the message and click Resume. The step is undone and done again, so nothing is made twice."
+            ],
+            [
+              "The page still says A step is running after a restart",
+              "Wait up to 20 seconds. The page looks again by itself and then shows A step was interrupted. Click Abort and resume."
+            ],
+            [
+              "A step fails again after Resume",
+              "Click Choose steps and repeat from an earlier step, or from step 1. The code of the dummy data stays the same."
+            ],
+            [
+              "Steps are grey in Repeat steps",
+              "The run was started before restore points were added. Repeat from step 1; it needs a few minutes. After that every step can be chosen."
             ],
             [
               "A page shows no dummy data",

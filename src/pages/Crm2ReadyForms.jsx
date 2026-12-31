@@ -3,10 +3,11 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Autocomplete, Avatar, Box, Breadcrumbs, Button, Chip, CircularProgress, FormControlLabel, IconButton, Link, Stack, Switch, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { Add, AttachFile, AutoAwesomeMosaicOutlined, Close, ContentCopy, ContentCopyOutlined, DeleteOutline, DownloadOutlined, EditOutlined, GroupsOutlined, HistoryOutlined, KeyOutlined, LocationOnOutlined, LoginOutlined, MailOutline, OpenInNew, PersonOutline, QrCode2, RestartAlt, SchoolOutlined, Send, UploadFile, VisibilityOutlined } from '@mui/icons-material';
+import { Add, AttachFile, AutoAwesomeMosaicOutlined, Close, ContentCopy, ContentCopyOutlined, DeleteOutline, DownloadOutlined, EditOutlined, GroupsOutlined, HistoryOutlined, KeyOutlined, LoginOutlined, MailOutline, OpenInNew, QrCode2, RestartAlt, SchoolOutlined, Send, UploadFile, VisibilityOutlined } from '@mui/icons-material';
 import ep1 from '../api/ep1';
 import EmailColoursTile from './EmailColours';
 import ReadyFormColours from './ReadyFormColourTab';
+import ReadyFormSections from './ReadyFormSections';
 import { bandOf, formColourErrors, toSave, usable } from './readyFormColours';
 import EmailHtmlEditor from './EmailHtmlEditor';
 import { textOf } from './emailHtmlTools';
@@ -14,11 +15,10 @@ import { HomeCard, SenderChoice } from './Crm2LeadFormCenter';
 import { PreviewPopup, Tile, emailErrors } from './Crm2FormEmails';
 import { FieldTheme, inputScope } from './crm2FieldTheme';
 import { Empty, Failed, Figure, Heading, Loading, Pill, Popup, RefreshButton, SaveActions, SearchBox, Tiles, Toast, Toolbar, auth, copyText, exportExcel, fmt, msg, plural, primary, surface, useLoad, useQr, useSave } from './Crm2CampusVisitScreens';
-import { DESIGNS, SHEET, formErrors, readRows, readyLink, sampleRows } from './readyFormRules';
+import { DESIGNS, SHEET, formErrors, readRows, readyLink, sampleRows, sectionsOf } from './readyFormRules';
 
 const root = '/api/v2/crm2-lead-forms/ready', C = '#0f766e', MAIL = '#4f46e5', OK = '#059669', BAD = '#dc2626', MUTED = '#64748b', SERVER = String(ep1.defaults?.baseURL || '').replace(/\/+$/, '');
 const post = (url, body) => ep1.post(root + url, body, auth()), when = v => (v ? new Date(v).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : ''), kb = n => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
-const ASKED = [[PersonOutline, 'Name, email, mobile'], [SchoolOutlined, 'Level, type, program and code'], [LocationOnOutlined, 'Country, state, district, city']];
 
 export const ReadyFormsCard = memo(function ReadyFormsCard({ onOpen }) {
   const state = useLoad(`${root}/setup`, {}, 0), forms = state.data?.forms || [], sum = k => forms.reduce((t, f) => t + (f[k] || 0), 0), stuck = forms.filter(f => f.active && f.email?.on && !f.sender).length;
@@ -53,27 +53,27 @@ const EmailPart = memo(function EmailPart({ value: e, start, fields, mail, error
   </Stack>;
 });
 export function ReadyFormEditor({ record, options, mail, onClose, onSaved }) {
-  const [f, setF] = useState(() => ({ title: '', heading: '', thanks: '', source: '', utmsource: '', academicyear: options.years[0]?.year || '', colours: null, active: true, ...record, email: { ...options.start, ...record.email } })), [tab, setTab] = useState('form'), [tried, setTried] = useState(false), [server, setServer] = useState({}), [busy, setBusy] = useState(false), [note, setNote] = useState('');
+  const [f, setF] = useState(() => ({ title: '', heading: '', thanks: '', source: '', utmsource: '', academicyear: options.years[0]?.year || '', colours: null, active: true, ...record, sections: sectionsOf(record.sections), email: { ...options.start, ...record.email } })), [tab, setTab] = useState('form'), [tried, setTried] = useState(false), [server, setServer] = useState({}), [busy, setBusy] = useState(false), [note, setNote] = useState('');
   const set = useCallback(patch => { setF(x => ({ ...x, ...patch })); setServer(s => { const n = { ...s }; Object.keys(patch).forEach(k => delete n[k]); return n; }); setNote(''); }, []), setEmail = useCallback(patch => { setF(x => ({ ...x, email: { ...x.email, ...patch } })); setServer(s => ({ ...s, email: undefined })); setNote(''); }, []);
   const e = f.email, wrong = formErrors(f, options.forms, options.years), lost = e.on && e.mailtype && mail.data && !mail.data.senders.some(s => s.type === e.mailtype && s.id === e.configid), wrongMail = useMemo(() => ({ ...emailErrors({ fields: options.fields }, e), ...(lost ? { sender: 'Choose another email sender' } : {}) }), [e, lost, options.fields]), mailErrors = useMemo(() => ({ ...(tried ? wrongMail : { subject: e.subject && wrongMail.subject, body: e.html && wrongMail.body }), ...server.email }), [e.html, e.subject, server.email, tried, wrongMail]);
-  const colourErrors = useMemo(() => ({ ...server.colours, ...formColourErrors(f.colours) }), [f.colours, server.colours]), setColours = useCallback(colours => set({ colours }), [set]);
+  const colourErrors = useMemo(() => ({ ...server.colours, ...formColourErrors(f.colours) }), [f.colours, server.colours]), setColours = useCallback(colours => set({ colours }), [set]), setSections = useCallback(sections => set({ sections }), [set]);
   const show = k => server[k] || ((tried || (k === 'title' && f.title)) && wrong[k]) || '', year = options.years.find(y => y.year === f.academicyear);
   const save = async () => {
     setTried(true); if (Object.keys(wrong).length) { setTab('form'); setNote('Correct the fields marked in red.'); return; } if (Object.keys(formColourErrors(f.colours)).length) { setTab('colours'); setNote('Correct the colours marked in red.'); return; } if (Object.keys(wrongMail).length) { setTab('email'); setNote('Correct the email first.'); return; }
-    setBusy(true); setNote(''); try { onSaved((await post('/save', { id: record._id, title: f.title.trim(), heading: f.heading, thanks: f.thanks, source: f.source, utmsource: f.utmsource, academicyear: f.academicyear, colours: toSave(f.colours), active: f.active, email: { ...e, files: e.files.map(x => x.token) } })).data.message); } catch (x) { const bad = x?.response?.data?.errors || {}; setServer(bad); if (Object.keys(bad).length) setTab(Object.keys(bad).some(k => !['email', 'colours'].includes(k)) ? 'form' : bad.colours ? 'colours' : 'email'); setNote(msg(x)); setBusy(false); }
+    setBusy(true); setNote(''); try { onSaved((await post('/save', { id: record._id, title: f.title.trim(), heading: f.heading, thanks: f.thanks, source: f.source, utmsource: f.utmsource, academicyear: f.academicyear, colours: toSave(f.colours), sections: f.sections, active: f.active, email: { ...e, files: e.files.map(x => x.token) } })).data.message); } catch (x) { const bad = x?.response?.data?.errors || {}; setServer(bad); if (Object.keys(bad).length) setTab(Object.keys(bad).some(k => !['email', 'colours'].includes(k)) ? 'form' : bad.colours ? 'colours' : 'email'); setNote(msg(x)); setBusy(false); }
   };
   const list = (k, label, rows, link) => <Box><Autocomplete options={rows} value={f[k] || null} onChange={(_, v) => set({ [k]: v || '' })} renderInput={p => <TextField {...p} size="small" label={`${label} *`} error={!!show(k)} helperText={show(k)} />} /><Link href={link} target="_blank" rel="noreferrer" sx={{ fontSize: 12.5 }}>Add a new {label.replace('Source', 'source')}</Link></Box>;
   return <Popup maxWidth="md" title={record._id ? 'Edit predesigned form' : 'New predesigned form'} note={f.title || 'The questions are ready. Choose the year and the email.'} icon={AutoAwesomeMosaicOutlined} color={C} busy={busy} onClose={onClose} actions={<SaveActions busy={busy} onClose={onClose} onSave={save} label="Save form" color={C} />}>
     <Tabs value={tab} onChange={(_, x) => setTab(x)} sx={{ mb: 2, '& .MuiTab-root': { textTransform: 'none', fontWeight: 700 } }}><Tab value="form" label="1. Form" /><Tab value="email" label="2. Email" /><Tab value="colours" label="3. Colours" /></Tabs>
     {note && <Alert severity="error" sx={{ mb: 2 }}>{note}</Alert>}
-    {tab === 'colours' ? <ReadyFormColours value={f.colours} errors={colourErrors} title={f.title} heading={f.heading} onChange={setColours} /> : tab === 'form' ? <Stack gap={2}>
+    {tab === 'colours' ? <ReadyFormColours value={f.colours} errors={colourErrors} title={f.title} heading={f.heading} sections={f.sections} onChange={setColours} /> : tab === 'form' ? <Stack gap={2}>
       <TextField size="small" label="Form title *" value={f.title} onChange={x => set({ title: x.target.value })} error={!!show('title')} helperText={show('title') || 'Shown at the top of the form'} />
       <TextField size="small" label="Text under the title" multiline minRows={2} value={f.heading} onChange={x => set({ heading: x.target.value })} error={!!show('heading')} helperText={show('heading')} />
       <Stack direction="row" gap={1} alignItems="flex-start"><Autocomplete fullWidth options={options.years} value={year || null} getOptionLabel={y => y.year} isOptionEqualToValue={(a, b) => a.year === b.year} onChange={(_, y) => set({ academicyear: y?.year || '' })} renderOption={(p, y) => <li {...p} key={y.year}><Box sx={{ flex: 1 }}>{y.year}</Box><Typography variant="caption" color="text.secondary">{plural(y.programs, 'program')}</Typography></li>} renderInput={p => <TextField {...p} size="small" label="Default academic year *" error={!!show('academicyear')} helperText={show('academicyear') || (year ? `The form offers ${plural(year.programs, 'program')} of ${year.year} from Program master` : 'Years come from Program master')} />} /><RefreshButton loading={mail.loading} onClick={mail.reload} /></Stack>
       {!options.years.length && <Alert severity="warning">Program master has no programs yet. Add them in Program master, then click Refresh.</Alert>}{year?.incomplete > 0 && <Alert severity="info">{plural(year.incomplete, 'program')} of {year.year} {year.incomplete === 1 ? 'has' : 'have'} no level or type in Program master. The form shows {year.incomplete === 1 ? 'it' : 'them'} under “Other”.</Alert>}{!options.places && <Alert severity="info">Address configuration is empty, so applicants will type the country, state and district.</Alert>}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>{list('source', 'Source', options.sources, '/crm2-source-master')}{list('utmsource', 'UTM source', options.utmsources, '/crm2-utmsource-master')}</Box>
       <TextField size="small" label="Thank you message" value={f.thanks} onChange={x => set({ thanks: x.target.value })} error={!!show('thanks')} helperText={show('thanks') || 'Leave empty for: Thank you for your interest. Our team will contact you soon.'} />
-      <Box sx={{ p: 2, borderRadius: '18px', bgcolor: alpha(C, 0.05) }}><Heading size={14.5}>The form asks for</Heading><Stack direction="row" gap={1} flexWrap="wrap" sx={{ mt: 1 }}>{ASKED.map(([Icon, label]) => <Pill key={label} color={C} icon={<Icon />} label={label} />)}</Stack></Box>
+      <ReadyFormSections value={f.sections} error={server.sections} onChange={setSections} />
       <FormControlLabel control={<Switch checked={f.active} onChange={x => set({ active: x.target.checked })} />} label="Active: people can open the form" />
     </Stack> : <EmailPart value={e} start={options.start} fields={options.fields} mail={mail} errors={mailErrors} year={f.academicyear} title={f.title} onChange={setEmail} />}
   </Popup>;
