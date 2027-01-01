@@ -232,6 +232,30 @@
           "text": "Problem: a month is missing. The payroll office has not processed the payment of that salary yet. Problem: no access. Ask the admin to allow Faculty dashboard 3 in Menu access. For your tax return, use the certificate with the TRACES Part A that the payroll office gives you."
         }
       ]
+    },
+    {
+      "id": "faculty-dashboard-leave",
+      "title": "My leave and attendance",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/faculty-dashboard-3?section=leave",
+          "text": "Open My leave and attendance"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Dashboard > Faculty dashboard 3 and click My leave and attendance.",
+            "Click Apply for leave, choose the category and dates, add the reason and documents, and send it. The form shows the counted days and your balance.",
+            "Waiting for my approval has the leaves that you must approve. Open one to see its documents.",
+            "Open the Present tab for your calendar. Click a day to see the times or to ask for a correction."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Problem: no leave category is shown. HR has to add them in HR Leave dashboard new. Problem: the page says it is for employees. Your login needs a staff role."
+        }
+      ]
     }
   ]
 }

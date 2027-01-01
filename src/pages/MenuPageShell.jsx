@@ -22,6 +22,7 @@ import { mainListItems as studentListItems } from "./menustud1";
 import ActivityPointBadge from "./ActivityPointBadge";
 import TopMenuSearch from "./TopMenuSearch";
 import global1 from "./global1";
+import { trackLogout } from '../components/LoginTracker';
 import {
   applyColourScheme,
   colourSchemeChangedEvent,
@@ -138,6 +139,7 @@ export default function MenuPageShell({ title, children, menuType }) {
   };
 
   const logout = () => {
+    trackLogout();
     localStorage.clear();
     window.location.href = "/";
   };

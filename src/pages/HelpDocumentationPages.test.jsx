@@ -17,7 +17,7 @@ test('a guide opens with its flowchart and topic cards, and a card opens flowcha
   fireEvent.click(screen.getByRole('button', { name: 'Step 1 done' }));
   expect(screen.getByText(/1 of 3 steps done/)).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: /Next/ }));
-  expect(screen.getByRole('heading', { name: 'Collect a fee at the counter and give the receipt', level: 1 })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Apply the due date to existing students', level: 1 })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'All topics' }));
   expect(screen.getByLabelText('Search this guide')).toBeTruthy();
 });

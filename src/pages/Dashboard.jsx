@@ -15,6 +15,7 @@ import AssignmentIcon from "@mui/icons-material/Assignment";
 import GradeIcon from "@mui/icons-material/Grade";
 import ExitToAppIcon from "@mui/icons-material/ExitToApp";
 import global1 from "./global1";
+import { trackLogout } from '../components/LoginTracker';
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -58,6 +59,7 @@ function Dashboard() {
   ];
 
   const handleLogout = () => {
+    trackLogout();
     // Clear global1 data
     global1.name = "";
     global1.colid = "";

@@ -1,17 +1,11 @@
+import { examDay, flowPages, linesOf, roomGroups, shownOf } from './sheetFlow';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const range = count => Array.from({ length: count }, (_, index) => index);
-export function supervisorGroups(rows) {
-  const groups = new Map();
-  rows.forEach(row => {
-    const key = JSON.stringify([row.examdate, row.examslot, row.campus, row.building, row.examroom, row.blockno, row.section]);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(row);
-  });
-  return [...groups.values()].flatMap(group => {
-    group.sort((a, b) => String(a.examseatno || a.seatno || a.regno || '').localeCompare(String(b.examseatno || b.seatno || b.regno || ''), undefined, { numeric: true }));
-    return range(Math.ceil(group.length / 30)).map(index => ({ rows: group.slice(index * 30, index * 30 + 30), offset: index * 30 }));
-  });
-}
+// One form for each room at one date and time, with all its students in order of seat number.
+export const supervisorGroups = roomGroups;
+// Free height for names, in mm.
+const ROOM = { only: 190, first: 214.5, middle: 250, last: 224 }, MIN_ROWS = 30;
+const idOf = (row, identifier) => (identifier === 'seatno' ? row.examseatno || row.seatno : row[identifier]);
 export const supervisorStyles = `
 @page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}body{margin:0;color:#000;background:#fff;font-family:Arial,sans-serif}
 .ss-page{width:194mm;height:280mm;padding:1mm;position:relative;background:#fff;color:#000;break-after:page;page-break-after:always;overflow:hidden;font-size:10px}.ss-page:last-child{break-after:auto;page-break-after:auto}
@@ -20,6 +14,7 @@ export const supervisorStyles = `
 .ss-meta{height:22mm;gap:1mm 2mm;line-height:1.15;align-content:start}
 .ss-attendance tbody tr{height:6.3mm}.ss-attendance td{line-height:1.1;padding:.5mm}.ss-attendance td.ss-id{font-size:10px;overflow-wrap:anywhere;word-break:normal}
 .ss-declaration{margin-top:2mm!important;margin-bottom:1mm!important;line-height:1.15}.ss-signatures{margin-top:1mm}.ss-page-number{margin-top:1mm}
+.ss-attendance.ss-tight tbody tr{height:5.4mm}.ss-next{display:flex;justify-content:space-between;gap:4mm;height:6mm;font-weight:bold;white-space:nowrap;overflow:hidden}
 @media print{html,body{width:194mm!important;margin:0!important;padding:0!important}.ss-page{margin:0!important;box-shadow:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 `;
 function reversePage(page) {
@@ -29,20 +24,28 @@ function reversePage(page) {
   <section class="ss-section"><div class="ss-caption">Details of Emergency Barcode</div><table class="ss-emergency"><colgroup><col style="width:4%"><col style="width:32%"><col style="width:34%"><col style="width:30%"></colgroup><thead><tr><th>No.</th><th>Students Seat Number</th><th>Emergency Sticker Number</th><th>Signature of Student</th></tr></thead><tbody>${range(3).map(() => `<tr><td></td><td><div class="ss-digits">${range(8).map(() => '<i></i>').join('')}</div></td><td><div class="ss-digits">${range(8).map(() => '<i></i>').join('')}</div></td><td></td></tr>`).join('')}</tbody></table></section><div class="ss-return">Kindly return unused emergency barcodes to zonal centres</div>
   <div class="ss-bottom"><div>${['Used Emergency Barcode Stickers', '+ Not used Emergency Barcode Stickers', '= Total of Emergency Barcode Stickers'].map(label => `<div class="ss-count">${label}<i></i></div>`).join('')}<div style="text-align:center;font-weight:bold">Signature of Principal / COE</div><div class="ss-principal"></div></div><div class="ss-supervisor">Jr. Supervisor Name and Address${range(3).map(() => '<div class="ss-line"></div>').join('')}<div style="text-align:left;margin-top:1mm">Phone:</div></div></div><div class="ss-page-number">Page ${page}</div></article>`;
 }
-export function supervisorMarkup(data, identifier = 'seatno') {
+// lists: 'one' or 'split', see LISTS in sheetFlow.
+export function supervisorMarkup(data, identifier = 'seatno', lists = 'one') {
   const institution = data.institution || {};
-  const groups = supervisorGroups(data.rows || []);
   const label = identifier === 'regno' ? 'Enrollment no' : identifier === '_id' ? 'MongoDB code' : identifier === 'shortbarcode' ? 'Shortcode' : 'Seat No.';
-  return groups.map((group, index) => {
-    const first = group.rows[0];
-    const date = first.examdate ? new Date(first.examdate) : null;
-    const dateLabel = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('en-GB', { timeZone: 'UTC' }) : first.examdate || '';
-    return `<article class="ss-page"><header class="ss-head">${/^https?:\/\//i.test(institution.logolink || '') ? `<img class="ss-logo" src="${escape(institution.logolink)}" alt="Institution logo">` : ''}<div class="ss-brand"><h2>${escape(institution.institutionname)}</h2><div class="ss-autonomous">(An Autonomous Institution)</div><p>${escape(institution.address)}</p></div><div class="ss-form">FORM - 01</div></header>
-    <div class="ss-meta"><div>Exam: ${escape(data.exam.examname || data.exam.exam || '')}<br>${escape(data.exam.examcode)}</div><div>Block No.: ${escape(first.blockno)}<br>Room: ${escape(first.examroom)}</div><div>Date: ${escape(dateLabel)}</div><div>Course Code: ${escape(data.course.coursecode)}<br>${escape(data.course.course)}</div><div>Section: ${escape(first.section)}${data.batch ? `<br>Batch: ${escape(data.batch)}` : ''}<br>${escape(first.building)}</div><div>Time: ${escape(first.examslot)}</div></div>
-    <table class="ss-attendance"><colgroup><col style="width:4%"><col style="width:12%"><col style="width:14%">${range(5).map(() => '<col style="width:11.6%">').join('')}<col style="width:12%"></colgroup><thead><tr><th rowspan="2">SN.</th><th rowspan="2">${label}</th><th rowspan="2">Answer book<br>Sr. Number</th><th colspan="5">Supplementary Details</th><th rowspan="2">Examinee's<br>Signature</th></tr><tr>${['I','II','III','IV','V'].map(s => `<th>(${s})</th>`).join('')}</tr></thead><tbody>${range(30).map(i => {
-      const row = group.rows[i];
-      const value = row ? identifier === 'seatno' ? row.examseatno || row.seatno : row[identifier] : '';
-      return `<tr><td>${row ? group.offset + i + 1 : ''}</td><td class="ss-id">${escape(value)}</td>${range(7).map(() => '<td></td>').join('')}</tr>`;
-    }).join('')}</tbody></table><p class="ss-declaration">I hereby declare that I have verified above mentioned details and also declare that students have returned these answer books and supplementary as mentioned above.</p><table class="ss-signatures"><thead><tr>${['Total answer books used', 'Total supplementaries used', 'Sign. of the Jr. Invigilator', 'Sign of Sr. Invigilator'].map(s => `<th>${s}</th>`).join('')}</tr></thead><tbody><tr><td></td><td></td><td></td><td></td></tr></tbody></table><div class="ss-page-number">${escape(data.course.program)} (${escape(data.course.programcode)}) | Page ${index * 2 + 1}</div></article>${reversePage(index * 2 + 2)}`;
+  const size = { row: 6.3, tight: 5.4, height: (row, base) => Math.max(base, linesOf(idOf(row, identifier), 80, 10) * 2.92 + 1.1) };
+  let number = 0;
+  return supervisorGroups(data.rows || [], lists).map(group => {
+    const first = group[0];
+    const dateLabel = examDay(first.examdate), section = shownOf(group, 'section'), block = shownOf(group, 'blockno'), building = shownOf(group, 'building');
+    const head = `<header class="ss-head">${/^https?:\/\//i.test(institution.logolink || '') ? `<img class="ss-logo" src="${escape(institution.logolink)}" alt="Institution logo">` : ''}<div class="ss-brand"><h2>${escape(institution.institutionname)}</h2><div class="ss-autonomous">(An Autonomous Institution)</div><p>${escape(institution.address)}</p></div><div class="ss-form">FORM - 01</div></header>
+    <div class="ss-meta"><div>Exam: ${escape(data.exam.examname || data.exam.exam || '')}<br>${escape(data.exam.examcode)}</div><div>Block No.: ${escape(block)}<br>Room: ${escape(first.examroom)}</div><div>Date: ${escape(dateLabel)}</div><div>Course Code: ${escape(data.course.coursecode)}<br>${escape(data.course.course)}</div><div>Section: ${escape(section)}${data.batch ? `<br>Batch: ${escape(data.batch)}` : ''}<br>${escape(building)}</div><div>Time: ${escape(first.examslot)}</div></div>`;
+    const next = `<div class="ss-next"><span>${escape(data.course.coursecode)} | Room: ${escape(first.examroom)} | Block No.: ${escape(block)}${section ? ` | Section: ${escape(section)}` : ''}</span><span>${escape(dateLabel)} ${escape(first.examslot)} (continued)</span></div>`;
+    const closing = `<p class="ss-declaration">I hereby declare that I have verified above mentioned details and also declare that students have returned these answer books and supplementary as mentioned above.</p><table class="ss-signatures"><thead><tr>${['Total answer books used', 'Total supplementaries used', 'Sign. of the Jr. Invigilator', 'Sign of Sr. Invigilator'].map(s => `<th>${s}</th>`).join('')}</tr></thead><tbody><tr><td></td><td></td><td></td><td></td></tr></tbody></table>`;
+    const fronts = flowPages(group, size, ROOM).map(page => {
+      const count = page.first && page.last ? Math.max(MIN_ROWS, page.rows.length) : page.rows.length;
+      // Blank rows are added only when everything fits on one page.
+      const used = page.rows.reduce((t, row) => t + size.height(row, page.tight ? size.tight : size.row), 0), blank = Math.max(0, Math.min(count - page.rows.length, Math.floor((ROOM.only - used) / size.row)));
+      return `<article class="ss-page">${page.first ? head : next}<table class="ss-attendance${page.tight ? ' ss-tight' : ''}"><colgroup><col style="width:4%"><col style="width:12%"><col style="width:14%">${range(5).map(() => '<col style="width:11.6%">').join('')}<col style="width:12%"></colgroup><thead><tr><th rowspan="2">SN.</th><th rowspan="2">${label}</th><th rowspan="2">Answer book<br>Sr. Number</th><th colspan="5">Supplementary Details</th><th rowspan="2">Examinee's<br>Signature</th></tr><tr>${['I','II','III','IV','V'].map(s => `<th>(${s})</th>`).join('')}</tr></thead><tbody>${range(page.rows.length + blank).map(i => {
+        const row = page.rows[i];
+        return `<tr><td>${row ? page.offset + i + 1 : ''}</td><td class="ss-id">${escape(row ? idOf(row, identifier) : '')}</td>${range(7).map(() => '<td></td>').join('')}</tr>`;
+      }).join('')}</tbody></table>${page.last ? closing : ''}<div class="ss-page-number">${escape(data.course.program)} (${escape(data.course.programcode)}) | Page ${++number}</div></article>`;
+    }).join('');
+    return fronts + reversePage(++number);
   }).join('');
 }

@@ -100,6 +100,35 @@ test('fees date setup: cards with status, new setup for programs x semesters wit
     fines: [{ from: '2026-08-01', to: '2026-08-15', amount: 50, type: 'Per day' }], academicyear: '2026-27', programids: ['p1'], semesters: ['1', '2'] }, expect.anything()));
 });
 
+test('apply due date to existing students: preview, leave out an item and a student, confirm, apply', async () => {
+  const entry = (n, student, feeitem, duedate) => ({ _id: `e${n}`, key: `r:${student}`, student, regno: student, feegroup: 'Tuition', feeitem, item: feeitem.toLowerCase(), balance: 1000, duedate });
+  const base = ep1.get.getMockImplementation(), basePost = ep1.post.getMockImplementation();
+  ep1.get.mockImplementation(async (url, c) => (url.endsWith('/dates/apply') ? { data: { duedate: '2026-07-31', today: '2026-07-10', rows: [entry(1, 'Asha', 'Tuition fee', '2026-07-01'), entry(2, 'Asha', 'Exam fee', ''), entry(3, 'Ravi', 'Tuition fee', '2026-09-01'), entry(4, 'Mina', 'Tuition fee', '2026-07-31')] } } : base(url, c)));
+  ep1.post.mockImplementation(async (url, b) => (url.endsWith('/dates/apply') ? { data: { updated: 1, students: 1, duedate: '2026-07-31' } } : url.endsWith('/dates/save') ? { data: { saved: 1, data: [{ ...setupRow, enddate: '2026-07-30' }] } } : basePost(url, b)));
+  renderAt('/fees-dashboard-admin?view=dates');
+  fireEvent.click(await screen.findByRole('button', { name: 'Open BBA semester 1' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Apply to existing students' }));
+  expect(await screen.findByText('3 entries of 2 students will change')).toBeInTheDocument();
+  expect(ep1.post).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Show Overdue now' })).toHaveTextContent('1');
+  fireEvent.click(screen.getByRole('button', { name: 'Show Already on this date' }));
+  expect(screen.queryByLabelText('Select Ravi')).not.toBeInTheDocument(); expect(screen.getByLabelText('Select Mina')).toBeChecked();
+  fireEvent.click(screen.getByRole('button', { name: 'Show Unpaid entries' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Entries of Asha' })); expect(screen.getByText(/No date → /)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Exam fee · 1' })); fireEvent.click(screen.getByLabelText('Select Ravi'));
+  expect(screen.getByText('1 entry of 1 student will change')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Apply due date' })); expect(screen.getByText(/The old due dates are not kept/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Yes, change due dates' }));
+  await waitFor(() => expect(ep1.post).toHaveBeenCalledWith('/api/v2/fee-structure-dashboard/dates/apply', { colid: 30, id: 'd1', duedate: '2026-07-31', skipstudents: ['r:Ravi'], skipitems: ['exam fee'] }, expect.anything()));
+  expect(await screen.findByText(/given to 1 ledger entry of 1 student/)).toBeInTheDocument();
+  // A changed date is saved before it is applied.
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  fireEvent.click(screen.getByRole('button', { name: 'Open BBA semester 1' })); fireEvent.change(await screen.findByLabelText('Last date to pay'), { target: { value: '2026-07-30' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save and apply to existing students' }));
+  await waitFor(() => expect(ep1.post).toHaveBeenCalledWith(expect.stringMatching(/dates\/save$/), expect.objectContaining({ id: 'd1', enddate: '2026-07-30' }), expect.anything()));
+  expect(await screen.findByText('Apply due date to existing students')).toBeInTheDocument();
+});
+
 test('fees from ledger: find student, load fees (ledger created + fine), collect by UPI and show the receipt', async () => {
   renderAt('/fees-dashboard-admin?view=ledger');
   fireEvent.click(await screen.findByRole('button', { name: 'Search students' }));

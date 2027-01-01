@@ -4,8 +4,10 @@ import { Close, Print, Refresh } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import MenuPageShell from './MenuPageShell';
 import { addOption, handleAddOption } from './addableAutocompleteHelpers';
-import { supervisorGroups, supervisorMarkup, supervisorStyles } from './SupervisorSheet2Print';
-import { supervisor3Groups, supervisor3Markup, supervisor3Styles } from './SupervisorSheet3Print';
+import { supervisorMarkup, supervisorStyles } from './SupervisorSheet2Print';
+import { LISTS, groupNotes, roomsWithoutBlock, withBlocks } from './sheetFlow';
+import SupervisorBlocks from './SupervisorBlocks';
+import { supervisor3Markup, supervisor3Styles } from './SupervisorSheet3Print';
 import ep1 from '../api/ep1';
 import global1 from './global1';
 const unique = (rows, fields) => [...new Map(rows.map(row => [JSON.stringify(fields.map(key => row[key])), row])).values()];
@@ -20,7 +22,7 @@ function Content({ variant }) {
   const navigate = useNavigate();
   const [exams, setExams] = useState([]), [courses, setCourses] = useState([]), [year, setYear] = useState(''), [exam, setExam] = useState(null), [program, setProgram] = useState(null), [course, setCourse] = useState(null);
   const [data, setData] = useState(null), [busy, setBusy] = useState(false), [notice, setNotice] = useState(null), [identifier, setIdentifier] = useState('seatno');
-  const [master, setMaster] = useState(''), [refresh, setRefresh] = useState(0);
+  const [master, setMaster] = useState(''), [refresh, setRefresh] = useState(0), [lists, setLists] = useState('one');
   const [payment,setPayment]=useState('All');
   const [batches,setBatches]=useState([]),[batch,setBatch]=useState(null);
   useEffect(() => {
@@ -59,15 +61,19 @@ function Content({ variant }) {
     }).catch(error => { if (!controller.signal.aborted) setNotice(error.response?.data?.message || error.message); }).finally(() => { if (!controller.signal.aborted) setBusy(false); });
     return () => controller.abort();
   }, [practical, year, exam?.examcode, program?.program, program?.programcode, course?.course, course?.coursecode, rollEndpoint, refresh]);
-  const markup = useMemo(() => data ? (is3 ? supervisor3Markup : supervisorMarkup)(data, identifier) : '', [data, identifier, is3]);
+  const markup = useMemo(() => data ? (is3 ? supervisor3Markup : supervisorMarkup)(data, identifier, lists) : '', [data, identifier, is3, lists]);
+  const notes = useMemo(() => (data?.rows?.length ? groupNotes(data.rows, lists) : []), [data, lists]);
+  const noBlock = useMemo(() => roomsWithoutBlock(data?.rows || []), [data]);
   const load = async () => {
     setBusy(true); setData(null);
     try {
+      // The room list only helps with blank block numbers, so the sheet still opens without it.
+      const rooms = await ep1.get('/api/v2/conductexam/rooms', { params: { colid: global1.colid } }).then(res => (Array.isArray(res.data?.data) ? res.data.data : [])).catch(() => []);
       if (rollSource) {
         const response = await ep1.get(`${rollEndpoint}/sheet`, { params: { colid: global1.colid, academicyear: year, examcode: exam.examcode, program: program.program, programcode: program.programcode, course: course.course, coursecode: course.coursecode, ...(paymentFilter?{payment}:{}), ...(practical?{batch}:{}) } });
         const rows = response.data.rows;
         if (!Array.isArray(rows)) throw new Error('Unable to load examroll entries.');
-        setData({ ...response.data, rows: rows.map(row => ({ ...row, examseatno: row.examseatno === String(row._id) ? row.seatno || '' : row.examseatno })) });
+        setData({ ...response.data, rows: withBlocks(rows, rooms).map(row => ({ ...row, examseatno: row.examseatno === String(row._id) ? row.seatno || '' : row.examseatno })) });
         if (!rows.length) setNotice('No examroll entries found for the selected details.');
         return;
       }
@@ -75,7 +81,7 @@ function Content({ variant }) {
       if (!Array.isArray(rolls.data.data)) throw new Error('Unable to load examroll entries.');
       const institution = await ep1.get('/api/institution', { params: { colid: global1.colid } });
       const institutions = Array.isArray(institution.data) ? institution.data : [];
-      const rows = rolls.data.data.map(row => ({ ...row, examseatno: row.examseatno === String(row._id) ? row.seatno || '' : row.examseatno }));
+      const rows = withBlocks(rolls.data.data, rooms).map(row => ({ ...row, examseatno: row.examseatno === String(row._id) ? row.seatno || '' : row.examseatno }));
       setData({ rows, institution: institutions[institutions.length - 1] || {}, exam, course });
       if (!rows.length) setNotice('No examroll entries found for the selected details.');
     } catch (error) { setNotice(error.response?.data?.message || error.message); } finally { setBusy(false); }
@@ -102,13 +108,16 @@ function Content({ variant }) {
       <Grid item xs={12} md={4}><TextField size="small" fullWidth label="Course code" value={course?.coursecode || ''} InputProps={{ readOnly: true }} /></Grid>
       {practical && <Grid item xs={12} md={4}>{choose('Batch', batches, batch, '/examroll', setBatch)}</Grid>}
       <Grid item xs={12} md={4}><TextField select size="small" fullWidth label="Student identifier" value={identifier} onChange={event => setIdentifier(event.target.value)}><MenuItem value="seatno">Seat number</MenuItem><MenuItem value="_id">MongoDB code</MenuItem><MenuItem value="shortbarcode">Shortcode</MenuItem><MenuItem value="regno">Regno</MenuItem></TextField></Grid>
+      <Grid item xs={12} md={4}><TextField select size="small" fullWidth label="Students of one room" value={lists} onChange={event => setLists(event.target.value)} helperText={LISTS.find(l => l[0] === lists)[2]}>{LISTS.map(([v, l]) => <MenuItem key={v} value={v}>{l}</MenuItem>)}</TextField></Grid>
       {paymentFilter && <Grid item xs={12} md={4}><TextField select size="small" fullWidth label="Payment status" value={payment} onChange={event=>{setPayment(event.target.value);setData(null);}}><MenuItem value="All">All</MenuItem><MenuItem value="Paid">Paid</MenuItem><MenuItem value="Unpaid">Unpaid</MenuItem></TextField></Grid>}
       <Grid item xs={12} md={4}><Stack direction="row" spacing={1}><Button startIcon={<Refresh />} variant="contained" disabled={busy || !year || !exam || !program || !course || practical && !batch} onClick={load}>Load sheet</Button><Button startIcon={<Print />} disabled={busy || !data?.rows?.length} onClick={print}>Print</Button></Stack></Grid>
     </Grid></Paper>
     {paymentFilter && <Alert severity="info">Payment filter uses the recorded examroll payment status, not the Fees eligibility flag. Paid includes Paid and Waived; Unpaid includes partial, unpaid and unlinked entries. Reconcile payments in Examroll rules check if older entries are unlinked. No attendance or admit-card eligibility checks are applied.</Alert>}
     {busy && <LinearProgress />}
-    {data?.rows?.length > 0 && <Typography>{data.rows.length} examroll entries | {is3 ? supervisor3Groups(data.rows).length : supervisorGroups(data.rows).length * 2} print pages</Typography>}
+    {data?.rows?.length > 0 && <Typography>{data.rows.length} examroll entries | {(markup.match(/<article /g) || []).length} print pages</Typography>}
     {missing > 0 && <Alert severity="warning">{missing} entries have no selected identifier. Those cells will remain blank.</Alert>}
+    {notes.length > 0 && <Alert severity="info">{notes.map(n => <Typography key={n} variant="body2">{n}</Typography>)}</Alert>}
+    {noBlock.length > 0 && <SupervisorBlocks rooms={noBlock} colid={global1.colid} academicyear={year} examcode={exam?.examcode} onSaved={done => { setData(d => d && { ...d, rows: d.rows.map(r => (done.has(r._id) ? { ...r, blockno: done.get(r._id) } : r)) }); setNotice('Block numbers saved'); }} />}
     {markup && <Box sx={{ overflowX: 'auto', bgcolor: '#e5e7eb', p: 2 }}><iframe title="Supervisor sheet print preview" style={{ border: 0, width: '210mm', height: '1100px', background: '#fff' }} srcDoc={`<!doctype html><html><head><style>${styles}</style></head><body>${markup}</body></html>`} /></Box>}
     <Snackbar open={Boolean(notice)} autoHideDuration={8000} onClose={() => setNotice(null)} anchorOrigin={{ vertical: 'top', horizontal: 'center' }}><Alert variant="filled" severity="info" onClose={() => setNotice(null)}>{notice}</Alert></Snackbar>
     {rollSource && <Dialog open={!!master} fullWidth maxWidth="xl" onClose={() => { setMaster(''); setRefresh(value => value + 1); }}><DialogTitle>Examroll<IconButton title="Close" sx={{ float: 'right' }} onClick={() => { setMaster(''); setRefresh(value => value + 1); }}><Close/></IconButton></DialogTitle><DialogContent sx={{ p: 0, height: '80vh' }}>{master && <iframe title="Examroll source" src={`${master}?embedded=1`} style={{ width: '100%', height: '100%', border: 0 }}/>}</DialogContent></Dialog>}

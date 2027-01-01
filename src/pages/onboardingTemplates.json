@@ -9211,5 +9211,663 @@
         "Remarks": "Paid at the counter"
       }
     ]
-  }
+  },
+  "hrleavecategories": {
+    "headers": {
+      "Category": "name",
+      "Code": "code",
+      "Paid": "paid",
+      "Comp off": "compoff",
+      "For": "gender",
+      "Days a year": "days",
+      "Credit": "credit",
+      "By joining date": "prorate",
+      "Half day": "half",
+      "Minimum days": "mindays",
+      "Maximum days": "maxdays",
+      "Notice days": "notice",
+      "Days after leave": "backdate",
+      "Service days": "service",
+      "Document": "document",
+      "Document after days": "docafter",
+      "Count weekly off": "weekoffbetween",
+      "Count holiday": "holidaybetween",
+      "Carry forward": "carry",
+      "Carry maximum": "carrymax",
+      "Carry until (MM-DD)": "carryupto",
+      "Note": "note"
+    },
+    "required": [
+      "Category",
+      "Code",
+      "Days a year"
+    ],
+    "samples": [
+      {
+        "Category": "Sample casual leave",
+        "Code": "SCL",
+        "Paid": "Yes",
+        "Comp off": "No",
+        "For": "All",
+        "Days a year": 12,
+        "Credit": "Yearly",
+        "By joining date": "Yes",
+        "Half day": "Yes",
+        "Maximum days": 3,
+        "Notice days": 1,
+        "Days after leave": 2,
+        "Document": "No",
+        "Count weekly off": "No",
+        "Count holiday": "No",
+        "Carry forward": "No"
+      },
+      {
+        "Category": "Sample earned leave",
+        "Code": "SEL",
+        "Paid": "Yes",
+        "Comp off": "No",
+        "For": "All",
+        "Days a year": 15,
+        "Credit": "Monthly",
+        "By joining date": "Yes",
+        "Half day": "No",
+        "Minimum days": 1,
+        "Notice days": 7,
+        "Service days": 240,
+        "Document": "No",
+        "Count weekly off": "Yes",
+        "Count holiday": "Yes",
+        "Carry forward": "Yes",
+        "Carry maximum": 15,
+        "Carry until (MM-DD)": "06-30"
+      }
+    ]
+  },
+  "hrleavequotas": {
+    "headers": {
+      "Category": "category",
+      "Designation": "designation",
+      "Days a year": "days",
+      "Maximum days at a time": "maxdays"
+    },
+    "required": [
+      "Category",
+      "Designation",
+      "Days a year"
+    ],
+    "samples": [
+      {
+        "Category": "Sample casual leave",
+        "Designation": "Professor",
+        "Days a year": 15,
+        "Maximum days at a time": 4
+      },
+      {
+        "Category": "Sample casual leave",
+        "Designation": "Office assistant",
+        "Days a year": 12,
+        "Maximum days at a time": 3
+      }
+    ]
+  },
+  "hrleaveclubs": {
+    "headers": {
+      "Category": "a",
+      "With category": "b",
+      "Rule": "allow",
+      "Note": "note"
+    },
+    "required": [
+      "Category",
+      "With category",
+      "Rule"
+    ],
+    "samples": [
+      {
+        "Category": "Sample casual leave",
+        "With category": "Sick leave",
+        "Rule": "Not allowed",
+        "Note": "As per leave policy"
+      },
+      {
+        "Category": "Sample earned leave",
+        "With category": "Sick leave",
+        "Rule": "Allowed"
+      }
+    ]
+  },
+  "hrleavechains": {
+    "headers": {
+      "Applies to": "scope",
+      "Name or email": "value",
+      "Approver 1 email": "approver1",
+      "Approver 1 title": "title1",
+      "Approver 2 email": "approver2",
+      "Approver 2 title": "title2",
+      "Approver 3 email": "approver3",
+      "Approver 3 title": "title3",
+      "Approver 4 email": "approver4",
+      "Approver 4 title": "title4"
+    },
+    "required": [
+      "Applies to",
+      "Approver 1 email"
+    ],
+    "samples": [
+      {
+        "Applies to": "Department",
+        "Name or email": "Physics",
+        "Approver 1 email": "hod.sample@example.com",
+        "Approver 1 title": "Head of department",
+        "Approver 2 email": "principal.sample@example.com",
+        "Approver 2 title": "Principal"
+      },
+      {
+        "Applies to": "All",
+        "Name or email": "",
+        "Approver 1 email": "hr.sample@example.com",
+        "Approver 1 title": "HR"
+      }
+    ]
+  },
+  "hrleavebalances": {
+    "headers": {
+      "Email": "email",
+      "Category": "category",
+      "Leave year": "year",
+      "Opening days": "days",
+      "Note": "note"
+    },
+    "required": [
+      "Email",
+      "Category",
+      "Leave year",
+      "Opening days"
+    ],
+    "samples": [
+      {
+        "Email": "ravi.sample@example.com",
+        "Category": "EL",
+        "Leave year": "2027",
+        "Opening days": 8.5,
+        "Note": "From the old register"
+      },
+      {
+        "Email": "asha.sample@example.com",
+        "Category": "EL",
+        "Leave year": "2027",
+        "Opening days": 3
+      }
+    ]
+  },
+  "hrleaves": {
+    "headers": {
+      "Email": "email",
+      "Category": "category",
+      "From": "from",
+      "To": "to",
+      "First day": "fromhalf",
+      "Last day": "tohalf",
+      "Reason": "reason"
+    },
+    "required": [
+      "Email",
+      "Category",
+      "From",
+      "Reason"
+    ],
+    "samples": [
+      {
+        "Email": "ravi.sample@example.com",
+        "Category": "CL",
+        "From": "2027-01-11",
+        "To": "2027-01-12",
+        "Reason": "Family function"
+      },
+      {
+        "Email": "asha.sample@example.com",
+        "Category": "SL",
+        "From": "2027-01-18",
+        "To": "2027-01-18",
+        "First day": "First half",
+        "Reason": "Fever"
+      }
+    ]
+  },
+  "hrholidays": {
+    "headers": {
+      "Name": "name",
+      "Type": "type",
+      "From": "from",
+      "To": "to",
+      "Departments": "departments",
+      "Note": "note"
+    },
+    "required": [
+      "Name",
+      "From"
+    ],
+    "samples": [
+      {
+        "Name": "Sample Republic Day",
+        "Type": "Holiday",
+        "From": "2027-01-26",
+        "To": "2027-01-26",
+        "Departments": "All"
+      },
+      {
+        "Name": "Sample summer vacation",
+        "Type": "Vacation",
+        "From": "2027-05-10",
+        "To": "2027-05-30",
+        "Departments": "Physics, Chemistry",
+        "Note": "Teaching departments only"
+      },
+      {
+        "Name": "Sample half vacation",
+        "Type": "Half vacation",
+        "From": "2027-05-31",
+        "To": "2027-06-05",
+        "Departments": "All"
+      }
+    ]
+  },
+  "hrpunches": {
+    "headers": {
+      "Biometric ID": "biometricid",
+      "Email": "email",
+      "Date": "date",
+      "In": "in",
+      "Out": "out"
+    },
+    "required": [
+      "Date",
+      "In"
+    ],
+    "samples": [
+      {
+        "Biometric ID": "SAMPLE101",
+        "Date": "2027-01-04",
+        "In": "09:02",
+        "Out": "17:31"
+      },
+      {
+        "Email": "ravi.sample@example.com",
+        "Date": "2027-01-04",
+        "In": "09:20",
+        "Out": "16:50"
+      }
+    ]
+  },
+  "hrmonthly": {
+    "headers": {
+      "Biometric ID": "biometricid",
+      "Email": "email",
+      "Employee": "employee",
+      "Day 1": "d1",
+      "Day 2": "d2",
+      "Day 3": "d3",
+      "Day 4": "d4",
+      "Day 5": "d5",
+      "Day 6": "d6",
+      "Day 7": "d7",
+      "Day 8": "d8",
+      "Day 9": "d9",
+      "Day 10": "d10",
+      "Day 11": "d11",
+      "Day 12": "d12",
+      "Day 13": "d13",
+      "Day 14": "d14",
+      "Day 15": "d15",
+      "Day 16": "d16",
+      "Day 17": "d17",
+      "Day 18": "d18",
+      "Day 19": "d19",
+      "Day 20": "d20",
+      "Day 21": "d21",
+      "Day 22": "d22",
+      "Day 23": "d23",
+      "Day 24": "d24",
+      "Day 25": "d25",
+      "Day 26": "d26",
+      "Day 27": "d27",
+      "Day 28": "d28",
+      "Day 29": "d29",
+      "Day 30": "d30",
+      "Day 31": "d31"
+    },
+    "required": [],
+    "samples": [
+      {
+        "Biometric ID": "SAMPLE101",
+        "Employee": "Sample employee",
+        "Day 1": "09:02-17:31",
+        "Day 2": "09:00-17:30",
+        "Day 3": "WO",
+        "Day 4": "P",
+        "Day 5": "HD",
+        "Day 6": "A",
+        "Day 7": "09:15-17:30"
+      },
+      {
+        "Email": "ravi.sample@example.com",
+        "Employee": "Sample employee 2",
+        "Day 1": "09:00-17:30",
+        "Day 2": "09:04-17:33",
+        "Day 3": "WO",
+        "Day 4": "09:00",
+        "Day 5": "P",
+        "Day 6": "P",
+        "Day 7": "OD"
+      }
+    ]
+  },
+  "hrmanual": {
+    "headers": {
+      "Email": "email",
+      "Date": "date",
+      "Mark": "mark",
+      "In": "in",
+      "Out": "out",
+      "Remark": "remark"
+    },
+    "required": [
+      "Email",
+      "Date"
+    ],
+    "samples": [
+      {
+        "Email": "ravi.sample@example.com",
+        "Date": "2027-01-05",
+        "Mark": "On duty",
+        "Remark": "University meeting"
+      },
+      {
+        "Email": "asha.sample@example.com",
+        "Date": "2027-01-05",
+        "In": "09:00",
+        "Out": "17:30",
+        "Remark": "Machine was down"
+      }
+    ]
+  },
+  "hrbiometricids": {
+    "headers": {
+      "Email": "email",
+      "Employee": "employee",
+      "Biometric ID": "biometricid"
+    },
+    "required": [
+      "Email",
+      "Biometric ID"
+    ],
+    "samples": [
+      {
+        "Email": "ravi.sample@example.com",
+        "Employee": "Sample employee",
+        "Biometric ID": "101"
+      },
+      {
+        "Email": "asha.sample@example.com",
+        "Employee": "Sample employee 2",
+        "Biometric ID": "102"
+      }
+    ]
+  },
+  "hrpolicyfor": {
+    "headers": {
+      "Applies to": "scope",
+      "Name or email": "value",
+      "Policy": "policy",
+      "From date": "from"
+    },
+    "required": [
+      "Applies to",
+      "Policy",
+      "From date"
+    ],
+    "samples": [
+      {
+        "Applies to": "All",
+        "Name or email": "",
+        "Policy": "Sample general shift",
+        "From date": "2027-01-01"
+      },
+      {
+        "Applies to": "Department",
+        "Name or email": "Security",
+        "Policy": "Sample night shift",
+        "From date": "2027-01-01"
+      }
+    ]
+  },
+  "examroll3": {
+    "headers": {
+      "Record ID": "id",
+      "Academic Year": "academicyear",
+      "Exam": "exam",
+      "Exam Code": "examcode",
+      "Regulation": "regulation",
+      "Exam Date": "examdate",
+      "Exam Slot": "examslot",
+      "Batch": "batch",
+      "Program": "program",
+      "Program Code": "programcode",
+      "Semester": "semester",
+      "Course": "course",
+      "Course Code": "coursecode",
+      "Master Course Code": "coursemastercode",
+      "Subject": "subject",
+      "Type": "type",
+      "Paper Type": "papertype",
+      "Course Type": "coursetype",
+      "Subject Type": "subjecttype",
+      "Student": "student",
+      "Reg No": "regno",
+      "Email": "email",
+      "Phone": "phone",
+      "Section": "section",
+      "Exam Section": "examsection",
+      "Campus": "campus",
+      "Building": "building",
+      "Exam Room": "examroom",
+      "Block No": "blockno",
+      "Room Seat": "roomseat",
+      "Seat No": "seatno",
+      "Unique Exam Seat Id": "examseatno",
+      "Short Barcode": "shortbarcode",
+      "Applied": "applied",
+      "Admit Card Eligible": "admitcardeligible",
+      "Eligibility Reason": "eligibilityreason",
+      "Attended": "attended",
+      "Attendance Percent": "attendancepercent",
+      "Attendance Eligibility": "attendance",
+      "Fees Eligibility": "fees",
+      "Disciplinary Eligibility": "disciplinary",
+      "ATKT": "atkt",
+      "No Of Backlogs": "noofbacklogs",
+      "Payment Status": "paymentstatus",
+      "Ledger Fee Id": "ledgerfeeid",
+      "UFM": "ufm",
+      "UFM Reason": "ufmreason",
+      "UFM Details": "ufmdetails",
+      "Answer Book Link": "answerbooklink",
+      "Remarks": "remarks"
+    },
+    "required": [],
+    "samples": [
+      {
+        "Record ID": "",
+        "Academic Year": "2026-27",
+        "Exam": "Semester End Examination",
+        "Exam Code": "SEE-2026-ODD",
+        "Regulation": "R2026",
+        "Exam Date": "15/12/2026",
+        "Exam Slot": "10:00 AM - 1:00 PM",
+        "Program": "Bachelor of Commerce",
+        "Program Code": "BCOM",
+        "Semester": "1",
+        "Type": "Major",
+        "Paper Type": "Theory",
+        "Section": "A",
+        "Admit Card Eligible": "Yes",
+        "Attended": "No",
+        "Course": "Financial Accounting",
+        "Course Code": "BC101",
+        "Student": "Asha Verma",
+        "Reg No": "SAMPLE-001",
+        "Email": "asha@example.com",
+        "Phone": "9000000001"
+      },
+      {
+        "Record ID": "",
+        "Academic Year": "2026-27",
+        "Exam": "Semester End Examination",
+        "Exam Code": "SEE-2026-ODD",
+        "Regulation": "R2026",
+        "Exam Date": "17/12/2026",
+        "Exam Slot": "10:00 AM - 1:00 PM",
+        "Program": "Bachelor of Commerce",
+        "Program Code": "BCOM",
+        "Semester": "1",
+        "Type": "Major",
+        "Paper Type": "Theory",
+        "Section": "A",
+        "Admit Card Eligible": "Yes",
+        "Attended": "No",
+        "Course": "Business Law",
+        "Course Code": "BC102",
+        "Student": "Asha Verma",
+        "Reg No": "SAMPLE-001",
+        "Email": "asha@example.com",
+        "Phone": "9000000001"
+      },
+      {
+        "Record ID": "",
+        "Academic Year": "2026-27",
+        "Exam": "Semester End Examination",
+        "Exam Code": "SEE-2026-ODD",
+        "Regulation": "R2026",
+        "Exam Date": "15/12/2026",
+        "Exam Slot": "10:00 AM - 1:00 PM",
+        "Program": "Bachelor of Commerce",
+        "Program Code": "BCOM",
+        "Semester": "1",
+        "Type": "Major",
+        "Paper Type": "Theory",
+        "Section": "A",
+        "Admit Card Eligible": "Yes",
+        "Attended": "No",
+        "Course": "Financial Accounting",
+        "Course Code": "BC101",
+        "Student": "Ravi Nair",
+        "Reg No": "SAMPLE-002",
+        "Email": "ravi@example.com",
+        "Phone": "9000000002",
+        "Campus": "Main",
+        "Building": "Block A",
+        "Exam Room": "101",
+        "Block No": "1",
+        "Seat No": "15"
+      }
+    ]
+  },
+  "studentdatachange": {
+    "headers": {
+      "Email": "email",
+      "Reg no": "regno",
+      "Name": "name",
+      "Program": "program",
+      "Program code": "programcode",
+      "Gender": "gender",
+      "Date of birth": "dob",
+      "Category": "category",
+      "Nationality": "nationality",
+      "Aadhaar number": "aadhar",
+      "PAN": "pan",
+      "ABC ID": "abcid",
+      "Person with disability": "isdisabled",
+      "Skills": "skills",
+      "Mobile": "phone",
+      "Other contact number": "contact",
+      "Address": "address",
+      "Present address": "presentaddress",
+      "Permanent address": "permanentaddress",
+      "City": "city",
+      "District": "district",
+      "State": "state",
+      "Country": "country",
+      "Pin code": "pincode",
+      "Father's name": "fathername",
+      "Father's mobile": "fathermobile",
+      "Mother's name": "mothername",
+      "Mother's mobile": "mothermobile",
+      "Guardian's name": "guardianname",
+      "Guardian's mobile": "guardianmobile",
+      "Guardian's email": "guardianemail",
+      "Annual income": "annualincome",
+      "Academic year": "academicyear",
+      "Semester": "semester",
+      "Section": "section",
+      "Roll no": "rollno",
+      "Admission year": "admissionyear",
+      "Regulation": "regulation",
+      "Institution": "institution",
+      "Quota": "quota",
+      "Fee category": "feecategory",
+      "Joining date": "joiningdate",
+      "Final year": "isfinalyear",
+      "Scholar number": "scholarnumber",
+      "Department": "department",
+      "Degree": "degree",
+      "Major": "Major",
+      "Minor": "Minor",
+      "AEC": "AEC",
+      "SEC": "SEC",
+      "VAC": "VAC",
+      "IDC": "IDC",
+      "MDC": "MDC",
+      "Minor subject": "minorsub",
+      "Vocational subject": "vocationalsub",
+      "MDC subject": "mdcsub",
+      "Other subjects": "othersub",
+      "Specialization 1": "specialization1",
+      "Specialization 2": "specialization2",
+      "Medium of instruction": "Mediumofinstruction",
+      "Eligibility": "eligibilityname",
+      "Merit": "merit",
+      "Marks obtained": "obtain",
+      "Bonus marks": "bonus",
+      "Weightage": "weightage",
+      "Scholarship": "scholarship",
+      "Freeship card holder": "freeshipcardholder",
+      "NCC or NSS": "ncctype",
+      "Same state": "samestate",
+      "Comments": "comments"
+    },
+    "required": [
+      "Email"
+    ],
+    "samples": [
+      {
+        "Email": "asha@example.com",
+        "Reg no": "BSC26001",
+        "Program": "Bachelor of Science",
+        "Program code": "BSC"
+      },
+      {
+        "Email": "ravi@example.com",
+        "Mobile": "9000000002",
+        "City": "Pune",
+        "Semester": "2"
+      },
+      {
+        "Email": "bela@example.com",
+        "Reg no": "BCOM26017",
+        "Date of birth": "15/06/2006",
+        "Father's name": "Kiran Shah"
+      }
+    ]
+  },
+  "practicalbatch2": {"headers": {"Reg No": "regno", "Batch": "batch"}, "required": ["Reg No", "Batch"], "samples": [{"Reg No": "SAMPLE-001", "Batch": "Batch A"}, {"Reg No": "SAMPLE-002", "Batch": "Batch A"}, {"Reg No": "SAMPLE-003", "Batch": "Batch B"}]}
 }

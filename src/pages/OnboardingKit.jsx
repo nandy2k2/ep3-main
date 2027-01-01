@@ -58,7 +58,7 @@ export function DuplicateEmail({ info, onClose }) {
 
 /* ---------- Excel ---------- */
 const plain = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-const ALIAS = { 'bank-statement': { valuedate: 'date', transactiondate: 'date', txndate: 'date', postingdate: 'date', trandate: 'date', chequenumber: 'chequenumber', chqno: 'chequenumber', chequeno: 'chequenumber', chqrefno: 'chequenumber', refnochequeno: 'chequenumber', instrumentno: 'chequenumber', instrumentnumber: 'chequenumber', bankname: 'bankname', credit: 'amount', creditamount: 'amount', creditamt: 'amount', creditinr: 'amount', deposit: 'amount', deposits: 'amount', depositamt: 'amount', depositamount: 'amount', narration: 'description', particulars: 'description', remarks: 'description', transactionremarks: 'description', refno: 'reference', transactionref: 'reference', referenceno: 'reference', utr: 'reference' }, payemployees: { subdepartment: 'subdepartment', employeeid: 'regno', employeecode: 'regno', empid: 'regno', name: 'name', phoneno: 'phone', emailid: 'email', login: 'email', loginid: 'email', aadhaarno: 'aadhar', aadhaarnumber: 'aadhar', pincode: 'pincode', bankaccountno: 'bankaccountno', bankacno: 'bankaccountno', payrollapplicable: 'payrollapplicable' }, employees: { pincode: 'pin', mobileno: 'mobile', mobilenumber: 'mobile', phoneno: 'phone', emailid: 'email' }, teachers: { facultyemail: 'facultyemail', module: 'modules', hours: 'hoursperweek' } };
+const ALIAS = { hrmonthly: Object.fromEntries(Array.from({ length: 31 }, (_, n) => [String(n + 1), `d${n + 1}`])), 'bank-statement': { valuedate: 'date', transactiondate: 'date', txndate: 'date', postingdate: 'date', trandate: 'date', chequenumber: 'chequenumber', chqno: 'chequenumber', chequeno: 'chequenumber', chqrefno: 'chequenumber', refnochequeno: 'chequenumber', instrumentno: 'chequenumber', instrumentnumber: 'chequenumber', bankname: 'bankname', credit: 'amount', creditamount: 'amount', creditamt: 'amount', creditinr: 'amount', deposit: 'amount', deposits: 'amount', depositamt: 'amount', depositamount: 'amount', narration: 'description', particulars: 'description', remarks: 'description', transactionremarks: 'description', refno: 'reference', transactionref: 'reference', referenceno: 'reference', utr: 'reference' }, payemployees: { subdepartment: 'subdepartment', employeeid: 'regno', employeecode: 'regno', empid: 'regno', name: 'name', phoneno: 'phone', emailid: 'email', login: 'email', loginid: 'email', aadhaarno: 'aadhar', aadhaarnumber: 'aadhar', pincode: 'pincode', bankaccountno: 'bankaccountno', bankacno: 'bankaccountno', payrollapplicable: 'payrollapplicable' }, employees: { pincode: 'pin', mobileno: 'mobile', mobilenumber: 'mobile', phoneno: 'phone', emailid: 'email' }, teachers: { facultyemail: 'facultyemail', module: 'modules', hours: 'hoursperweek' } };
 export async function saveTemplate(kind, name, samples, lists = {}) {
   const XLSX = await import('xlsx'), book = XLSX.utils.book_new(), header = Object.keys(templates[kind].headers);
   const add = (title, rows, head) => { const ws = XLSX.utils.json_to_sheet(rows, head ? { header: head } : undefined); ws['!cols'] = (head || Object.keys(rows[0] || {})).map(h => ({ wch: Math.max(14, Math.min(34, h.length + 4)) })); XLSX.utils.book_append_sheet(book, ws, title); };
@@ -66,7 +66,7 @@ export async function saveTemplate(kind, name, samples, lists = {}) {
   for (const [title, rows] of Object.entries(lists)) if (rows.length) add(title, rows);
   XLSX.writeFile(book, `${name}.xlsx`);
 }
-export async function readUpload(kind, file) {
+export async function readUpload(kind, file, limit = 2000) {
   if (!/\.(xlsx|xls|csv)$/i.test(file.name)) throw Error('Choose an Excel file (.xlsx, .xls or .csv)');
   if (file.size > 10 * 1024 * 1024) throw Error('The file is larger than 10 MB');
   const XLSX = await import('xlsx'), csv = /\.csv$/i.test(file.name), // CSV cells stay as typed: otherwise 10/01/2027 is read the American way, as 1 October
@@ -75,7 +75,7 @@ export async function readUpload(kind, file) {
   const out = rows.map((r, i) => { const o = { rowNumber: i + 2 }; for (const [h, v] of Object.entries(r)) { const f = map[plain(h)]; if (f) { seen.add(f); o[f] = String(v ?? '').trim(); } } return o; }).filter(o => Object.entries(o).some(([k, v]) => k !== 'rowNumber' && v));
   if (!out.length) throw Error('The first sheet has no rows');
   const missing = required.filter(h => !seen.has(headers[h])); if (missing.length) throw Error(`These columns are missing: ${missing.join(', ')}. Use the template.`);
-  if (out.length > 2000) throw Error('Upload at most 2,000 rows at a time');
+  if (out.length > limit) throw Error(`Upload at most ${limit.toLocaleString('en-IN')} rows at a time`);
   return out;
 }
 export async function inChunks(rows, size, send, onProgress) { const out = []; for (let i = 0; i < rows.length; i += size) { out.push(...await send(rows.slice(i, i + size))); onProgress(Math.round((Math.min(i + size, rows.length) / rows.length) * 100)); } return out; }

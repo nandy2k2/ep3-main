@@ -9,14 +9,13 @@ test('3 prints the ten-column sample with stored barcode answer numbers', () => 
   expect(doc.body.textContent).toContain('Jr. Supervisor Report');
   expect(doc.body.textContent).toContain('Total Used Supplementary');
 });
-test('36 students per page, splitting rooms and repeating headers and footers', () => {
-  const rows = Array.from({ length: 37 }, (_, i) => ({ ...row, seatno: String(2001 + i) }));
-  expect(supervisor3Groups(rows)).toHaveLength(2);
-  expect(supervisor3Groups([row, { ...row, blockno: '2' }])).toHaveLength(2);
-  const doc = new DOMParser().parseFromString(supervisor3Markup({ ...data, rows }), 'text/html');
-  expect(doc.querySelectorAll('.s3-page')).toHaveLength(2);
-  expect(doc.querySelectorAll('footer')).toHaveLength(2);
-  expect(doc.querySelectorAll('tbody tr')).toHaveLength(37);
+test('one running list for each room and block, with the totals once at the end', () => {
+  const draw = n => new DOMParser().parseFromString(supervisor3Markup({ ...data, rows: Array.from({ length: n }, (_, i) => ({ ...row, seatno: String(2001 + i), section: i % 2 ? 'A' : 'B' })) }), 'text/html');
+  for (const x of [{ blockno: '2' }, { section: 'B' }]) { expect(supervisor3Groups([row, { ...row, ...x }])).toHaveLength(1); expect(supervisor3Groups([row, { ...row, ...x }], 'split')).toHaveLength(2); }
+  for (const [n, pages] of [[37, 1], [40, 1], [41, 2], [75, 2], [130, 3]]) {
+    const doc = draw(n); expect(doc.querySelectorAll('.s3-page')).toHaveLength(pages); expect(doc.querySelectorAll('footer')).toHaveLength(1); expect(doc.querySelectorAll('thead')).toHaveLength(pages);
+    expect([...doc.querySelectorAll('tbody tr')].map(r => r.cells[0].textContent)).toEqual(Array.from({ length: n }, (_, i) => String(2001 + i)));
+  }
 });
 test('regno identifier uses Enrollment no and safely escapes input', () => {
   const html = supervisor3Markup({ ...data, rows: [{ ...row, regno: '<REG1>' }] }, 'regno');

@@ -1086,6 +1086,7 @@ import AccreditationStatusPage from "./pages/AccreditationStatusPage";
 import WorkloadAssignmentPage from "./pages/WorkloadAssignmentPage";
 import CourseDesignPage from "./pages/CourseDesignPages";
 import PracticalBatchPage from "./pages/PracticalBatchPages";
+import PracticalBatchAssign2Page from "./pages/PracticalBatchAssign2Page";
 import PracticalBatchTimetable2Page from "./pages/PracticalBatchTimetable2Page";
 import ManageAllUsers,{RoleMaster} from "./pages/ManageAllUsersPages";
 import ManageUserAccessPage from "./pages/ManageUserAccessPage";
@@ -1382,6 +1383,8 @@ import { ConductExamAutoScheduler2Page, ConductExamAutoScheduler3Page, ConductEx
 import ConductExamAtktSchedulerPage from "./pages/ConductExamAtktSchedulerPage";
 import ConductExamRollPage from "./pages/ConductExamRollPage";
 import ExamrollRecordEditPage from "./pages/ExamrollRecordEditPage";
+import ExamrollEdit3Page from "./pages/ExamrollEdit3Page";
+import ExamrollEdit4Page from "./pages/ExamrollEdit4Page";
 import ConductExamRollListReportPage from "./pages/ConductExamRollListReportPage";
 import StudentExamRegistrationPage from "./pages/StudentExamRegistrationPage";
 import ConductExamRoomPage from "./pages/ConductExamRoomPage";
@@ -2505,6 +2508,10 @@ import NewDashmmfaccoursesattadmin from './pages/NewDashmmfaccoursesattadmin';
 import NewDashmmattcalcadmin from './pages/NewDashmmattcalcadmin';
 import NewDashmmcolevelsadmin from './pages/NewDashmmcolevelsadmin';
 import AdminNavbar from './components/AdminNavbar';
+import LoginTracker from './components/LoginTracker';
+import HrLeaveDashboardNew from './pages/HrLeaveDashboardNew';
+import HrAttendanceDashboardNew from './pages/HrAttendanceDashboardNew';
+import MyLeaveAttendance from './pages/MyLeaveAttendance';
 import DashMainAdmin from './pages/DashMainAdmin';
 
 
@@ -2730,6 +2737,7 @@ import { LedgerToUserRegnoEmailPage, LedgerToUserRegnoPage, UserToLedgerRegnoEma
 import DuplicateFeesRepairPage from './pages/DuplicateFeesRepairPage';
 import DuplicateRegnoRepairPage from './pages/DuplicateRegnoRepairPage';
 import ProgramChangeRepairPage from './pages/ProgramChangeRepairPage';
+import StudentDataChangePage from './pages/StudentDataChangePage';
 import UserToCounterFeePage from './pages/UserToCounterFeePage';
 import { CourseMapProgramSelectedChangePage, LedgerProgramSelectedChangePage, StudentProgramSelectedChangePage } from './pages/SelectedProgramChangeRepairPages';
 import ChangeAcademicYearPage from './pages/ChangeAcademicYearPage';
@@ -3129,6 +3137,7 @@ function App() {
          <HomeRouteClass />
          <ColourArea />
          <AdminNavbarGate />
+         <LoginTracker />
       <UserAccessGuard><Routes>
         <Route path="/skill-development-payment-link" element={<SkillDevelopmentPaymentLinkPage />} />
         {/* <Route path="/" element={<Login />} /> */}
@@ -5092,6 +5101,7 @@ function App() {
         <Route path="/conduct-exam-practical-scheduling" element={<PracticalScheduling />} />
         <Route path="/conduct-exam-practical-batch" element={<PracticalBatchPage />} />
         <Route path="/conduct-exam-practical-batch-assign" element={<PracticalBatchPage page="assign" />} />
+        <Route path="/conduct-exam-practical-batch-assign-2" element={<PracticalBatchAssign2Page />} />
         <Route path="/conduct-exam-practical-batch-timetable" element={<PracticalBatchPage page="timetable" />} />
         <Route path="/conduct-exam-practical-batch-timetable-2" element={<PracticalBatchTimetable2Page />} />
         <Route path="/conduct-exam-practical-batch-timetable-edit" element={<PracticalBatchPage page="edit" />} />
@@ -5132,6 +5142,7 @@ function App() {
         <Route path="/user-to-ledger-regno-email" element={<UserToLedgerRegnoEmailPage />} />
         <Route path="/ledger-to-user-regno-email" element={<LedgerToUserRegnoEmailPage />} />
         <Route path="/duplicate-fees-repair" element={<DuplicateFeesRepairPage />} />
+        <Route path="/student-data-change" element={<StudentDataChangePage />} />
         <Route path="/program-change-repair" element={<ProgramChangeRepairPage />} />
         <Route path="/student-selected-program-change" element={<StudentProgramSelectedChangePage />} />
         <Route path="/coursemap-selected-program-change" element={<CourseMapProgramSelectedChangePage />} />
@@ -5502,6 +5513,8 @@ function App() {
         <Route path="/examroll" element={<ConductExamRollPage />} />
         <Route path="/examroll-2" element={<ConductExamRollPage typeAware />} />
         <Route path="/examroll-edit" element={<ConductExamRollPage courseEdit />} />
+        <Route path="/examroll-edit-3" element={<ExamrollEdit3Page />} />
+        <Route path="/examroll-edit-4" element={<ExamrollEdit4Page />} />
         <Route path="/examroll-edit/record/:id" element={<ExamrollRecordEditPage />} />
         <Route path="/conduct-exam-roll-list-report" element={<ConductExamRollListReportPage />} />
         <Route path="/examrollrulescheck" element={<ExamrollRulesCheckPage />} />
@@ -6010,6 +6023,9 @@ function App() {
         <Route path="/salary-dashboard" element={<SalaryDashboardPage />} />
         <Route path="/salary-payable-dashboard" element={<SalaryPayableDashboardPage />} />
         <Route path="/payroll-dashboard-2" element={<PayrollDashboard2 />} />
+        <Route path="/hr-leave-dashboard-new" element={<HrLeaveDashboardNew />} />
+        <Route path="/hr-attendance-dashboard-new" element={<HrAttendanceDashboardNew />} />
+        <Route path="/my-leave-attendance" element={<MyLeaveAttendance />} />
         <Route path="/recruitment-dashboard" element={<RecruitmentDashboard />} />
         <Route path="/recruitment-my-interviews" element={<RecruitMyInterviews />} />
         <Route path="/my-salary-tax" element={<MySalaryTax />} />

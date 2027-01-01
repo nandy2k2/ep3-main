@@ -4,7 +4,7 @@ import { supervisor3Markup, supervisor3Styles } from './SupervisorSheet3Print';
 import { esc } from './payrollKit';
 import { sheetDoc } from './examPaperOutput';
 
-export const SHEETS = [['rolllist', 'Roll list', 'Enrollment no, name, father\'s name and a column for each course, with totals'], ['s2', 'Supervisor sheet 2', 'Attendance with answer book numbers, and the absent and emergency sticker form on the back'], ['s2a', 'Supervisor exam sheet 2a', 'The same form as sheet 2, filled from the exam roll'], ['s2b', 'Supervisor sheet 2b', 'The same form, for all, paid or unpaid students'], ['s3', 'Supervisor report 3', 'Jr. supervisor report with short code and subject code, 36 students on a page']];
+export const SHEETS = [['rolllist', 'Roll list', 'Enrollment no, name, father\'s name and a column for each course, with totals'], ['s2', 'Supervisor sheet 2', 'Attendance with answer book numbers, and the absent and emergency sticker form on the back'], ['s2a', 'Supervisor exam sheet 2a', 'The same form as sheet 2, filled from the exam roll'], ['s2b', 'Supervisor sheet 2b', 'The same form, for all, paid or unpaid students'], ['s3', 'Supervisor report 3', 'Jr. supervisor report with short code and subject code, with all students of the room in one list']];
 export const IDENTIFIERS = [['seatno', 'Seat number'], ['regno', 'Reg no'], ['shortbarcode', 'Shortcode'], ['_id', 'MongoDB code']];
 export const sheetKey = r => `${r.sitting}|${r.roomid}`;
 const group = (rows, f) => { const m = new Map(); for (const r of rows) { const k = f(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return [...m.values()]; };
@@ -23,8 +23,8 @@ export function rollHtml(lists, institution) {
 }
 // { html, selector, landscape, sheets } of the chosen format.
 export function roomSheets(data, choice) {
-  const { format, identifier = 'seatno', on } = choice;
+  const { format, identifier = 'seatno', on, lists = 'one' } = choice;
   if (format === 'rolllist') { const lists = data.rolls.filter(l => on.has(l.sheet)), body = rollHtml(lists, data.institution); return { html: body && sheetDoc('Roll list', ROLL + SCREEN, body), selector: '.rl-page', landscape: true, sheets: (body.match(/<article class="rl-page"/g) || []).length }; }
-  const three = format === 's3', draw = three ? supervisor3Markup : supervisorMarkup, courses = group(rowsFor(data, choice), r => [sheetKey(r), r.examcode, r.programcode, r.coursecode].join('|').toLowerCase()), body = courses.map(rows => draw({ rows, institution: data.institution, exam: { examname: rows[0].exam, examcode: rows[0].examcode }, course: rows[0] }, identifier)).join('');
+  const three = format === 's3', draw = three ? supervisor3Markup : supervisorMarkup, courses = group(rowsFor(data, choice), r => [sheetKey(r), r.examcode, r.programcode, r.coursecode].join('|').toLowerCase()), body = courses.map(rows => draw({ rows, institution: data.institution, exam: { examname: rows[0].exam, examcode: rows[0].examcode }, course: rows[0] }, identifier, lists)).join('');
   return { html: body && sheetDoc(three ? 'Supervisor report' : 'Supervisor sheet', (three ? supervisor3Styles : supervisorStyles) + SCREEN, body), selector: three ? '.s3-page' : '.ss-page', landscape: false, sheets: (body.match(/<article class="s[s3]-page"/g) || []).length };
 }

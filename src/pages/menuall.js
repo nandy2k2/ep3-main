@@ -554,6 +554,9 @@ export function menuitemsall() {
             ["/salary-dashboard", "Salary dashboard"],
             ["/salary-payable-dashboard", "Salary payable dashboard"],
             ["/payroll-dashboard-2", "Payroll Dashboard 2"],
+            ["/hr-leave-dashboard-new", "HR Leave dashboard new"],
+            ["/hr-attendance-dashboard-new", "HR Attendance dashboard new"],
+            ["/my-leave-attendance", "My leave and attendance"],
             ["/my-salary-tax", "My salary and tax"],
             ["/recruitment-dashboard", "Recruitment dashboard"],
             ["/recruitment-my-interviews", "My interview panels"],
@@ -4359,6 +4362,7 @@ export function menuitemsall() {
           <ListItem button component={RouterLink} to="/conduct-exam-practical-scheduling"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primary="Practical scheduling" />}</ListItem>
           <ListItem button component={RouterLink} to="/conduct-exam-practical-batch"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Practical batch"/>}</ListItem>
           <ListItem button component={RouterLink} to="/conduct-exam-practical-batch-assign"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Practical batch assign"/>}</ListItem>
+          <ListItem button component={RouterLink} to="/conduct-exam-practical-batch-assign-2"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Practical batch assign 2"/>}</ListItem>
           <ListItem button component={RouterLink} to="/conduct-exam-practical-batch-timetable"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Practical batch timetable"/>}</ListItem>
           <ListItem button component={RouterLink} to="/conduct-exam-practical-batch-timetable-2"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Practical batch timetable 2"/>}</ListItem>
           <ListItem button component={RouterLink} to="/conduct-exam-practical-batch-timetable-edit"><ListItemIcon><PersonIcon/></ListItemIcon>{open&&<ListItemText primary="Practical batch timetable edit"/>}</ListItem>
@@ -4533,6 +4537,8 @@ export function menuitemsall() {
             {open && <ListItemText primaryTypographyProps={{ fontSize: "14px" }} primary="Exam roll" />}
           </ListItem>
           <ListItem button component={RouterLink} to="/examroll-edit"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{fontSize:"14px"}} primary="Examroll edit" />}</ListItem>
+          <ListItem button component={RouterLink} to="/examroll-edit-3"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{fontSize:"14px"}} primary="Examroll edit 3" />}</ListItem>
+          <ListItem button component={RouterLink} to="/examroll-edit-4"><ListItemIcon><PersonIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{fontSize:"14px"}} primary="Examroll edit 4" />}</ListItem>
 
           <ListItem button component={RouterLink} to="/conduct-exam-roll-list-report">
             <ListItemIcon>
@@ -11511,6 +11517,7 @@ export function menuitemsall() {
           {open && <Typography sx={{ fontSize: 14 }}>Repair and maintainance</Typography>}
         </AccordionSummary>
         <AccordionDetails>
+          <ListItem button component={RouterLink} to="/student-data-change"><ListItemIcon><SettingsIcon /></ListItemIcon>{open && <ListItemText primaryTypographyProps={{ fontSize: "14px", whiteSpace: "normal" }} primary="Student data change" />}</ListItem>
           <ListItem button component={RouterLink} to="/match-regno-from-ledger">
             <ListItemIcon>
               <SettingsIcon />

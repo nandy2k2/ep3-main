@@ -39,6 +39,13 @@ City | Pune | Nagpur
 
 @@ userManagement
 > Add the role > Allow its pages > Add users or upload Excel > Give programs to the user > ?Can the user work? | No: Check role, access and status > Done
+## Student Data Change
+> Choose ledger and attendance > Download the template > Fill email and the new values > Choose the file > ?Are all rows right? | No: Correct the Excel and choose it again > Confirm the new reg no and program > Change students > See before and after of every record
++ Two students in the Excel
+Email | Reg no | Program code | City
+asha@example.com | BSC26001 | BSC |
+ravi@example.com | | | Pune
+! Asha gets the new reg no and program, also in the chosen ledger and attendance. Only the city of Ravi changes.
 ## User And Student Master Data
 > Choose user or student upload > Download the template > Fill in the rows > Upload the file > ?Any row refused? | Yes: Correct that row and upload again > Give the logins
 + Student rows
@@ -959,6 +966,39 @@ In hand | 40,200
 Employee | Manager
 Arun Das | Dr. Meera Shah
 Dr. Meera Shah | Principal
+## HR Leave Dashboard New
+> Add leave categories > Set days by designation > Add the approval hierarchy > [Employee] Apply for leave > ?Rules and balance are fine? | No: The form shows what to correct > [Approver] Check the documents > ?Approved by all? | No: The leave is rejected with a comment > Balance is reduced > Attendance shows leave
++ Leave categories
+Category | Days a year | Carry forward | Rule
+Casual leave | 12 | No | At most 3 days at a time
+Earned leave | 15 | 10 days until 31 March | Apply 7 days before
+Sick leave | 10 | No | Document for more than 2 days
+Leave without pay | - | No | Cut from the salary
++ Saturday and Monday leave, Sunday off
+Count weekly off in between | Days counted
+Off | 2
+On | 3
+## HR Attendance Dashboard New
+> Add a policy > Assign it to employees > Upload the holiday list > Save biometric IDs > Upload the month > ?Present? | Yes: Check late and early rules > ?Holiday, weekly off or leave? | Yes: Nothing is cut > Days to cut are counted > Post to salary > Process the salary
++ Monthly upload
+Biometric ID | Day 1 | Day 2 | Day 3
+1001 | 09:02-17:10 | P | A
+1002 | 09:40-17:00 | HD | OD
++ How December is counted for one employee
+What | Days | Cut
+Present | 22 | 0
+Weekly off and holiday | 6 | 0
+Casual leave | 1 | 0
+Absent | 2 | 2 days
+Late 5 times, 2 allowed, every 3 cut half a day | 5 | 0.5 day
+## My Leave And Attendance
+> [Employee] Open the page > Check the balance > Click Apply for leave > Add dates, reason and documents > Send > ?Time wrong in the calendar? | Yes: Ask to correct the day > See the result in My leaves
++ One application
+Field | Example
+Leave | Casual leave
+From and to | 07-12-2026 to 08-12-2026
+Reason | Family function
+Counted | 2 days
 ## Leave Management
 > [Admin] Set leave types and approvers > [Employee] Apply for leave > ?Balance enough and no overlap? | No: Change the dates or type > Write the class plan > [Manager] Decide > Leave is deducted
 + Leave request

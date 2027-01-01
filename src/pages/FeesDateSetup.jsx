@@ -6,10 +6,11 @@ import {
   InputAdornment, LinearProgress, Link, Stack, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { Add, Close, DeleteOutline, EventAvailable, Gavel, Search } from '@mui/icons-material';
+import { Add, Close, DeleteOutline, EventAvailable, EventRepeat, Gavel, Search } from '@mui/icons-material';
 import { FieldTheme, inputScope } from './crm2FieldTheme';
 import { get, post, msg, fmt, inr, sortSem, todayIndia, niceDate } from './feesDashboardApi';
 import { Badge, Empty, Grid, cardSx, paper } from './feesDashboardUi';
+import FeesDueDateApply from './FeesDueDateApply';
 
 const COLOR = '#b45309';
 const STATUS = { Open: '#16a34a', Upcoming: '#0369a1', 'Fine applies': '#dc2626', Closed: '#64748b' };
@@ -53,7 +54,7 @@ function Timeline({ d }) {
 
 /* ---------- editor: draft lives here ---------- */
 const blankFine = (after) => ({ from: after ? addDays(after, 1) : '', to: after ? addDays(after, 15) : '', amount: '', type: 'Flat' });
-export function DateEditor({ open, row, options, year, existing, onClose, onSaved }) {
+export function DateEditor({ open, row, options, year, existing, onClose, onSaved, onApply }) {
   const [d, setD] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [tryDay, setTryDay] = useState(todayIndia());
   useEffect(() => {
     if (!open) return;
@@ -79,12 +80,14 @@ export function DateEditor({ open, row, options, year, existing, onClose, onSave
     ...sorted.map((f, i) => (i && f.from && sorted[i - 1].to && f.from <= sorted[i - 1].to ? 'Fine ranges overlap' : ''))
   ].filter(Boolean);
   const replacing = row ? 0 : existing.filter(e => e.academicyear === d.academicyear && d.programs.some(p => p.programcode.toLowerCase() === e.programcode.toLowerCase()) && d.semesters.includes(e.semester)).length;
-  const save = async () => {
+  const clean = f => `${f.from}|${f.to}|${Number(f.amount)}|${f.type}`;
+  const changed = !!row && (d.startdate !== row.startdate || d.enddate !== row.enddate || d.fines.map(clean).join() !== row.fines.map(clean).join());
+  const save = async (then = onSaved) => {
     setBusy(true); setError('');
     try {
       const body = { startdate: d.startdate, enddate: d.enddate, fines: d.fines.map(f => ({ ...f, amount: Number(f.amount) })) };
       const r = await post('/dates/save', row ? { ...body, id: row._id } : { ...body, academicyear: d.academicyear, programids: d.programs.map(p => p._id), semesters: d.semesters });
-      onSaved(r.data);
+      then(r.data);
     } catch (e) { setError(msg(e, 'Unable to save')); } finally { setBusy(false); }
   };
   const remove = async () => {
@@ -95,8 +98,8 @@ export function DateEditor({ open, row, options, year, existing, onClose, onSave
   const preview = fineFor({ ...d, fines: d.fines.map(f => ({ ...f, amount: Number(f.amount) || 0 })) }, tryDay);
   const allPicked = programs.length > 0 && d.programs.length === programs.length;
   return (
-    <Dialog open={open} onClose={busy ? undefined : onClose} fullWidth maxWidth="lg" PaperProps={paper}>
-      <FieldTheme><Box sx={inputScope}>
+    <Dialog open={open} onClose={busy ? undefined : onClose} sx={{ '& .MuiDialog-container': { pt: '64px' } }} fullWidth maxWidth="lg" PaperProps={paper}>
+      <FieldTheme><Box sx={{ ...inputScope, display: 'flex', flexDirection: 'column', minHeight: 0, maxHeight: 'calc(100vh - 128px)' }}>
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1.5, pb: 1 }}>
           <Badge icon={EventAvailable} color={COLOR} size={42} />
           <Box sx={{ flex: 1 }}><Typography component="div" sx={{ fontWeight: 800, fontSize: '20px !important' }}>{row ? `${row.program} · Semester ${row.semester}` : 'New fees date setup'}</Typography>
@@ -168,6 +171,13 @@ export function DateEditor({ open, row, options, year, existing, onClose, onSave
                   <Typography component="div" variant="body2" fontWeight={700}>{x.type === 'Per day' ? `${inr(x.rate)} × ${x.days} day${x.days === 1 ? '' : 's'} = ${inr(x.amount)}` : `Flat ${inr(x.amount)}`}</Typography></Stack>)}
               </Stack>}
             </Box>}
+            {row && <Stack direction={{ xs: 'column', sm: 'row' }} gap={2} alignItems={{ sm: 'center' }} sx={{ p: 2, borderRadius: '16px', bgcolor: alpha(COLOR, 0.06), border: '1px solid', borderColor: alpha(COLOR, 0.25) }}>
+              <Badge icon={EventRepeat} color={COLOR} size={42} />
+              <Box sx={{ flex: 1 }}><Typography component="div" fontWeight={800}>Existing students</Typography>
+                <Typography component="div" variant="body2" color="text.secondary">Give the last date to pay{d.enddate ? ` (${niceDate(d.enddate)})` : ''} as the due date to unpaid entries already in the student ledger. You see the students first.</Typography>
+                {row.applied && <Typography component="div" variant="caption" color="text.secondary">Last applied on {niceDate(row.applied.at)}: {fmt(row.applied.entries)} {row.applied.entries === 1 ? 'entry' : 'entries'} set to {niceDate(row.applied.duedate)}</Typography>}</Box>
+              <Button variant="outlined" disabled={busy || problems.length > 0} onClick={() => (changed ? save(x => onApply(x.data[0], true)) : onApply(row, false))} sx={{ borderRadius: '10px', flexShrink: 0 }}>{changed ? 'Save and apply to existing students' : 'Apply to existing students'}</Button>
+            </Stack>}
             {replacing > 0 && <Alert severity="warning">{replacing} of the chosen program-semesters already have a date setup. Saving replaces it.</Alert>}
             {error && <Alert severity="error">{error}</Alert>}
           </Stack>
@@ -176,7 +186,7 @@ export function DateEditor({ open, row, options, year, existing, onClose, onSave
           {row && <Button color="error" startIcon={<DeleteOutline />} onClick={remove} disabled={busy} sx={{ mr: 'auto' }}>Delete</Button>}
           {problems.length > 0 && <Typography component="div" variant="body2" color="warning.main" sx={{ flex: 1 }}>{problems[0]}</Typography>}
           <Button onClick={onClose} disabled={busy}>Cancel</Button>
-          <Button variant="contained" onClick={save} disabled={busy || problems.length > 0} sx={{ borderRadius: '10px', px: 3 }}>{busy ? 'Saving…' : row ? 'Save' : `Save for ${fmt(d.programs.length * d.semesters.length)} program-semester${d.programs.length * d.semesters.length === 1 ? '' : 's'}`}</Button>
+          <Button variant="contained" onClick={() => save()} disabled={busy || problems.length > 0} sx={{ borderRadius: '10px', px: 3 }}>{busy ? 'Saving…' : row ? 'Save' : `Save for ${fmt(d.programs.length * d.semesters.length)} program-semester${d.programs.length * d.semesters.length === 1 ? '' : 's'}`}</Button>
         </DialogActions>
       </Box></FieldTheme>
     </Dialog>
@@ -213,7 +223,7 @@ const SetupSearch = memo(function SetupSearch({ onChange }) {
 
 export default function FeesDateSetup({ options, year, onChanged, onToast }) {
   const [rows, setRows] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [revision, setRevision] = useState(0);
-  const [editing, setEditing] = useState(undefined), [search, setSearch] = useState(''), [status, setStatus] = useState('All');
+  const [editing, setEditing] = useState(undefined), [applying, setApplying] = useState(null), [search, setSearch] = useState(''), [status, setStatus] = useState('All');
   useEffect(() => {
     if (!year) return undefined;
     const c = new AbortController(); setBusy(true); setError('');
@@ -246,7 +256,9 @@ export default function FeesDateSetup({ options, year, onChanged, onToast }) {
         {shown.map(r => <DateCard key={r._id} r={r} onOpen={open} />)}
       </Grid>}
       {rows && !rows.length && <Empty title={`No fees date setup for ${year}`} text="Without one, Fees from ledger uses each fee's own date and adds no late fine." />}
-      <DateEditor open={editing !== undefined} row={editing || null} options={options} year={year} existing={rows || []} onClose={() => setEditing(undefined)} onSaved={saved} />
+      <DateEditor open={editing !== undefined} row={editing || null} options={options} year={year} existing={rows || []} onClose={() => setEditing(undefined)} onSaved={saved}
+        onApply={(r, wasSaved) => { setEditing(undefined); setApplying(r); if (wasSaved) { setRevision(v => v + 1); onChanged(); } }} />
+      <FeesDueDateApply row={applying} onClose={() => setApplying(null)} onDone={r => { setApplying(null); setRevision(v => v + 1); onChanged(); onToast(`Due date ${niceDate(r.duedate)} given to ${fmt(r.updated)} ledger ${r.updated === 1 ? 'entry' : 'entries'} of ${fmt(r.students)} student${r.students === 1 ? '' : 's'}`); }} />
     </>
   );
 }

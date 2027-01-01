@@ -196,6 +196,121 @@ const modules = [
     ]
   },
   {
+    title: "HR Leave Dashboard New",
+    summary: "New leave module: categories, days by designation, clubbing and weekend rules, approval hierarchy, carry forward, balances, approvals and documents. Menu: Dashboard > HR Leave dashboard new. The old leave pages are separate and are not changed.",
+    links: [
+      [
+        "/hr-leave-dashboard-new",
+        "HR Leave dashboard new"
+      ],
+      [
+        "/hr-leave-dashboard-new?view=categories",
+        "Leave categories"
+      ],
+      [
+        "/hr-leave-dashboard-new?view=chains",
+        "Approval hierarchy"
+      ],
+      [
+        "/hr-leave-dashboard-new?view=carry",
+        "Carry forward"
+      ],
+      [
+        "/my-leave-attendance",
+        "My leave and attendance"
+      ]
+    ],
+    workflow: [
+      "Leave settings: choose the month in which the leave year starts, before the first leave is saved. Also choose what happens when two categories are joined and there is no rule.",
+      "Leave categories: click Add usual categories to start with casual, sick, earned and other leaves, then click a card to change it. Set the days a year, minimum and maximum days at a time, notice, half day, document and carry forward.",
+      "Weekly off and holidays between leave days: in the category, switch on Count weekly off in between or Count holidays in between. Example: leave on Saturday and Monday is 2 days when off, and 3 days when on.",
+      "Days by designation: choose the category and type the days and the maximum at a time for a designation. An empty row uses the days of the category. Designations come from the employee records.",
+      "Approval hierarchy: add one for All employees, then special ones for a department, designation or employee. The closest one is used. Add up to six approvers and use the arrows to change the order.",
+      "Clubbing rules: the grid shows which leaves can be joined. Click a box to allow or block it and save.",
+      "Holiday list: add the days or upload the yearly list. The same list is used for attendance.",
+      "Opening balance: open Leave balance, tick the employees and click Set or adjust balance, or click Upload opening balances.",
+      "Applying: employees use My leave and attendance or Faculty dashboard 3. HR can click Add leave, and can approve it at the same time. The form shows the counted days and the balance before sending.",
+      "Approving: approvers see Waiting for my approval in their own page. HR sees all of them in the dashboard. Open a leave to read the documents and steps, or tick many and click Approve or Reject.",
+      "Carry forward: open it after the leave year ends. Check the unused, carried and lapsing days, tick the rows and click Carry forward. It can be run again if a leave changes later.",
+      "Every box, bar and month in the dashboard opens its own leaves. Excel, Print and bulk upload with a sample template are on every list.",
+      "Troubleshooting: an approver cannot see the leave. Allow the page My leave and attendance, or Faculty dashboard 3, for that role in Menu access. The leave also goes to the approvers one after the other.",
+      "Troubleshooting: the balance is 0. Check the days of the category, the designation row, the joining date and For (women or men). With monthly credit only the months so far are added.",
+      "Troubleshooting: a leave is refused because of clubbing. There is no working day between this leave and another one. Change the clubbing rule, or apply in one category.",
+      "Troubleshooting: an employee is not in the list. The role must be a staff role and the user must be active in User management."
+    ]
+  },
+  {
+    title: "HR Attendance Dashboard New",
+    summary: "New attendance module: shifts or minimum hours, biometric upload, manual entry, face and login attendance, late and early rules, vacation, comp off and salary deduction. Menu: Dashboard > HR Attendance dashboard new. The old attendance pages are separate and are not changed.",
+    links: [
+      [
+        "/hr-attendance-dashboard-new",
+        "HR Attendance dashboard new"
+      ],
+      [
+        "/hr-attendance-dashboard-new?view=policies",
+        "Attendance policies"
+      ],
+      [
+        "/hr-attendance-dashboard-new?view=month",
+        "Monthly attendance"
+      ],
+      [
+        "/hr-attendance-dashboard-new?view=payroll",
+        "Salary deduction"
+      ],
+      [
+        "/payroll-dashboard-2",
+        "Payroll Dashboard 2"
+      ]
+    ],
+    workflow: [
+      "Attendance policies: click Add policy and choose Shift timing, General minimum hours or No time check. Set the grace minutes, how many times late or early is allowed, and what is cut after that.",
+      "In the same policy choose the weekly off, for example every Sunday and the second and fourth Saturday, and what happens on a vacation and a half vacation day.",
+      "Salary deduction and comp off are also in the policy: how many days one absent day cuts, and how many hours on a day off earn a comp off.",
+      "Assign the policy to All employees first, then another one to a department, designation or employee. The From date lets a new policy start later.",
+      "Holiday list: upload holidays, restricted holidays, vacations and half vacations. A restricted holiday stays a working day until the employee takes leave.",
+      "Biometric IDs: type the ID of the machine next to the employee or upload the list. It is saved in the employee record.",
+      "Monthly attendance: click Upload month, download the template and fill one row for each employee with Day 1 to Day 31. Write 09:05-17:30, or P, A, HD or OD. Upload readings takes one row for each day instead.",
+      "Enter attendance: choose employees and dates, then a mark or the in and out time. Days entered by hand are not changed by a later file. Clear these days removes them.",
+      "Face check: save a picture of the employee with consent, and set the match needed. HR can click Mark now, or the employee can mark from My leave and attendance when the policy allows it. It needs the AWS configuration.",
+      "Login attendance: switch on From login and logout in the policy. The first login is the in time, and logout or the last activity is the out time.",
+      "Comp off and corrections: work on a day off and the times employees ask to correct wait here. Tick them and approve or reject. Approved comp off is added to the leave balance.",
+      "How a day is decided: if the employee was not present, the day is checked with the holiday list, the weekly off and approved leave. If nothing matches, it is absent and cut as per the policy.",
+      "Salary deduction: choose the month, check the days and the reasons, tick the employees and click Post to salary. The days go to Unpaid days of the draft salary in Payroll Dashboard 2 and to the employee ledger.",
+      "Process the salary in Payroll Dashboard 2 after posting. The ledger entry from attendance is then replaced by the Loss of pay line of the salary. Take back works until the salary is processed.",
+      "Troubleshooting: Cannot post is shown. Read the reason in the row: no salary for this month, the salary is already processed, or there is no attendance at all for the employee.",
+      "Troubleshooting: everybody is absent on one day. No attendance was uploaded for it, or a holiday is missing. The yellow message in the dashboard lists such days.",
+      "Troubleshooting: uploaded rows are refused. The biometric ID is not saved or is used twice, or the time is not like 09:05. Download the result to see the reason of each row.",
+      "Troubleshooting: Changed is shown after posting. Attendance, leave or a holiday changed later. Tick the row and post again.",
+      "Troubleshooting: Face check does not work. Check the AWS key and region in AWS configuration and the CompareFaces and DetectFaces permission. The camera works only on https or localhost."
+    ]
+  },
+  {
+    title: "My Leave And Attendance",
+    summary: "For every employee: leave balance, apply for leave, approvals waiting for you, your attendance, corrections and holidays. Menu: Dashboard > My leave and attendance, or Dashboard > Faculty dashboard 3.",
+    links: [
+      [
+        "/my-leave-attendance",
+        "My leave and attendance"
+      ],
+      [
+        "/faculty-dashboard-3?section=leave",
+        "The same in Faculty dashboard 3"
+      ]
+    ],
+    workflow: [
+      "My leaves: each card is a category with the days left. Click a card to see only its leaves.",
+      "Click Apply for leave. Choose the category and dates, half day if needed, type the reason and add the documents. Check the counted days, then send.",
+      "Click a leave to see where it is waiting, add a document or cancel it.",
+      "Waiting for my approval: for approvers. Open the leave, read the documents, then approve or reject with a comment. Tick many to decide together.",
+      "Attendance calendar: choose the month and click a day to see the times. Click Ask to correct if a time is wrong, and give the reason.",
+      "Mark by face: shown when your attendance policy allows it. Look into the camera, take the picture and click Mark attendance.",
+      "Troubleshooting: the page says that leave and attendance are for employees. Your login has no staff role. Ask the admin.",
+      "Troubleshooting: no leave category is shown. HR has not added categories yet, or none is for you."
+    ]
+  },
+  {
     title: "Leave Management",
     summary: "Configure leave rules, apply/approve leave, track balances, and handle compensatory leave.",
     links: [

@@ -16,8 +16,30 @@ Part | Obtained | Total | Percentage
 Theory | 63 | 75 | 84
 Practical | 20 | 25 | 80
 Overall | 83 | 100 | 83
+## Practical Batch Assign 2
+> Choose the year and exam > ?Are all students shown? | No: Post them to the exam roll first > Add the batches > Choose the program and course > Tick the students > Add to batch > Set the dates in Practical batch timetable 2
++ 60 students of one practical course
+Batch | Students | Reg no | Lab
+Batch A | 30 | SAMPLE-001 to SAMPLE-030 | Lab 1
+Batch B | 30 | SAMPLE-031 to SAMPLE-060 | Lab 2
+! All 60 are shown, also the ones who have not paid. When both batches are full, Not in a batch shows 0.
+## Examroll Edit 4
+> Type the reg no > Load entries > ?Is the student on the exam roll? | No: Check the reg no, or click Add entry > Click Edit, Add entry or the red bin > Check the details > Save or confirm > Restore from Deleted entries if it was a mistake
++ One student, three jobs
+Reg no | Course code | What to do | Result
+SAMPLE-001 | BC101 | Edit, Exam Room 204 | Room changes from 101 to 204
+SAMPLE-001 | BC103 | Add entry | New course on the exam roll
+SAMPLE-001 | BC109 | Delete | Moves to Deleted entries
+! Only the exam roll changes. Marks and payments of the student stay as they are.
+## Examroll Edit 3
+> Open Examroll edit 3 > Choose filters > ?Is the student on the list? | No: Click Add entry, or use Bulk upload > Click Edit, or tick many entries > Change the fields > Save > Check the change history
++ Correct the room of two students
+Reg no | Student | Course code | Exam room before | Exam room after
+SAMPLE-001 | Asha Verma | BC101 | 101 | 204
+SAMPLE-002 | Ravi Nair | BC101 | 101 | 204
+! Filter Course code BC101, tick both, click Change selected together, choose Exam Room and type 204.
 ## Exam Conduct Dashboard
-%% Create the exam, form, fees and dates :: 1-7, 14
+%% Create the exam, form, fees and dates :: 1-7, 15
 > Open Prepare exam > Choose session, type and year > Tick the programs > Create exams > Generate forms > Set fees and dates > ?Is every column done? | No: Click the box that is not ready > Open the form to students
 + One exam for a program
 Field | Example
@@ -28,7 +50,7 @@ Exam and code | BCA Odd Semester 2026, BCA-ODD-26
 Exam dates | 01 Dec to 15 Dec 2026
 Last date of the form | 10 Nov 2026
 Late fine | 50 per day
-%% Post students, timetable and seat numbers :: 8-9, 11-13
+%% Post students, timetable and seat numbers :: 8-9, 11-14
 > Choose Student database or Exam forms sent > ?Is a course in two exams? | Yes: Untick the exam you don't need > Tick the students to post > Post students to the exam roll > Plan the timetable > ?Any clash shown? | Yes: Change the date or time > Email students who have not paid > Give seat numbers > Make and print barcodes
 + Post students: 7 students, 3 courses, 1 exam
 Course | Students | Already on the roll | Entries to add
@@ -44,21 +66,21 @@ BCA102 Mathematics | 03 Dec 2026 | 10:00 to 13:00
 Reg no | Student | Seat no
 BCA001 | Asha Rao | B1001
 BCA002 | Ravi Kumar | B1002
-%% Exam attendance and UFM :: 21-22
+%% Exam attendance and UFM :: 25-26
 > Click the Exam attendance box > Mark all students Yes > Change the absent ones to No > Save > ?Any unfair means? | Yes: Tick the students and click Flag for UFM > Choose the reason and write the details > Assign the examiners
 + Exam attendance: 60 students
 Student | Attendance | UFM | Marks entry
 Asha Rao | Yes | - | Allowed
 Ravi Kumar | No | - | Not allowed
 Meera Iyer | Yes | Flagged: Impersonation | Allowed
-%% Attendance rule and admit cards :: 10, 19
+%% Attendance rule and admit cards :: 10, 20
 > Click the Attendance box > Set the minimum attendance > Click Apply > ?Is a student wrongly left out? | Yes: Tick the student and choose Eligible > Save > Click Admit cards > Choose the format and print
 + Rule: 75% attendance and exam fee paid
 Student | Attendance | Fee | Admit card
 Asha Rao | 88% | Paid | Eligible
 Ravi Kumar | 69% | Paid | Not eligible
 Meena Das | 81% | Not paid | Not eligible
-%% Rooms and seating :: 15-18, 20
+%% Rooms and seating :: 16-19, 21-24
 > Add the building > Add rooms and draw seats > Open Allot seats > ?Place by yourself? | Yes: Click an empty seat and choose the student > Choose Automatic or With AI > Check the rooms and save > Print seating plan and roll list
 + Room 101
 Field | Example

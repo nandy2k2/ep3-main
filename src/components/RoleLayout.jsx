@@ -22,6 +22,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import global1 from '../pages/global1';
+import { trackLogout } from './LoginTracker';
 import {
     applyColourScheme,
     colourSchemeChangedEvent,
@@ -109,6 +110,7 @@ function RoleLayoutContent({ children, customMenu }) {
     const billingOnly = String(global1.subscriptiondeactivated || '').trim().toLowerCase() === 'yes';
 
     const handleLogout = () => {
+        trackLogout();
         // Clear user session data if any
         localStorage.clear();
         // Redirect to login page

@@ -19,6 +19,14 @@ From | To | Fine | Type
 11 Aug 2026 | 20 Aug 2026 | 500 | Flat
 21 Aug 2026 | 31 Aug 2026 | 50 | Per day
 ! Paying on 15 Aug: 500. Paying on 25 Aug: 500 + 5 days x 50 = 750. Paying on 9 Sep, after the last range: 500 + 20 days x 50 = 1,500.
+%% Apply the due date to existing students :: 109
+> Open Fees date setup > Click the program-semester card > ?Is the last date right? | No: Change it, it is saved first > Click Apply to existing students > Check the unpaid entries > Leave out fee items or students > Download Excel of the old dates > Click Apply due date > Ledger due dates are changed
++ BCA semester 1, new last date 31 Jan 2027
+Student | Fee item | Balance | Old due date | New due date
+Asha Rao | Tuition fee | 25,000 | 10 Aug 2026 | 31 Jan 2027
+Asha Rao | Library fee | 0 | 10 Aug 2026 | No change, already paid
+Ravi Das | Tuition fee | 40,000 | No date | 31 Jan 2027
+! 2 entries of 2 students change. Amounts and payments stay the same.
 %% Collect a fee at the counter and give the receipt :: 15-18, 21
 > Open Fees from ledger > Search and pick the student > Load the unpaid fees > ?Does the student have a ledger? | No: Match the fees and create it > ?Is it after the last date? | Yes: Late fine is added by itself > Tick items and enter amounts > Choose the payment mode > Click Collect > Download or print the receipt
 + Student pays part of the fee

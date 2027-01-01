@@ -177,6 +177,13 @@ Earnings | 44,000
 Deductions | 3,600
 In hand | 40,400
 
+## My leave and attendance
+> Open My leave and attendance > Check the balance > Apply for leave > ?Approver? | Yes: Approve the leaves that wait for you > Check the calendar > ?Time wrong? | Yes: Ask for a correction > See the result in My corrections
++ One application
+Field | Example
+Leave | Casual leave
+Dates | 07-12-2026 to 08-12-2026
+Counted | 2 days
 @@ booking
 > [Office] Add the approvers > [Requester] Choose date and time > ?Is it free? | No: Choose another time or room > Send for approval > [Approver] Decide > ?Approved? | No: Requester sees the reason > Booking is confirmed
 ## 1. Set
