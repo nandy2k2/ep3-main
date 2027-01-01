@@ -93,6 +93,15 @@ Type | Finds
 asha | All students with Asha in the name
 BCA0 | Reg nos that contain BCA0
 90000 | Phones that contain 90000
+## Add data and documents in the student profile
+> Find and open the student > Choose a section > Click Add > Fill the form > Drop the documents > ?Any box marked in red? | Yes: Correct it > Save > See it in the profile
++ Internship
+Box | Example
+Organisation | ABC Labs
+Role | Intern
+Mode and status | Onsite, Completed
+Dates | 1 May 2026 to 30 Jun 2026
+Document | certificate.pdf
 ## Student promotion
 > Choose the class > Exclude or include cancelled > Untick those who stay > Choose the next semester > Check before and after > ?Is it right? | No: Go back a step > Promote > Undo is under Promotions made
 + Promotion
@@ -160,6 +169,13 @@ Room | Seminar room 2
 Date and time | 14 Jan 2027, 14:00 to 16:00
 Participants | 40
 Reason | Guest lecture
+## My payslips and Form 16
+> Open My payslips and Form 16 > ?Is the month shown? | No: Payroll office has to process the payment > Click Download > Open My Form 16 > Download the certificate of the tax year
++ One month
+Item | Amount
+Earnings | 44,000
+Deductions | 3,600
+In hand | 40,400
 
 @@ booking
 > [Office] Add the approvers > [Requester] Choose date and time > ?Is it free? | No: Choose another time or room > Send for approval > [Approver] Decide > ?Approved? | No: Requester sees the reason > Booking is confirmed
@@ -477,6 +493,32 @@ Student ledger | Tuition ₹50,000 and Library ₹2,000
 Merit scholarship | ₹3,000 added to the credit ledger
 Staff child concession | 10% of Tuition, so ₹5,000 less
 Still to pay | ₹47,000, or ₹39,000 after using the credit
+## 10k.
+> Make a group with filters > New campaign > Write the message > Send a test > ?Is it correct? | No: Change the message > Send now or later > See opens, fees and ROI > ?Many did not open? | Yes: Send again to them > Compare the results
++ B.Com reminder: an example
+Detail | Example
+Group | B.Com leads from Anand
+Filters | Program is BCOM, City is Anand
+Sent | 200
+Opened | 90, so 45%
+Applications started | 12
+Cost | ₹2,000
+Fees received | ₹12,000
+ROI | (12,000 - 2,000) / 2,000 = 500%
+! The 110 people who did not open can get a second email with a new subject.
+## 10l.
+> Open Application not started > Add filters > ?Remind everybody? | No: Tick some leads > Email or WhatsApp > Add the Application form button > Send
++ Leads to remind
+Lead | Program | Added | What to do
+Asha Rao | BCOM | 3 days ago | Email with the form link
+Ravi Patel | BCA | 10 days ago | WhatsApp
+## 10m.
+> Open the lead > Click the envelope > Choose the sender > Write the message > Add files > Preview > ?Is it correct? | No: Change the message > Send email > See the Emails tab
++ Email to one lead
+Field | Example
+Subject | About your B.Com admission
+Message | Dear Asha, the fee details are attached.
+Attachment | fee-structure.pdf
 ## 10b.
 > Make an email template > Choose the sender > Send test to me > ?Did it arrive? | No: Check the sender settings > Make a lead form > Link the template > Share the QR code
 + Email template

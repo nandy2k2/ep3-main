@@ -268,7 +268,7 @@
             "Click the Student search card, or Find student at the top.",
             "Type a name, email, phone or reg no. Part of it is enough. Matching students of your institution appear with their photo. Excel downloads the list.",
             "Click a student to open the profile. Overview shows the summary cards, average by semester, results, best courses, activities and a journey of what happened when.",
-            "Open a section for its details: Personal details, Leads, Applications, Documents, Marks, Publications, Activities and Mentoring. Click a lead, an application or a row of marks to see everything in it.",
+            "Open a section for its details: Personal details, Leads, Applications, Documents, Marks, Publications, Activities, Mentoring and Student records. Click a lead, an application or a row of marks to see everything in it.",
             "Marks has three buttons: Exam marks entry 2, Exam marks entry viva and Pharmacy marks. Choose an academic year or semester to narrow the list and the charts.",
             "Click Export, choose the sections, then click Excel, or Print or PDF."
           ]
@@ -279,11 +279,55 @@
         },
         {
           "type": "paragraph",
-          "text": "The average and the results count the latest exam of each course. Courses to clear are courses whose latest status is a fail. The page only shows data; change it on the page where it was entered."
+          "text": "The average and the results count the latest exam of each course. Courses to clear are courses whose latest status is a fail. Data and documents can be added from the profile; see Add data and documents in the student profile below."
         },
         {
           "type": "paragraph",
           "text": "If a student is not found, check that the user has the role Student. If you are listed in Programwise access, you find only students of your programs. If marks are missing, check the reg no on the student and in marks entry; they must be the same. Aadhaar and PAN show only the last 4 characters, and passwords are never shown. Chats between mentor and student are not shown."
+        }
+      ]
+    },
+    {
+      "id": "academic-coordinator-student-records",
+      "title": "Add data and documents in the student profile",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/academic-coordinator-dashboard-2",
+          "text": "Open Academic coordinator dashboard 2"
+        },
+        {
+          "type": "paragraph",
+          "text": "Open a student from Student search first. Every section has its own buttons at the top."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Personal details: click Edit details, choose a group, change the boxes and click Save details. The email and reg no are locked. Documents are not added here.",
+            "Leads: Lead adds the student to CRM 2, and Follow up adds a note or a task to a lead. Applications: Application adds an admission application.",
+            "Marks: choose the course and the exam and enter the marks. They go to Exam marks entry 2, or to Exam marks entry viva when viva marks are entered. Percentages are worked out for you.",
+            "Publications, Activities and Mentoring: click the button with the record name, fill the form and save.",
+            "Student records: click a card, such as Qualifying exam, Achievement, Student project, Health status, Social media, Activity, Parent details, Guardian details, Experience, Internship, Expertise, Professional society membership or Vaccine dose status. Click Add, then use the pencil to edit and the bin to delete.",
+            "Biometric ID and ABC ID: open the last card in Student records and click Edit IDs. They are saved in the student's own record.",
+            "Documents: drop files in the box of any form, or click Add documents in a section. Up to 5 files of 15 MB at a time. Click a file to view or download it. The Documents section shows all of them together.",
+            "Bulk upload: download the template, replace the sample rows, and upload. The Reg no decides the student, so one file can hold many students. Documents are added one student at a time."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Where the lists come from: programs and academic years from Program master, courses from the Regulation course map of the student's program, sources from CRM 2, and leads from the leads of this student."
+        },
+        {
+          "type": "paragraph",
+          "text": "Checks: the same record cannot be added twice. Dates in the same organisation, society or activity cannot overlap; an empty end date means it is still going on. Marks obtained cannot be more than the total. A biometric ID or ABC ID can belong to only one student."
+        },
+        {
+          "type": "paragraph",
+          "text": "Leads, applications, marks, publications, activities and mentoring records are changed or deleted on the pages they belong to. Pharmacy marks are entered in Pharmacy marks processing, because they follow the marks structure."
+        },
+        {
+          "type": "paragraph",
+          "text": "Troubleshooting: if document upload is not available, add a default AWS configuration for the institution in Aws configuration. If a lead cannot be added, a lead with the same email or phone is already there; add a follow up to it. If a course is missing in Marks, add it to the Regulation course map of the program. If you cannot save a new program for a student, it is not given to you in Programwise access."
         }
       ]
     },

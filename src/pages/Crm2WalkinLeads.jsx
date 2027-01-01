@@ -13,6 +13,7 @@ import {
 import ep1 from '../api/ep1';
 import { ProgramChoice } from './Crm2ProgramPages';
 import { Empty, Failed, Figure, Heading, Loading, Person, Pill, Popup, RefreshButton, STATUS, SaveActions, Tiles, Toast, Toolbar, auth, exportExcel, fmt, lookup, msg, plural, primary, surface, useLoad, useSave } from './Crm2CampusVisitScreens';
+import { LeadEmailPopup } from './Crm2LeadEmail';
 
 const root = '/api/v2/crm2-walkin-leads', COLOR = '#db2777', BLUE = '#2563eb', OK = '#059669', WARN = '#b45309', VIOLET = '#7c3aed', MUTED = '#64748b', RED = '#dc2626';
 const date = v => (v ? new Date(v).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : '');
@@ -234,7 +235,7 @@ const LeadCard = memo(function LeadCard({ lead, today, checked, onCheck, onOpen,
       <Checkbox checked={checked} onChange={() => onCheck(lead)} inputProps={{ 'aria-label': `Select ${lead.name}` }} /></Stack>
     <Stack spacing={0.4}>
       <Link href={`tel:${lead.phone}`} underline="hover" sx={{ fontSize: 13.5, color: '#334155' }}><CallOutlined sx={{ fontSize: 15, verticalAlign: '-3px', mr: 0.75, color: MUTED }} />{lead.phone}</Link>
-      <Link href={`mailto:${lead.email}`} underline="hover" noWrap sx={{ fontSize: 13.5, color: '#334155' }}><MailOutline sx={{ fontSize: 15, verticalAlign: '-3px', mr: 0.75, color: MUTED }} />{lead.email}</Link>
+      <Link component="button" disabled={!lead.email} onClick={() => act('email', [lead])} aria-label={`Email ${lead.name}`} underline="hover" noWrap sx={{ fontSize: 13.5, color: '#334155', textAlign: 'left' }}><MailOutline sx={{ fontSize: 15, verticalAlign: '-3px', mr: 0.75, color: MUTED }} />{lead.email}</Link>
       {place(lead) && <Typography sx={{ fontSize: 13.5, color: '#334155' }}><PlaceOutlined sx={{ fontSize: 15, verticalAlign: '-3px', mr: 0.75, color: MUTED }} />{place(lead)}</Typography>}
     </Stack>
     <Stack direction="row" gap={0.75} flexWrap="wrap"><Programs lead={lead} />{lead.pipeline && <Pill color={BLUE} label={lead.pipeline} />}{lead.source && <Pill color="#0891b2" label={lead.source} />}{lead.admitted === 'Yes' && <Pill color={OK} label="Admitted" />}{lead.active === 'No' && <Pill color={MUTED} label="Inactive" />}<TokenPills tokens={lead.tokens} />{lead.followupdate && <Pill color={due(lead, today) ? RED : VIOLET} icon={<EventOutlined />} label={`Follow up ${date(lead.followupdate)}`} />}</Stack>
@@ -320,6 +321,7 @@ export function WalkinFlow({ rootCrumb, onOpenLead, revision = 0 }) {
     {popup?.kind === 'assign' && <AssignPopup leads={popup.leads} onClose={close} onDone={done} />}
     {popup?.kind === 'change' && <ChangePopup leads={popup.leads} options={options} onClose={close} onDone={done} />}
     {popup?.kind === 'contact' && <ContactPopup lead={popup.leads[0]} options={options} today={today} onClose={close} onDone={done} />}
+    {popup?.kind === 'email' && <LeadEmailPopup leadId={String(popup.leads[0]._id)} onClose={close} onSent={done} />}
     {popup?.kind === 'token' && <TokenPopup lead={popup.leads[0]} onClose={close} onIssued={refresh} />}
     {popup?.kind === 'delete' && <DeletePopup leads={popup.leads} onClose={close} onDone={done} />}
     <Toast text={toast} clear={() => setToast('')} />

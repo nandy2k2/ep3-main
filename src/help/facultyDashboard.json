@@ -208,6 +208,30 @@
           ]
         }
       ]
+    },
+    {
+      "id": "faculty-dashboard-payslips",
+      "title": "My payslips and Form 16",
+      "blocks": [
+        {
+          "type": "link",
+          "path": "/faculty-dashboard-3?section=payslips",
+          "text": "Open My payslips and Form 16"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Dashboard > Faculty dashboard 3 and click My payslips and Form 16.",
+            "My payslips: choose the tax year. Each card is one month with earnings, deductions and the amount in hand. Click the card to see every item.",
+            "Click View to open the payslip, or Download to save it as a PDF.",
+            "My Form 16: one card for each tax year. Click View or Download. From tax year 2026-27 the certificate is called Form 130. Provisional means that the year is not over."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Problem: a month is missing. The payroll office has not processed the payment of that salary yet. Problem: no access. Ask the admin to allow Faculty dashboard 3 in Menu access. For your tax return, use the certificate with the TRACES Part A that the payroll office gives you."
+        }
+      ]
     }
   ]
 }

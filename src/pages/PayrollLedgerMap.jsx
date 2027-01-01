@@ -12,7 +12,7 @@ export const TYPES = {
 };
 const cash = a => ['Cash', 'Bank'].includes(a.subtype);
 export const fits = (side, a) => a.active !== 'No' && ({ Earning: ['Expenditure', 'Asset', 'Liability'].includes(a.nature) && !cash(a), Deduction: !cash(a), Employer: a.nature === 'Expenditure', due: a.nature === 'Liability', Net: a.nature === 'Liability' || cash(a) })[side];
-const NEW = { Earning: [['Expenditure', ['General']], ['Asset', ['Current Asset']], ['Liability', ['Current Liability', 'General']]], Deduction: [['Liability', ['Current Liability', 'General']], ['Asset', ['Current Asset']], ['Income', ['General']]], Employer: [['Expenditure', ['General']]], due: [['Liability', ['Current Liability', 'General']]], Net: [['Liability', ['Current Liability', 'General']], ['Asset', ['Bank', 'Cash']]] };
+const NEW = { Earning: [['Expenditure', ['General']], ['Asset', ['Current Asset']], ['Liability', ['Current Liability', 'General']]], Deduction: [['Liability', ['Current Liability', 'General']], ['Asset', ['Current Asset']], ['Income', ['General']]], Employer: [['Expenditure', ['General']]], due: [['Liability', ['Current Liability', 'General']]], Net: [['Liability', ['Current Liability', 'General']], ['Asset', ['Bank', 'Cash']]], Bank: [['Asset', ['Bank', 'Cash']]] };
 const labelOf = a => `${a.code} · ${a.name}`, done = (r, v) => !!v.account && !(v.account === r.account && r.broken) && (r.type !== 'Employer' || (!!v.due && !(v.due === r.due && r.dueerror)));
 
 export const LedgerPick = memo(function LedgerPick({ side, value, accounts, label, error, onChange, onNew }) {

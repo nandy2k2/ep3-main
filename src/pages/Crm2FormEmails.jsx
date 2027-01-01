@@ -57,9 +57,9 @@ const EventEditor = memo(function EventEditor({ event, value, errors, onChange, 
 });
 const kb = n => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 const openPdf = f => { const url = window.URL.createObjectURL(new Blob([Uint8Array.from(atob(f.data), c => c.charCodeAt(0))], { type: f.type || 'application/pdf' })); if (/^application\/vnd/.test(f.type || '')) Object.assign(document.createElement('a'), { href: url, download: f.filename }).click(); else window.open(url, '_blank', 'noopener'); setTimeout(() => window.URL.revokeObjectURL(url), 60000); };
-export function PreviewPopup({ title, data, onClose }) {
+export function PreviewPopup({ title, data, note = 'Shown with sample details', onClose }) {
   const [phone, setPhone] = useState(false);
-  return <Popup maxWidth="md" title={title} note="Shown with sample details" icon={VisibilityOutlined} color={COLOR} onClose={onClose} actions={<Button onClick={onClose}>Close</Button>}><Stack gap={1.5}>
+  return <Popup maxWidth="md" title={title} note={note} icon={VisibilityOutlined} color={COLOR} onClose={onClose} actions={<Button onClick={onClose}>Close</Button>}><Stack gap={1.5}>
     <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">{[[false, 'Computer', ComputerOutlined], [true, 'Phone', PhoneIphoneOutlined]].map(([v, label, Icon]) => <Chip key={label} icon={<Icon />} label={label} color={phone === v ? 'primary' : 'default'} onClick={() => setPhone(v)} />)}</Stack>
     <Box sx={{ width: '100%', maxWidth: phone ? 380 : 'none', mx: 'auto', transition: 'max-width .2s' }}><Preview data={data} /></Box>
     {data.files?.length > 0 && <Stack direction="row" gap={1} flexWrap="wrap">{data.files.map(f => <Button key={f.filename} variant="outlined" startIcon={<PictureAsPdfOutlined />} onClick={() => openPdf(f)} sx={{ textTransform: 'none', borderRadius: '12px' }}>{f.filename} ({kb(f.size)})</Button>)}</Stack>}{data.note && <Alert severity="warning">{data.note}</Alert>}</Stack></Popup>;

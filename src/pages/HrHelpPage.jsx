@@ -35,7 +35,7 @@ const modules = [
       "Reverse paid salary (same card): choose the employee, the paid month, the items and amounts, and the later month. The amount is posted there as a deduction, for example Basic reversal Nov 2026. Process that month as usual. While its status is Waiting you can remove it.",
       "Upload Excel is in both parts, each with its own template. In adjustments, New amount is the full new amount, not the difference. The History part shows every freeze, change and wrong password.",
       "Map ledgers card: choose the accounting ledger of every salary item. Earnings go to an expenditure ledger, deductions to a payable ledger, and net salary to a salary payable ledger. An employer contribution needs two: the cost ledger and the payable ledger.",
-      "In Map ledgers click + to add a new ledger, or tick several items of one type and click Use one ledger for all. Bulk upload has a template; its other sheets list your salary items and ledgers. Click Save mapping. The mapping does not post salaries to the accounts.",
+      "In Map ledgers click + to add a new ledger, or tick several items of one type and click Use one ledger for all. Bulk upload has a template; its other sheets list your salary items and ledgers. Click Save mapping. The accounts entry is made when you pay the salary in Payroll processing.",
       "NEFT files: download the bank file, or print one NEFT form for each employee and a bank letter. After the bank confirms, click Mark as paid and tick any returned payment.",
       "Employee ledger: see each item by date with group, amount, due date, pay date and balance. Add other amounts, such as an advance, with Add entry."
     ],
@@ -57,6 +57,43 @@ const modules = [
       "Troubleshooting: some employees are left out of a bulk entry. The reason is shown with each name, for example already processed, not applicable for payroll, or deductions more than earnings.",
       "Troubleshooting: the bank refuses the file. Compare it with the sample file of your bank. In NEFT files > Bank layouts, copy the layout and change the columns.",
       "Recording a payment here never sends money. It only updates the ledger."
+    ]
+  },
+  {
+    title: "Payroll Processing, Payslip And Form 16",
+    summary: "Pay the frozen salaries of a month, post them to the accounting ledgers and the employee ledger, see reports, and give payslips and Form 16. Menu: Dashboard > Payroll Dashboard 2, and Dashboard > Faculty dashboard 3 for employees.",
+    links: [
+      ["/payroll-dashboard-2?view=payrun", "Payroll processing"],
+      ["/payroll-dashboard-2?view=payslip", "Payslip"],
+      ["/payroll-dashboard-2?view=form16", "Form 16"],
+      ["/faculty-dashboard-3?section=payslips", "My payslips and Form 16"]
+    ],
+    workflow: [
+      "Before you start: process the salary, check the salary sheet and freeze it in Salary freeze and adjustment. In Map ledgers, choose a ledger for every salary item. Only frozen salaries come in Payroll processing.",
+      "Payroll processing card: choose the month in the boxes at the top. Each box shows how many salaries are ready and how many are processed.",
+      "Tick the employees and click Process selected, or click Process all. Enter the payment date, mode, the bank or cash ledger the salary is paid from, and the reference or UTR number. Turn on Each employee has an own reference number when the bank gave one number for each person.",
+      "Read the entry at the end of the popup before you save. It shows the vouchers for Financial Accounting: the salary journal and the payment. If a ledger is missing, map it, or tick Process now and post to the accounts later.",
+      "Click Process. The employee ledger gets the pay date, mode and reference, and the vouchers are added to Financial Accounting. No money is sent from here; this records a payment you have made.",
+      "Bulk upload in Payroll processing: download the template, fill one row for each employee with date, mode, ledger code and reference, and upload it. Rows with the same details make one payment.",
+      "Payments tab: click a payment to see its employees, vouchers, freezing date and processing date. A payment with Not in accounts has the button Post to accounts. Undo payment needs a reason; it opens the balance again and removes the vouchers.",
+      "Report tab: choose what the dates mean (salary month, freezing, processing or payment), then a period such as This quarter or your own dates. Filter by status, month, quarter, role, department or mode. Click any box or bar to see its employees, then open the payment or download payslips. Excel and Print have the same rows.",
+      "Payslip card: click a row to open the payslip, or tick employees and click Download selected. Choose an employee at the top to see every month of that person.",
+      "Payslip design tab: choose colours, logo and its position, header, footer, font and text size. Tick the employee details to print, change their headings and drag them in order. The preview changes at once. Click Open sample PDF, then Save design.",
+      "Form 16 card: choose the tax year and click an employee to see Part A (tax deducted and deposited in each quarter) and Part B (salary and tax working). Download one, or tick several. From tax year 2026-27 the certificate is called Form 130.",
+      "Employees: open Dashboard > Faculty dashboard 3 > My payslips and Form 16. Each person sees only their own. A payslip comes there after the salary is processed in Payroll processing, or is fully paid."
+    ],
+    businessCases: [
+      "Give employees the Part A downloaded from TRACES. The Part A made here is from your own challan and return records, so use it to check the TRACES copy.",
+      "Troubleshooting: the month says The salary sheet is not frozen. Open Salary freeze and adjustment and freeze it, then come back.",
+      "Troubleshooting: an employee cannot be ticked. The salary is in an open NEFT file. Mark that file as paid or cancel it in NEFT files.",
+      "Troubleshooting: this reference number is already used. Check the number. If it is the same bank transaction, tick the box in the popup and process again.",
+      "Troubleshooting: a payment shows Not in accounts. Open it to read the reason, for example an item without a ledger or a closed period. Correct it, then click Post to accounts.",
+      "Troubleshooting: a salary was already paid in Salary sheet or by a NEFT file. Process it here too. It is not paid again; only the accounts entry is made, on its own pay date.",
+      "Troubleshooting: a processed salary must be changed. Undo the payment first, then adjust the salary in Salary freeze and adjustment.",
+      "Troubleshooting: a salary voucher cannot be edited in Financial Accounting. It belongs to Payroll processing. Use Undo payment there.",
+      "Troubleshooting: an employee cannot see a payslip. The status in the Payslip card is Salary not paid. Process the salary first. If the menu is missing, allow Faculty dashboard 3 or My salary and tax in Menu access.",
+      "Troubleshooting: the logo is not on the payslip. Add the logo of the institution, or choose Logo link in Payslip design and give the direct link of a PNG or JPG picture.",
+      "Troubleshooting: Form 16 shows PAN missing or Provisional. Add the PAN and the TAN in Tax and PF setup, record the tax deposits and mark the returns as filed. A year that is not over is always provisional."
     ]
   },
   {

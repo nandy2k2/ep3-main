@@ -16,6 +16,8 @@ import global1 from './global1';
 import MenuPageShell from './MenuPageShell';
 import { FeeAdjustPanel, FeePaymentsPanel, LeadEditor, PaymentsPanel } from './Crm2LeadEdit2';
 import { LeadDocumentApprovals } from './Crm2DocApprovalInbox';
+import { LeadEmailPopup, LeadEmails } from './Crm2LeadEmail';
+import { Toast } from './Crm2CampusVisitScreens';
 
 const root = '/api/v2/crm2-admin/dashboard2';
 // mode 'my' = counselor view (CRM 2 Counselor Dashboard 2): the server only returns leads assigned to the signed-in user.
@@ -89,7 +91,7 @@ export function LoginCard({ lead, mode = '' }) {
 }
 
 export function LeadView({ leadId, onEdit, onClose, onFullScreen, revision = 0, mode = '' }) {
-  const [state, setState] = useState({ loading: true }), [tab, setTab] = useState(0);
+  const [state, setState] = useState({ loading: true }), [tab, setTab] = useState(0), [writing, setWriting] = useState(false), [mailed, setMailed] = useState(0), [sentNote, setSentNote] = useState('');
   useEffect(() => {
     const c = new AbortController();
     setState(s => ({ ...s, loading: true, error: '' }));
@@ -130,7 +132,7 @@ export function LeadView({ leadId, onEdit, onClose, onFullScreen, revision = 0, 
             </Stack>
           </Box>
           <Stack direction="row" gap={1} alignItems="center">
-            {lead.email && <Tooltip title={`Email ${lead.email}`}><IconButton component="a" href={`mailto:${lead.email}`} sx={{ bgcolor: 'background.paper' }}><Email /></IconButton></Tooltip>}
+            {lead.email && <Tooltip title={`Email ${lead.email}`}><IconButton aria-label="Write email" onClick={() => setWriting(true)} sx={{ bgcolor: 'background.paper' }}><Email /></IconButton></Tooltip>}
             {phone && <Tooltip title={`Call ${lead.phone}`}><IconButton component="a" href={`tel:${phone}`} sx={{ bgcolor: 'background.paper' }}><Phone /></IconButton></Tooltip>}
             {phone && <Tooltip title="WhatsApp"><IconButton component="a" href={`https://wa.me/${phone.replace(/^\+/, '')}`} target="_blank" rel="noopener noreferrer" sx={{ bgcolor: 'background.paper' }}><WhatsApp /></IconButton></Tooltip>}
             {onEdit && <Button variant="contained" startIcon={<Edit />} onClick={() => onEdit(lead)} sx={{ borderRadius: '10px' }}>Edit lead</Button>}
@@ -149,7 +151,7 @@ export function LeadView({ leadId, onEdit, onClose, onFullScreen, revision = 0, 
         </Box>
       </Box>
       <Tabs value={tab} onChange={(_, v) => setTab(v)} variant="scrollable" sx={{ px: 2, borderBottom: 1, borderColor: 'divider' }}>
-        <Tab label="Overview" /><Tab label={`Programs & applications (${d.applications.length})`} /><Tab label={`Activity (${activity.length})`} /><Tab label={`Documents (${(lead.documents || []).length})`} /><Tab label="Payments" /><Tab label="Fees" />
+        <Tab label="Overview" /><Tab label={`Programs & applications (${d.applications.length})`} /><Tab label={`Activity (${activity.length})`} /><Tab label={`Documents (${(lead.documents || []).length})`} /><Tab label="Payments" /><Tab label="Fees" /><Tab label="Emails" />
       </Tabs>
       <Box sx={{ p: { xs: 2, md: 3 }, bgcolor: alpha('#f1f5f9', 0.6) }}>
         {tab === 0 && (
@@ -233,7 +235,10 @@ export function LeadView({ leadId, onEdit, onClose, onFullScreen, revision = 0, 
         {tab === 4 && <PaymentsPanel lead={lead} full />}
         {tab === 5 && <Stack spacing={2.5}><FeeAdjustPanel lead={lead} /><FeePaymentsPanel lead={lead} /></Stack>}
         {tab === 3 && <LeadDocumentApprovals lead={lead} />}
+        {tab === 6 && <LeadEmails leadId={String(lead._id)} email={lead.email} revision={mailed} onWrite={() => setWriting(true)} />}
       </Box>
+      {writing && <LeadEmailPopup leadId={String(lead._id)} onClose={() => setWriting(false)} onSent={m => { setWriting(false); setMailed(x => x + 1); setSentNote(m); }} />}
+      <Toast text={sentNote} clear={() => setSentNote('')} />
     </Box>
   );
 }

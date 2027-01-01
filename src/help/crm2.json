@@ -892,6 +892,132 @@
       ]
     },
     {
+      "id": "crm2-campaigns",
+      "title": "10k. Campaigns",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A campaign sends one email or WhatsApp message to many leads. You choose the people with filters, write the message, and see who opened it, who applied and how much was paid. Open CRM 2 Admin Dashboard 2 and click the Campaigns card."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Click Groups > New group. Give it a name and click Add filter, for example Program is BCOM and City is Anand.",
+            "Choose Keeps itself up to date to let new matching leads join by themselves, or Only the leads I tick for a fixed list. Check the leads shown below and click Save group. You can also make a group From Excel.",
+            "Click Email or WhatsApp on the group, or New campaign. Enter the campaign name, the goal and the cost.",
+            "Click Next and write the message. For email, choose the sender from Email Configuration or Email settings, then write the subject and message. For WhatsApp, choose the Ping number and an approved template, and fill its values.",
+            "Click Preview, then Send a test to me. Click Next and check how many people will get it.",
+            "Choose Send now, or Send later with a date and time. It is sent in the background, so you can close the page.",
+            "Open the campaign to see sent, opened, clicked, applications started, fees received and ROI.",
+            "Under Send again, click who gets the repeat, such as Did not open. Change the message and send."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The email editor. Click the picture button to upload a picture, or drop a picture into the message. Click a picture to resize it by its corners, drag it to another place, or set it left, centre or right. Use the toolbar for colours, tables, buttons and links. The Insert chips add details such as the lead name."
+        },
+        {
+          "type": "paragraph",
+          "text": "How ROI is counted. Applications, fees and enrollments come from the records of the lead. Each one is counted for the last campaign sent to that lead before it, within 30 days. ROI is fees received minus cost, divided by cost. It shows what happened after the campaign, not proof that the campaign caused it."
+        },
+        {
+          "type": "paragraph",
+          "text": "Openings are estimates, because some mail apps hide pictures and others open them by themselves. They are counted only when the server has a public HTTPS address. Set it in Tracking and stop list. For WhatsApp, delivered and read are known only when Ping sends its status reports to the address shown there."
+        },
+        {
+          "type": "paragraph",
+          "text": "Who is left out. Inactive leads, leads without a valid email or mobile, people in the stop list, and a second lead with the same address. The link at the end of each campaign email lets a person stop campaign emails. The reason is shown in People of this campaign."
+        },
+        {
+          "type": "paragraph",
+          "text": "If a campaign is paused, the reason is shown at the top. Correct the sender or add WhatsApp credits, then click Continue sending. Only the people who are waiting get it."
+        },
+        {
+          "type": "paragraph",
+          "text": "Inside a group"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Campaigns > Groups > click the group name.",
+            "Click Start email campaign or Start WhatsApp campaign. The group is already chosen.",
+            "See the status, sent, opened and clicked figures of every campaign of this group, including follow-ups.",
+            "Under People and what they did, click Opened, Never opened, Clicked a link, Opened, never clicked, or Nothing sent yet.",
+            "Click Email all or WhatsApp all, or tick some people and use the black bar. This sends the second campaign only to them."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Example: the group Fair visitors has 40 leads. 30 got the first email, 12 opened it and 18 never opened it. Click Never opened (18) > WhatsApp all to remind only those 18."
+        },
+        {
+          "type": "paragraph",
+          "text": "Every figure, bar and chart column opens the people behind it: in the group, in All campaigns, in the report of one campaign, and in Results and ROI. Filter the people of a campaign by what they did, program and source, then write to them from there."
+        },
+        {
+          "type": "paragraph",
+          "text": "In New campaign, Who gets it has three choices: a saved group (all, or only those who opened or never opened), filters, or people of an earlier campaign. The filter Campaign opens is also there for groups."
+        },
+        {
+          "type": "paragraph",
+          "text": "Never opened counts only messages that could be followed. If the server had no public address when the message was sent, the person shows as opens not known. One person can have several messages, so people and messages can differ."
+        }
+      ]
+    },
+    {
+      "id": "crm2-not-started",
+      "title": "10l. Application not started",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "This lists the leads in CRM 2 who have no application form yet. Open CRM 2 Admin Dashboard 2 and click the Application not started card."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose All leads, Has a login or No login yet. Click Add filter for the program, source, city, date or any other detail.",
+            "To remind everybody in the list, click Email campaign or WhatsApp campaign.",
+            "To remind only some, tick them and click Email or WhatsApp in the dark bar. Save as group keeps them for later.",
+            "To write to one lead, click the envelope in its row. Click the name to open the lead details.",
+            "Write the message. The design Finish your application is ready, and Application form button adds the link of the form."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "A lead leaves this list as soon as an application is started with the same lead or email. Add the filter Academic year to look only at applications of that year."
+        },
+        {
+          "type": "paragraph",
+          "text": "Every box is clickable: the figures at the top, and each row of By program, By source and By stage. The list that opens has Email all, WhatsApp all, Save as group, Excel and PDF, and an email and a WhatsApp button for each lead. Example: click Website under By source, then Email all to write only to leads from the website."
+        }
+      ]
+    },
+    {
+      "id": "crm2-lead-email",
+      "title": "10m. Email from the lead details",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Email a lead without leaving the software. It works in the lead details, Edit lead, Walk-in leads and Application not started. Counselors can write to their own leads."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open the lead and click the envelope at the top.",
+            "Choose the sender. Automatic uses the default sender of Email Configuration.",
+            "Write the subject and message. Add pictures, tables, colours and links with the toolbar.",
+            "Click Add file for attachments: up to 5 files, 10 MB together.",
+            "Click Preview, then Send email.",
+            "Open the Emails tab of the lead to see every email and campaign, and when it was opened. Click View to read it again."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "If the email is not sent, the reason is shown and saved in the Emails tab. A login password written in the email is hidden in the saved copy."
+        }
+      ]
+    },
+    {
       "id": "crm2-campus-visit",
       "title": "11. Campus visit form and campus queue",
       "blocks": [

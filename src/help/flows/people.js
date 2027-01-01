@@ -907,6 +907,23 @@ Deduction | PF | PF payable |
 Employer contribution | Employer PF | PF expense | PF payable
 Net salary | Net salary payable | Salary payable |
 ! With an extra 3,000 for exam duty as a variable item, that month's gross is 47,000.
+## Payroll Processing, Payslip And Form 16
+> Process the salary > Map every salary item to a ledger > Freeze the salary sheet > Open Payroll processing > Select the employees > Enter the payment details > ?Is every item mapped? | No: Map it, or post to the accounts later > Process the payment > Employee ledger and accounts are updated > Employees download their payslips > Check the report > Give Form 16 after the year ends
++ Payment details
+Field | Example
+Month | November 2026
+Employees | 24
+Payment date | 01-12-2026
+Mode | NEFT
+Paid from | BANK-01
+Reference | UTR1001
++ Entry in the accounts for one employee
+Ledger | Debit | Credit
+Salary expense (journal) | 44,000 | 
+PF payable (journal) | | 3,600
+Salary payable (journal) | | 40,400
+Salary payable (payment) | 40,400 | 
+Bank (payment) | | 40,400
 ## Income Tax
 > [Admin] Set the rates and codes > Choose the state and slabs for professional tax > [Employee] Choose the tax regime > Upload the proofs > [Admin] Check the proofs > ?Correct? | No: Send back with a remark > Process salary with TDS > See the tax till date in Employee tax > Record the deposit > Mark as filed
 + Declaration

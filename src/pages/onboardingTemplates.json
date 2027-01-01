@@ -7838,17 +7838,1378 @@
     ],
     "samples": []
   },
-  "payadjust": {"headers": {"Email": "email", "Item": "item", "Type": "type", "New amount": "amount", "Reason": "reason"}, "required": ["Email", "Item", "Type", "New amount", "Reason"], "samples": [{"Email": "asha.rao@example.com", "Item": "Basic", "Type": "Earning", "New amount": 32000, "Reason": "Increment given late"}, {"Email": "imran.shaikh@example.com", "Item": "Fine", "Type": "Deduction", "New amount": 0, "Reason": "Fine was wrong"}, {"Email": "leela.roy@example.com", "Item": "Exam duty", "Type": "Earning", "New amount": 1500, "Reason": "Exam duty was left out"}]},
-  "payreverse": {"headers": {"Email": "email", "Paid month": "from", "Item": "item", "Amount": "amount", "Deduct in month": "to", "Reason": "reason"}, "required": ["Email", "Paid month", "Item", "Amount", "Deduct in month", "Reason"], "samples": [{"Email": "asha.rao@example.com", "Paid month": "2026-11", "Item": "HRA", "Amount": 4000, "Deduct in month": "2026-12", "Reason": "HRA paid by mistake"}, {"Email": "imran.shaikh@example.com", "Paid month": "2026-11", "Item": "Overtime", "Amount": 1200, "Deduct in month": "2026-12", "Reason": "Overtime paid twice"}]},
-  "um-institution": {"headers": {"Institution": "institution", "Institution code": "institutioncode", "Short name": "shortname", "University": "university", "Year of establishment": "yearofestablishment", "Description": "description", "Active": "active"}, "required": ["Institution"], "samples": [{"Institution": "Sample College of Science", "Institution code": "SCS", "Short name": "Science College", "University": "Sample University", "Year of establishment": "1998", "Description": "Main campus", "Active": "Yes"}, {"Institution": "Sample College of Law", "Institution code": "SCL", "Short name": "Law College", "University": "Sample University", "Year of establishment": "2005", "Description": "", "Active": "Yes"}]},
-  "um-faculty": {"headers": {"Faculty": "faculty", "Faculty code": "facultycode", "Description": "description", "Active": "active"}, "required": ["Faculty"], "samples": [{"Faculty": "Sample Faculty of Science", "Faculty code": "FSC", "Description": "Physics, Chemistry and Biology", "Active": "Yes"}, {"Faculty": "Sample Faculty of Commerce", "Faculty code": "FCO", "Description": "", "Active": "Yes"}]},
-  "um-department": {"headers": {"Institution": "institution", "Faculty": "faculty", "Department": "department", "Department code": "departmentcode", "Description": "description", "Active": "active"}, "required": ["Institution", "Faculty", "Department"], "samples": [{"Institution": "Sample College of Science", "Faculty": "Sample Faculty of Science", "Department": "Sample Physics", "Department code": "PHY", "Description": "", "Active": "Yes"}, {"Institution": "Sample College of Science", "Faculty": "Sample Faculty of Science", "Department": "Sample Chemistry", "Department code": "CHE", "Description": "", "Active": "Yes"}]},
-  "um-designation": {"headers": {"Designation": "designation", "Description": "description", "Active": "active"}, "required": ["Designation"], "samples": [{"Designation": "Sample Assistant Professor", "Description": "Teaching", "Active": "Yes"}, {"Designation": "Sample Office Assistant", "Description": "Non teaching", "Active": "Yes"}]},
-  "um-program": {"headers": {"Academic year": "year", "Program": "program", "Program code": "programcode", "Level": "level", "Type": "type", "Institution": "institution", "Faculty": "faculty", "Department": "department", "Semester type": "semestertype", "No of semesters": "noofsemesters", "Duration in years": "durationinyear", "Total credits": "totalcredits", "Intake capacity": "intakecapacity"}, "required": ["Academic year", "Program", "Program code"], "samples": [{"Academic year": "2026-27", "Program": "Sample BSc Physics", "Program code": "BSCPHY", "Level": "UG", "Type": "Science", "Institution": "Sample College of Science", "Faculty": "Sample Faculty of Science", "Department": "Sample Physics", "Semester type": "Semester", "No of semesters": 6, "Duration in years": 3, "Total credits": 120, "Intake capacity": 60}, {"Academic year": "2026-27", "Program": "Sample MSc Physics", "Program code": "MSCPHY", "Level": "PG", "Type": "Science", "Institution": "Sample College of Science", "Faculty": "Sample Faculty of Science", "Department": "Sample Physics", "Semester type": "Semester", "No of semesters": 4, "Duration in years": 2, "Total credits": 80, "Intake capacity": 30}]},
-  "um-regulation": {"headers": {"Regulation": "regulation", "Description": "description", "Active": "active"}, "required": ["Regulation"], "samples": [{"Regulation": "Sample R2024", "Description": "For students admitted in 2024", "Active": "Yes"}, {"Regulation": "Sample R2026", "Description": "For students admitted from 2026", "Active": "Yes"}]},
-  "um-semester": {"headers": {"Semester": "semester", "Description": "description", "Active": "active"}, "required": ["Semester"], "samples": [{"Semester": "Sample 1", "Description": "First semester. Write 1 in your file", "Active": "Yes"}, {"Semester": "Sample 2", "Description": "Second semester. Write 2 in your file", "Active": "Yes"}]},
-  "um-section": {"headers": {"Program": "program", "Program code": "programcode", "Semester": "semester", "Section": "section", "Active": "active"}, "required": ["Program code", "Semester", "Section"], "samples": [{"Program": "Sample BSc Physics", "Program code": "BSCPHY", "Semester": "1", "Section": "A", "Active": "Yes"}, {"Program": "Sample BSc Physics", "Program code": "BSCPHY", "Semester": "1", "Section": "B", "Active": "Yes"}, {"Program": "Sample BSc Physics", "Program code": "BSCPHY", "Semester": "2", "Section": "A", "Active": "Yes"}]},
-  "um-category": {"headers": {"Category": "category", "Description": "description", "Active": "active"}, "required": ["Category"], "samples": [{"Category": "Sample General", "Description": "Open category", "Active": "Yes"}, {"Category": "Sample EWS", "Description": "Economically weaker section", "Active": "Yes"}]},
-  "um-quota": {"headers": {"Quota": "name", "Description": "description", "Active": "active"}, "required": ["Quota"], "samples": [{"Quota": "Sample Management", "Description": "Seats filled by the management", "Active": "Yes"}, {"Quota": "Sample Sports", "Description": "Seats for sports persons", "Active": "Yes"}]},
-  "payledgermap": {"headers": {"Type": "type", "Salary item": "item", "Ledger code": "account", "Payable ledger code": "due"}, "required": ["Type", "Salary item", "Ledger code"], "samples": [{"Type": "Earning", "Salary item": "Basic", "Ledger code": "EXP-SALARY", "Payable ledger code": ""}, {"Type": "Earning", "Salary item": "HRA", "Ledger code": "EXP-HRA", "Payable ledger code": ""}, {"Type": "Deduction", "Salary item": "PF", "Ledger code": "LIA-PF", "Payable ledger code": ""}, {"Type": "Deduction", "Salary item": "TDS", "Ledger code": "LIA-TDS", "Payable ledger code": ""}, {"Type": "Employer contribution", "Salary item": "Employer PF", "Ledger code": "EXP-PF", "Payable ledger code": "LIA-PF"}, {"Type": "Net salary", "Salary item": "Net salary payable", "Ledger code": "LIA-SALARY", "Payable ledger code": ""}]}
+  "payadjust": {
+    "headers": {
+      "Email": "email",
+      "Item": "item",
+      "Type": "type",
+      "New amount": "amount",
+      "Reason": "reason"
+    },
+    "required": [
+      "Email",
+      "Item",
+      "Type",
+      "New amount",
+      "Reason"
+    ],
+    "samples": [
+      {
+        "Email": "asha.rao@example.com",
+        "Item": "Basic",
+        "Type": "Earning",
+        "New amount": 32000,
+        "Reason": "Increment given late"
+      },
+      {
+        "Email": "imran.shaikh@example.com",
+        "Item": "Fine",
+        "Type": "Deduction",
+        "New amount": 0,
+        "Reason": "Fine was wrong"
+      },
+      {
+        "Email": "leela.roy@example.com",
+        "Item": "Exam duty",
+        "Type": "Earning",
+        "New amount": 1500,
+        "Reason": "Exam duty was left out"
+      }
+    ]
+  },
+  "payreverse": {
+    "headers": {
+      "Email": "email",
+      "Paid month": "from",
+      "Item": "item",
+      "Amount": "amount",
+      "Deduct in month": "to",
+      "Reason": "reason"
+    },
+    "required": [
+      "Email",
+      "Paid month",
+      "Item",
+      "Amount",
+      "Deduct in month",
+      "Reason"
+    ],
+    "samples": [
+      {
+        "Email": "asha.rao@example.com",
+        "Paid month": "2026-11",
+        "Item": "HRA",
+        "Amount": 4000,
+        "Deduct in month": "2026-12",
+        "Reason": "HRA paid by mistake"
+      },
+      {
+        "Email": "imran.shaikh@example.com",
+        "Paid month": "2026-11",
+        "Item": "Overtime",
+        "Amount": 1200,
+        "Deduct in month": "2026-12",
+        "Reason": "Overtime paid twice"
+      }
+    ]
+  },
+  "um-institution": {
+    "headers": {
+      "Institution": "institution",
+      "Institution code": "institutioncode",
+      "Short name": "shortname",
+      "University": "university",
+      "Year of establishment": "yearofestablishment",
+      "Description": "description",
+      "Active": "active"
+    },
+    "required": [
+      "Institution"
+    ],
+    "samples": [
+      {
+        "Institution": "Sample College of Science",
+        "Institution code": "SCS",
+        "Short name": "Science College",
+        "University": "Sample University",
+        "Year of establishment": "1998",
+        "Description": "Main campus",
+        "Active": "Yes"
+      },
+      {
+        "Institution": "Sample College of Law",
+        "Institution code": "SCL",
+        "Short name": "Law College",
+        "University": "Sample University",
+        "Year of establishment": "2005",
+        "Description": "",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "um-faculty": {
+    "headers": {
+      "Faculty": "faculty",
+      "Faculty code": "facultycode",
+      "Description": "description",
+      "Active": "active"
+    },
+    "required": [
+      "Faculty"
+    ],
+    "samples": [
+      {
+        "Faculty": "Sample Faculty of Science",
+        "Faculty code": "FSC",
+        "Description": "Physics, Chemistry and Biology",
+        "Active": "Yes"
+      },
+      {
+        "Faculty": "Sample Faculty of Commerce",
+        "Faculty code": "FCO",
+        "Description": "",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "um-department": {
+    "headers": {
+      "Institution": "institution",
+      "Faculty": "faculty",
+      "Department": "department",
+      "Department code": "departmentcode",
+      "Description": "description",
+      "Active": "active"
+    },
+    "required": [
+      "Institution",
+      "Faculty",
+      "Department"
+    ],
+    "samples": [
+      {
+        "Institution": "Sample College of Science",
+        "Faculty": "Sample Faculty of Science",
+        "Department": "Sample Physics",
+        "Department code": "PHY",
+        "Description": "",
+        "Active": "Yes"
+      },
+      {
+        "Institution": "Sample College of Science",
+        "Faculty": "Sample Faculty of Science",
+        "Department": "Sample Chemistry",
+        "Department code": "CHE",
+        "Description": "",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "um-designation": {
+    "headers": {
+      "Designation": "designation",
+      "Description": "description",
+      "Active": "active"
+    },
+    "required": [
+      "Designation"
+    ],
+    "samples": [
+      {
+        "Designation": "Sample Assistant Professor",
+        "Description": "Teaching",
+        "Active": "Yes"
+      },
+      {
+        "Designation": "Sample Office Assistant",
+        "Description": "Non teaching",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "um-program": {
+    "headers": {
+      "Academic year": "year",
+      "Program": "program",
+      "Program code": "programcode",
+      "Level": "level",
+      "Type": "type",
+      "Institution": "institution",
+      "Faculty": "faculty",
+      "Department": "department",
+      "Semester type": "semestertype",
+      "No of semesters": "noofsemesters",
+      "Duration in years": "durationinyear",
+      "Total credits": "totalcredits",
+      "Intake capacity": "intakecapacity"
+    },
+    "required": [
+      "Academic year",
+      "Program",
+      "Program code"
+    ],
+    "samples": [
+      {
+        "Academic year": "2026-27",
+        "Program": "Sample BSc Physics",
+        "Program code": "BSCPHY",
+        "Level": "UG",
+        "Type": "Science",
+        "Institution": "Sample College of Science",
+        "Faculty": "Sample Faculty of Science",
+        "Department": "Sample Physics",
+        "Semester type": "Semester",
+        "No of semesters": 6,
+        "Duration in years": 3,
+        "Total credits": 120,
+        "Intake capacity": 60
+      },
+      {
+        "Academic year": "2026-27",
+        "Program": "Sample MSc Physics",
+        "Program code": "MSCPHY",
+        "Level": "PG",
+        "Type": "Science",
+        "Institution": "Sample College of Science",
+        "Faculty": "Sample Faculty of Science",
+        "Department": "Sample Physics",
+        "Semester type": "Semester",
+        "No of semesters": 4,
+        "Duration in years": 2,
+        "Total credits": 80,
+        "Intake capacity": 30
+      }
+    ]
+  },
+  "um-regulation": {
+    "headers": {
+      "Regulation": "regulation",
+      "Description": "description",
+      "Active": "active"
+    },
+    "required": [
+      "Regulation"
+    ],
+    "samples": [
+      {
+        "Regulation": "Sample R2024",
+        "Description": "For students admitted in 2024",
+        "Active": "Yes"
+      },
+      {
+        "Regulation": "Sample R2026",
+        "Description": "For students admitted from 2026",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "um-semester": {
+    "headers": {
+      "Semester": "semester",
+      "Description": "description",
+      "Active": "active"
+    },
+    "required": [
+      "Semester"
+    ],
+    "samples": [
+      {
+        "Semester": "Sample 1",
+        "Description": "First semester. Write 1 in your file",
+        "Active": "Yes"
+      },
+      {
+        "Semester": "Sample 2",
+        "Description": "Second semester. Write 2 in your file",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "um-section": {
+    "headers": {
+      "Program": "program",
+      "Program code": "programcode",
+      "Semester": "semester",
+      "Section": "section",
+      "Active": "active"
+    },
+    "required": [
+      "Program code",
+      "Semester",
+      "Section"
+    ],
+    "samples": [
+      {
+        "Program": "Sample BSc Physics",
+        "Program code": "BSCPHY",
+        "Semester": "1",
+        "Section": "A",
+        "Active": "Yes"
+      },
+      {
+        "Program": "Sample BSc Physics",
+        "Program code": "BSCPHY",
+        "Semester": "1",
+        "Section": "B",
+        "Active": "Yes"
+      },
+      {
+        "Program": "Sample BSc Physics",
+        "Program code": "BSCPHY",
+        "Semester": "2",
+        "Section": "A",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "um-category": {
+    "headers": {
+      "Category": "category",
+      "Description": "description",
+      "Active": "active"
+    },
+    "required": [
+      "Category"
+    ],
+    "samples": [
+      {
+        "Category": "Sample General",
+        "Description": "Open category",
+        "Active": "Yes"
+      },
+      {
+        "Category": "Sample EWS",
+        "Description": "Economically weaker section",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "um-quota": {
+    "headers": {
+      "Quota": "name",
+      "Description": "description",
+      "Active": "active"
+    },
+    "required": [
+      "Quota"
+    ],
+    "samples": [
+      {
+        "Quota": "Sample Management",
+        "Description": "Seats filled by the management",
+        "Active": "Yes"
+      },
+      {
+        "Quota": "Sample Sports",
+        "Description": "Seats for sports persons",
+        "Active": "Yes"
+      }
+    ]
+  },
+  "payledgermap": {
+    "headers": {
+      "Type": "type",
+      "Salary item": "item",
+      "Ledger code": "account",
+      "Payable ledger code": "due"
+    },
+    "required": [
+      "Type",
+      "Salary item",
+      "Ledger code"
+    ],
+    "samples": [
+      {
+        "Type": "Earning",
+        "Salary item": "Basic",
+        "Ledger code": "EXP-SALARY",
+        "Payable ledger code": ""
+      },
+      {
+        "Type": "Earning",
+        "Salary item": "HRA",
+        "Ledger code": "EXP-HRA",
+        "Payable ledger code": ""
+      },
+      {
+        "Type": "Deduction",
+        "Salary item": "PF",
+        "Ledger code": "LIA-PF",
+        "Payable ledger code": ""
+      },
+      {
+        "Type": "Deduction",
+        "Salary item": "TDS",
+        "Ledger code": "LIA-TDS",
+        "Payable ledger code": ""
+      },
+      {
+        "Type": "Employer contribution",
+        "Salary item": "Employer PF",
+        "Ledger code": "EXP-PF",
+        "Payable ledger code": "LIA-PF"
+      },
+      {
+        "Type": "Net salary",
+        "Salary item": "Net salary payable",
+        "Ledger code": "LIA-SALARY",
+        "Payable ledger code": ""
+      }
+    ]
+  },
+  "campaign-leads": {
+    "headers": {
+      "Email": "email",
+      "Mobile": "phone"
+    },
+    "required": [],
+    "samples": [
+      {
+        "Email": "asha@example.com",
+        "Mobile": "9876543210"
+      },
+      {
+        "Email": "ravi@example.com",
+        "Mobile": ""
+      },
+      {
+        "Email": "",
+        "Mobile": "9876543212"
+      }
+    ]
+  },
+  "sp-qualifying": {
+    "headers": {
+      "Reg no": "regno",
+      "Exam": "exam",
+      "Board or university": "board",
+      "School or college": "institution",
+      "Roll no": "rollno",
+      "Passing year": "year",
+      "Result": "result",
+      "Marks obtained": "obtained",
+      "Total marks": "total",
+      "Percentage": "percent",
+      "Grade or CGPA": "grade",
+      "Rank": "rank",
+      "Subjects": "subjects"
+    },
+    "required": [
+      "Reg no",
+      "Exam",
+      "Board or university",
+      "Passing year",
+      "Result"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Exam": "Class 12",
+        "Board or university": "CBSE",
+        "School or college": "City School",
+        "Roll no": "123456",
+        "Passing year": "2024",
+        "Result": "Pass",
+        "Marks obtained": "432",
+        "Total marks": "500",
+        "Percentage": "86.4",
+        "Grade or CGPA": "",
+        "Rank": "",
+        "Subjects": "Physics, Chemistry, Maths"
+      },
+      {
+        "Reg no": "BCA002",
+        "Exam": "CUET",
+        "Board or university": "NTA",
+        "School or college": "",
+        "Roll no": "",
+        "Passing year": "2024",
+        "Result": "Pass",
+        "Marks obtained": "",
+        "Total marks": "",
+        "Percentage": "",
+        "Grade or CGPA": "",
+        "Rank": "1520",
+        "Subjects": ""
+      }
+    ]
+  },
+  "sp-achievement": {
+    "headers": {
+      "Reg no": "regno",
+      "Achievement": "title",
+      "Type": "type",
+      "Level": "level",
+      "Position or prize": "position",
+      "Given by": "organisation",
+      "Date": "date",
+      "Details": "description"
+    },
+    "required": [
+      "Reg no",
+      "Achievement",
+      "Type",
+      "Date"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Achievement": "First prize in hackathon",
+        "Type": "Technical",
+        "Level": "State",
+        "Position or prize": "First",
+        "Given by": "Tech Society",
+        "Date": "2025-11-20",
+        "Details": ""
+      },
+      {
+        "Reg no": "BCA002",
+        "Achievement": "Best speaker",
+        "Type": "Cultural",
+        "Level": "Institution",
+        "Position or prize": "",
+        "Given by": "",
+        "Date": "2025-08-15",
+        "Details": ""
+      }
+    ]
+  },
+  "sp-project": {
+    "headers": {
+      "Reg no": "regno",
+      "Project title": "title",
+      "Type": "type",
+      "Status": "status",
+      "Start date": "startdate",
+      "End date": "enddate",
+      "Guide": "guide",
+      "Role in the team": "role",
+      "Organisation": "organisation",
+      "Tools and skills used": "skills",
+      "Link": "link",
+      "Details": "description"
+    },
+    "required": [
+      "Reg no",
+      "Project title",
+      "Type",
+      "Status",
+      "Start date"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Project title": "Library app",
+        "Type": "Mini project",
+        "Status": "Completed",
+        "Start date": "2025-07-01",
+        "End date": "2025-11-30",
+        "Guide": "Dr Sen",
+        "Role in the team": "Developer",
+        "Organisation": "",
+        "Tools and skills used": "React, Node",
+        "Link": "https://example.com/library",
+        "Details": ""
+      },
+      {
+        "Reg no": "BCA002",
+        "Project title": "Water quality study",
+        "Type": "Research",
+        "Status": "Ongoing",
+        "Start date": "2026-01-10",
+        "End date": "",
+        "Guide": "",
+        "Role in the team": "",
+        "Organisation": "",
+        "Tools and skills used": "",
+        "Link": "",
+        "Details": ""
+      }
+    ]
+  },
+  "sp-health": {
+    "headers": {
+      "Reg no": "regno",
+      "Check up date": "date",
+      "Health status": "status",
+      "Blood group": "bloodgroup",
+      "Height in cm": "height",
+      "Weight in kg": "weight",
+      "Medical conditions": "conditions",
+      "Allergies": "allergies",
+      "Regular medicines": "medication",
+      "Doctor": "doctor",
+      "Doctor's phone": "doctorphone",
+      "Emergency contact": "emergencyname",
+      "Emergency phone": "emergencyphone",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Reg no",
+      "Check up date",
+      "Health status"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Check up date": "2026-07-05",
+        "Health status": "Fit",
+        "Blood group": "O+",
+        "Height in cm": "168",
+        "Weight in kg": "60",
+        "Medical conditions": "",
+        "Allergies": "",
+        "Regular medicines": "",
+        "Doctor": "",
+        "Doctor's phone": "",
+        "Emergency contact": "Mohan Rao",
+        "Emergency phone": "9876543210",
+        "Remarks": ""
+      },
+      {
+        "Reg no": "BCA002",
+        "Check up date": "2026-07-05",
+        "Health status": "Under treatment",
+        "Blood group": "B+",
+        "Height in cm": "",
+        "Weight in kg": "",
+        "Medical conditions": "",
+        "Allergies": "Dust",
+        "Regular medicines": "",
+        "Doctor": "Dr Roy",
+        "Doctor's phone": "",
+        "Emergency contact": "",
+        "Emergency phone": "",
+        "Remarks": ""
+      }
+    ]
+  },
+  "sp-social": {
+    "headers": {
+      "Reg no": "regno",
+      "Platform": "platform",
+      "User name": "username",
+      "Profile link": "link",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Reg no",
+      "Platform",
+      "Profile link"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Platform": "LinkedIn",
+        "User name": "asharao",
+        "Profile link": "https://linkedin.com/in/asharao",
+        "Remarks": ""
+      },
+      {
+        "Reg no": "BCA002",
+        "Platform": "GitHub",
+        "User name": "ravi",
+        "Profile link": "https://github.com/ravi",
+        "Remarks": ""
+      }
+    ]
+  },
+  "sp-activity": {
+    "headers": {
+      "Reg no": "regno",
+      "Activity": "title",
+      "Type": "type",
+      "Role": "role",
+      "Start date": "startdate",
+      "End date": "enddate",
+      "Hours": "hours",
+      "Organised by": "organisation",
+      "Details": "description"
+    },
+    "required": [
+      "Reg no",
+      "Activity",
+      "Type",
+      "Start date"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Activity": "NSS camp",
+        "Type": "NSS",
+        "Role": "Volunteer",
+        "Start date": "2025-12-20",
+        "End date": "2025-12-26",
+        "Hours": "42",
+        "Organised by": "NSS unit",
+        "Details": ""
+      },
+      {
+        "Reg no": "BCA002",
+        "Activity": "Coding club",
+        "Type": "Club",
+        "Role": "Member",
+        "Start date": "2025-07-01",
+        "End date": "",
+        "Hours": "",
+        "Organised by": "",
+        "Details": ""
+      }
+    ]
+  },
+  "sp-parent": {
+    "headers": {
+      "Reg no": "regno",
+      "Relation": "relation",
+      "Name": "name",
+      "Mobile": "mobile",
+      "Email": "email",
+      "Qualification": "qualification",
+      "Occupation": "occupation",
+      "Designation": "designation",
+      "Organisation": "organisation",
+      "Annual income": "income",
+      "Address": "address"
+    },
+    "required": [
+      "Reg no",
+      "Relation",
+      "Name",
+      "Mobile"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Relation": "Father",
+        "Name": "Mohan Rao",
+        "Mobile": "9876543210",
+        "Email": "mohan@example.com",
+        "Qualification": "",
+        "Occupation": "Service",
+        "Designation": "",
+        "Organisation": "",
+        "Annual income": "600000",
+        "Address": ""
+      },
+      {
+        "Reg no": "BCA002",
+        "Relation": "Mother",
+        "Name": "Sita Rao",
+        "Mobile": "9876543211",
+        "Email": "",
+        "Qualification": "",
+        "Occupation": "Teacher",
+        "Designation": "",
+        "Organisation": "",
+        "Annual income": "",
+        "Address": ""
+      }
+    ]
+  },
+  "sp-guardian": {
+    "headers": {
+      "Reg no": "regno",
+      "Name": "name",
+      "Relation": "relation",
+      "Mobile": "mobile",
+      "Email": "email",
+      "Occupation": "occupation",
+      "Call in an emergency": "emergency",
+      "Address": "address"
+    },
+    "required": [
+      "Reg no",
+      "Name",
+      "Relation",
+      "Mobile"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Name": "Kiran Rao",
+        "Relation": "Uncle",
+        "Mobile": "9876543212",
+        "Email": "",
+        "Occupation": "",
+        "Call in an emergency": "Yes",
+        "Address": "12 Park Road"
+      },
+      {
+        "Reg no": "BCA002",
+        "Name": "Leela Das",
+        "Relation": "Aunt",
+        "Mobile": "9876543213",
+        "Email": "",
+        "Occupation": "",
+        "Call in an emergency": "No",
+        "Address": ""
+      }
+    ]
+  },
+  "sp-experience": {
+    "headers": {
+      "Reg no": "regno",
+      "Organisation": "organisation",
+      "Designation": "designation",
+      "Type": "type",
+      "Place": "location",
+      "Start date": "startdate",
+      "End date": "enddate",
+      "Reference person": "reference",
+      "Reference phone": "referencephone",
+      "Work done": "description"
+    },
+    "required": [
+      "Reg no",
+      "Organisation",
+      "Designation",
+      "Type",
+      "Start date"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Organisation": "Bright Tutors",
+        "Designation": "Tutor",
+        "Type": "Part time",
+        "Place": "Kolkata",
+        "Start date": "2025-01-10",
+        "End date": "2025-12-20",
+        "Reference person": "",
+        "Reference phone": "",
+        "Work done": "Taught Maths"
+      },
+      {
+        "Reg no": "BCA002",
+        "Organisation": "Web Studio",
+        "Designation": "Designer",
+        "Type": "Freelance",
+        "Place": "",
+        "Start date": "2026-02-01",
+        "End date": "",
+        "Reference person": "",
+        "Reference phone": "",
+        "Work done": ""
+      }
+    ]
+  },
+  "sp-internship": {
+    "headers": {
+      "Reg no": "regno",
+      "Organisation": "organisation",
+      "Role": "role",
+      "Mode": "mode",
+      "Status": "status",
+      "Start date": "startdate",
+      "End date": "enddate",
+      "Stipend a month": "stipend",
+      "Mentor": "mentor",
+      "Mentor's phone": "mentorphone",
+      "Work done": "description"
+    },
+    "required": [
+      "Reg no",
+      "Organisation",
+      "Role",
+      "Mode",
+      "Status",
+      "Start date"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Organisation": "ABC Labs",
+        "Role": "Intern",
+        "Mode": "Onsite",
+        "Status": "Completed",
+        "Start date": "2026-05-01",
+        "End date": "2026-06-30",
+        "Stipend a month": "8000",
+        "Mentor": "Anita Roy",
+        "Mentor's phone": "",
+        "Work done": ""
+      },
+      {
+        "Reg no": "BCA002",
+        "Organisation": "XYZ Soft",
+        "Role": "Trainee",
+        "Mode": "Remote",
+        "Status": "Ongoing",
+        "Start date": "2026-11-01",
+        "End date": "",
+        "Stipend a month": "",
+        "Mentor": "",
+        "Mentor's phone": "",
+        "Work done": ""
+      }
+    ]
+  },
+  "sp-expertise": {
+    "headers": {
+      "Reg no": "regno",
+      "Skill": "skill",
+      "Type": "category",
+      "Level": "level",
+      "Years of practice": "years",
+      "Certificate": "certificate",
+      "Given by": "issuer",
+      "Certificate date": "date",
+      "Details": "description"
+    },
+    "required": [
+      "Reg no",
+      "Skill",
+      "Type",
+      "Level"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Skill": "Python",
+        "Type": "Technical",
+        "Level": "Advanced",
+        "Years of practice": "2",
+        "Certificate": "Python basics",
+        "Given by": "NPTEL",
+        "Certificate date": "2025-10-15",
+        "Details": ""
+      },
+      {
+        "Reg no": "BCA002",
+        "Skill": "French",
+        "Type": "Language",
+        "Level": "Beginner",
+        "Years of practice": "",
+        "Certificate": "",
+        "Given by": "",
+        "Certificate date": "",
+        "Details": ""
+      }
+    ]
+  },
+  "sp-membership": {
+    "headers": {
+      "Reg no": "regno",
+      "Society": "society",
+      "Membership no": "membershipno",
+      "Type": "type",
+      "Chapter or branch": "chapter",
+      "Position held": "role",
+      "Start date": "startdate",
+      "Valid till": "enddate",
+      "Details": "description"
+    },
+    "required": [
+      "Reg no",
+      "Society",
+      "Membership no",
+      "Type",
+      "Start date"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Society": "IEEE",
+        "Membership no": "IE-1001",
+        "Type": "Student",
+        "Chapter or branch": "Kolkata section",
+        "Position held": "",
+        "Start date": "2026-01-01",
+        "Valid till": "2026-12-31",
+        "Details": ""
+      },
+      {
+        "Reg no": "BCA002",
+        "Society": "CSI",
+        "Membership no": "CS-2002",
+        "Type": "Life",
+        "Chapter or branch": "",
+        "Position held": "",
+        "Start date": "2025-06-01",
+        "Valid till": "",
+        "Details": ""
+      }
+    ]
+  },
+  "sp-vaccine": {
+    "headers": {
+      "Reg no": "regno",
+      "Vaccine": "vaccine",
+      "Dose": "dose",
+      "Status": "status",
+      "Date": "date",
+      "Vaccination centre": "centre",
+      "Batch no": "batchno",
+      "Certificate no": "certificateno",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Reg no",
+      "Vaccine",
+      "Dose",
+      "Status"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Vaccine": "Covishield",
+        "Dose": "Dose 1",
+        "Status": "Taken",
+        "Date": "2022-01-15",
+        "Vaccination centre": "City Hospital",
+        "Batch no": "",
+        "Certificate no": "",
+        "Remarks": ""
+      },
+      {
+        "Reg no": "BCA002",
+        "Vaccine": "Hepatitis B",
+        "Dose": "Dose 2",
+        "Status": "Due",
+        "Date": "2027-03-01",
+        "Vaccination centre": "",
+        "Batch no": "",
+        "Certificate no": "",
+        "Remarks": ""
+      }
+    ]
+  },
+  "sp-publication": {
+    "headers": {
+      "Reg no": "regno",
+      "Type": "activitytype",
+      "Title": "title",
+      "Date": "activitydate",
+      "Journal": "journal",
+      "Publication type": "publicationtype",
+      "Level": "level",
+      "Category": "category",
+      "ISSN or ISBN": "issn",
+      "DOI": "doi",
+      "Organizer": "organizer",
+      "Venue": "venue",
+      "Link": "link",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Reg no",
+      "Type",
+      "Title",
+      "Date"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Type": "Publication",
+        "Title": "A study of soil health",
+        "Date": "2026-03-10",
+        "Journal": "Journal of Soil Science",
+        "Publication type": "Journal paper",
+        "Level": "National",
+        "Category": "",
+        "ISSN or ISBN": "1234-5678",
+        "DOI": "",
+        "Organizer": "",
+        "Venue": "",
+        "Link": "",
+        "Remarks": ""
+      },
+      {
+        "Reg no": "BCA002",
+        "Type": "Seminar",
+        "Title": "Clean energy",
+        "Date": "2026-04-12",
+        "Journal": "",
+        "Publication type": "",
+        "Level": "",
+        "Category": "",
+        "ISSN or ISBN": "",
+        "DOI": "",
+        "Organizer": "Science Club",
+        "Venue": "Main hall",
+        "Link": "",
+        "Remarks": ""
+      }
+    ]
+  },
+  "sp-studentactivity": {
+    "headers": {
+      "Reg no": "regno",
+      "Activity": "activitytype",
+      "Date": "activitydate",
+      "Details": "activitydetails"
+    },
+    "required": [
+      "Reg no",
+      "Activity",
+      "Date",
+      "Details"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Activity": "Industrial visit",
+        "Date": "2026-08-20",
+        "Details": "Visit to the steel plant"
+      },
+      {
+        "Reg no": "BCA002",
+        "Activity": "Workshop",
+        "Date": "2026-09-05",
+        "Details": "Two day robotics workshop"
+      }
+    ]
+  },
+  "sp-mentoring": {
+    "headers": {
+      "Reg no": "regno",
+      "Type": "type",
+      "Topic": "activity",
+      "Date": "activitydate",
+      "What was discussed": "description"
+    },
+    "required": [
+      "Reg no",
+      "Type",
+      "Topic",
+      "Date",
+      "What was discussed"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Type": "Session",
+        "Topic": "Exam plan",
+        "Date": "2026-09-10",
+        "What was discussed": "Made a weekly study plan"
+      },
+      {
+        "Reg no": "BCA002",
+        "Type": "Home visit",
+        "Topic": "Attendance",
+        "Date": "2026-09-15",
+        "What was discussed": "Met the parents"
+      }
+    ]
+  },
+  "sp-lead": {
+    "headers": {
+      "Reg no": "regno",
+      "Academic year": "academicyear",
+      "Program": "program",
+      "Source": "source",
+      "Note": "note"
+    },
+    "required": [
+      "Reg no",
+      "Academic year",
+      "Program"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Academic year": "2026-27",
+        "Program": "BCA",
+        "Source": "",
+        "Note": "Wants to study MCA later"
+      },
+      {
+        "Reg no": "BCA002",
+        "Academic year": "2026-27",
+        "Program": "BBA",
+        "Source": "",
+        "Note": ""
+      }
+    ]
+  },
+  "sp-leadnote": {
+    "headers": {
+      "Reg no": "regno",
+      "Type": "type",
+      "Task due on": "duedate",
+      "Details": "details"
+    },
+    "required": [
+      "Reg no",
+      "Type",
+      "Details"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Type": "Note",
+        "Task due on": "",
+        "Details": "Called the parents"
+      },
+      {
+        "Reg no": "BCA002",
+        "Type": "Task",
+        "Task due on": "2030-01-15",
+        "Details": "Collect the transfer certificate"
+      }
+    ]
+  },
+  "sp-application": {
+    "headers": {
+      "Reg no": "regno",
+      "Academic year": "academicyear",
+      "Program": "program",
+      "Application date": "dateofapplication",
+      "Status": "applicationstatus",
+      "Class 10 board": "board_10th",
+      "Class 10 percentage": "marks_10",
+      "Class 12 board": "board_12th",
+      "Class 12 percentage": "marks_12",
+      "Comments": "applicationcomments"
+    },
+    "required": [
+      "Reg no",
+      "Academic year",
+      "Program",
+      "Application date",
+      "Status"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Academic year": "2026-27",
+        "Program": "BCA",
+        "Application date": "2026-05-10",
+        "Status": "Applied",
+        "Class 10 board": "",
+        "Class 10 percentage": "",
+        "Class 12 board": "CBSE",
+        "Class 12 percentage": "82.5",
+        "Comments": ""
+      },
+      {
+        "Reg no": "BCA002",
+        "Academic year": "2026-27",
+        "Program": "BBA",
+        "Application date": "2026-05-12",
+        "Status": "Approved",
+        "Class 10 board": "",
+        "Class 10 percentage": "",
+        "Class 12 board": "",
+        "Class 12 percentage": "",
+        "Comments": ""
+      }
+    ]
+  },
+  "sp-marks": {
+    "headers": {
+      "Reg no": "regno",
+      "Course code": "coursecode",
+      "Academic year": "academicyear",
+      "Exam": "exam",
+      "Exam code": "examcode",
+      "Type": "type",
+      "Attempt": "attempt",
+      "Theory obtained": "theoryobtained",
+      "Theory out of": "theorymarks",
+      "Practical obtained": "practicalmarks",
+      "Practical out of": "practicaltotal",
+      "Viva obtained": "vivaobtained",
+      "Viva out of": "vivatotal",
+      "Grade": "overallgrade",
+      "Grade point": "overallgradepoint",
+      "Result": "status",
+      "Exam date": "examdate"
+    },
+    "required": [
+      "Reg no",
+      "Course code",
+      "Academic year",
+      "Exam",
+      "Exam code",
+      "Type",
+      "Result"
+    ],
+    "samples": [
+      {
+        "Reg no": "BCA001",
+        "Course code": "BCA101",
+        "Academic year": "2026-27",
+        "Exam": "December exam",
+        "Exam code": "DEC26",
+        "Type": "Regular",
+        "Attempt": "1",
+        "Theory obtained": "61",
+        "Theory out of": "75",
+        "Practical obtained": "20",
+        "Practical out of": "25",
+        "Viva obtained": "",
+        "Viva out of": "",
+        "Grade": "A",
+        "Grade point": "8",
+        "Result": "Pass",
+        "Exam date": "2026-12-10"
+      },
+      {
+        "Reg no": "BCA002",
+        "Course code": "BCA102",
+        "Academic year": "2026-27",
+        "Exam": "December exam",
+        "Exam code": "DEC26",
+        "Type": "Regular",
+        "Attempt": "",
+        "Theory obtained": "22",
+        "Theory out of": "75",
+        "Practical obtained": "",
+        "Practical out of": "",
+        "Viva obtained": "",
+        "Viva out of": "",
+        "Grade": "",
+        "Grade point": "",
+        "Result": "Fail",
+        "Exam date": ""
+      }
+    ]
+  },
+  "paypayrun": {
+    "headers": {
+      "Email": "email",
+      "Amount": "amount",
+      "Payment date": "date",
+      "Payment mode": "mode",
+      "Ledger code": "ledger",
+      "Reference": "reference",
+      "Remarks": "remarks"
+    },
+    "required": [
+      "Email",
+      "Payment date",
+      "Payment mode",
+      "Ledger code"
+    ],
+    "samples": [
+      {
+        "Email": "asha.rao@example.com",
+        "Amount": 52633.33,
+        "Payment date": "2026-12-01",
+        "Payment mode": "NEFT",
+        "Ledger code": "BANK-01",
+        "Reference": "UTR1001",
+        "Remarks": "November salary"
+      },
+      {
+        "Email": "imran.shaikh@example.com",
+        "Amount": 41200,
+        "Payment date": "2026-12-01",
+        "Payment mode": "NEFT",
+        "Ledger code": "BANK-01",
+        "Reference": "UTR1002",
+        "Remarks": "November salary"
+      },
+      {
+        "Email": "leela.roy@example.com",
+        "Amount": 18000,
+        "Payment date": "2026-12-02",
+        "Payment mode": "Cash",
+        "Ledger code": "CASH-01",
+        "Reference": "",
+        "Remarks": "Paid at the counter"
+      }
+    ]
+  }
 }

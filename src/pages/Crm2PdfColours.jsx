@@ -72,7 +72,7 @@ const ReceiptSheet = memo(function ReceiptSheet({ c, name, address, logo, layout
   </Box>;
 });
 const Pick = ({ label, value, options, onChange }) => <Box><Typography component="div" sx={{ fontSize: '12.5px !important', fontWeight: 700, color: '#475569', mb: 0.5 }}>{label}</Typography><ToggleButtonGroup exclusive size="small" aria-label={label} value={value} onChange={(_, v) => { if (v) onChange(v); }} sx={{ flexWrap: 'wrap', '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 700, px: 1.5, gap: 0.75 }, '& .Mui-selected': { color: `${COLOR} !important`, bgcolor: `${alpha(COLOR, 0.1)} !important` } }}>{options.map(([v, l, Icon]) => <ToggleButton key={v} value={v}>{Icon && <Icon fontSize="small" />}{l}</ToggleButton>)}</ToggleButtonGroup></Box>;
-const LayoutBox = memo(function LayoutBox({ value: l, errors, logo, onChange }) {
+export const LayoutBox = memo(function LayoutBox({ value: l, errors, logo, onChange }) {
   return <Box sx={{ p: 2, borderRadius: '18px', border: `1px solid ${alpha(COLOR, 0.18)}`, bgcolor: alpha(COLOR, 0.03) }}><Typography sx={{ fontWeight: 800, mb: 1.5 }}>Logo, header and footer</Typography><Stack gap={1.75}>
     <Pick label="Logo" value={l.logo} options={[['institution', 'Institution logo'], ['link', 'Logo link'], ['none', 'No logo']]} onChange={v => onChange({ logo: v })} />
     {l.logo === 'institution' && !logo && <Alert severity="info">No logo is saved for the institution. Choose Logo link to add one here.</Alert>}

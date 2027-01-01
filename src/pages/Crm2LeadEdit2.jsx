@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import {
-  AccountCircle, Add, ArrowBack, AutoAwesome, Cancel, CheckCircle, Close, ContentCopy, CurrencyRupee, Download, Email, Key, Lock, OpenInNew,
+  AccountCircle, Add, ArrowBack, AutoAwesome, Cancel, CheckCircle, Close, ContentCopy, CurrencyRupee, Download, Key, Lock, OpenInNew,
   Payments, QrCode2, Receipt, Refresh, Save, Tune, Visibility, VisibilityOff, WhatsApp, RadioButtonUnchecked,
   Badge as BadgeIcon, PhotoCamera, FamilyRestroom, SupervisorAccount, Home, Diversity3, Campaign, SupportAgent, Handshake, HowToReg, EventAvailable,
   School, MenuBook, WorkOutline, Accessible, ContactPhone, Fingerprint, Map as MapIcon, Savings, Settings, Notes, Apps
@@ -32,6 +32,7 @@ import { Crm2LeadRecords } from './Crm2LeadRecords';
 import { LeadInputHistory } from './Crm2MailPages';
 import { makePassword } from './UserManagementDashboard';
 import { LeadDocumentApprovals } from './Crm2DocApprovalInbox';
+import { LeadEmailButton, escHtml } from './Crm2LeadEmail';
 
 const crm = '/api/v2/crm2', admin = '/api/v2/crm2-lead-admin';
 const scope = () => ({ colid: global1.colid, user: global1.user || global1.email, token: global1.token });
@@ -104,7 +105,7 @@ export const LoginPanel = memo(function LoginPanel({ lead }) {
           <Button variant="contained" onClick={save} disabled={busy || !dirty || (!!password && password.length < 8)} startIcon={busy ? <CircularProgress size={16} color="inherit" /> : <Save />}
             sx={{ borderRadius: '12px', background: 'linear-gradient(135deg,#7c3aed,#4f46e5)' }}>Save login</Button>
           <Button startIcon={<WhatsApp />} disabled={!phone} component="a" href={`https://wa.me/${phone}?text=${encodeURIComponent(share)}`} target="_blank" rel="noopener noreferrer">Send login</Button>
-          <Button startIcon={<Email />} disabled={!lead.email} component="a" href={`mailto:${lead.email}?subject=${encodeURIComponent('Your admission portal login')}&body=${encodeURIComponent(share)}`}>Email</Button>
+          <LeadEmailButton lead={lead} start={() => ({ subject: 'Your admission portal login', showlogin: true, html: `<p>Dear {{name}},</p><p>Your admission portal login:</p><p>Username: <b>${escHtml(loginName)}</b>${visible ? `<br>Password: <b>${escHtml(visible)}</b>` : ''}</p><p>Regards,<br>{{institution}}</p>` })} />
         </Stack>
         <Typography variant="caption" color="text.secondary">Portal: <Link href={portal} target="_blank" rel="noopener noreferrer">{portal}</Link>{shown === null && info.password !== 'Not set' ? ' · view the password first to include it when sending' : ''}</Typography>
       </Stack>}
@@ -126,7 +127,7 @@ function QrBox({ payment, lead }) {
       <TextField size="small" fullWidth value={url} InputProps={{ readOnly: true, endAdornment: <InputAdornment position="end"><Tooltip title="Copy link"><IconButton onClick={() => copy(url)} aria-label="Copy payment link"><ContentCopy fontSize="small" /></IconButton></Tooltip></InputAdornment> }} inputProps={{ 'aria-label': 'Payment link' }} />
       <Stack direction="row" gap={1} flexWrap="wrap" justifyContent="center">
         <Button startIcon={<WhatsApp />} disabled={!phone} component="a" href={`https://wa.me/${phone}?text=${encodeURIComponent(note)}`} target="_blank" rel="noopener noreferrer">WhatsApp</Button>
-        <Button startIcon={<Email />} disabled={!lead.email} component="a" href={`mailto:${lead.email}?subject=${encodeURIComponent(`Payment for ${payment.purpose}`)}&body=${encodeURIComponent(note)}`}>Email</Button>
+        <LeadEmailButton lead={lead} start={() => ({ subject: `Payment for ${payment.purpose}`, html: `<p>Dear {{name}},</p><p>Please pay <b>${escHtml(inr(payment.amount))}</b> for ${escHtml(payment.purpose)}.</p><p><a href="${escHtml(url)}">Pay now</a></p><p>Regards,<br>{{institution}}</p>` })} />
         <Button startIcon={<Download />} disabled={!img} component="a" href={img} download={`payment-qr-${text(lead.name).replace(/\W+/g, '-') || 'lead'}.png`}>QR image</Button>
         <Button startIcon={<OpenInNew />} component="a" href={url} target="_blank" rel="noopener noreferrer">Open</Button>
       </Stack>

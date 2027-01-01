@@ -23,6 +23,7 @@ import { MyDocsCard, MyDocsFlow } from './Crm2CounselorDocs';
 import { MyCounterCard, MyCounterFlow } from './Crm2MyCounter';
 import { SettingsCard, SettingsFlow } from './Crm2Settings';
 import { EnrollmentCard, EnrollmentFlow } from './Crm2Enrollment';
+import { CampaignFlow, NotStartedFlow, OutreachCards } from './Crm2Outreach';
 import { WalkinCard, WalkinFlow } from './Crm2WalkinLeads';
 import { AiAgentsCard, AiAgentsFlow } from './Crm2AiAgents';
 
@@ -418,7 +419,7 @@ export default function Crm2AdminDashboard2({ counselor = false }) {
   const mode = counselor ? 'my' : '';
   const [params, setParams] = useSearchParams();
   const year = params.get('year') || '', stage = params.get('stage') || '', dimKey = params.get('dim') || '', groupKey = params.get('group'), view = params.get('view') || '';
-  const special = view === 'docapproval' || (!counselor && ['forms', 'walkins', 'agents', 'settings', 'enrollment'].includes(view)) || (counselor && view === 'counter');
+  const special = view === 'docapproval' || (!counselor && ['forms', 'walkins', 'agents', 'settings', 'enrollment', 'campaigns', 'notstarted'].includes(view)) || (counselor && view === 'counter');
   const [years, setYears] = useState([]), [data, setData] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [revision, setRevision] = useState(0);
   const [adding, setAdding] = useState(false);
 
@@ -432,7 +433,7 @@ export default function Crm2AdminDashboard2({ counselor = false }) {
     const c = new AbortController();
     ep1.get(`${root}/options`, { params: scope(), signal: c.signal }).then(r => {
       const list = r.data?.years || []; setYears(list);
-      if (!year && list.length) go({ year: list[0] });
+      if (!year && list.length) setParams(p => { const n = new URLSearchParams(p); n.set('year', list[0]); return n; }, { replace: true });
     }).catch(e => { if (!c.signal.aborted) setError(msg(e, 'Unable to load academic years')); });
     return () => c.abort();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -498,6 +499,8 @@ export default function Crm2AdminDashboard2({ counselor = false }) {
         {!counselor && view === 'agents' && <AiAgentsFlow rootCrumb={['Lead funnel', () => go({})]} />}
         {!counselor && view === 'settings' && <SettingsFlow rootCrumb={['Lead funnel', () => go({})]} />}
         {!counselor && view === 'enrollment' && <EnrollmentFlow rootCrumb={['Lead funnel', () => go({})]} />}
+        {!counselor && view === 'campaigns' && <CampaignFlow rootCrumb={['Lead funnel', () => go({})]} onOpenLead={onOpen} />}
+        {!counselor && view === 'notstarted' && <NotStartedFlow rootCrumb={['Lead funnel', () => go({})]} onOpenLead={onOpen} onCampaign={id => setParams(p => { const n = new URLSearchParams(p); n.set('view', 'campaigns'); n.set('section', 'list'); n.set('campaign', id); return n; })} />}
         {!special && <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
           <Breadcrumbs sx={{ flex: 1 }}>
             {crumbs.map(([label, next], i) => (i < crumbs.length - 1
@@ -516,6 +519,7 @@ export default function Crm2AdminDashboard2({ counselor = false }) {
           ? <MyDocsCard onOpen={() => go({ view: 'docapproval' })} />
           : <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: '1fr 1fr' }, gap: 2 }}><DocApprovalCard onOpen={() => go({ view: 'docapproval' })} /><FormSetupCard onOpen={() => go({ view: 'forms' })} /></Box>)}
         {/* Walk-in leads and counters do not depend on the academic year, so these cards show even before a year is loaded. */}
+        {!special && !counselor && !stageInfo && <OutreachCards revision={revision} onOpen={v => go({ view: v })} />}
         {!special && !counselor && !stageInfo && <WalkinCard revision={revision} onOpen={() => go({ view: 'walkins' })} />}
         {!special && !counselor && !stageInfo && <EnrollmentCard revision={revision} onOpen={() => go({ view: 'enrollment' })} />}
         {!special && !counselor && !stageInfo && <AiAgentsCard revision={revision} onOpen={() => go({ view: 'agents' })} />}
